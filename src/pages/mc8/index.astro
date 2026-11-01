@@ -1,0 +1,119 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../layouts/RigLayout.astro';
+import PlanPreset from '../../components/PlanPreset.astro';
+import MsgList from '../../components/MsgList.astro';
+import { BANKS, CHANNEL_NOTES, CHANNEL_PLAN, PORTS, RC505_ASSIGNS, nameOf } from '../../data/mc8';
+import { listNotesByPrefix } from '../../lib/db';
+
+const notes = await listNotesByPrefix(env.DB, 'mc8:').catch(() => []);
+const noteCount = (bank: number | string, key: string) => notes.filter((n) => n.ref === `mc8:${bank}${key}`).length;
+
+const setup = [
+  'Kernoms: set channels (Ridge 1, Moho 2, Elipse 3) and leave MIDI out on Thru.',
+  'POG3: MIDI channel 4 (it ships in OMNI) and MIDI Thru ON.',
+  'Tensor: web editor → Ctrl Port = MIDI In (TRS) → Save; Config → channel 5.',
+  'NightSky: channel 6 (blue/learn), 5-pin MIDI Through = red (Through).',
+  'ACS1 MkII: Global Preferences → MIDI → Chnl 7. Save the clean amp on Bank A Red (PC 0) and the driven amp on Bank A Green (PC 1).',
+  'RC-505: RX CH CTL 8, SYNC CLOCK = MIDI (it follows the MC8), SYNC START = OFF, THRU MIDI IN → MIDI OUT; build the ASSIGN template below.',
+  'KeyStep: clock DIP = MIDI, channel 11. Volca Keys: channel 11.',
+  'MC8: Omniport 1 = MIDI Standard (Type A), 2 = MIDI Tip Active, 3 = Expression; restart; calibrate. Receive channel 15. Clock Persist ON, clock out on DIN only, Ignore MIDI Clock ON.',
+  'Save the starter presets each MC8 preset recalls on the pedals themselves (e.g. Ridge slot 1 = crunch, NightSky onboard 1–5).',
+  'Back up "All Banks" from the editor and import it under History. Repeat after every editing session.',
+];
+---
+
+<RigLayout title="MC8">
+  <h1>MC8 plan</h1>
+  <p class="lede">
+    A starter layout to type into the <a href="https://editor.morningstar.io" target="_blank" rel="noopener">Morningstar editor</a>.
+    What is actually on the controller lives in <a href="/mc8/history">History</a> (imported backups).
+  </p>
+
+  <div class="tiles">
+    <a class="tile" href="#setup"><strong>Setup</strong><small>One-time checklist</small></a>
+    <a class="tile" href="#ports"><strong>Ports</strong><small>Omniports + DIN</small></a>
+    <a class="tile" href="#channels"><strong>Channels</strong><small>Who is on what</small></a>
+    <a class="tile" href="#banks"><strong>Banks</strong><small>Presets + messages</small></a>
+  </div>
+
+  <h2 id="setup">One-time setup</h2>
+  <div class="card">
+    <ol class="tight">{setup.map((s) => <li>{s}</li>)}</ol>
+  </div>
+
+  <h2 id="ports">Ports</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Port</th><th>Mode</th><th>Feeds</th><th>Cable</th></tr></thead>
+      <tbody>{PORTS.map((p) => <tr><td><strong>{p.port}</strong></td><td>{p.mode}</td><td>{p.feeds}</td><td>{p.cable}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2 id="channels">Channel map</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Ch</th><th>Device</th><th>How to set</th></tr></thead>
+      <tbody>
+        {CHANNEL_PLAN.map((c) => <tr><td class="num">{c.ch}</td><td><a href={`/gear/${c.device}`}>{nameOf(c.device)}</a></td><td>{c.how}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <ul class="tight muted">{CHANNEL_NOTES.map((n) => <li>{n}</li>)}</ul>
+
+  <h2 id="banks">Banks</h2>
+  <div class="flag tip">
+    Layout: bank 1 = scenes + stomps (the HOME reset), 2 = looper, 3 = textures, 4–28 = one bank per song, 30 = setup.
+    Page 2 (I–P) is reached with B+C. “Press” fires on the way down; short-press actions that share a switch with a long press go on “Release”.
+  </div>
+  {
+    BANKS.map((b) => (
+      <section class="card" id={`bank-${b.n}`}>
+        <h3 style="margin-top:0">Bank {b.n} · {b.name}</h3>
+        <p class="muted">{b.purpose}</p>
+        {b.onEnter && (
+          <details>
+            <summary>On bank enter ({b.onEnter.length} messages)</summary>
+            <MsgList msgs={b.onEnter} actionLabel="enter" />
+          </details>
+        )}
+        {b.presets.map((p) => <PlanPreset preset={p} bank={b.n} noteCount={noteCount(b.n, p.key)} />)}
+        {b.exp && (
+          <>
+            <h3>Expression</h3>
+            {b.exp.map((e) => (
+              <div class="preset">
+                <div class="preset-head"><span class="badge exp">EXP {e.slot}</span><span class="preset-name">{e.name}</span><small>{e.port} · {e.pedal}</small></div>
+                <ul class="msgs">
+                  {e.targets.map((t) => (
+                    <li>
+                      <span class="act">{t.min}–{t.max}</span>
+                      <span>CC {t.cc} → {nameOf(t.device)}{t.curve && <small> · {t.curve}</small>}{t.note && <small> · {t.note}</small>}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </>
+        )}
+      </section>
+    ))
+  }
+
+  <h2 id="rc505">RC-505mkII ASSIGN template</h2>
+  <p class="muted">
+    MENU → ASSIGN 1–16 in one memory: SW ON, SOURCE as below, SOURCE MODE MOMENT, ACT LO 64 / HI 127. WRITE the memory, then copy it to every memory you use.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Source (ch 8)</th><th>Target</th></tr></thead>
+      <tbody>{RC505_ASSIGNS.map((a) => <tr><td class="num">{a.n}</td><td>{a.source}</td><td>{a.target}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2>Notes on presets</h2>
+  <p class="muted">
+    Attach a note to any preset with ref <code>mc8:&lt;bank&gt;&lt;key&gt;</code> (e.g. <code>mc8:1A</code>) on the <a href="/notes">Notes</a> page,
+    or from an imported backup. {notes.length} preset note{notes.length === 1 ? '' : 's'} so far.
+  </p>
+</RigLayout>

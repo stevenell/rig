@@ -1,0 +1,88 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../layouts/RigLayout.astro';
+import { AUDIO_LANES } from '../data/chain';
+import { SONGWRITING } from '../data/links';
+import { listBackups, listNotes, listRecordings } from '../lib/db';
+
+let recordings: Awaited<ReturnType<typeof listRecordings>> = [];
+let notes: Awaited<ReturnType<typeof listNotes>> = [];
+let backups: Awaited<ReturnType<typeof listBackups>> = [];
+let dbError = '';
+try {
+  [recordings, notes, backups] = await Promise.all([listRecordings(env.DB), listNotes(env.DB), listBackups(env.DB)]);
+} catch (e: any) {
+  dbError = String(e?.message || e);
+}
+const guitar = AUDIO_LANES[0].nodes;
+const fmt = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+---
+
+<RigLayout>
+  <h1>Rig hub</h1>
+  <p class="lede">Signal chain, MC8 programming, expression and clock plans, gear, and rough ideas.</p>
+
+  {
+    dbError && (
+      <div class="flag">
+        Database not ready: <code>{dbError}</code>. Run <code>npm run db:local</code> once.
+      </div>
+    )
+  }
+
+  <div class="tiles">
+    <a class="tile" href="/chain"><strong>Signal chain</strong><small>Audio · MIDI · expression · clock</small></a>
+    <a class="tile" href="/mc8"><strong>MC8 plan</strong><small>Channels, banks, messages</small></a>
+    <a class="tile" href="/mc8/history"><strong>MC8 history</strong><small>{backups.length} backup{backups.length === 1 ? '' : 's'}</small></a>
+    <a class="tile" href="/expression"><strong>Expression</strong><small>EX-P + Hotone 25K</small></a>
+    <a class="tile" href="/gear"><strong>Gear</strong><small>Catalog + MIDI charts</small></a>
+    <a class="tile" href="/ideas"><strong>Record idea</strong><small>{recordings.length} saved</small></a>
+    <a class="tile" href="/songs"><strong>Songs</strong><small>Banks, BPM, takes</small></a>
+    <a class="tile" href="/notes"><strong>Notes</strong><small>{notes.length} total</small></a>
+    <a class="tile" href="/lab"><strong>Lab</strong><small>Songwriting sandbox</small></a>
+  </div>
+
+  <h2>Guitar chain</h2>
+  <div class="card">
+    <p style="margin:0">
+      {
+        guitar.map((n, i) => (
+          <>
+            {i > 0 && <span class="muted"> → </span>}
+            {n.gear ? <a href={`/gear/${n.gear}`}>{n.label.replace(/^(Kernom|EHX|Red Panda|Strymon|Walrus|Boss) /, '')}</a> : n.label}
+          </>
+        ))
+      }
+      <span class="muted"> → </span><a href="/gear/frfr-go">FRFR-GO</a> / <a href="/gear/headphones">headphones</a>
+    </p>
+    <small>Stereo from the Tensor output onward. <a href="/chain">Full diagrams →</a></small>
+  </div>
+
+  <h2>Songwriting</h2>
+  <div class="card">
+    <strong>{SONGWRITING.name}</strong>
+    <p class="muted" style="margin:4px 0 8px">{SONGWRITING.blurb}</p>
+    <div class="row">
+      <a class="btn" style="flex:none" href={SONGWRITING.url}>Open songwriting sandbox</a>
+      <a class="btn ghost" style="flex:none" href="/lab/archive">Lab archive</a>
+    </div>
+  </div>
+
+  {
+    recordings.length > 0 && (
+      <>
+        <h2>Latest ideas</h2>
+        <div class="card">
+          {recordings.slice(0, 3).map((r) => (
+            <div class="note">
+              <strong>{r.title}</strong> <small>{fmt(r.created_at)}</small>
+              {r.song_title && <small> · {r.song_title}</small>}
+              <audio controls preload="none" src={`/api/recordings/${r.id}/audio`} />
+            </div>
+          ))}
+          <a href="/ideas">All ideas →</a>
+        </div>
+      </>
+    )
+  }
+</RigLayout>

@@ -1,0 +1,45 @@
+/**
+ * Cloudflare Worker (SSR) config for the Dust & Stars rig hub.
+ *
+ * Everything on this hostname is private: one Cloudflare Access application
+ * covers the whole domain, and the app itself fails closed (see src/middleware.ts).
+ *
+ * Shared with books/records: the `dustandstars` D1 database (this site only
+ * touches `rig_*` tables) and the `SESSION` KV namespace.
+ *
+ * Recordings and raw MC8 backups go in their OWN bucket. Do not point RIG at
+ * `dustandstars-covers`: books/records serve any key in that bucket publicly
+ * through /cover/*.
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rig",
+  "compatibility_date": "2026-04-30",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [{ "pattern": "rig.dustandstars.space", "custom_domain": true }],
+  // Only the Access-protected custom domain serves the site: no *.workers.dev
+  // URL and no preview URLs, which Access would not cover.
+  "workers_dev": false,
+  "preview_urls": false,
+  // STEVEN_EMAIL / EMILY_EMAIL (and optional RIG_EXTRA_EMAILS) are Worker
+  // secrets (`wrangler secret put`); `.dev.vars` supplies them locally.
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "7c9191ebd0134363a8ee70bde2950322"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dustandstars",
+      "database_id": "85c4c659-080d-45c5-9309-93dd19d3d9dc"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "RIG",
+      "bucket_name": "dustandstars-rig"
+    }
+  ]
+}

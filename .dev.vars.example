@@ -1,0 +1,5 @@
+# Copy to .dev.vars (gitignored). Only used by `npx wrangler dev`; `astro dev` treats you as a local dev user.
+STEVEN_EMAIL=you@example.com
+EMILY_EMAIL=
+# Optional comma-separated extra addresses allowed through.
+RIG_EXTRA_EMAILS=

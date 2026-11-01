@@ -1,0 +1,37 @@
+---
+import type { Change } from '../lib/mc8';
+
+interface Props {
+  changes: Change[];
+}
+const { changes } = Astro.props;
+const counts = {
+  added: changes.filter((c) => c.kind === 'added').length,
+  removed: changes.filter((c) => c.kind === 'removed').length,
+  changed: changes.filter((c) => c.kind === 'changed').length,
+};
+---
+
+{
+  changes.length === 0 ? (
+    <p class="muted">No differences.</p>
+  ) : (
+    <>
+      <p>
+        <span class="k-added">+{counts.added} added</span> · <span class="k-removed">−{counts.removed} removed</span> ·{' '}
+        <span class="k-changed">~{counts.changed} changed</span>
+      </p>
+      {changes.map((c) => (
+        <div class="chg">
+          <div>
+            <span class={`k-${c.kind}`}>{c.kind === 'added' ? '+' : c.kind === 'removed' ? '−' : '~'}</span>{' '}
+            <span class="where">{c.where}</span> <small>· {c.field}</small>
+            {c.ref && <small> · <a href={`/notes?ref=${encodeURIComponent(c.ref)}`}>{c.ref}</a></small>}
+          </div>
+          {c.before && <div class="b">{c.before}</div>}
+          {c.after && <div class="a">{c.after}</div>}
+        </div>
+      ))}
+    </>
+  )
+}

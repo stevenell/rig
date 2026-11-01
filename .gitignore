@@ -1,0 +1,26 @@
+# build output
+dist/
+.astro/
+
+# cloudflare local dev state (local D1/R2)
+.wrangler/
+*.log
+
+# dependencies
+node_modules/
+
+# environment variables
+.env
+.env.*
+.dev.vars
+!.dev.vars.example
+
+# D1 exports and other recovery dumps (contain books data)
+recovery/
+*.sqlite
+*.sqlite3
+*.db
+
+# OS / editor
+.DS_Store
+.idea/

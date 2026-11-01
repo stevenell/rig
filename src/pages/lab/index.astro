@@ -1,0 +1,129 @@
+---
+import RigLayout from '../../layouts/RigLayout.astro';
+import '../../styles/lab.css';
+---
+
+<RigLayout title="Lab" wide>
+  <div class="lab">
+    <header class="lab-top">
+      <div class="lab-brand">
+        <span class="lab-brand-mark">◍</span>
+        <div>
+          <h1>Songwriting sandbox</h1>
+          <p class="tag">Pick a key, build a progression, jam. Everything on one page.</p>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="playBtn" class="btn primary" type="button">▶ Play loop</button>
+        <button id="stopBtn" class="btn" type="button">■ Stop</button>
+        <label class="metro">
+          <input type="checkbox" id="metroToggle" /> Metronome
+        </label>
+      </div>
+    </header>
+
+    <section class="controls card">
+      <div class="ctrl">
+        <span class="ctrl-label">Key</span>
+        <div id="roots" class="roots"></div>
+      </div>
+      <div class="ctrl">
+        <span class="ctrl-label">Scale / mode</span>
+        <select id="scaleSelect" class="select"></select>
+      </div>
+      <div class="ctrl">
+        <span class="ctrl-label">Tuning</span>
+        <select id="tuningSelect" class="select"></select>
+      </div>
+      <div class="ctrl">
+        <span class="ctrl-label">Tempo · <span id="tempoVal">96</span> bpm</span>
+        <input id="tempo" class="range" type="range" min="50" max="200" value="96" />
+      </div>
+      <div class="ctrl">
+        <span class="ctrl-label">Strum</span>
+        <select id="strumSelect" class="select"></select>
+      </div>
+      <div class="ctrl">
+        <span class="ctrl-label">Bass line</span>
+        <div class="bass-row">
+          <label class="metro"><input type="checkbox" id="bassToggle" checked /> On</label>
+          <select id="bassSelect" class="select"></select>
+        </div>
+      </div>
+      <div class="ctrl chords-type">
+        <span class="ctrl-label">Chords</span>
+        <label class="metro"><input type="checkbox" id="seventhsToggle" /> Use 7th chords</label>
+      </div>
+    </section>
+
+    <main class="grid">
+      <section class="card span-2">
+        <div class="card-head">
+          <h2>Diatonic chords in <span id="keyName" class="accent">C major</span></h2>
+          <p class="hint">These are the chords that "belong" to your key. Click one to hear it and drop it into your progression. Colors show its job: <span class="fn fn-T">tonic (home)</span>, <span class="fn fn-S">subdominant (motion)</span>, <span class="fn fn-D">dominant (tension)</span>.</p>
+        </div>
+        <div id="diatonic" class="diatonic"></div>
+        <div class="scale-notes-wrap">
+          <span class="mini-label">Scale notes:</span>
+          <div id="scaleNotes" class="scale-notes"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Starter progressions</h2>
+          <p class="hint">Load a proven progression, then tweak it.</p>
+        </div>
+        <div id="presets" class="presets"></div>
+      </section>
+
+      <section class="card span-3">
+        <div class="card-head row">
+          <div>
+            <h2>Your progression</h2>
+            <p class="hint">The loop that plays. Remove a bar with ×, or clear and start over.</p>
+          </div>
+          <button id="clearProg" class="btn small" type="button">Clear</button>
+        </div>
+        <div id="progStrip" class="prog-strip"></div>
+      </section>
+
+      <section class="card span-3">
+        <div class="card-head">
+          <h2>Chord shapes <span id="shapesTuning" class="muted"></span></h2>
+          <p class="hint">How to actually play each chord. Click a diagram to hear it. Multiple voicings shown where available — pick whichever is comfy.</p>
+        </div>
+        <div id="shapesArea" class="shapes"></div>
+      </section>
+
+      <section class="card span-3">
+        <div class="card-head row">
+          <div>
+            <h2>Fretboard — <span id="vizName" class="accent">C Major Pentatonic</span></h2>
+            <p class="hint">Notes you can noodle with over your progression. Tap any dot to hear it. Root notes are highlighted.</p>
+          </div>
+          <label class="metro"><input type="checkbox" id="labelToggle" /> Show intervals</label>
+        </div>
+        <div class="viz-wrap">
+          <div id="fretboard" class="fretboard"></div>
+        </div>
+        <div class="scale-suggest">
+          <span class="mini-label">Scales for soloing / noodling — click to map it:</span>
+          <div id="scaleChips" class="chips"></div>
+        </div>
+        <div id="scaleInfo" class="scale-info"></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Sound is synthesized in your browser — no files. Tap notes and chords to hear them.</p>
+      <p><a href="/lab/archive">Lab archive</a> · the July 2026 pedalboard, MC8 workflow and Xero notes from the old guitar-lab.</p>
+    </footer>
+  </div>
+
+  <script>
+    import { App } from '../../lab/app';
+    const app = new App();
+    app.init();
+  </script>
+</RigLayout>

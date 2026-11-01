@@ -1,0 +1,125 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../../layouts/RigLayout.astro';
+import ChangeList from '../../../components/ChangeList.astro';
+import Notes from '../../../components/Notes.astro';
+import { getBackup, listBackups, listNotes, listNotesByPrefix } from '../../../lib/db';
+import { ACTION_NAMES, TOGGLE_NAMES, describeFull, diffSnapshots, isUsed, presetRef } from '../../../lib/mc8';
+
+const id = Astro.params.id!;
+const backup = await getBackup(env.DB, id);
+if (!backup) return new Response('Not found', { status: 404 });
+
+const all = await listBackups(env.DB);
+const idx = all.findIndex((b) => b.id === id);
+const prevRow = idx >= 0 ? all[idx + 1] : undefined;
+const prev = prevRow ? await getBackup(env.DB, prevRow.id) : null;
+const changes = prev ? diffSnapshots(prev.snapshot, backup.snapshot) : null;
+
+const [backupNotes, presetNotes] = await Promise.all([listNotes(env.DB, `backup:${id}`), listNotesByPrefix(env.DB, 'mc8:')]);
+const notesFor = (ref: string) => presetNotes.filter((n) => n.ref === ref);
+
+const snap = backup.snapshot;
+const showAll = Astro.url.searchParams.get('all') === '1';
+const returnTo = Astro.url.pathname + Astro.url.search;
+const fmt = (s: string) => new Date(s).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+const act = (n: number) => ACTION_NAMES[n] ?? String(n);
+---
+
+<RigLayout title={backup.label}>
+  <p style="margin:0"><a href="/mc8/history">← History</a></p>
+  <h1>{backup.label}</h1>
+  <p class="lede">
+    Imported {fmt(backup.created_at)} · {backup.dump_type} · {backup.bank_count} banks · {backup.msg_count} messages
+    {snap.downloadDate && <> · editor export {fmt(snap.downloadDate)}</>} · message format {snap.format}
+  </p>
+
+  <section class="card">
+    <form class="stack" method="post" action={`/api/mc8/${id}`}>
+      <label>Label<input type="text" name="label" value={backup.label} /></label>
+      <label>What changed / why<textarea name="note">{backup.note}</textarea></label>
+      <div class="row">
+        <button type="submit" name="_action" value="save">Save</button>
+        <a class="btn ghost" href={`/api/mc8/${id}/raw`}>Download original .json</a>
+      </div>
+    </form>
+    <form method="post" action={`/api/mc8/${id}`} onsubmit="return confirm('Delete this backup?')" style="margin-top:8px">
+      <button type="submit" name="_action" value="delete" class="danger">Delete backup</button>
+    </form>
+  </section>
+
+  <h2>Changes since previous import</h2>
+  <section class="card">
+    {
+      prev && changes ? (
+        <>
+          <p class="muted">vs <a href={`/mc8/backups/${prev.id}`}>{prev.label}</a> ({fmt(prev.created_at)})</p>
+          <ChangeList changes={changes} />
+        </>
+      ) : (
+        <p class="muted">This is the first backup — nothing to compare yet.</p>
+      )
+    }
+  </section>
+
+  <Notes ref={`backup:${id}`} notes={backupNotes} heading="Notes on this backup" />
+
+  <h2>Contents</h2>
+  <p class="muted">
+    {showAll ? <a href="?">Show only presets with messages</a> : <a href="?all=1">Show empty presets too</a>}
+  </p>
+  {
+    snap.banks.map((bank) => {
+      const presets = bank.presets.filter((p) => showAll || isUsed(p) || notesFor(presetRef(bank.index, p.letter)).length);
+      const exps = bank.expPresets.filter(isUsed);
+      if (!showAll && !presets.length && !exps.length && !bank.bankMsgs.length) return null;
+      return (
+        <section class="card">
+          <h3 style="margin-top:0">Bank {bank.index + 1}{bank.name && ` · ${bank.name}`}</h3>
+          {bank.bankMsgs.length > 0 && (
+            <details>
+              <summary>Bank messages ({bank.bankMsgs.length})</summary>
+              <ul class="msgs">{bank.bankMsgs.map((m) => <li><span class="act">{act(m.action)}</span><span>{describeFull(m)}</span></li>)}</ul>
+            </details>
+          )}
+          {[...presets, ...exps].map((p) => {
+            const ref = p.letter.startsWith('EXP') ? null : presetRef(bank.index, p.letter);
+            const pn = ref ? notesFor(ref) : [];
+            return (
+              <div class="preset">
+                <div class="preset-head">
+                  <span class={`key${'IJKLMNOPTUV'.includes(p.letter) ? ' p2' : ''}`}>{p.letter}</span>
+                  <span class="preset-name">{p.shortName || '—'}</span>
+                  {p.toggleName && <small>/ {p.toggleName}</small>}
+                  {p.toToggle && <span class="badge">toggle</span>}
+                  {ref && <small class="muted">{ref}</small>}
+                </div>
+                {p.longName && <small>{p.longName}</small>}
+                <ul class="msgs">
+                  {p.messages.map((m) => (
+                    <li>
+                      <span class="act">{act(m.action)}{p.toToggle && m.toggle !== 2 ? ` · ${TOGGLE_NAMES[m.toggle] ?? m.toggle}` : ''}</span>
+                      <span>{describeFull(m)}{m.info && <small> · {m.info}</small>}</span>
+                    </li>
+                  ))}
+                </ul>
+                {pn.map((n) => <div class="flag tip" style="margin:6px 0 0"><span class="note-body">{n.body}</span></div>)}
+                {ref && (
+                  <details>
+                    <summary>note on {ref}</summary>
+                    <form class="stack" method="post" action="/api/notes">
+                      <input type="hidden" name="ref" value={ref} />
+                      <input type="hidden" name="return" value={returnTo} />
+                      <textarea name="body" required placeholder="Why this preset is set up this way…"></textarea>
+                      <button type="submit" name="_action" value="save">Save note</button>
+                    </form>
+                  </details>
+                )}
+              </div>
+            );
+          })}
+        </section>
+      );
+    })
+  }
+</RigLayout>

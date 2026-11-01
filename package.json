@@ -1,0 +1,25 @@
+{
+  "name": "dustandstars-rig",
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "db:local": "wrangler d1 execute dustandstars --local --file db/schema.sql",
+    "db:remote": "wrangler d1 execute dustandstars --remote --file db/schema.sql",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^13.7.0",
+    "astro": "^6.2.1",
+    "wrangler": "^4.113.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260723.1"
+  }
+}

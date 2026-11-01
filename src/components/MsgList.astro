@@ -1,0 +1,46 @@
+---
+import type { PlanMsg } from '../data/mc8';
+import { msgText, nameOf } from '../data/mc8';
+
+interface Props {
+  msgs: PlanMsg[];
+  /** Override the action column (e.g. "enter" for bank messages). */
+  actionLabel?: string;
+}
+const { msgs, actionLabel } = Astro.props;
+
+type Row = { msg: PlanMsg } | { group: string; msgs: PlanMsg[] };
+const rows: Row[] = [];
+for (const m of msgs) {
+  const last = rows[rows.length - 1];
+  if (m.group && last && 'group' in last && last.group === m.group) last.msgs.push(m);
+  else if (m.group) rows.push({ group: m.group, msgs: [m] });
+  else rows.push({ msg: m });
+}
+---
+
+<ul class="msgs">
+  {
+    rows.map((r) =>
+      'msg' in r ? (
+        <li>
+          <span class="act">{actionLabel ?? r.msg.action}</span>
+          <span>
+            {msgText(r.msg)}
+            {r.msg.note && <small> · {r.msg.note}</small>}
+          </span>
+        </li>
+      ) : (
+        <li>
+          <span class="act">{actionLabel ?? r.msgs[0].action}</span>
+          <details>
+            <summary style="color:var(--muted)">
+              {r.msgs.length}× {r.group}: {r.msgs.map((m) => nameOf(m.device ?? '')).join(', ')}
+            </summary>
+            {r.msgs.map((m) => <div>{msgText(m)}</div>)}
+          </details>
+        </li>
+      ),
+    )
+  }
+</ul>

@@ -1,0 +1,45 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../layouts/RigLayout.astro';
+import Notes from '../components/Notes.astro';
+import { listNotes } from '../lib/db';
+
+const ref = Astro.url.searchParams.get('ref') || '';
+const all = await listNotes(env.DB).catch(() => []);
+const kinds = ['general', 'mc8', 'gear', 'song', 'backup', 'setting'];
+const kind = Astro.url.searchParams.get('k') || '';
+const shown = all.filter((n) => (ref ? n.ref === ref : !kind || n.ref.split(':')[0] === kind));
+---
+
+<RigLayout title="Notes">
+  <h1>Notes</h1>
+  <p class="lede">
+    Every note has a <code>ref</code>: <code>general</code>, <code>mc8:1A</code> (bank 1 preset A), <code>gear:nightsky</code>,
+    <code>song:&lt;id&gt;</code>, <code>setting:amp levels</code>…
+  </p>
+  <nav class="filters">
+    <a href="/notes" aria-current={!kind && !ref ? 'true' : undefined}>All ({all.length})</a>
+    {kinds.map((k) => <a href={`/notes?k=${k}`} aria-current={kind === k ? 'true' : undefined}>{k}</a>)}
+    {ref && <a href={`/notes?ref=${encodeURIComponent(ref)}`} aria-current="true">{ref}</a>}
+  </nav>
+
+  <section class="card">
+    <h3 style="margin-top:0">New note</h3>
+    <form class="stack" method="post" action="/api/notes">
+      <input type="hidden" name="return" value={Astro.url.pathname + Astro.url.search} />
+      <label>Ref<input type="text" name="ref" value={ref || 'general'} list="refs" /></label>
+      <datalist id="refs">
+        <option value="general"></option>
+        <option value="mc8:1A"></option>
+        <option value="setting:"></option>
+        <option value="gear:nightsky"></option>
+        <option value="gear:tensor"></option>
+      </datalist>
+      <label>Title<input type="text" name="title" /></label>
+      <label>Note<textarea name="body" required></textarea></label>
+      <button type="submit" name="_action" value="save">Save</button>
+    </form>
+  </section>
+
+  <Notes ref={ref || 'general'} notes={shown} heading={ref ? `Notes on ${ref}` : 'All notes'} showRef />
+</RigLayout>

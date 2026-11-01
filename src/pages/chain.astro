@@ -1,0 +1,64 @@
+---
+import RigLayout from '../layouts/RigLayout.astro';
+import Flow from '../components/Flow.astro';
+import { AUDIO_LANES, CLOCK_PLAN, CONTROL_LANES, MIDI_LANES, SHOPPING, STEREO_NOTES } from '../data/chain';
+---
+
+<RigLayout title="Signal chain">
+  <h1>Signal chain</h1>
+  <p class="lede">Tap any box for that device’s settings and MIDI chart.</p>
+  <div class="legend">
+    <span class="badge mono">│ mono audio</span>
+    <span class="badge stereo">║ stereo audio</span>
+    <span class="badge midi">┆ MIDI</span>
+    <span class="badge exp">│ expression</span>
+    <span class="badge" style="color:var(--clock)">┊ clock</span>
+  </div>
+
+  <h2 id="audio">Audio</h2>
+  <div class="lanes">{AUDIO_LANES.map((l) => <Flow lane={l} />)}</div>
+  <div class="card">
+    <h3 style="margin-top:0">Mono / stereo</h3>
+    <ul class="tight">{STEREO_NOTES.map((n) => <li>{n}</li>)}</ul>
+  </div>
+
+  <h2 id="midi">MIDI</h2>
+  <div class="lanes">{MIDI_LANES.map((l) => <Flow lane={l} />)}</div>
+  <p><a href="/mc8#ports">Port modes + channel map →</a></p>
+
+  <h2 id="control">Expression &amp; clock</h2>
+  <div class="lanes">{CONTROL_LANES.map((l) => <Flow lane={l} />)}</div>
+
+  <h2 id="clock">Clock plan</h2>
+  <div class="card">
+    <h3 style="margin-top:0">{CLOCK_PLAN.master.title}</h3>
+    <p>{CLOCK_PLAN.master.lede}</p>
+    <ul class="tight">{CLOCK_PLAN.master.why.map((w) => <li>{w}</li>)}</ul>
+    <strong>Settings</strong>
+    <ul class="tight">{CLOCK_PLAN.master.settings.map((w) => <li>{w}</li>)}</ul>
+  </div>
+  <p class="muted"><small>Note: {CLOCK_PLAN.rc505Note}</small></p>
+  <div class="flag">
+    <strong>Clock pitfalls</strong>
+    <ul>{CLOCK_PLAN.pitfalls.map((p) => <li>{p}</li>)}</ul>
+  </div>
+
+  <h2 id="cables">Cables &amp; adapters</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Qty</th><th>Item</th><th>For</th></tr></thead>
+      <tbody>
+        {
+          SHOPPING.map((s) => (
+            <tr>
+              <td class="num">{s.qty}</td>
+              <td>{s.item}</td>
+              <td>{s.why}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Check what is already in the cable box first — the old board had TRS MIDI and patch cables.</p>
+</RigLayout>

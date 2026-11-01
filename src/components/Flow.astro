@@ -1,0 +1,26 @@
+---
+import type { Lane } from '../data/chain';
+
+interface Props {
+  lane: Lane;
+}
+const { lane } = Astro.props;
+---
+
+<section class="lane">
+  <h3>{lane.title}</h3>
+  {lane.note && <p>{lane.note}</p>}
+  <ol class={`flow${lane.fanout ? ' fan' : ''}`}>
+    {
+      lane.nodes.map((n, i) => (
+        <>
+          {n.link && <li class={`edge sig-${n.signal ?? 'mono'}`}>{n.link}</li>}
+          <li class={`node${lane.fanout && i > 0 ? ' out' : ''}`}>
+            {n.gear ? <a href={`/gear/${n.gear}`}>{n.label}</a> : <strong>{n.label}</strong>}
+            {n.sub && <small>{n.sub}</small>}
+          </li>
+        </>
+      ))
+    }
+  </ol>
+</section>

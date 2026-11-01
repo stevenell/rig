@@ -1,0 +1,71 @@
+# Rig
+
+Private, phone-first hub for the guitar rig: signal chain, gear MIDI reference, MC8 programming plan,
+MC8 backup history with diffs, expression/clock plan, notes, songs, rough idea recordings, and the
+**Lab** — the songwriting sandbox and old notes that used to be the separate guitar-lab site.
+
+Astro 6 SSR on Cloudflare Workers. D1 (`dustandstars`, `rig_*` tables only), private R2 bucket
+`dustandstars-rig` (MC8 raw JSON + recordings), Cloudflare Access in front of the whole hostname.
+Steven and Emily can log in (`STEVEN_EMAIL`, `EMILY_EMAIL`, optional `RIG_EXTRA_EMAILS`).
+
+Rig decisions baked into the data: the **MC8 is the clock master**; the amp sim is the **Walrus ACS1 MkII**
+(CC map verified against Walrus's MkII manual).
+
+## Run locally
+
+```powershell
+npm install
+npm run db:local   # creates rig_* tables in the local D1 copy
+npm run dev        # http://localhost:4321 — you are "local dev", no Access needed
+npm test           # MC8 parser/diff tests
+```
+
+Recording needs HTTPS or localhost. To try it on a phone, use the upload fallback or a tunnel.
+
+To test the production auth path: copy `.dev.vars.example` to `.dev.vars`, `npm run build`,
+`npx wrangler dev --config dist/server/wrangler.json`, then send a `Cf-Access-Authenticated-User-Email`
+header (form posts also need a same-origin `Origin` header). Requests without it get 403.
+
+## Where things live
+
+| What | File |
+| --- | --- |
+| Gear, MIDI charts, CCs, sources | `src/data/gear.ts` |
+| MC8 channel plan, ports, bank plan | `src/data/mc8.ts` |
+| Signal chain lanes, clock plan, shopping list | `src/data/chain.ts` |
+| Expression jacks and placements | `src/data/expression.ts` |
+| MC8 backup parser and diff | `src/lib/mc8.ts` |
+| Songwriting sandbox (ex guitar-lab) | `src/lab/` (engines + client app), `src/pages/lab/index.astro`, `src/styles/lab.css` |
+| Lab archive (July 2026 guitar-lab docs) | `src/lab/archive/*.md`, listed in `src/data/lab.ts` |
+| Auth gate | `src/lib/auth.ts`, `src/middleware.ts` |
+| Schema | `db/schema.sql` |
+
+## Deploy
+
+Done (Oct 31 2026):
+
+- R2 bucket `dustandstars-rig` created, r2.dev public URL disabled.
+- `rig_*` tables created in `dustandstars` (additive `CREATE ... IF NOT EXISTS` only). A full export taken
+  first is in `recovery/` (gitignored).
+
+Remaining, in this order — **Access before the first deploy**, so the hostname is never open:
+
+1. Cloudflare Access (Zero Trust → Access → Applications → Add → Self-hosted): domain
+   `rig.dustandstars.space`, **no path** (whole host). Policy Allow → Include → Emails →
+   `stevenwellingson@gmail.com`, `emilyaellingson@gmail.com`. Login method One-time PIN (add it under
+   Integrations → Identity providers if it is not there yet). Wrangler's OAuth token has no Access scope,
+   so this is a dashboard step.
+2. Repo:
+   ```powershell
+   gh auth login
+   gh repo create stevenell/rig --private --source . --push
+   ```
+3. Deploy, uploading the two email secrets from `.dev.vars` (gitignored) in the same step:
+   ```powershell
+   npm test; npm run build
+   npx wrangler deploy --config dist/server/wrangler.json --secrets-file .dev.vars
+   ```
+   The build output claims `rig.dustandstars.space` as a custom domain and keeps `workers_dev` / preview
+   URLs off. Without the secrets the app denies everyone, so a deploy can never be more open than Access.
+   To match books, connect Workers Builds to the repo afterwards.
+4. Check: `curl -I https://rig.dustandstars.space` should be a 302 to `*.cloudflareaccess.com`.

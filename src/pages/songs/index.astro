@@ -1,0 +1,51 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../layouts/RigLayout.astro';
+import { SONGWRITING } from '../../data/links';
+import { listSongs } from '../../lib/db';
+
+const songs = await listSongs(env.DB).catch(() => []);
+---
+
+<RigLayout title="Songs">
+  <h1>Songs</h1>
+  <p class="lede">
+    Each song can point at an MC8 bank and RC-505 memory, and collects notes and recorded ideas.
+    Work out chords and progressions in the <a href={SONGWRITING.url}>songwriting sandbox</a>.
+  </p>
+
+  <section class="card">
+    <details>
+      <summary>+ new song</summary>
+      <form class="stack" method="post" action="/api/songs">
+        <label>Title<input type="text" name="title" required /></label>
+        <div class="row">
+          <label>Key<input type="text" name="song_key" placeholder="E minor" /></label>
+          <label>BPM<input type="number" name="bpm" min="20" max="300" inputmode="numeric" /></label>
+        </div>
+        <div class="row">
+          <label>MC8 bank<input type="number" name="mc8_bank" min="1" max="30" inputmode="numeric" /></label>
+          <label>RC-505 memory<input type="number" name="rc505_memory" min="1" max="99" inputmode="numeric" /></label>
+        </div>
+        <label>Notes<textarea name="notes"></textarea></label>
+        <button type="submit" name="_action" value="save">Create</button>
+      </form>
+    </details>
+  </section>
+
+  {songs.length === 0 && <p class="muted">No songs yet.</p>}
+  <div class="grid">
+    {
+      songs.map((s) => (
+        <a class="tile" href={`/songs/${s.id}`}>
+          <strong>{s.title}</strong>
+          <small>
+            {[s.song_key, s.bpm && `${s.bpm} BPM`, s.mc8_bank && `MC8 bank ${s.mc8_bank}`, s.rc505_memory && `RC-505 mem ${s.rc505_memory}`]
+              .filter(Boolean)
+              .join(' · ') || '—'}
+          </small>
+        </a>
+      ))
+    }
+  </div>
+</RigLayout>

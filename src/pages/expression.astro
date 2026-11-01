@@ -1,0 +1,53 @@
+---
+import RigLayout from '../layouts/RigLayout.astro';
+import { CURVE_NOTES, EXP_JACKS, PLACEMENTS } from '../data/expression';
+import { nameOf } from '../data/mc8';
+---
+
+<RigLayout title="Expression">
+  <h1>Expression pedals</h1>
+  <p class="lede">
+    <a href="/gear/ex-p">M-Audio EX-P</a> (~10k) and the incoming <a href="/gear/ampero-press-25k">Hotone Ampero Press 25kΩ</a>. Both are TRS, tip = wiper.
+  </p>
+
+  <h2>Recommended placement</h2>
+  {
+    PLACEMENTS.map((p, i) => (
+      <section class="card">
+        <h3 style="margin-top:0">
+          {i < 2 && <span class="badge exp">recommended</span>} {p.title}
+        </h3>
+        <p>{p.body}</p>
+        <ul class="tight">{p.settings.map((s) => <li>{s}</li>)}</ul>
+      </section>
+    ))
+  }
+
+  <h2>Who takes what</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Device</th><th>Jack</th><th>Pot / wiring</th><th>EX-P</th><th>Hotone 25K</th><th>Via MC8 MIDI</th></tr></thead>
+      <tbody>
+        {
+          EXP_JACKS.map((j) => (
+            <tr>
+              <td><a href={`/gear/${j.device}`}>{nameOf(j.device)}</a></td>
+              <td>{j.jack}</td>
+              <td>{j.pot}<br /><small>{j.wiring}</small></td>
+              <td>{j.exP}</td>
+              <td>{j.hotone}</td>
+              <td>{j.midiAlt}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h2>MC8 curves &amp; ranges</h2>
+  <div class="card"><ul class="tight">{CURVE_NOTES.map((n) => <li>{n}</li>)}</ul></div>
+
+  <div class="flag">
+    Wrong pot value will not damage anything — it just gives a short or jittery sweep. Kernom’s EXP wiring and pot value are not published; try the EX-P on a Kernom before buying anything for it.
+  </div>
+</RigLayout>

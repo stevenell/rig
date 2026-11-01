@@ -1,0 +1,25 @@
+---
+import type { CC } from '../data/gear';
+
+interface Props {
+  ccs: CC[];
+}
+const { ccs } = Astro.props;
+---
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>CC</th><th>Parameter</th><th>Values</th></tr></thead>
+    <tbody>
+      {
+        ccs.map((c) => (
+          <tr>
+            <td class="num">{c.cc}</td>
+            <td>{c.param}</td>
+            <td>{c.values ?? ''}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

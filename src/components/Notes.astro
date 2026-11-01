@@ -1,0 +1,64 @@
+---
+import type { NoteRow } from '../lib/db';
+
+interface Props {
+  ref: string;
+  notes: NoteRow[];
+  heading?: string;
+  /** Show each note's ref (used on the all-notes page). */
+  showRef?: boolean;
+}
+const { ref, notes, heading = 'Notes', showRef = false } = Astro.props;
+const returnTo = Astro.url.pathname + Astro.url.search;
+const fmt = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+const refHref = (r: string) => {
+  const [kind, rest] = [r.split(':')[0], r.slice(r.indexOf(':') + 1)];
+  if (kind === 'gear') return `/gear/${rest}`;
+  if (kind === 'song') return `/songs/${rest}`;
+  if (kind === 'backup') return `/mc8/backups/${rest}`;
+  if (kind === 'mc8') return `/mc8#p-${rest}`;
+  return null;
+};
+---
+
+<section class="card">
+  <h3 style="margin-top:0">{heading} <small>({notes.length})</small></h3>
+  {notes.length === 0 && <p class="muted">No notes yet.</p>}
+  {
+    notes.map((n) => (
+      <div class="note">
+        {n.title && <strong>{n.title}</strong>}
+        <div class="note-body">{n.body}</div>
+        <div class="note-meta">
+          <span>{fmt(n.created_at)}</span>
+          {showRef && (refHref(n.ref) ? <a href={refHref(n.ref)!}>{n.ref}</a> : <span class="badge">{n.ref}</span>)}
+          <details>
+            <summary>edit</summary>
+            <form class="stack" method="post" action="/api/notes">
+              <input type="hidden" name="id" value={n.id} />
+              <input type="hidden" name="return" value={returnTo} />
+              <label>Ref<input type="text" name="ref" value={n.ref} /></label>
+              <label>Title<input type="text" name="title" value={n.title} /></label>
+              <label>Note<textarea name="body" required>{n.body}</textarea></label>
+              <div class="row">
+                <button type="submit" name="_action" value="save">Save</button>
+                <button type="submit" name="_action" value="delete" class="danger" formnovalidate>Delete</button>
+              </div>
+            </form>
+          </details>
+        </div>
+      </div>
+    ))
+  }
+  <details>
+    <summary>+ add note</summary>
+    <form class="stack" method="post" action="/api/notes">
+      <input type="hidden" name="ref" value={ref} />
+      <input type="hidden" name="return" value={returnTo} />
+      <label>Title (optional)<input type="text" name="title" /></label>
+      <label>Note<textarea name="body" required placeholder="What changed, what worked, settings…"></textarea></label>
+      <button type="submit" name="_action" value="save">Save note</button>
+    </form>
+  </details>
+</section>

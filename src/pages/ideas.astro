@@ -1,0 +1,240 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../layouts/RigLayout.astro';
+import { listRecordings, listSongs } from '../lib/db';
+
+const [recordings, songs] = await Promise.all([
+  listRecordings(env.DB).catch(() => []),
+  listSongs(env.DB).catch(() => []),
+]);
+const preSong = Astro.url.searchParams.get('song') || '';
+const preRef = Astro.url.searchParams.get('ref') || '';
+const fmt = (s: string) => new Date(s).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+const dur = (ms: number | null) => (ms ? `${Math.floor(ms / 60000)}:${String(Math.round((ms % 60000) / 1000)).padStart(2, '0')}` : '');
+const kb = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} kB`);
+---
+
+<RigLayout title="Ideas">
+  <h1>Ideas</h1>
+  <p class="lede">Rough phone recordings. Private: stored in the rig’s own storage, behind the same login.</p>
+
+  <section class="card" id="recorder">
+    <button class="rec-btn" id="rec" type="button" aria-label="Record">REC</button>
+    <div class="rec-time" id="time">0:00</div>
+    <div class="meter"><i id="level"></i></div>
+    <p class="muted" id="status" style="text-align:center;font-size:0.85rem">Tap to record. Raw input — no noise suppression or auto-gain.</p>
+
+    <form class="stack" id="save-form" hidden>
+      <audio id="preview" controls></audio>
+      <label>Title<input type="text" name="title" placeholder="Riff in D, Tensor reverse thing…" /></label>
+      <label>Notes<textarea name="notes" placeholder="Tuning, capo, settings, what to try next"></textarea></label>
+      <div class="row">
+        <label>Song
+          <select name="song_id">
+            <option value="">—</option>
+            {songs.map((s) => <option value={s.id} selected={s.id === preSong}>{s.title}</option>)}
+          </select>
+        </label>
+        <label>Preset / ref<input type="text" name="ref" value={preRef} placeholder="mc8:1F or gear:nightsky" /></label>
+      </div>
+      <div class="row">
+        <button type="submit" id="save">Save idea</button>
+        <button type="button" class="ghost" id="discard">Discard</button>
+      </div>
+    </form>
+
+    <details style="margin-top:10px">
+      <summary>or upload a file (voice memo, etc.)</summary>
+      <form class="stack" id="upload-form">
+        <input type="file" name="audio" accept="audio/*" required />
+        <label>Title<input type="text" name="title" /></label>
+        <label>Notes<textarea name="notes"></textarea></label>
+        <input type="hidden" name="song_id" value={preSong} />
+        <button type="submit">Upload</button>
+      </form>
+    </details>
+  </section>
+
+  <h2>Saved ({recordings.length})</h2>
+  {recordings.length === 0 && <p class="muted">No ideas yet.</p>}
+  {
+    recordings.map((r) => (
+      <section class="card">
+        <strong>{r.title}</strong>
+        <div class="note-meta">
+          <span>{fmt(r.created_at)}</span>
+          {r.duration_ms && <span>{dur(r.duration_ms)}</span>}
+          <span>{kb(r.bytes)}</span>
+          {r.song_title && <a href={`/songs/${r.song_id}`}>{r.song_title}</a>}
+          {r.ref && <span class="badge">{r.ref}</span>}
+        </div>
+        {r.notes && <div class="note-body">{r.notes}</div>}
+        <audio controls preload="none" src={`/api/recordings/${r.id}/audio`} />
+        <details>
+          <summary>edit</summary>
+          <form class="stack" method="post" action={`/api/recordings/${r.id}`}>
+            <input type="hidden" name="return" value="/ideas" />
+            <label>Title<input type="text" name="title" value={r.title} /></label>
+            <label>Notes<textarea name="notes">{r.notes}</textarea></label>
+            <div class="row">
+              <label>Song
+                <select name="song_id">
+                  <option value="">—</option>
+                  {songs.map((s) => <option value={s.id} selected={s.id === r.song_id}>{s.title}</option>)}
+                </select>
+              </label>
+              <label>Preset / ref<input type="text" name="ref" value={r.ref} /></label>
+            </div>
+            <div class="row">
+              <button type="submit" name="_action" value="save">Save</button>
+              <button type="submit" name="_action" value="delete" class="danger" onclick="return confirm('Delete this recording?')">Delete</button>
+            </div>
+          </form>
+        </details>
+      </section>
+    ))
+  }
+
+  <script>
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const recBtn = $<HTMLButtonElement>('rec');
+    const timeEl = $('time');
+    const levelEl = $('level');
+    const statusEl = $('status');
+    const form = $<HTMLFormElement>('save-form');
+    const preview = $<HTMLAudioElement>('preview');
+
+    let recorder: MediaRecorder | null = null;
+    let stream: MediaStream | null = null;
+    let chunks: Blob[] = [];
+    let blob: Blob | null = null;
+    let started = 0;
+    let durationMs = 0;
+    let tick = 0;
+    let raf = 0;
+    let audioCtx: AudioContext | null = null;
+    let wakeLock: { release(): Promise<void> } | null = null;
+
+    const pickMime = () =>
+      ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'].find(
+        (t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t),
+      ) || '';
+
+    const fmtTime = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
+
+    function meter(s: MediaStream) {
+      audioCtx = new AudioContext();
+      const src = audioCtx.createMediaStreamSource(s);
+      const an = audioCtx.createAnalyser();
+      an.fftSize = 512;
+      src.connect(an);
+      const buf = new Uint8Array(an.fftSize);
+      const loop = () => {
+        an.getByteTimeDomainData(buf);
+        let peak = 0;
+        for (const v of buf) peak = Math.max(peak, Math.abs(v - 128));
+        levelEl.style.width = `${Math.min(100, (peak / 128) * 140)}%`;
+        levelEl.style.background = peak > 120 ? 'var(--bad)' : 'var(--good)';
+        raf = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    async function start() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        statusEl.textContent = 'Recording needs HTTPS (or localhost). Use the upload option instead.';
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        });
+      } catch (e) {
+        statusEl.textContent = `Microphone blocked: ${(e as Error).message}`;
+        return;
+      }
+      const mimeType = pickMime();
+      recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 96000 });
+      chunks = [];
+      recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+      recorder.onstop = finish;
+      recorder.start(1000);
+      started = Date.now();
+      tick = window.setInterval(() => (timeEl.textContent = fmtTime(Date.now() - started)), 250);
+      meter(stream);
+      recBtn.classList.add('on');
+      recBtn.textContent = 'STOP';
+      statusEl.textContent = 'Recording…';
+      form.hidden = true;
+      try {
+        wakeLock = await (navigator as any).wakeLock?.request('screen');
+      } catch {}
+    }
+
+    function stop() {
+      durationMs = Date.now() - started;
+      recorder?.stop();
+      stream?.getTracks().forEach((t) => t.stop());
+      clearInterval(tick);
+      cancelAnimationFrame(raf);
+      audioCtx?.close();
+      levelEl.style.width = '0';
+      recBtn.classList.remove('on');
+      recBtn.textContent = 'REC';
+      wakeLock?.release().catch(() => {});
+    }
+
+    function finish() {
+      blob = new Blob(chunks, { type: recorder?.mimeType || chunks[0]?.type || 'audio/webm' });
+      preview.src = URL.createObjectURL(blob);
+      form.hidden = false;
+      statusEl.textContent = `${fmtTime(durationMs)} recorded · ${Math.round(blob.size / 1000)} kB — name it and save.`;
+    }
+
+    recBtn.addEventListener('click', () => (recorder?.state === 'recording' ? stop() : start()));
+
+    $('discard').addEventListener('click', () => {
+      if (blob && !confirm('Discard this take?')) return;
+      blob = null;
+      form.hidden = true;
+      timeEl.textContent = '0:00';
+      statusEl.textContent = 'Tap to record.';
+    });
+
+    async function upload(fd: FormData, btn: HTMLButtonElement) {
+      btn.disabled = true;
+      const label = btn.textContent;
+      btn.textContent = 'Saving…';
+      try {
+        const res = await fetch('/api/recordings', { method: 'POST', body: fd });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+        location.reload();
+      } catch (e) {
+        alert(`Save failed: ${(e as Error).message}. The take is still here — try again.`);
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!blob) return;
+      const fd = new FormData(form);
+      const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm';
+      fd.append('audio', blob, `idea.${ext}`);
+      fd.append('duration_ms', String(durationMs));
+      upload(fd, $<HTMLButtonElement>('save'));
+    });
+
+    const up = $<HTMLFormElement>('upload-form');
+    up.addEventListener('submit', (e) => {
+      e.preventDefault();
+      upload(new FormData(up), up.querySelector('button')!);
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (recorder?.state === 'recording' || (blob && !form.hidden)) e.preventDefault();
+    });
+  </script>
+</RigLayout>

@@ -1,0 +1,73 @@
+---
+import '../styles/rig.css';
+
+interface Props {
+  title?: string;
+  /** Full-width main column (the songwriting sandbox needs the room). */
+  wide?: boolean;
+}
+
+const { title, wide } = Astro.props;
+const fullTitle = title ? `${title} · Rig` : 'Rig · Dust & Stars';
+const path = Astro.url.pathname;
+const isDev = Astro.locals.who?.isDev;
+
+const section = (prefix: string) => (prefix === '/' ? path === '/' : path.startsWith(prefix));
+const current = (prefix: string) => (section(prefix) ? 'page' : undefined);
+
+const tabs = [
+  { href: '/', label: 'Home', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
+  { href: '/chain', label: 'Chain', icon: 'M4 6h4v4H4zM10 14h4v4h-4zM16 6h4v4h-4zM6 10v2a2 2 0 0 0 2 2h2M18 10v2a2 2 0 0 1-2 2h-2' },
+  { href: '/gear', label: 'Gear', icon: 'M5 4h14v16H5zM9 8h6M9 12h6M9 16h3' },
+  { href: '/mc8', label: 'MC8', icon: 'M3 7h18v10H3zM7 11h.01M12 11h.01M17 11h.01M7 14h.01M12 14h.01M17 14h.01' },
+  { href: '/ideas', label: 'Ideas', icon: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3' },
+  { href: '/lab', label: 'Lab', icon: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0d12" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Rig" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{fullTitle}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/">Rig<span>.</span></a>
+      <nav>
+        {tabs.map((t) => <a href={t.href} aria-current={current(t.href)}>{t.label}</a>)}
+        <a href="/expression" aria-current={current('/expression')}>Expression</a>
+        <a href="/songs" aria-current={current('/songs')}>Songs</a>
+        <a href="/notes" aria-current={current('/notes')}>Notes</a>
+      </nav>
+      {isDev && <span class="dev-pill" title="No Cloudflare Access in astro dev">local dev</span>}
+    </header>
+    <main class:list={['wrap', { wide }]}>
+      <slot />
+    </main>
+    <nav class="tabbar" aria-label="Sections">
+      {
+        tabs.map((t) => (
+          <a href={t.href} aria-current={current(t.href)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d={t.icon} />
+            </svg>
+            {t.label}
+          </a>
+        ))
+      }
+    </nav>
+  </body>
+</html>

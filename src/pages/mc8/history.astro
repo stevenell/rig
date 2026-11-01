@@ -1,0 +1,86 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../layouts/RigLayout.astro';
+import { listBackups } from '../../lib/db';
+
+const backups = await listBackups(env.DB).catch(() => []);
+const fmt = (s: string) => new Date(s).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+---
+
+<RigLayout title="MC8 history">
+  <p style="margin:0"><a href="/mc8">← MC8 plan</a></p>
+  <h1>MC8 history</h1>
+  <p class="lede">
+    Every imported backup is kept (original file in private storage + a parsed copy), so you can see what changed between sessions and why.
+  </p>
+
+  <section class="card">
+    <h3 style="margin-top:0">Import a backup</h3>
+    <p class="muted" style="font-size:0.88rem">
+      Editor → Controller Backup → <strong>All Banks</strong> (or Current Bank) → save the <code>.json</code>, then pick it here.
+    </p>
+    <form class="stack" method="post" action="/api/mc8" enctype="multipart/form-data" id="import-form">
+      <input type="file" name="file" accept=".json,application/json" required />
+      <label>Label<input type="text" name="label" placeholder="e.g. Looper bank done" /></label>
+      <label>What changed / why<textarea name="note" placeholder="Moved NightSky to ch 6, added FREEZE on 1P…"></textarea></label>
+      <button type="submit">Import</button>
+      <p class="muted" id="import-error" role="alert" style="color:var(--bad)"></p>
+    </form>
+  </section>
+
+  <h2>Backups ({backups.length})</h2>
+  {backups.length === 0 && <p class="muted">Nothing imported yet.</p>}
+  {
+    backups.length >= 2 && (
+      <form class="card stack" method="get" action="/mc8/diff">
+        <strong>Compare</strong>
+        <div class="row">
+          <label>From
+            <select name="a">{backups.map((b, i) => <option value={b.id} selected={i === 1}>{b.label} · {fmt(b.created_at)}</option>)}</select>
+          </label>
+          <label>To
+            <select name="b">{backups.map((b, i) => <option value={b.id} selected={i === 0}>{b.label} · {fmt(b.created_at)}</option>)}</select>
+          </label>
+        </div>
+        <button type="submit">Show differences</button>
+      </form>
+    )
+  }
+  {
+    backups.map((b) => (
+      <a class="tile" style="margin-bottom:8px" href={`/mc8/backups/${b.id}`}>
+        <strong>{b.label}</strong>
+        <small>
+          {fmt(b.created_at)} · {b.dump_type} · {b.bank_count} bank{b.bank_count === 1 ? '' : 's'} · {b.msg_count} messages
+        </small>
+        {b.note && <small style="color:var(--text)">{b.note.slice(0, 160)}</small>}
+      </a>
+    ))
+  }
+
+  <script>
+    // Show parse errors inline instead of navigating to a JSON error body.
+    const form = document.getElementById('import-form') as HTMLFormElement;
+    const err = document.getElementById('import-error')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.textContent = '';
+      const btn = form.querySelector('button')!;
+      btn.disabled = true;
+      btn.textContent = 'Importing…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        if (res.redirected) {
+          location.href = res.url;
+          return;
+        }
+        const body = await res.json().catch(() => ({}));
+        err.textContent = body.error || `Import failed (${res.status})`;
+      } catch (x) {
+        err.textContent = String(x);
+      }
+      btn.disabled = false;
+      btn.textContent = 'Import';
+    });
+  </script>
+</RigLayout>

@@ -1,0 +1,47 @@
+---
+import RigLayout from '../../layouts/RigLayout.astro';
+import { CATEGORY_LABEL, GEAR, type Category } from '../../data/gear';
+
+const cat = Astro.url.searchParams.get('c') as Category | null;
+const cats = Object.keys(CATEGORY_LABEL) as Category[];
+const items = GEAR.filter((g) => !cat || g.category === cat).sort(
+  (a, b) => cats.indexOf(a.category) - cats.indexOf(b.category) || (a.chainOrder ?? 99) - (b.chainOrder ?? 99),
+);
+const grouped = cats.map((c) => ({ c, items: items.filter((g) => g.category === c) })).filter((g) => g.items.length);
+---
+
+<RigLayout title="Gear">
+  <h1>Gear</h1>
+  <p class="lede">{GEAR.length} items. Manuals and MIDI charts are linked on each page.</p>
+  <nav class="filters">
+    <a href="/gear" aria-current={!cat ? 'true' : undefined}>All</a>
+    {cats.map((c) => <a href={`/gear?c=${c}`} aria-current={cat === c ? 'true' : undefined}>{CATEGORY_LABEL[c]}</a>)}
+  </nav>
+
+  {
+    grouped.map(({ c, items }) => (
+      <>
+        <h2>{CATEGORY_LABEL[c]}</h2>
+        <div class="grid">
+          {items.map((g) => (
+            <a class="tile" href={`/gear/${g.id}`}>
+              <strong>
+                {g.maker.startsWith('(') || g.maker === '—' ? '' : `${g.maker} `}
+                {g.name}
+              </strong>
+              <small>{g.role}</small>
+              <div class="row" style="gap:4px;margin-top:6px;flex-wrap:wrap">
+                {g.midi && <span class="badge midi" style="flex:none">MIDI</span>}
+                {g.midi?.plannedChannel && <span class="badge ch" style="flex:none">ch {g.midi.plannedChannel}</span>}
+                {g.stereo?.includes('stereo') && <span class="badge stereo" style="flex:none">stereo</span>}
+                {g.expression && <span class="badge exp" style="flex:none">exp</span>}
+                {g.status === 'incoming' && <span class="badge warn" style="flex:none">on the way</span>}
+                {g.status === 'placeholder' && <span class="badge warn" style="flex:none">fill in</span>}
+              </div>
+            </a>
+          ))}
+        </div>
+      </>
+    ))
+  }
+</RigLayout>

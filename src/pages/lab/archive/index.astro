@@ -1,0 +1,23 @@
+---
+import RigLayout from '../../../layouts/RigLayout.astro';
+import { ARCHIVE } from '../../../data/lab';
+---
+
+<RigLayout title="Lab archive">
+  <p style="margin:0"><a href="/lab">← Lab</a></p>
+  <h1>Lab archive</h1>
+  <p class="lede">
+    Notes from the old guitar-lab site, written before the rig turned over. Kept as history; the current rig lives
+    under <a href="/chain">Chain</a>, <a href="/gear">Gear</a> and <a href="/mc8">MC8</a>.
+  </p>
+  <div class="grid">
+    {
+      ARCHIVE.map((d) => (
+        <a class="tile" href={`/lab/archive/${d.slug}`}>
+          <strong>{d.title}</strong>
+          <small>{d.blurb}</small>
+        </a>
+      ))
+    }
+  </div>
+</RigLayout>

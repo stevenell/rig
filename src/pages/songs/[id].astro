@@ -1,0 +1,58 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../layouts/RigLayout.astro';
+import Notes from '../../components/Notes.astro';
+import { getSong, listNotes, listRecordings } from '../../lib/db';
+
+const song = await getSong(env.DB, Astro.params.id!);
+if (!song) return new Response('Not found', { status: 404 });
+const [notes, recordings] = await Promise.all([listNotes(env.DB, `song:${song.id}`), listRecordings(env.DB, song.id)]);
+const fmt = (s: string) => new Date(s).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+---
+
+<RigLayout title={song.title}>
+  <p style="margin:0"><a href="/songs">← Songs</a></p>
+  <h1>{song.title}</h1>
+  <div class="row" style="gap:6px;margin-bottom:12px">
+    {song.song_key && <span class="badge" style="flex:none">{song.song_key}</span>}
+    {song.bpm && <span class="badge" style="flex:none">{song.bpm} BPM</span>}
+    {song.mc8_bank && <a class="badge ch" style="flex:none" href="/mc8#banks">MC8 bank {song.mc8_bank}</a>}
+    {song.rc505_memory && <span class="badge" style="flex:none">RC-505 mem {song.rc505_memory} (PC {song.rc505_memory - 1}?)</span>}
+  </div>
+  {song.notes && <div class="card note-body">{song.notes}</div>}
+
+  <h2>Ideas ({recordings.length})</h2>
+  <p><a class="btn" href={`/ideas?song=${song.id}`}>Record an idea for this song</a></p>
+  {
+    recordings.map((r) => (
+      <div class="card">
+        <strong>{r.title}</strong> <small>{fmt(r.created_at)}</small>
+        {r.notes && <div class="note-body">{r.notes}</div>}
+        <audio controls preload="none" src={`/api/recordings/${r.id}/audio`} />
+      </div>
+    ))
+  }
+
+  <Notes ref={`song:${song.id}`} notes={notes} heading="Song notes" />
+
+  <details class="card">
+    <summary>Edit song</summary>
+    <form class="stack" method="post" action="/api/songs">
+      <input type="hidden" name="id" value={song.id} />
+      <label>Title<input type="text" name="title" value={song.title} required /></label>
+      <div class="row">
+        <label>Key<input type="text" name="song_key" value={song.song_key} /></label>
+        <label>BPM<input type="number" name="bpm" value={song.bpm ?? ''} inputmode="numeric" /></label>
+      </div>
+      <div class="row">
+        <label>MC8 bank<input type="number" name="mc8_bank" value={song.mc8_bank ?? ''} inputmode="numeric" /></label>
+        <label>RC-505 memory<input type="number" name="rc505_memory" value={song.rc505_memory ?? ''} inputmode="numeric" /></label>
+      </div>
+      <label>Notes<textarea name="notes">{song.notes}</textarea></label>
+      <div class="row">
+        <button type="submit" name="_action" value="save">Save</button>
+        <button type="submit" name="_action" value="delete" class="danger" formnovalidate onclick="return confirm('Delete song? Recordings are kept.')">Delete</button>
+      </div>
+    </form>
+  </details>
+</RigLayout>

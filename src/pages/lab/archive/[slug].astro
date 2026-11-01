@@ -1,0 +1,20 @@
+---
+import RigLayout from '../../../layouts/RigLayout.astro';
+import '../../../styles/lab.css';
+import { archiveDoc } from '../../../data/lab';
+
+const doc = archiveDoc(Astro.params.slug!);
+if (!doc) return new Response('Not found', { status: 404 });
+const { Content } = doc;
+---
+
+<RigLayout title={doc.title}>
+  <p style="margin:0"><a href="/lab/archive">← Lab archive</a></p>
+  <div class="flag tip">
+    Archived from guitar-lab (written {doc.written}). This describes the old board, not the current rig — see
+    <a href="/chain">Chain</a> and <a href="/gear">Gear</a> for what is plugged in now.
+  </div>
+  <article class="card doc">
+    <Content />
+  </article>
+</RigLayout>

@@ -1,0 +1,94 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../layouts/RigLayout.astro';
+import CCTable from '../../components/CCTable.astro';
+import Notes from '../../components/Notes.astro';
+import { CATEGORY_LABEL, gearById } from '../../data/gear';
+import { listNotes } from '../../lib/db';
+
+const g = gearById(Astro.params.id!);
+if (!g) return new Response('Not found', { status: 404 });
+
+const ref = `gear:${g.id}`;
+const notes = await listNotes(env.DB, ref).catch(() => []);
+const m = g.midi;
+const title = `${g.maker.startsWith('(') || g.maker === '—' ? '' : g.maker + ' '}${g.name}`;
+---
+
+<RigLayout title={g.name}>
+  <p style="margin:0"><a href="/gear">← Gear</a> · <small>{CATEGORY_LABEL[g.category]}</small></p>
+  <h1>{title}</h1>
+  <p class="lede">{g.role}</p>
+
+  <div class="card">
+    <dl class="kv">
+      {g.io && (<><dt>I/O</dt><dd>{g.io}</dd></>)}
+      {g.stereo && (<><dt>Stereo</dt><dd>{g.stereo}</dd></>)}
+      {g.power && (<><dt>Power</dt><dd>{g.power}</dd></>)}
+      {g.status === 'incoming' && (<><dt>Status</dt><dd><span class="badge warn">on the way</span></dd></>)}
+    </dl>
+    {
+      (g.manual || g.midiChart) && (
+        <div class="row" style="margin-top:10px">
+          {g.manual && <a class="btn ghost" style="flex:none" href={g.manual.url} target="_blank" rel="noopener">{g.manual.label} ↗</a>}
+          {g.midiChart && <a class="btn ghost" style="flex:none" href={g.midiChart.url} target="_blank" rel="noopener">{g.midiChart.label} ↗</a>}
+        </div>
+      )
+    }
+  </div>
+
+  {
+    m && (
+      <>
+        <h2>MIDI</h2>
+        <div class="card">
+          <dl class="kv">
+            {m.plannedChannel && (<><dt>Rig channel</dt><dd><span class="badge ch">ch {m.plannedChannel}</span> <small>(factory: {m.defaultChannel})</small></dd></>)}
+            <dt>Connector</dt><dd>{m.connector}</dd>
+            {m.trs && (<><dt>TRS type</dt><dd>{m.trs}</dd></>)}
+            {m.setChannel && (<><dt>Set channel</dt><dd>{m.setChannel}</dd></>)}
+            {m.thru && (<><dt>Thru</dt><dd>{m.thru}</dd></>)}
+            {m.bypass && (<><dt>Engage</dt><dd>{m.bypass}</dd></>)}
+            {m.pc && (<><dt>PC</dt><dd>{m.pc}</dd></>)}
+            {m.clock && (<><dt>Clock</dt><dd>{m.clock}</dd></>)}
+          </dl>
+        </div>
+        {m.ccs && m.ccs.length > 0 && (<><h3>CC map</h3><CCTable ccs={m.ccs} /></>)}
+        {m.altCcs && (<><h3>{m.altCcs.title}</h3><CCTable ccs={m.altCcs.ccs} /></>)}
+      </>
+    )
+  }
+
+  {g.expression && (<><h2>Expression</h2><div class="card"><p>{g.expression}</p><a href="/expression">Expression plan →</a></div></>)}
+  {g.presets && (<><h2>Presets</h2><div class="card"><p>{g.presets}</p></div></>)}
+  {g.settings && (<><h2>Settings</h2><div class="card"><ul class="tight">{g.settings.map((s) => <li>{s}</li>)}</ul></div></>)}
+
+  {
+    g.gotchas && (
+      <div class="flag">
+        <strong>Gotchas</strong>
+        <ul>{g.gotchas.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    )
+  }
+  {
+    g.unverified && (
+      <div class="flag">
+        <strong>Unverified / to confirm</strong>
+        <ul>{g.unverified.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    )
+  }
+
+  {
+    g.sources && (
+      <>
+        <h2>Sources</h2>
+        <ul class="tight">{g.sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.label} ↗</a></li>)}</ul>
+      </>
+    )
+  }
+
+  <h2>My notes</h2>
+  <Notes ref={ref} notes={notes} heading="Settings & notes" />
+</RigLayout>
