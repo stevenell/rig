@@ -53,11 +53,22 @@ const setup = [
       ))}
     </ul>
     <h3>Restore</h3>
+    <p class="muted">
+      The Controller Backup tab only exists in the editor's desktop layout. If you only see Edit Preset, Edit Bank, Controller Settings and
+      MIDI Dictionary, the browser window is too narrow (844 px or less): maximize it or zoom out (Ctrl + −), reload, and reconnect.
+      Between 845 and 1199 px the tabs sit behind the <strong>Menu</strong> button at the top left. The copy/paste icons on Edit Bank use the
+      MC8's internal buffer, not files or the clipboard.
+    </p>
     <ol class="tight">
-      <li>Editor → Controller Backup → <strong>All Banks</strong>: save your own full backup first (and import it under <a href="/mc8/history">History</a>).</li>
-      <li>Controller Settings: make sure <em>Use Custom Bank Sequence</em> is off.</li>
-      <li>For each file: select that bank on the MC8 (bank 1, 2, 3, 4, 30), then Controller Backup → Restore → choose the file → send it.</li>
+      <li>Controller Backup → Backup your controller → <strong>All Banks</strong>: save your own full backup first (and import it under <a href="/mc8/history">History</a>).</li>
+      <li>Controller Settings → Bank Arrangement: make sure no <em>Custom Bank Sequence</em> is in use, so bank numbers match.</li>
+      <li>For each file: select that bank in the editor (bank 1, 2, 3, 4, 30), then Controller Backup → Restore your data → <strong>Choose backup file</strong> → pick the file → <strong>Proceed with Upload</strong> on the "Backup Data Changed" warning (expected for generated files) → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
       <li>Check the bank on the controller, then back up All Banks again and import it under History.</li>
+    </ol>
+    <h3>Controller settings file</h3>
+    <ol class="tight">
+      <li>Controller Settings → <strong>Load from File</strong> → pick the <code>.json</code>. This only loads it into the editor.</li>
+      <li>Open each section (General Configuration, Configure Omniports, … Toggle Group Names) and press its <strong>Save</strong> button to write it to the MC8.</li>
     </ol>
     <h3>Not in the files: set these by hand</h3>
     <ul class="tight">{MANUAL_SETTINGS.map((s) => <li>{s}</li>)}</ul>

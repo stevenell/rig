@@ -44,4 +44,4 @@ if (templatePath) {
 
 console.log('\nNot in these files — set by hand in Controller Settings:');
 for (const s of MANUAL_SETTINGS) console.log(`  - ${s}`);
-console.log('\nRestore: back up All Banks first. Then for each file: select that bank on the MC8, Controller Backup → Restore → choose the file.');
+console.log('\nRestore: back up All Banks first. Then for each file: select that bank, Controller Backup → Restore your data → Choose backup file → Proceed with Upload → Ready to upload. (Controller Backup tab needs a browser window wider than 844 px.)');
