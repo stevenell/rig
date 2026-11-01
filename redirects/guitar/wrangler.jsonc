@@ -1,0 +1,17 @@
+/**
+ * Redirect-only Worker that replaces the old guitar-lab site.
+ *
+ * `name` is deliberately the OLD Worker's name: guitar.dustandstars.space is
+ * attached to `guitar-lab` as a custom domain (in the dashboard, not in any
+ * config), so deploying over it keeps the hostname without touching zone
+ * settings. No `routes` here, so wrangler leaves that custom domain alone.
+ *
+ * Never add rig.dustandstars.space or rig bindings here, and never route
+ * guitar.* to the `rig` Worker: Access does not cover guitar.*.
+ */
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "guitar-lab",
+  "main": "worker.js",
+  "compatibility_date": "2026-04-30"
+}
