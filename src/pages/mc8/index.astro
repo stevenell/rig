@@ -5,7 +5,7 @@ import PlanPreset from '../../components/PlanPreset.astro';
 import MsgList from '../../components/MsgList.astro';
 import { BANKS, CHANNEL_NOTES, CHANNEL_PLAN, PORTS, RC505_ASSIGNS, nameOf } from '../../data/mc8';
 import { listNotesByPrefix } from '../../lib/db';
-import { EXPORT_BANKS, MANUAL_SETTINGS, exportFileName } from '../../lib/mc8-export';
+import { ALL_BANKS_FILE, EXPORT_BANKS, MANUAL_SETTINGS, exportFileName } from '../../lib/mc8-export';
 
 const notes = await listNotesByPrefix(env.DB, 'mc8:').catch(() => []);
 const noteCount = (bank: number | string, key: string) => notes.filter((n) => n.ref === `mc8:${bank}${key}`).length;
@@ -42,28 +42,36 @@ const setup = [
 
   <h2 id="download">Download for MC8</h2>
   <div class="flag">
-    Generated from this plan in the editor's current bank-file format (MC8, singleBank). Not yet tried on the controller:
-    take a full backup first and check each bank after restoring it.
+    Files are in the MC8 Pro format (deviceModel 8: 128 banks, 24 presets, 32 messages), checked against a real factory All Banks backup
+    from firmware 3.13.6. Keep your own All Banks backup: restoring it is the undo.
   </div>
   <section class="card">
-    <p class="muted" style="margin-top:0">One file per bank. A bank file replaces only the bank that is selected on the MC8 when you restore it.</p>
+    <p class="muted" style="margin-top:0">
+      Use the desktop editor at <a href="https://editor.morningstar.io/mcgen2">editor.morningstar.io/mcgen2</a>, <strong>not</strong>
+      /mcgen2-mobile (it has no Controller Backup tab). If the tab is still missing, the window is 844 px wide or less: maximize it or zoom
+      out (Ctrl + −), reload, and reconnect. Between 845 and 1199 px the tabs sit behind the <strong>Menu</strong> button at the top left.
+    </p>
+    <h3>Primary: one All Banks file ({ALL_BANKS_FILE})</h3>
+    <ol class="tight">
+      <li>Controller Backup → Backup your controller → <strong>All Banks</strong>: save your own full backup (and import it under <a href="/mc8/history">History</a>).</li>
+      <li>Upload that backup below. You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
+      <li>Controller Backup tab → Restore your data → <strong>Choose backup file</strong> → pick <code>{ALL_BANKS_FILE}</code> → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
+      <li>Check the banks on the controller, then back up All Banks again and import it under History.</li>
+    </ol>
+    <form class="stack" method="post" action="/api/mc8/export/full" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".json,application/json" required />
+      <button type="submit">Build {ALL_BANKS_FILE}</button>
+    </form>
+    <h3>Alternative: one file per bank</h3>
+    <p class="muted">A bank file replaces only the bank that is selected in the editor when you restore it.</p>
     <ul class="tight">
       {EXPORT_BANKS.map((b) => (
         <li><a href={`/api/mc8/export/${exportFileName(b)}`} download>Bank {b.index + 1} · {b.name}</a> <small class="muted">{exportFileName(b)}</small></li>
       ))}
     </ul>
-    <h3>Restore</h3>
-    <p class="muted">
-      The Controller Backup tab only exists in the editor's desktop layout. If you only see Edit Preset, Edit Bank, Controller Settings and
-      MIDI Dictionary, the browser window is too narrow (844 px or less): maximize it or zoom out (Ctrl + −), reload, and reconnect.
-      Between 845 and 1199 px the tabs sit behind the <strong>Menu</strong> button at the top left. The copy/paste icons on Edit Bank use the
-      MC8's internal buffer, not files or the clipboard.
-    </p>
     <ol class="tight">
-      <li>Controller Backup → Backup your controller → <strong>All Banks</strong>: save your own full backup first (and import it under <a href="/mc8/history">History</a>).</li>
       <li>Controller Settings → Bank Arrangement: make sure no <em>Custom Bank Sequence</em> is in use, so bank numbers match.</li>
-      <li>For each file: select that bank in the editor (bank 1, 2, 3, 4, 30), then Controller Backup → Restore your data → <strong>Choose backup file</strong> → pick the file → <strong>Proceed with Upload</strong> on the "Backup Data Changed" warning (expected for generated files) → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
-      <li>Check the bank on the controller, then back up All Banks again and import it under History.</li>
+      <li>For each file: select that bank (1, 2, 3, 4, 30), then Controller Backup tab → Restore your data → <strong>Choose backup file</strong> → pick the file → <strong>Proceed with Upload</strong> on the "Backup Data Changed" warning (expected for generated bank files) → <strong>Ready to upload</strong>.</li>
     </ol>
     <h3>Controller settings file</h3>
     <ol class="tight">
@@ -72,18 +80,6 @@ const setup = [
     </ol>
     <h3>Not in the files: set these by hand</h3>
     <ul class="tight">{MANUAL_SETTINGS.map((s) => <li>{s}</li>)}</ul>
-    <details>
-      <summary>Optional: one full controller file built from your real backup</summary>
-      <p class="muted">
-        Upload an All Banks backup you just took. You get it back with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced and every
-        other bank and setting untouched. Restoring a full file overwrites the whole controller, so the bank files above are the safer path.
-        Nothing is stored.
-      </p>
-      <form class="stack" method="post" action="/api/mc8/export/full" enctype="multipart/form-data">
-        <input type="file" name="file" accept=".json,application/json" required />
-        <button type="submit">Build full backup</button>
-      </form>
-    </details>
   </section>
 
   <h2 id="setup">One-time setup</h2>

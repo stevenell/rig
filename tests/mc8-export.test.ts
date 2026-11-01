@@ -1,16 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chOf, type PlanMsg } from '../src/data/mc8.ts';
+import { readFileSync } from 'node:fs';
 import {
   EXPORT_BANKS,
   LIMITS,
+  MC8_MODEL,
+  MC8_PRO_MODEL,
+  PRO_LIMITS,
   bankFile,
   bankJson,
   encodeMsg,
   hashMatches,
   mc8Hash,
   mergeIntoBackup,
+  proFactoryBank,
   scalingValue,
+  type BankFile,
+  type ProBank,
+  type RawBank,
 } from '../src/lib/mc8-export.ts';
 import { TOGGLE_NAMES, actionName, describe, parseBackup, type Msg } from '../src/lib/mc8.ts';
 
@@ -50,7 +58,7 @@ function decoded(m: Msg): string {
 
 test('every bank file is a valid MC8 singleBank file with a matching hash', () => {
   for (const b of EXPORT_BANKS) {
-    const f = bankFile(b, DATE);
+    const f = bankFile(b, DATE, MC8_MODEL) as BankFile & { data: { bank: RawBank } };
     assert.equal(f.schemaVersion, 1);
     assert.equal(f.dumpType, 'singleBank');
     assert.equal(f.deviceModel, 4);
@@ -170,4 +178,84 @@ test('full backup refuses anything but a 30-bank MC8 All Banks backup', () => {
   const short = template();
   short.data.bankArray.pop();
   assert.throws(() => mergeIntoBackup(short), /30/);
+});
+
+// ───────────── Real MC8 Pro factory All Banks backup (editor 2026-11, firmware 3.13.6) ─────────────
+
+const FIXTURE_TEXT = readFileSync(new URL('./fixtures/mc8pro-all-banks-factory-3.13.6.json', import.meta.url), 'utf8');
+const fixture = () => JSON.parse(FIXTURE_TEXT);
+
+test('real Pro backup: header, hash and layout match what the encoder assumes', () => {
+  const f = fixture();
+  assert.deepEqual(Object.keys(f), ['schemaVersion', 'dumpType', 'deviceModel', 'downloadDate', 'hash', 'data', 'description']);
+  assert.equal(f.schemaVersion, 1);
+  assert.equal(f.dumpType, 'allBanks');
+  assert.equal(f.deviceModel, MC8_PRO_MODEL);
+  assert.ok(hashMatches(f), 'editor hash');
+  assert.equal(JSON.stringify(f), FIXTURE_TEXT, 'editor writes compact JSON.stringify output');
+  assert.deepEqual(Object.keys(f.data), ['bankArray', 'controller_settings']);
+  assert.equal(f.data.controller_settings.type, 'controller_settings_all');
+  assert.equal(f.data.bankArray.length, PRO_LIMITS.banks);
+});
+
+test('real Pro backup: every bank equals the factory bank the encoder builds on', () => {
+  const banks: ProBank[] = fixture().data.bankArray;
+  banks.forEach((bk, i) => {
+    // Bank 1 presets I and L ship with toggle groups 1 and 6; the plan overwrites bank 1.
+    const want = proFactoryBank(i);
+    if (i === 0) (want.presetArray[8].toggleGroup = 1), (want.presetArray[11].toggleGroup = 6);
+    assert.equal(JSON.stringify(bk), JSON.stringify(want), `bank ${i + 1}`);
+  });
+});
+
+test('Pro full backup replaces banks 1-4 and 30 and keeps everything else byte-identical', () => {
+  const t = fixture();
+  const m = mergeIntoBackup(t, DATE);
+  assert.equal(JSON.stringify(t), FIXTURE_TEXT, 'template must not be mutated');
+  assert.equal(m.deviceModel, MC8_PRO_MODEL);
+  assert.ok(hashMatches(JSON.parse(JSON.stringify(m))));
+  assert.equal(JSON.stringify(m.data.controller_settings), JSON.stringify(t.data.controller_settings));
+  const replaced = new Set(EXPORT_BANKS.map((b) => b.index));
+  m.data.bankArray.forEach((b: ProBank, i: number) => {
+    if (!replaced.has(i)) return assert.equal(JSON.stringify(b), JSON.stringify(t.data.bankArray[i]), `bank ${i + 1}`);
+    const orig = t.data.bankArray[i];
+    assert.equal(b.bankName, EXPORT_BANKS.find((x) => x.index === i)!.name);
+    assert.deepEqual(Object.keys(b), Object.keys(orig));
+    for (const [arr, o] of [[b.presetArray, orig.presetArray], [b.expPresetArray, orig.expPresetArray], [[{ msgArray: b.bankMsgArray }], [{ msgArray: orig.bankMsgArray }]]] as any) {
+      assert.equal(arr.length, o.length);
+      arr.forEach((p: any, j: number) => {
+        assert.deepEqual(Object.keys(p), Object.keys(o[j]));
+        assert.equal(p.msgArray.length, PRO_LIMITS.msgs);
+        p.msgArray.forEach((x: any, k: number) => {
+          assert.deepEqual(Object.keys(x), Object.keys(o[j].msgArray[k]));
+          assert.equal(x.data.length, PRO_LIMITS.dataBytes);
+          assert.equal(x.m, k);
+        });
+      });
+    }
+  });
+  const snap = parseBackup(JSON.stringify(m));
+  assert.equal(snap.format, 'v3');
+  assert.equal(snap.banks.length, PRO_LIMITS.banks);
+  for (const b of EXPORT_BANKS) {
+    const mc8 = parseBackup(bankFile(b, DATE, MC8_MODEL)).banks[0];
+    const pro = snap.banks[b.index];
+    assert.deepEqual(pro.bankMsgs, mc8.bankMsgs, `bank ${b.index + 1} enter`);
+    assert.deepEqual(pro.presets.slice(0, LIMITS.presets).map((p) => p.messages), mc8.presets.map((p) => p.messages), `bank ${b.index + 1} presets`);
+    assert.deepEqual(pro.expPresets.map((p) => p.messages), mc8.expPresets.map((p) => p.messages), `bank ${b.index + 1} exp`);
+  }
+});
+
+test('Pro single-bank files use the Pro layout and decode to the same messages', () => {
+  for (const b of EXPORT_BANKS) {
+    const f = bankFile(b, DATE);
+    assert.equal(f.deviceModel, MC8_PRO_MODEL);
+    assert.ok(hashMatches(JSON.parse(JSON.stringify(f))));
+    const bank = f.data.bank as ProBank;
+    assert.deepEqual(Object.keys(bank), Object.keys(proFactoryBank(0)));
+    assert.equal(bank.presetArray.length, PRO_LIMITS.presets);
+    const pro = parseBackup(f).banks[0];
+    const mc8 = parseBackup(bankFile(b, DATE, MC8_MODEL)).banks[0];
+    assert.deepEqual(pro.presets.slice(0, LIMITS.presets).map((p) => p.messages), mc8.presets.map((p) => p.messages));
+  }
 });

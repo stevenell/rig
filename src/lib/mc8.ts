@@ -157,7 +157,7 @@ export const ACTION_NAMES = [
 
 export const TOGGLE_NAMES = ['Pos 1', 'Pos 2', 'Both', 'Shift'];
 
-export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUV';
+export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWX';
 
 export interface Msg {
   slot: number;

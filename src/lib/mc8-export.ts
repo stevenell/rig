@@ -12,6 +12,9 @@
  *   16 messages each, short/toggle name 10 chars, long name 24, bank name 24.
  *   Names go out over 7-bit SysEx, so ASCII only.
  * - Preset, bank and expression messages use different type tables (see lib/mc8.ts).
+ * - MC8 Pro (deviceModel 8) uses the same type/action codes and data bytes but a
+ *   bigger layout: 128 banks, 24 presets, 32 messages as `data: number[18]`, plus
+ *   colour/shift fields. bankFile defaults to the Pro, which is what the rig uses.
  *
  * Controller settings (Omniport modes, clock ports, channel) are NOT written:
  * the editor stores them in a large `controller_settings_all` block that only a
@@ -20,7 +23,10 @@
 import { BANKS, chOf, type PlanBank, type PlanExp, type PlanMsg, type PlanPreset } from '../data/mc8.ts';
 
 export const MC8_MODEL = 4;
+export const MC8_PRO_MODEL = 8;
 export const LIMITS = { presets: 22, expPresets: 4, msgs: 16, shortName: 10, toggleName: 10, longName: 24, bankName: 24 } as const;
+/** MC8 Pro layout, checked against a factory All Banks backup (firmware 3.13.6, tests/fixtures). */
+export const PRO_LIMITS = { banks: 128, presets: 24, expPresets: 4, msgs: 32, dataBytes: 18 } as const;
 
 /** Preset message types (editor enum `xr`). */
 const PRESET_TYPE: Record<string, number> = { PC: 1, CC: 2, 'Real Time': 5, 'MIDI Clock': 7, 'Bank Jump': 13, 'MIDI Clock Tap': 24 };
@@ -76,13 +82,63 @@ export interface RawBank {
   expPresetArray: RawPreset[];
 }
 
+/** Pro message: d1..d18 in `data`, then the same keys as the MC8. */
+export interface ProMsg {
+  data: number[];
+  m: number;
+  c: number;
+  t: number;
+  a: number;
+  tg: number;
+  mi: string;
+}
+
+export interface ProPreset {
+  presetNum: number;
+  bankNum: number;
+  isExp: boolean;
+  shortName: string;
+  toggleName: string;
+  longName: string;
+  shiftName: string;
+  toToggle: boolean;
+  toBlink: boolean;
+  toMsgScroll: boolean;
+  toggleGroup: number;
+  ledColor: number;
+  ledToggleColor: number;
+  ledShiftColor: number;
+  nameColor: number;
+  nameToggleColor: number;
+  nameShiftColor: number;
+  backgroundColor: number;
+  toggleBackgroundColor: number;
+  shiftBackgroundColor: number;
+  msgArray: ProMsg[];
+}
+
+export interface ProBank {
+  bankNumber: number;
+  bankName: string;
+  bankClearToggle: boolean;
+  bankMsgArray: ProMsg[];
+  presetArray: ProPreset[];
+  expPresetArray: ProPreset[];
+  bankDescription: string;
+  toDisplay: boolean;
+  pageLimit: number;
+  backgroundColor: number;
+  textColor: number;
+  isColorEnabled: boolean;
+}
+
 export interface BankFile {
   schemaVersion: 1;
   dumpType: 'singleBank';
   deviceModel: number;
   downloadDate: string;
   hash: number;
-  data: { bank: RawBank };
+  data: { bank: RawBank | ProBank };
   description: string;
 }
 
@@ -115,6 +171,8 @@ export const MANUAL_SETTINGS = [
   'General Configuration: MIDI Channel 15, MIDI Clock Persist ON, Ignore MIDI Clock ON.',
   'MIDI Clock port settings: DIN (5-pin) checked, Omniports unchecked.',
 ];
+
+export const ALL_BANKS_FILE = 'MC8_All_Banks_Plan.json';
 
 export const exportFileName = (b: ExportBank) => `MC8_Bank_${String(b.index + 1).padStart(2, '0')}_${b.slug}.json`;
 
@@ -349,12 +407,136 @@ export function bankJson(b: ExportBank): RawBank {
   };
 }
 
-export function bankFile(b: ExportBank, date = new Date()): BankFile {
-  const data = { bank: bankJson(b) };
+// ───────────────────────────── MC8 Pro ─────────────────────────────
+
+/** Factory-empty Pro message. Bank messages ship with d10 = 127. */
+export const proEmptyMsg = (m: number, bank: boolean): ProMsg => ({
+  data: Array.from({ length: PRO_LIMITS.dataBytes }, (_, i) => (bank && i === 9 ? 127 : 0)),
+  m,
+  c: 1,
+  t: 0,
+  a: 0,
+  tg: TOGGLE_BOTH,
+  mi: '',
+});
+
+function toPro(x: RawMsg, bank: boolean): ProMsg {
+  const { data } = proEmptyMsg(x.m, bank);
+  data.splice(0, 4, x.d1, x.d2, x.d3, x.d4);
+  return { data, m: x.m, c: x.c, t: x.t, a: x.a, tg: x.tg, mi: x.mi };
+}
+
+const proMsgs = (msgs: RawMsg[], bank: boolean) =>
+  Array.from({ length: PRO_LIMITS.msgs }, (_, i) => (msgs[i] && msgs[i].t ? toPro(msgs[i], bank) : proEmptyMsg(i, bank)));
+
+export const proFactoryPreset = (bank: number, i: number, isExp: boolean): ProPreset => ({
+  presetNum: i,
+  bankNum: bank,
+  isExp,
+  shortName: 'EMPTY',
+  toggleName: '',
+  longName: '',
+  shiftName: '',
+  toToggle: false,
+  toBlink: false,
+  toMsgScroll: false,
+  toggleGroup: 0,
+  ledColor: 0,
+  ledToggleColor: 0,
+  ledShiftColor: 0,
+  nameColor: 7,
+  nameToggleColor: 7,
+  nameShiftColor: 7,
+  backgroundColor: 0,
+  toggleBackgroundColor: 0,
+  shiftBackgroundColor: 0,
+  msgArray: Array.from({ length: PRO_LIMITS.msgs }, (_, m) => proEmptyMsg(m, false)),
+});
+
+export const proFactoryBank = (i: number): ProBank => ({
+  bankNumber: i,
+  bankName: '',
+  bankClearToggle: false,
+  bankMsgArray: Array.from({ length: PRO_LIMITS.msgs }, (_, m) => proEmptyMsg(m, true)),
+  presetArray: Array.from({ length: PRO_LIMITS.presets }, (_, p) => proFactoryPreset(i, p, false)),
+  expPresetArray: Array.from({ length: PRO_LIMITS.expPresets }, (_, p) => proFactoryPreset(i, p, true)),
+  bankDescription: '',
+  toDisplay: false,
+  pageLimit: 0,
+  backgroundColor: 127,
+  textColor: 127,
+  isColorEnabled: true,
+});
+
+const content = (p: RawPreset | ProPreset) => ({
+  shortName: p.shortName,
+  toggleName: p.toggleName,
+  longName: p.longName,
+  shiftName: '',
+  toToggle: p.toToggle,
+  toBlink: p.toBlink,
+  toMsgScroll: p.toMsgScroll,
+  toggleGroup: p.toggleGroup,
+});
+
+/**
+ * The plan bank in Pro layout. `base` supplies colours and other Pro-only
+ * fields (a template bank or the factory bank); presets the plan does not use
+ * are reset to factory content.
+ */
+export function proBankJson(b: ExportBank, base: ProBank = proFactoryBank(b.index)): ProBank {
+  const mc8 = bankJson(b);
+  const planned = new Set(b.plan.presets.map((p) => keyIndex(p.key)));
+  const plannedExp = new Set((b.plan.exp ?? []).map((e) => e.slot - 1));
+  const preset = (tp: ProPreset, i: number, isExp: boolean): ProPreset => {
+    const used = isExp ? plannedExp.has(i) : planned.has(i);
+    const src = used ? (isExp ? mc8.expPresetArray : mc8.presetArray)[i] : null;
+    const f = proFactoryPreset(b.index, i, isExp);
+    return {
+      ...tp,
+      presetNum: i,
+      bankNum: b.index,
+      isExp,
+      ...content(src ?? f),
+      msgArray: src ? proMsgs(src.msgArray, false) : f.msgArray,
+    };
+  };
+  return {
+    ...base,
+    bankNumber: b.index,
+    bankName: mc8.bankName,
+    bankClearToggle: false,
+    bankMsgArray: proMsgs(mc8.bankMsgArray, true),
+    presetArray: base.presetArray.map((p, i) => preset(p, i, false)),
+    expPresetArray: base.expPresetArray.map((p, i) => preset(p, i, true)),
+  };
+}
+
+const sameKeys = (a: object, b: object) => Object.keys(a).join() === Object.keys(b).join();
+
+/** Throws unless `bk` has exactly the Pro layout the encoder writes. */
+function checkProBank(bk: any, i: number) {
+  const f = proFactoryBank(i);
+  const where = `template bank ${i + 1}`;
+  if (!bk || !sameKeys(bk, f)) throw new Error(`${where} does not have the MC8 Pro bank fields`);
+  const msgsOk = (arr: any) =>
+    Array.isArray(arr) && arr.length === PRO_LIMITS.msgs && arr.every((m: any) => sameKeys(m, f.bankMsgArray[0]) && m.data.length === PRO_LIMITS.dataBytes);
+  if (!msgsOk(bk.bankMsgArray)) throw new Error(`${where}: expected ${PRO_LIMITS.msgs} bank messages with ${PRO_LIMITS.dataBytes} data bytes`);
+  for (const [arr, n] of [[bk.presetArray, PRO_LIMITS.presets], [bk.expPresetArray, PRO_LIMITS.expPresets]] as const) {
+    if (!Array.isArray(arr) || arr.length !== n) throw new Error(`${where}: expected ${n} presets`);
+    for (const p of arr) {
+      if (!sameKeys(p, f.presetArray[0]) || !msgsOk(p.msgArray)) throw new Error(`${where} preset ${p?.presetNum}: unexpected MC8 Pro preset layout`);
+    }
+  }
+}
+
+export function bankFile(b: ExportBank, date = new Date(), model = MC8_PRO_MODEL): BankFile {
+  if (model !== MC8_MODEL && model !== MC8_PRO_MODEL) throw new Error(`unsupported deviceModel ${model}`);
+  const data = { bank: model === MC8_PRO_MODEL ? proBankJson(b) : bankJson(b) };
   return {
     schemaVersion: 1,
     dumpType: 'singleBank',
-    deviceModel: MC8_MODEL,
+    deviceModel: model,
     downloadDate: date.toISOString(),
     hash: mc8Hash(JSON.stringify(data)),
     data,
@@ -363,20 +545,26 @@ export function bankFile(b: ExportBank, date = new Date()): BankFile {
 }
 
 /**
- * Full controller file built from a REAL "All Banks" backup: only the exported
- * banks are replaced; every other bank and the controller settings are kept
- * exactly as they are in the template. Refuses anything else.
+ * Full controller file built from a REAL "All Banks" backup (MC8 or MC8 Pro):
+ * only the exported banks are replaced; every other bank and the controller
+ * settings are kept exactly as they are in the template. Refuses anything else.
  */
 export function mergeIntoBackup(template: any, date = new Date()): any {
   if (!template || typeof template !== 'object') throw new Error('template is not a JSON object');
   if (template.dumpType !== 'allBanks') throw new Error(`template dumpType is "${template.dumpType}", expected "allBanks" (Controller Backup → All Banks)`);
-  if (Number(template.deviceModel) !== MC8_MODEL) throw new Error(`template deviceModel is ${template.deviceModel}, expected ${MC8_MODEL} (MC8)`);
+  const model = Number(template.deviceModel);
+  if (model !== MC8_MODEL && model !== MC8_PRO_MODEL) {
+    throw new Error(`template deviceModel is ${template.deviceModel}, expected ${MC8_MODEL} (MC8) or ${MC8_PRO_MODEL} (MC8 Pro)`);
+  }
+  const pro = model === MC8_PRO_MODEL;
+  const count = pro ? PRO_LIMITS.banks : 30;
   const banks = template.data?.bankArray;
-  if (!Array.isArray(banks) || banks.length !== 30) throw new Error('template data.bankArray must hold all 30 MC8 banks');
+  if (!Array.isArray(banks) || banks.length !== count) throw new Error(`template data.bankArray must hold all ${count} ${pro ? 'MC8 Pro' : 'MC8'} banks`);
   banks.forEach((bk: any, i: number) => {
     if (bk?.bankNumber !== i) throw new Error(`template bank at position ${i} has bankNumber ${bk?.bankNumber}`);
   });
-  const replaced = new Map(EXPORT_BANKS.map((b) => [b.index, bankJson(b)]));
+  if (pro) for (const b of EXPORT_BANKS) checkProBank(banks[b.index], b.index);
+  const replaced = new Map<number, RawBank | ProBank>(EXPORT_BANKS.map((b) => [b.index, pro ? proBankJson(b, banks[b.index]) : bankJson(b)]));
   const data = { ...template.data, bankArray: banks.map((bk: any, i: number) => replaced.get(i) ?? bk) };
   return {
     ...template,

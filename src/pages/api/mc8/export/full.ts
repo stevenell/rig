@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { json } from '../../../../lib/http';
-import { mergeIntoBackup } from '../../../../lib/mc8-export';
+import { ALL_BANKS_FILE, mergeIntoBackup } from '../../../../lib/mc8-export';
 
 export const prerender = false;
 
@@ -30,7 +30,7 @@ export const POST: APIRoute = async ({ request }) => {
   return new Response(JSON.stringify(merged), {
     headers: {
       'content-type': 'application/json',
-      'content-disposition': 'attachment; filename="MC8_Full_Backup_with_plan.json"',
+      'content-disposition': `attachment; filename="${ALL_BANKS_FILE}"`,
     },
   });
 };

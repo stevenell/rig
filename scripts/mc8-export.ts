@@ -8,7 +8,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { EXPORT_BANKS, MANUAL_SETTINGS, bankFile, exportFileName, hashMatches, mergeIntoBackup } from '../src/lib/mc8-export.ts';
+import { ALL_BANKS_FILE, EXPORT_BANKS, MANUAL_SETTINGS, bankFile, exportFileName, hashMatches, mergeIntoBackup } from '../src/lib/mc8-export.ts';
 import { parseBackup } from '../src/lib/mc8.ts';
 
 const args = process.argv.slice(2);
@@ -37,11 +37,14 @@ if (templatePath) {
   const template = JSON.parse(readFileSync(resolve(templatePath), 'utf8'));
   if (!hashMatches(template)) console.warn('warning: the template hash does not match its data (was it edited by hand?)');
   const merged = mergeIntoBackup(template, date);
-  const path = join(out, 'MC8_Full_Backup_with_plan.json');
-  writeFileSync(path, JSON.stringify(merged));
-  console.log(`full backup (template ${templatePath}, banks ${EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced) → ${path}`);
+  const text = JSON.stringify(merged);
+  const back = parseBackup(text);
+  if (!hashMatches(JSON.parse(text)) || back.banks.length !== template.data.bankArray.length) throw new Error('self-check failed for the all-banks file');
+  const path = join(out, ALL_BANKS_FILE);
+  writeFileSync(path, text);
+  console.log(`all banks (template ${templatePath}, banks ${EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced) → ${path}`);
 }
 
 console.log('\nNot in these files — set by hand in Controller Settings:');
 for (const s of MANUAL_SETTINGS) console.log(`  - ${s}`);
-console.log('\nRestore: back up All Banks first. Then for each file: select that bank, Controller Backup → Restore your data → Choose backup file → Proceed with Upload → Ready to upload. (Controller Backup tab needs a browser window wider than 844 px.)');
+console.log(`\nRestore at https://editor.morningstar.io/mcgen2 (desktop editor, not /mcgen2-mobile): Controller Backup → Restore your data → Choose backup file → ${ALL_BANKS_FILE} → Proceed with Upload → Ready to upload. Single-bank alternative: select the bank first, then restore its file the same way.`);
