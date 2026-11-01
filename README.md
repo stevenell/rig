@@ -17,8 +17,19 @@ Rig decisions baked into the data: the **MC8 is the clock master**; the amp sim 
 npm install
 npm run db:local   # creates rig_* tables in the local D1 copy
 npm run dev        # http://localhost:4321 — you are "local dev", no Access needed
-npm test           # MC8 parser/diff tests
+npm test           # MC8 parser/diff/export tests
+npm run mc8:export # MC8 bank files from the plan → exports/mc8/
 ```
+
+### MC8 bank files
+
+`npm run mc8:export` (or **Download for MC8** on `/mc8`) writes one Morningstar bank file per planned bank
+(1 HOME, 2 LOOPER, 3 TEXTURE, 4 SONG TEMPLATE, 30 SETUP). Restore each with the matching bank selected on
+the MC8 (Controller Backup → Restore); a bank file only replaces the selected bank.
+`npm run mc8:export -- --template <All Banks backup.json>` also writes a full controller file built from that
+real backup with only those banks replaced. Omniport modes, clock ports and the MIDI channel are not in the
+files; set them by hand (the list is printed by the script and shown on `/mc8`).
+The format comes from the editor's own serializer; see the header of `src/lib/mc8-export.ts`.
 
 Recording needs HTTPS or localhost. To try it on a phone, use the upload fallback or a tunnel.
 
@@ -35,6 +46,7 @@ header (form posts also need a same-origin `Origin` header). Requests without it
 | Signal chain lanes, clock plan, shopping list | `src/data/chain.ts` |
 | Expression jacks and placements | `src/data/expression.ts` |
 | MC8 backup parser and diff | `src/lib/mc8.ts` |
+| MC8 bank file generator | `src/lib/mc8-export.ts`, `scripts/mc8-export.ts` |
 | Songwriting sandbox (ex guitar-lab) | `src/lab/` (engines + client app), `src/pages/lab/index.astro`, `src/styles/lab.css` |
 | Lab archive (July 2026 guitar-lab docs) | `src/lab/archive/*.md`, listed in `src/data/lab.ts` |
 | Auth gate | `src/lib/auth.ts`, `src/middleware.ts` |

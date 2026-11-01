@@ -2,11 +2,14 @@
  * Starter MC8 plan: channel map, port/cabling plan, banks with the exact
  * messages each preset sends, and expression presets.
  *
- * This is a plan to type into the Morningstar editor, not a generated backup.
- * Once real backups are imported (MC8 → History) those become the record of
- * what is actually on the controller.
+ * src/lib/mc8-export.ts turns this into Morningstar bank files
+ * (`npm run mc8:export`, or "Download for MC8" on /mc8). Once real backups
+ * are imported (MC8 → History) those become the record of what is actually
+ * on the controller.
+ *
+ * Preset names are what the MC8 displays: ASCII only, 10 characters max.
  */
-import { gearById } from './gear';
+import { gearById } from './gear.ts';
 
 export type Action =
   | 'Press'
@@ -102,7 +105,7 @@ const gated = (key: string, device: string, n: number, name: string, purpose: st
 
 const jumpHome = (key: string): PlanPreset => ({
   key,
-  name: 'HOME◂',
+  name: 'HOME<',
   purpose: 'Jump back to bank 1.',
   msgs: [{ action: 'Press', type: 'Bank Jump', v: 'Bank 1' }],
 });
@@ -282,7 +285,7 @@ export const BANKS: PlanBank[] = [
         purpose: `Track ${t} rec → play → overdub.`,
         msgs: [cc('Press', 'rc505', t, 127), cc('Release', 'rc505', t, 0)],
       })),
-      gated('F', 'rc505', 6, 'ALL▶■', 'All tracks start/stop.'),
+      gated('F', 'rc505', 6, 'ALL PLAY', 'All tracks start/stop.'),
       gated('G', 'rc505', 7, 'UNDO', 'Undo/redo on the current track.'),
       gated('H', 'rc505', 8, 'TAP', 'RC-505 tap tempo (only matters if the RC-505 is not following the MC8 clock).'),
       ...[1, 2, 3, 4, 5].map((t) => ({
@@ -300,7 +303,7 @@ export const BANKS: PlanBank[] = [
         slot: 3,
         port: 'Omniport 3',
         pedal: 'EX-P',
-        name: 'Track level',
+        name: 'Trk level',
         targets: [{ device: 'rc505', cc: 16, min: 0, max: 127, note: 'ASSIGN 16: CC#16 → CUR.TRK LEVEL' }],
       },
     ],
@@ -330,7 +333,7 @@ export const BANKS: PlanBank[] = [
       },
       {
         key: 'L',
-        name: 'OCT−',
+        name: 'OCT-',
         toggle: true,
         purpose: 'Tensor transpose −1 octave / unison.',
         msgs: [cc('Pos 1', 'tensor', 30, 52, '−1 oct'), cc('Pos 2', 'tensor', 30, 64, 'unison')],
@@ -357,7 +360,7 @@ export const BANKS: PlanBank[] = [
         slot: 3,
         port: 'Omniport 3',
         pedal: 'EX-P',
-        name: 'Tensor morph',
+        name: 'T morph',
         targets: [{ device: 'tensor', cc: 4, min: 0, max: 127, note: 'heel/toe stored in each Tensor preset' }],
       },
       {
@@ -407,7 +410,7 @@ export const BANKS: PlanBank[] = [
       },
       {
         key: 'B',
-        name: 'EL ÷RST',
+        name: 'EL 1:1',
         purpose: 'Reset Elipse subdivision to 1:1 (it survives power cycles).',
         msgs: [cc('Press', 'elipse', 86, 50)],
       },

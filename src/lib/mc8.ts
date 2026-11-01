@@ -1,17 +1,26 @@
 /**
  * Parse, decode and diff Morningstar MC8 backup JSON from the web editor.
  *
- * Morningstar publishes no schema. Layout per a real MC8 "All Banks" dump and
- * the community types in github.com/GriffinSauce/morningstar-config:
- *   { schemaVersion, dumpType, deviceModel, downloadDate, hash,
- *     data: { bankArray: [ { bankName, bankMsgArray, presetArray, expPresetArray } ] } }
+ * Morningstar publishes no schema. The layout below is read from the editor's
+ * own serializer (editor.morningstar.io, 2026) and matches a real 2021 MC8
+ * "All Banks" dump (github.com/GriffinSauce/morningstar-config/examples):
+ *   { schemaVersion: 1, dumpType: 'allBanks' | 'singleBank', deviceModel: 4 (MC8),
+ *     downloadDate, hash, data: { bankArray: Bank[] } | { bank: Bank }, description? }
+ *   Bank { bankNumber, bankName, bankClearToggle, bankMsgArray, presetArray, expPresetArray }
+ * `hash` is a 32-bit string hash of JSON.stringify(data); the editor warns
+ * ("data altered") when it does not match.
  * Messages appear in three shapes depending on editor/firmware version:
  *   v1 { data1..data4, channel, type, action, toggle, msgInfo, msgNum }
- *   v2 { d1..d4, c, t, a, tg, mi, m }
- *   v3 { data: number[18], c, t, a, tg, mi, m }
+ *   v2 { d1..d4, c, t, a, tg, mi, m }          (current editor, MC8)
+ *   v3 { data: number[18], c, t, a, tg, mi, m } (Pro models)
+ * Preset, bank (enter/exit) and expression messages use three different type
+ * tables, and bank messages use their own action codes.
  */
 import { CHANNEL_MAP, gearById } from '../data/gear.ts';
 
+export type MsgCtx = 'preset' | 'bank' | 'exp';
+
+/** Preset message types (editor enum `xr`). */
 export const TYPE_NAMES: Record<number, string> = {
   1: 'PC',
   2: 'CC',
@@ -42,6 +51,7 @@ export const TYPE_NAMES: Record<number, string> = {
   27: 'Engage Preset',
   28: 'Kemper Tuner',
   29: 'Song Select',
+  30: 'Set Display',
   31: 'CC Sequence',
   32: 'CC Value Scroll',
   33: 'PC Number Scroll',
@@ -49,9 +59,84 @@ export const TYPE_NAMES: Record<number, string> = {
   35: 'Keystroke',
   36: 'Utility',
   37: 'Fractal Integration',
-  39: 'ML5R/ML5X',
-  40: 'Relay Interface',
+  38: 'NRPN',
+  39: 'ML10X',
+  40: 'Relay Switching',
+  41: 'MIDI MMC',
+  42: 'Trigger Messages',
+  43: 'Focus Mode',
+  44: 'Preset Rename',
+  45: 'ML5R',
+  46: 'Multi Engage/Bypass',
 };
+
+/** Bank enter/exit message types (editor enum `$l`). */
+export const BANK_TYPE_NAMES: Record<number, string> = {
+  1: 'PC',
+  2: 'CC',
+  3: 'Note On',
+  4: 'Note Off',
+  5: 'Real Time',
+  6: 'Set Toggle',
+  7: 'Select Exp Message',
+  8: 'Strymon Bank Up',
+  9: 'Strymon Bank Down',
+  10: 'Delay',
+  11: 'Song Position',
+  12: 'Looper Mode',
+  13: 'PC Scroll Up',
+  14: 'PC Scroll Down',
+  15: 'Engage Preset',
+  16: 'Utility',
+  17: 'PC Multi Channel',
+  18: 'MIDI Clock',
+  19: 'Relay Switching',
+  20: 'MIDI MMC',
+  21: 'Focus Mode',
+  22: 'Bank Jump',
+  23: 'Song Select',
+  24: 'CC Waveform',
+  25: 'CC Sequence',
+  26: 'ML10X',
+  27: 'Toggle Page',
+  28: 'ML5R',
+  29: 'SysEx',
+  30: 'Multi Engage/Bypass',
+};
+
+/** Expression preset message types (editor enum `Uze`). */
+export const EXP_TYPE_NAMES: Record<number, string> = {
+  1: 'Exp CC',
+  2: 'CC Toe Down',
+  3: 'CC Heel Down',
+  4: 'Toggle Channel Toe Down',
+  5: 'Toggle CC Toe Down',
+  6: 'CC On Engage',
+  7: 'CC On Disengage',
+  8: 'PC On Engage',
+  9: 'PC On Disengage',
+  10: 'PC Toe Down',
+  11: 'PC Heel Down',
+  12: 'Pitch Bend',
+  13: 'Exp CC (custom curve)',
+  14: 'Waveform Engine Speed',
+  15: 'Sequencer Engine Speed',
+  16: 'Utility',
+};
+
+export const BANK_ACTION_NAMES = [
+  'Nothing',
+  'On Enter Bank',
+  'On Exit Bank',
+  'On Enter Bank (once)',
+  'On Exit Bank (once)',
+  'On Enter Bank · Page 1',
+  'On Enter Bank · Page 2',
+  'On Toggle Page · Page 1',
+  'On Toggle Page · Page 2',
+];
+
+export const REALTIME_NAMES = ['Nothing', 'Start', 'Stop', 'Continue'];
 
 export const ACTION_NAMES = [
   '—',
@@ -76,6 +161,8 @@ export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUV';
 
 export interface Msg {
   slot: number;
+  /** Which type/action table applies. Missing on snapshots stored before Nov 2026 (= 'preset'). */
+  ctx?: MsgCtx;
   type: number;
   action: number;
   toggle: number;
@@ -126,7 +213,7 @@ function msgFormat(raw: Raw): 'v1' | 'v2' | 'v3' | null {
   return null;
 }
 
-export function parseMsg(raw: Raw, fallbackSlot: number, formats?: Set<string>): Msg | null {
+export function parseMsg(raw: Raw, fallbackSlot: number, formats?: Set<string>, ctx: MsgCtx = 'preset'): Msg | null {
   if (!raw || typeof raw !== 'object') return null;
   const fmt = msgFormat(raw);
   if (fmt && formats) formats.add(fmt);
@@ -137,6 +224,7 @@ export function parseMsg(raw: Raw, fallbackSlot: number, formats?: Set<string>):
     : [raw.data1 ?? raw.d1, raw.data2 ?? raw.d2, raw.data3 ?? raw.d3, raw.data4 ?? raw.d4].map((x) => num(x));
   return {
     slot: num(raw.msgNum ?? raw.m, fallbackSlot),
+    ctx,
     type,
     action: num(raw.action ?? raw.a),
     toggle: num(raw.toggle ?? raw.tg),
@@ -146,12 +234,12 @@ export function parseMsg(raw: Raw, fallbackSlot: number, formats?: Set<string>):
   };
 }
 
-function parseMsgs(arr: unknown, formats: Set<string>): Msg[] {
+function parseMsgs(arr: unknown, formats: Set<string>, ctx: MsgCtx): Msg[] {
   if (!Array.isArray(arr)) return [];
-  return arr.map((m, i) => parseMsg(m, i, formats)).filter((m): m is Msg => !!m);
+  return arr.map((m, i) => parseMsg(m, i, formats, ctx)).filter((m): m is Msg => !!m);
 }
 
-function parsePreset(raw: Raw, i: number, formats: Set<string>): Preset {
+function parsePreset(raw: Raw, i: number, formats: Set<string>, ctx: MsgCtx = 'preset'): Preset {
   const index = num(raw.presetNum, i);
   return {
     index,
@@ -160,7 +248,7 @@ function parsePreset(raw: Raw, i: number, formats: Set<string>): Preset {
     toggleName: str(raw.toggleName),
     longName: str(raw.longName),
     toToggle: !!raw.toToggle,
-    messages: parseMsgs(raw.msgArray, formats),
+    messages: parseMsgs(raw.msgArray, formats, ctx),
   };
 }
 
@@ -170,10 +258,10 @@ function parseBank(raw: Raw, i: number, formats: Set<string>): Bank {
   return {
     index: num(raw.bankNumber, i),
     name: str(raw.bankName),
-    bankMsgs: parseMsgs(raw.bankMsgArray, formats),
+    bankMsgs: parseMsgs(raw.bankMsgArray, formats, 'bank'),
     presets: presets.map((p: Raw, j: number) => parsePreset(p, j, formats)),
     expPresets: exps.map((p: Raw, j: number) => {
-      const e = parsePreset(p, j, formats);
+      const e = parsePreset(p, j, formats, 'exp');
       e.letter = `EXP${j + 1}`;
       return e;
     }),
@@ -193,10 +281,11 @@ export function parseBackup(input: string | Raw): Snapshot {
 
   const data = root.data ?? root;
   let rawBanks: Raw[] | null = null;
-  if (Array.isArray(data?.bankArray)) rawBanks = data.bankArray;
+  if (Array.isArray(data?.bankArray)) rawBanks = data.bankArray.filter((b: unknown) => b != null);
+  else if (Array.isArray(data?.bank?.presetArray)) rawBanks = [data.bank];
   else if (Array.isArray(data) && data.some((b: Raw) => b && Array.isArray(b.presetArray))) rawBanks = data;
   else if (Array.isArray(data?.presetArray)) rawBanks = [data];
-  if (!rawBanks) throw new Error('No banks found — expected data.bankArray or a single bank with presetArray.');
+  if (!rawBanks) throw new Error('No banks found — expected data.bankArray, data.bank or a single bank with presetArray.');
 
   const formats = new Set<string>();
   const banks = rawBanks.map((b, i) => parseBank(b ?? {}, i, formats));
@@ -245,29 +334,68 @@ function ccName(channel: number, n: number): string | null {
   return null;
 }
 
+export function typeName(m: Pick<Msg, 'type' | 'ctx'>): string {
+  const table = m.ctx === 'bank' ? BANK_TYPE_NAMES : m.ctx === 'exp' ? EXP_TYPE_NAMES : TYPE_NAMES;
+  return table[m.type] ?? `Type ${m.type}`;
+}
+
+export function actionName(m: Pick<Msg, 'action' | 'ctx'>): string {
+  if (m.ctx === 'bank') return BANK_ACTION_NAMES[m.action] ?? String(m.action);
+  if (m.ctx === 'exp') return m.action === 0 ? 'Expression' : String(m.action);
+  return ACTION_NAMES[m.action] ?? String(m.action);
+}
+
+/** Editor "Scaling Factor" option value → signed curve (-20…+20). */
+export const curveOf = (v: number) => (v === 0 ? 0 : v <= 20 ? v - 21 : v - 20);
+
 export function describe(m: Msg): string {
-  const t = TYPE_NAMES[m.type] ?? `Type ${m.type}`;
-  const [d1, d2] = m.d;
-  switch (m.type) {
-    case 1:
-      return `PC ${d1}`;
-    case 2: {
+  const t = typeName(m);
+  const [d1, d2, d3, d4] = m.d;
+  const ccLine = () => {
+    const name = ccName(m.channel, d1);
+    return `CC ${d1} = ${d2}${name ? ` (${name})` : ''}`;
+  };
+  if (m.ctx === 'exp') {
+    if (m.type === 1 || m.type === 13) {
       const name = ccName(m.channel, d1);
-      return `CC ${d1} = ${d2}${name ? ` (${name})` : ''}`;
+      const curve = m.type === 13 ? ` curve ${curveOf(d4) > 0 ? '+' : ''}${curveOf(d4)}` : '';
+      return `Exp CC ${d1} ${d2}–${d3}${curve}${name ? ` (${name})` : ''}`;
     }
-    case 3:
-    case 4:
-      return `${t} ${d1} vel ${d2}`;
-    default: {
-      const nonZero = m.d.some((x) => x !== 0);
-      return nonZero ? `${t} [${m.d.join(', ')}]` : t;
+  } else {
+    const bank = m.ctx === 'bank';
+    switch (t) {
+      case 'PC':
+        return `PC ${d1}`;
+      case 'CC':
+        return ccLine();
+      case 'Note On':
+      case 'Note Off':
+        return `${t} ${d1} vel ${d2}`;
+      case 'Real Time':
+        return `Real Time ${REALTIME_NAMES[d1] ?? d1}`;
+      case 'MIDI Clock': {
+        const bpm = d1 * 100 + d2;
+        const kind = d3 & 1 | ((d3 >> 4) & 3) << 1;
+        if (kind === 0) return bpm === 0 ? 'MIDI Clock stop' : `MIDI Clock ${bpm} BPM`;
+        return `MIDI Clock [${m.d.join(', ')}]`;
+      }
+      case 'MIDI Clock Tap':
+        return t;
+      case 'Bank Jump':
+        if (!bank && d2 >= 125) return `Bank Jump → last used${d2 === 127 ? ' bank' : ' bank/page'}`;
+        return `Bank Jump → bank ${d1 + 1}${(d3 & 6) !== 6 ? ' (skips bank messages)' : ''}`;
     }
   }
+  const nonZero = m.d.some((x) => x !== 0);
+  return nonZero ? `${t} [${m.d.join(', ')}]` : t;
 }
+
+const CHANNEL_TYPES = new Set(['PC', 'CC', 'Note On', 'Note Off', 'PC Multi Channel', 'Song Select', 'Song Position']);
+const hasChannel = (m: Msg) => (m.ctx === 'exp' ? m.type !== 0 : CHANNEL_TYPES.has(typeName(m)));
 
 export function describeFull(m: Msg): string {
   const dev = m.channel ? deviceFor(m.channel) : null;
-  const target = m.channel ? ` → ${dev ?? 'ch'} ${dev ? `(ch ${m.channel})` : m.channel}` : '';
+  const target = m.channel && hasChannel(m) ? ` → ${dev ?? 'ch'} ${dev ? `(ch ${m.channel})` : m.channel}` : '';
   return `${describe(m)}${target}`;
 }
 
@@ -296,8 +424,8 @@ export interface Change {
   after?: string;
 }
 
-const msgSig = (m: Msg) =>
-  [ACTION_NAMES[m.action] ?? m.action, m.toggle ? TOGGLE_NAMES[m.toggle] ?? m.toggle : null, describeFull(m)]
+export const msgSig = (m: Msg) =>
+  [actionName(m), m.toggle !== 2 ? TOGGLE_NAMES[m.toggle] ?? m.toggle : null, describeFull(m)]
     .filter((x) => x != null)
     .join(' · ');
 

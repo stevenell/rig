@@ -43,6 +43,30 @@ test('parses v2 single-bank and v3 data-array messages', () => {
   assert.match(describeFull(c.banks[0].presets[0].messages[0]), /CC 35 = 1 \(Freeze\) → NightSky/);
 });
 
+test('parses an editor singleBank file (data.bank) and uses the bank type table', () => {
+  const s = parseBackup({
+    schemaVersion: 1,
+    dumpType: 'singleBank',
+    deviceModel: 4,
+    hash: 0,
+    data: {
+      bank: {
+        bankNumber: 3,
+        bankName: 'SONG',
+        bankMsgArray: [{ d1: 1, d2: 20, d3: 0, d4: 0, m: 0, c: 1, t: 18, a: 1, tg: 2, mi: '' }],
+        presetArray: [{ presetNum: 0, shortName: 'GO', msgArray: [{ d1: 0, d2: 0, d3: 6, d4: 0, m: 0, c: 1, t: 13, a: 1, tg: 2, mi: '' }] }],
+        expPresetArray: [{ presetNum: 2, shortName: 'EXP', msgArray: [{ d1: 22, d2: 0, d3: 105, d4: 26, m: 0, c: 7, t: 13, a: 0, tg: 2, mi: '' }] }],
+      },
+    },
+  });
+  assert.equal(s.dumpType, 'singleBank');
+  const [b] = s.banks;
+  assert.equal(b.index, 3);
+  assert.equal(describeFull(b.bankMsgs[0]), 'MIDI Clock 120 BPM');
+  assert.equal(describeFull(b.presets[0].messages[0]), 'Bank Jump → bank 1');
+  assert.match(describeFull(b.expPresets[0].messages[0]), /^Exp CC 22 0–105 curve \+6 \(Volume L\) → ACS1/);
+});
+
 test('diff reports bank rename, preset rename and added message', () => {
   const changes = diffSnapshots(parseBackup(backupV1('a')), parseBackup(backupV1('b')));
   const fields = changes.map((c) => `${c.kind}:${c.field}`);

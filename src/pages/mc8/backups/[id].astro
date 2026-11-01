@@ -4,7 +4,7 @@ import RigLayout from '../../../layouts/RigLayout.astro';
 import ChangeList from '../../../components/ChangeList.astro';
 import Notes from '../../../components/Notes.astro';
 import { getBackup, listBackups, listNotes, listNotesByPrefix } from '../../../lib/db';
-import { ACTION_NAMES, TOGGLE_NAMES, describeFull, diffSnapshots, isUsed, presetRef } from '../../../lib/mc8';
+import { TOGGLE_NAMES, actionName, describeFull, diffSnapshots, isUsed, presetRef, type Msg } from '../../../lib/mc8';
 
 const id = Astro.params.id!;
 const backup = await getBackup(env.DB, id);
@@ -23,7 +23,8 @@ const snap = backup.snapshot;
 const showAll = Astro.url.searchParams.get('all') === '1';
 const returnTo = Astro.url.pathname + Astro.url.search;
 const fmt = (s: string) => new Date(s).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
-const act = (n: number) => ACTION_NAMES[n] ?? String(n);
+const act = (m: Msg, ctx: Msg['ctx']) => actionName({ action: m.action, ctx: m.ctx ?? ctx });
+const desc = (m: Msg, ctx: Msg['ctx']) => describeFull({ ...m, ctx: m.ctx ?? ctx });
 ---
 
 <RigLayout title={backup.label}>
@@ -79,11 +80,12 @@ const act = (n: number) => ACTION_NAMES[n] ?? String(n);
           {bank.bankMsgs.length > 0 && (
             <details>
               <summary>Bank messages ({bank.bankMsgs.length})</summary>
-              <ul class="msgs">{bank.bankMsgs.map((m) => <li><span class="act">{act(m.action)}</span><span>{describeFull(m)}</span></li>)}</ul>
+              <ul class="msgs">{bank.bankMsgs.map((m) => <li><span class="act">{act(m, 'bank')}</span><span>{desc(m, 'bank')}</span></li>)}</ul>
             </details>
           )}
           {[...presets, ...exps].map((p) => {
-            const ref = p.letter.startsWith('EXP') ? null : presetRef(bank.index, p.letter);
+            const isExp = p.letter.startsWith('EXP');
+            const ref = isExp ? null : presetRef(bank.index, p.letter);
             const pn = ref ? notesFor(ref) : [];
             return (
               <div class="preset">
@@ -98,8 +100,8 @@ const act = (n: number) => ACTION_NAMES[n] ?? String(n);
                 <ul class="msgs">
                   {p.messages.map((m) => (
                     <li>
-                      <span class="act">{act(m.action)}{p.toToggle && m.toggle !== 2 ? ` · ${TOGGLE_NAMES[m.toggle] ?? m.toggle}` : ''}</span>
-                      <span>{describeFull(m)}{m.info && <small> · {m.info}</small>}</span>
+                      <span class="act">{act(m, isExp ? 'exp' : 'preset')}{p.toToggle && m.toggle !== 2 ? ` · ${TOGGLE_NAMES[m.toggle] ?? m.toggle}` : ''}</span>
+                      <span>{desc(m, isExp ? 'exp' : 'preset')}{m.info && <small> · {m.info}</small>}</span>
                     </li>
                   ))}
                 </ul>
