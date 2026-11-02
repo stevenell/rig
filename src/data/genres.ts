@@ -2,7 +2,7 @@
  * Genre setups for /genres. Slot numbers come from pedal-presets.ts, the same
  * source the MC8 plan (mc8.ts) sends, so the page and the banks agree.
  */
-import { ACS1, ELIPSE, MOHO, NIGHTSKY, POG3, RIDGE } from './pedal-presets.ts';
+import { ACS1, ELIPSE, GATE, MOHO, NIGHTSKY, POG3, RIDGE, acs1Slot } from './pedal-presets.ts';
 
 export type PedalState = 'on' | 'off' | 'scene' | 'optional';
 
@@ -62,6 +62,44 @@ export const GENRES: Genre[] = [
       'Re-check tuning between songs: a heavy low string on a hardtail drifts with temperature.',
     ],
     unverified: ['WARP heel/toe direction: if the bend goes the wrong way, set Reverse ON in the POG3 EXP menu.'],
+  },
+  {
+    id: 'swedeath',
+    name: 'Swedish death metal',
+    blurb: 'The HM-2 "chainsaw": the Behringer HM300 with everything near max into a clean amp. The pedal is the distortion; the amp only makes it loud. Also the crust punk / d-beat sound.',
+    links: [{ label: 'MC8 bank 31 · M SWEDEATH', href: '/mc8#p-31M' }],
+    guitar: 'schecter-c7-pro',
+    tuning: `Ideally a 6-string in B or C standard (the Avenger would need heavier strings and a Floyd re-balance, so only for a dedicated setup). Otherwise the C-7 Pro in ${DROP_A} with the lows cut (HM300 LOW down, ACS1 HPF up).`,
+    pickup: 'Bridge humbucker, volume full.',
+    acs1: [ACS1.swedeath],
+    gate: { on: true, note: `ON, a little above the usual: SWEDEATH sends CC${GATE.cc} = ${GATE.hm2} (about ${GATE.hm2Display}) because full DIST hisses. GATE OFF (I) opens it; pressing I again sets the normal ${GATE.display}.` },
+    pedals: [
+      {
+        gear: 'hm300',
+        state: 'on',
+        role: 'Manual footswitch, no MIDI: step on it after pressing SWEDEATH (M), step off before leaving. Classic setting is every knob at max, then back off LOW and MID (the HM-2\u2019s HIGH) to taste.',
+        knobs: 'DIST max · LOW max on a 6-string, 1–2 o\u2019clock on the C-7 in drop A · MID max, back off if fizzy · LEVEL to match bypass',
+      },
+      { gear: 'ridge', state: 'off', role: 'Off. It sits after the HM300, so it cannot act as a tight boost into it; after it, it only adds gain to an already maxed distortion.' },
+      { gear: 'moho', state: 'off', role: 'Not used.' },
+      { gear: 'elipse', state: 'off', role: 'Not used.' },
+      { gear: 'pog3', state: 'off', role: 'Off.' },
+      { gear: 'tensor', state: 'off', role: 'Off.' },
+      { gear: 'nightsky', state: 'optional', role: 'Off (dry). J NSKY turns it on with whatever preset is loaded; a small room is fine, but the gate cuts the tail.' },
+      { gear: 'acs1', state: 'on', role: `SWEDEATH (PC ${ACS1.swedeath}, ${acs1Slot(ACS1.swedeath)}): London at low gain, 4x12, bass down, HPF 75 Hz. Never a high-gain preset under the HM300.` },
+    ],
+    tips: [
+      'The reference: Entombed (Left Hand Path) and Dismember (Like an Ever Flowing Stream), both recorded at Sunlight Studio. The buzz-saw comes from the HM-2 cranked into a fairly clean amp, not from amp gain.',
+      'Too fizzy: lower the HM300 MID knob first, then the ACS1 LPF. Too muddy: lower the HM300 LOW, then raise the ACS1 HPF toward 80 Hz.',
+      'Leads: keep the HM300 on and add the ACS1 boost with G (BOOST).',
+      'Crust punk and d-beat use the same chainsaw: same scene, played faster and looser. The Avenger in standard works fine for it.',
+      'Leaving the scene: step off the HM300 first. No MC8 scene can turn it off, so a METAL or HOME scene with the HM300 still on stacks it into a high-gain amp.',
+    ],
+    unverified: [
+      `Gate CC${GATE.cc} = ${GATE.hm2} assumes the same 0.0–10.0 screen scale as 93 ≈ 7.3. Check the Gate menu reads about ${GATE.hm2Display} after pressing M.`,
+      'Knob label: Behringer says LOW / MID; some retailers say LOW / HIGH. Check the pedal when it arrives.',
+      'HM300 LOW position for drop A is a starting point, not tested yet.',
+    ],
   },
   {
     id: 'hardcore',

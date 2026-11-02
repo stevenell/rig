@@ -19,6 +19,9 @@ export const GATE = {
   /** Threshold 0: the gate opens for any signal, i.e. effectively off. */
   off: 0,
   display: '7.3',
+  /** HM300 at full DIST hisses more: a little above `on`, same 0.0–10.0 assumption (97 / 127 × 10 ≈ 7.6). */
+  hm2: 97,
+  hm2Display: '7.6',
 };
 
 export const acs1Slot = (pc: number) => `Bank ${String.fromCharCode(65 + Math.floor(pc / 3))} ${['Red', 'Green', 'Blue'][pc % 3]}`;
@@ -29,6 +32,8 @@ export const ACS1 = {
   driven: 1,
   metal: 3,
   metalTight: 4,
+  /** Bank B Blue: the third METAL slot, so all three metal amps cycle on the pedal's Bank B. */
+  swedeath: 5,
   hardcore: 6,
   breakdown: 7,
   grunge: 9,
@@ -50,6 +55,8 @@ export interface Acs1Preset {
   outEq: string;
   room: string;
   gate: boolean;
+  /** Threshold shown on the ACS1 when it differs from GATE.display. */
+  gateDisplay?: string;
   boost?: string;
 }
 
@@ -110,6 +117,21 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     outEq: 'HPF 60 Hz (tighter, trims some low-A weight) · LPF 8.5 kHz',
     room: 'off',
     gate: true,
+  },
+  {
+    pc: ACS1.swedeath,
+    name: 'SWEDEATH',
+    status: 'new',
+    use: 'METAL M SWEDEATH: a clean platform for the Behringer HM300 (step on it by hand). The HM300 is the distortion, so the amp stays clean or barely crunchy.',
+    amp: 'London (Bluesbreaker) at low gain; Fullerton (Deluxe) if London breaks up too much',
+    gain: 'Gain 9–10 o\u2019clock (~20–30%): just on the edge of breakup; Volume to match the other METAL presets',
+    eq: 'Bass 30% (down: the HM300 LOW is already huge) · Mid 50% · Treble 50%',
+    cab: '11 (Marshall 1960bv 4x12) or 9 (Kerry Wright 4x12 Greenback)',
+    ampEq: 'Presence 30% · Resonance 0–10%',
+    outEq: 'HPF 75 Hz (70 on a 6-string in B/C; 80 if the C-7 low A still booms) · LPF 8 kHz to tame the fizz',
+    room: 'off',
+    gate: true,
+    gateDisplay: GATE.hm2Display,
   },
   {
     pc: ACS1.hardcore,

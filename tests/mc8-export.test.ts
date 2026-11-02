@@ -299,6 +299,7 @@ test('every ACS1 preset change is followed by explicit boost and gate; gate on o
         if (m.device !== 'acs1' || m.type !== 'PC') return;
         assert.deepEqual([msgs[i + 1]?.n, msgs[i + 2]?.n], [31, GATE.cc], `bank ${bank.n} ${p.key}`);
         const gate = msgs[i + 2].v;
+        if (bank.n === 31 && p.key === 'M') return assert.equal(gate, GATE.hm2, 'SWEDEATH gate');
         const shouldGate = typeof bank.n === 'number' && heavy.has(bank.n) && 'ABC'.includes(p.key);
         assert.equal(gate, shouldGate ? GATE.on : GATE.off, `bank ${bank.n} ${p.key} gate`);
       });
@@ -314,7 +315,40 @@ test('ACS1 slots: the plan only sends documented PCs, and new slots avoid HOME\u
   const fresh = ACS1_PRESETS.filter((p) => p.status === 'new');
   for (const p of fresh) assert.ok(p.pc > 2, `${p.name} PC ${p.pc}`);
   assert.equal(new Set(ACS1_PRESETS.map((p) => p.pc)).size, ACS1_PRESETS.length);
-  for (const p of ACS1_PRESETS) assert.equal(p.gate, [ACS1.metal, ACS1.metalTight, ACS1.hardcore, ACS1.breakdown, ACS1.punk].includes(p.pc as never), p.name);
+  for (const p of ACS1_PRESETS) assert.equal(p.gate, [ACS1.metal, ACS1.metalTight, ACS1.swedeath, ACS1.hardcore, ACS1.breakdown, ACS1.punk].includes(p.pc as never), p.name);
+});
+
+test('METAL M SWEDEATH: HM300 is manual, everything else off, ACS1 PC 5 with the gate a bit above 7.3', () => {
+  const metal = planOf(31);
+  for (const k of 'ABCDEFGHIJKL') assert.ok(metal.presets.some((p) => p.key === k), `METAL ${k} kept`);
+  const plan = metal.presets.find((p) => p.key === 'M')!;
+  assert.equal(plan.name, 'SWEDEATH');
+  assert.ok(!plan.toggle, 'a scene, not a toggle');
+  assert.match(plan.purpose, /step on the HM300 \(manual/i);
+
+  assert.equal(ACS1.swedeath, 5);
+  const used = [0, 1, 3, 4, 6, 7, 9, 12, 15, 18];
+  assert.ok(!used.includes(ACS1.swedeath));
+  assert.equal(new Set(Object.values(ACS1)).size, Object.values(ACS1).length, 'ACS1 PCs unique');
+  assert.equal(ACS1_PRESETS.find((p) => p.pc === ACS1.swedeath)?.name, 'SWEDEATH');
+  assert.ok(GATE.hm2 > GATE.on && GATE.hm2 <= GATE.on + 6, 'slightly above the usual gate');
+  assert.equal(GATE.hm2Display, ((GATE.hm2 / 127) * 10).toFixed(1));
+
+  const bank = parseBackup(mergeIntoBackup(fixture(), DATE)).banks[30];
+  const m = bank.presets[12];
+  assert.equal(m.shortName, 'SWEDEATH');
+  assert.deepEqual(m.messages.map(decoded), [
+    'Press | CC 28 = 0 | ch 1',
+    'Press | CC 28 = 0 | ch 2',
+    'Press | CC 28 = 0 | ch 3',
+    'Press | CC 79 = 0 | ch 4',
+    'Press | CC 88 = 0 | ch 5',
+    'Press | PC 5 | ch 7',
+    'Press | CC 31 = 0 | ch 7',
+    `Press | CC ${GATE.cc} = 97 | ch 7`,
+    'Press | CC 102 = 0 | ch 6',
+  ]);
+  assert.ok(!m.messages.some((x) => x.channel === 1 && x.type === 1), 'no Ridge PC: the Ridge stays off');
 });
 
 test('BASS: FAKE BASS loads the POG3 sub preset with dry off and bypasses the rest; GUITAR returns', () => {

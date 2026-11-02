@@ -138,11 +138,14 @@ const tap = (key: string): PlanPreset => ({
  * NightSky/Tensor, so a gate left on would cut their tails, and the manual
  * does not say whether the gate is stored per preset.
  */
-const amp = (n: number, gate: boolean, boost = false, note = acs1Slot(n)): PlanMsg[] => [
-  pc('Press', 'acs1', n, note),
-  cc('Press', 'acs1', 31, boost ? 127 : 0, boost ? 'boost on' : 'boost off'),
-  cc('Press', 'acs1', GATE.cc, gate ? GATE.on : GATE.off, gate ? `gate on (threshold ${GATE.display})` : 'gate off (threshold 0)'),
-];
+const amp = (n: number, gate: boolean | { v: number; display: string }, boost = false, note = acs1Slot(n)): PlanMsg[] => {
+  const g = gate === true ? { v: GATE.on, display: GATE.display } : gate;
+  return [
+    pc('Press', 'acs1', n, note),
+    cc('Press', 'acs1', 31, boost ? 127 : 0, boost ? 'boost on' : 'boost off'),
+    cc('Press', 'acs1', GATE.cc, g ? g.v : GATE.off, g ? `gate on (threshold ${g.display})` : 'gate off (threshold 0)'),
+  ];
+};
 
 /** NightSky onboard preset + on, or bypassed (null). */
 const verb = (n: number | null, note?: string): PlanMsg[] =>
@@ -521,7 +524,7 @@ export const BANKS: PlanBank[] = [
     n: 31,
     name: 'METAL',
     purpose:
-      'C-7 Pro in drop A. Ridge as a tight boost into the Red/Tread amps, ACS1 gate ON (7.3) in every heavy scene. POG3 only as the whammy (F). Expression = POG3 warp.',
+      'C-7 Pro in drop A. Ridge as a tight boost into the Red/Tread amps, ACS1 gate ON (7.3) in every heavy scene. POG3 only as the whammy (F). Expression = POG3 warp. Page 2 M = SWEDEATH: step on the HM300 (manual) for Swedish death metal.',
     onEnter: nsEnter,
     presets: [
       {
@@ -557,6 +560,12 @@ export const BANKS: PlanBank[] = [
       stomp('J', 'nightsky', 102, 'NSKY'),
       stomp('K', 'nightsky', 35, 'FREEZE'),
       tap('L'),
+      {
+        key: 'M',
+        name: 'SWEDEATH',
+        purpose: `Swedish death metal: step on the HM300 (manual, no MIDI). Ridge, Moho, Elipse, POG3 and Tensor off; NightSky off (dry); ACS1 SWEDEATH (PC ${ACS1.swedeath}, ${acs1Slot(ACS1.swedeath)}, London low gain) with the gate a bit above the usual: CC${GATE.cc} = ${GATE.hm2} (about ${GATE.hm2Display}). The Ridge stays off because it sits after the HM300, so it cannot tighten its input. Step off the HM300 before pressing another scene.`,
+        msgs: [...allOff(), ...amp(ACS1.swedeath, { v: GATE.hm2, display: GATE.hm2Display }), ...verb(null)],
+      },
     ],
     exp: [
       {

@@ -28,10 +28,11 @@ export const AUDIO_LANES: Lane[] = [
     nodes: [
       { label: 'Schecter Avenger FR-S', gear: 'schecter-avenger' },
       { label: 'Tuner', gear: 'tuner', link: '1/4" TS', signal: 'mono' },
+      { label: 'Behringer HM300', sub: 'HM-2 distortion · manual footswitch, no MIDI', gear: 'hm300', link: 'TS', signal: 'mono' },
       { label: 'Kernom Ridge', sub: 'overdrive', gear: 'ridge', link: 'TS', signal: 'mono' },
       { label: 'Kernom Moho', sub: 'fuzz', gear: 'moho', link: 'TS', signal: 'mono' },
       { label: 'Kernom Elipse', sub: 'modulation', gear: 'elipse', link: 'TS', signal: 'mono' },
-      { label: 'EHX POG3', sub: 'octaves · use LEFT out (mono) for now', gear: 'pog3', link: 'TS', signal: 'mono' },
+      { label: 'EHX POG3', sub: 'octaves + fifth · use LEFT out (mono) for now', gear: 'pog3', link: 'TS', signal: 'mono' },
       { label: 'Red Panda Tensor', sub: 'mono in → stereo TRS out', gear: 'tensor', link: 'TS (POG3 L out)', signal: 'mono' },
       { label: 'Strymon NightSky', sub: 'stereo in/out', gear: 'nightsky', link: 'TRS → 2× TS Y-cable (L/R)', signal: 'stereo' },
       { label: 'Walrus ACS1', sub: 'stereo amp/cab', gear: 'acs1', link: '2× TS (L/R)', signal: 'stereo' },
@@ -130,6 +131,7 @@ export const STEREO_NOTES = [
   'Stereo starts at the Tensor output (mono in → stereo TRS out by default). Everything after it — NightSky, ACS1, RC-505 — is run stereo.',
   'The POG3 also has stereo outs, but the Tensor only takes stereo in on serial ≥ 067000 and after changing its I/O mode. Keep POG3 → Tensor mono until that is confirmed.',
   'The FRFR-GO 1/4" input is mono. For real stereo use headphones (RC-505 PHONES) or the two Tribits on SUB 1 L/R.',
+  'The Behringer HM300 (after the tuner) has no MIDI: the MC8 cannot switch it, so step on it by hand. It has buffered bypass, so it also acts as the first buffer in the chain.',
   'Kernom Elipse and POG3 add digital latency (~1.2 ms Elipse). Not an issue in series; avoid parallel dry blends.',
 ];
 
