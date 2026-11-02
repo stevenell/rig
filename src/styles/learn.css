@@ -87,6 +87,37 @@ input[type="date"], input[type="url"] {
 
 .tile[aria-current="page"] { border-color: var(--accent); }
 
+/* /learn/voicings: big diagrams for the music stand */
+.pick { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 560px) { .pick { grid-template-columns: 2fr 1fr; } }
+.big-syms { font-family: "Space Grotesk", sans-serif; font-size: 1.35rem; font-weight: 700; margin: 0 0 4px; }
+.view-tabs a { font-size: 0.9rem; padding: 7px 12px; }
+.position, #positions { scroll-margin-top: 100px; }
+.pos-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pos-head h3 { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: 1.1rem; }
+.pos-n {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; margin-right: 4px;
+  background: var(--accent); color: #1a1206; font-size: 0.85rem;
+}
+.pos-detail { margin: 4px 0 8px; font-size: 0.85rem; }
+.pos-chords { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 560px) { .pos-chords { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+.pchord {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px 6px;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: border-color 0.15s;
+}
+.pchord.ring { border-color: var(--accent); }
+.pchord .vbox svg { max-width: 200px; }
+.pchord .vbox .tab { font-size: 0.9rem; }
+.pchord .vbox .lbl { font-size: 0.78rem; }
+.pc-sym { text-align: center; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.3rem; }
+.pc-sym small { font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+.cd .dot.held { stroke: var(--good); stroke-width: 2.4; }
+.cd text.held { fill: var(--good); font-weight: 700; }
+.vl { margin: 10px 0 8px; padding-left: 18px; font-size: 0.88rem; }
+.vl li { margin: 3px 0; }
+.vl b { font-family: "Space Grotesk", sans-serif; white-space: nowrap; }
+
 .status-doing { color: var(--accent); border-color: rgba(255, 180, 84, 0.45); }
 .status-done { color: var(--good); border-color: rgba(74, 222, 128, 0.4); }
 .inline-form { display: inline; }

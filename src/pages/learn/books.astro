@@ -2,15 +2,23 @@
 import { env } from 'cloudflare:workers';
 import RigLayout from '../../layouts/RigLayout.astro';
 import LearnNav from '../../components/LearnNav.astro';
-import { BOOKS } from '../../data/learn';
+import { BOOKS, CLASSICS } from '../../data/learn';
 import { listNotesByPrefix, type NoteRow } from '../../lib/db';
 
 const all: NoteRow[] = await listNotesByPrefix(env.DB, 'book:').catch(() => []);
-const notesFor = (slug: string) =>
+const byTitle = (a: NoteRow, b: NoteRow) => a.title.localeCompare(b.title, undefined, { numeric: true }) || b.created_at.localeCompare(a.created_at);
+const notesFor = (slug: string) => all.filter((n) => n.ref === `book:${slug}`).sort(byTitle);
+/** Per-progression page refs saved from /learn/voicings: ref = book:<slug>:<progression id>. */
+const progRefsFor = (slug: string) =>
   all
-    .filter((n) => n.ref === `book:${slug}`)
-    .sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }) || b.created_at.localeCompare(a.created_at));
+    .filter((n) => n.ref.startsWith(`book:${slug}:`))
+    .map((n) => {
+      const id = n.ref.slice(`book:${slug}:`.length);
+      return { n, id, name: CLASSICS.find((p) => p.id === id)?.name ?? id };
+    })
+    .sort((a, b) => byTitle(a.n, b.n));
 const ret = '/learn/books';
+const disp = (t: string) => t.replace(/(?<=[A-G])b/g, '♭');
 ---
 
 <RigLayout title="Books">
@@ -21,6 +29,7 @@ const ret = '/learn/books';
   {
     BOOKS.map((b) => {
       const notes = notesFor(b.slug);
+      const progRefs = progRefsFor(b.slug);
       return (
         <section class="card" id={b.slug}>
           <h2 style="margin-top:0">{b.title}</h2>
@@ -33,7 +42,31 @@ const ret = '/learn/books';
             <dd><a href={b.url} rel="noopener noreferrer">{new URL(b.url).hostname}</a></dd>
           </dl>
           <p class="muted" style="margin-top:8px">{b.blurb}</p>
-          {b.question && <div class="flag">{b.question}</div>}
+          {b.companion && (
+            <p>
+              <a class="btn" style="display:inline-block" href={b.companion.href}>{b.companion.label}</a>
+            </p>
+          )}
+
+          {b.companion && (
+            <>
+              <h3>Page refs by progression <small>({progRefs.length})</small></h3>
+              <p class="muted" style="margin-top:0;font-size:0.88rem">
+                Saved from the <a href={`${b.companion.href}#bookref`}>Book ref</a> box on each progression, e.g. “Vol 2 p.18”.
+              </p>
+              {progRefs.length === 0 ? (
+                <p class="muted">None yet.</p>
+              ) : (
+                <ul class="link-list">
+                  {progRefs.map((r) => (
+                    <li>
+                      <span class="badge ch">{r.n.title}</span> <a href={`${b.companion!.href}?p=${encodeURIComponent(r.id)}#bookref`}>{disp(r.name)}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
 
           <h3>Notes <small>({notes.length})</small></h3>
           <form class="stack" method="post" action="/api/notes">

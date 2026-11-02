@@ -14,23 +14,80 @@ export interface Book {
   publisher: string;
   url: string;
   blurb: string;
-  /** Set while the identification is a best guess. */
-  question?: string;
+  /** Companion page on the rig, if any. */
+  companion?: { href: string; label: string };
 }
 
 export const BOOKS: Book[] = [
   {
     slug: 'progressions-classics',
-    title: 'Progressions: Classics (Vols 1–3)',
+    title: 'Progressions: Classics, Vols 1–3',
     author: 'The Guitar Institute',
-    publisher: 'The Guitar Institute (theguitarinstitute.co)',
+    publisher: 'The Guitar Institute',
     url: 'https://theguitarinstitute.co/pages/pcl1',
     blurb:
-      'Three books of common progressions, each shown in about ten positions/voicings up the neck in all 12 keys. Vol 1: progressions around I; Vol 2 adds ii; Vol 3 adds iii.',
-    question:
-      'Best guess for “Progressions Essentials”: the same publisher sells this 3-book Progressions series and a separate “Essentials Bundle” (Music Theory for the Music Industry, How I Play Guitar, Train Your Ear). Is this the one, and did you also get the Essentials Bundle? Add a note below with the exact title on the cover and it can be corrected.',
+      'Three volumes of classic progressions. Each progression is worked through in about ten voicings up the neck, in all 12 keys. Vol 1 sticks to progressions built around the I chord, Vol 2 brings in the ii, and Vol 3 the iii.',
+    companion: { href: '/learn/voicings', label: 'Voicings up the neck: any classic progression, any key, every position' },
   },
 ];
+
+/** rig_notes ref for "which page of the book covers this progression". */
+export const bookRefNote = (progId: string, slug = 'progressions-classics') => `book:${slug}:${progId}`;
+
+// ───────────────────────────── classic progressions by position (/learn/voicings) ─────────────────────────────
+
+export interface ClassicProgression {
+  id: string;
+  name: string;
+  /** Chords drawn in each position, as triads (or as written). */
+  numerals: string[];
+  /** Same progression with 7th chords: used by the 7ths toggle, drop-2 and shells. */
+  sevenths: string[];
+  mode: Mode;
+  key: string;
+  /** Full form when the drawn cycle is a summary (12-bar). */
+  form?: string[];
+  feel: string;
+  /** Open with 7ths on (jazz cadences, blues). */
+  seventhsDefault?: boolean;
+  /** /lab scale id + starter preset for the "Practise in /lab" link. */
+  labScale: string;
+  labPreset?: string;
+}
+
+export const CLASSICS: ClassicProgression[] = [
+  { id: 'I-V-vi-IV', name: 'I–V–vi–IV', numerals: ['I', 'V', 'vi', 'IV'], sevenths: ['Imaj7', 'V7', 'vi7', 'IVmaj7'], mode: 'major', key: 'G', labScale: 'major', labPreset: 'pop',
+    feel: 'The pop loop. Four chords that never quite stop moving.' },
+  { id: 'I-vi-IV-V', name: 'I–vi–IV–V (50s)', numerals: ['I', 'vi', 'IV', 'V'], sevenths: ['Imaj7', 'vi7', 'IVmaj7', 'V7'], mode: 'major', key: 'C', labScale: 'major', labPreset: '50s',
+    feel: 'Fifties ballad changes; the V pulls straight back to the top.' },
+  { id: 'doo-wop', name: 'I–vi–ii–V (doo-wop)', numerals: ['I', 'vi', 'ii', 'V'], sevenths: ['Imaj7', 'vi7', 'ii7', 'V7'], mode: 'major', key: 'C', labScale: 'major',
+    feel: 'The 50s loop with ii in place of IV: smoother bass, more pull into V.' },
+  { id: 'ii-V-I', name: 'ii–V–I (major)', numerals: ['ii', 'V', 'I'], sevenths: ['ii7', 'V7', 'Imaj7'], mode: 'major', key: 'C', seventhsDefault: true, labScale: 'major', labPreset: 'jazz251',
+    feel: 'The jazz cadence. Each chord root is a 5th below the last.' },
+  { id: 'ii-V-i', name: 'iiø–V–i (minor)', numerals: ['ii°', 'V', 'i'], sevenths: ['iiø7', 'V7', 'i7'], mode: 'minor', key: 'A', seventhsDefault: true, labScale: 'harmonicMinor',
+    feel: 'Minor-key cadence: half-diminished ii, a major V borrowed from harmonic minor, home to minor i.' },
+  { id: 'blues', name: 'I–IV–V (12-bar blues)', numerals: ['I', 'IV', 'V'], sevenths: ['I7', 'IV7', 'V7'], mode: 'major', key: 'A', seventhsDefault: true, labScale: 'mixolydian', labPreset: 'blues',
+    form: ['I7', 'I7', 'I7', 'I7', 'IV7', 'IV7', 'I7', 'I7', 'V7', 'IV7', 'I7', 'V7'],
+    feel: 'Three dominant 7ths over twelve bars. Without the 7ths it is the plain three-chord workhorse.' },
+  { id: 'vi-IV-I-V', name: 'vi–IV–I–V', numerals: ['vi', 'IV', 'I', 'V'], sevenths: ['vi7', 'IVmaj7', 'Imaj7', 'V7'], mode: 'major', key: 'C', labScale: 'major', labPreset: 'axis',
+    feel: 'The pop loop started on the relative minor: same chords, darker colour.' },
+  { id: 'andalusian', name: 'i–♭VII–♭VI–V (Andalusian)', numerals: ['i', 'VII', 'VI', 'V'], sevenths: ['i7', 'VII7', 'VImaj7', 'V7'], mode: 'minor', key: 'A', labScale: 'minor', labPreset: 'andalusian',
+    feel: 'A stepwise fall in the bass, from flamenco to metal. The major V is the twist.' },
+  { id: 'mixo-rock', name: 'I–♭VII–IV (mixolydian rock)', numerals: ['I', 'bVII', 'IV'], sevenths: ['I7', 'bVIImaj7', 'IVmaj7'], mode: 'major', key: 'D', labScale: 'mixolydian',
+    feel: 'Classic-rock swagger: the ♭VII comes from the mixolydian mode.' },
+  { id: 'i-bVI-bIII-bVII', name: 'i–♭VI–♭III–♭VII', numerals: ['i', 'VI', 'III', 'VII'], sevenths: ['i7', 'VImaj7', 'IIImaj7', 'VII7'], mode: 'minor', key: 'E', labScale: 'minor', labPreset: 'minorpop',
+    feel: 'The anthemic minor loop; the relative-major cousin of I–V–vi–IV.' },
+  { id: 'I-iii-IV-iv', name: 'I–iii–IV–iv', numerals: ['I', 'iii', 'IV', 'iv'], sevenths: ['Imaj7', 'iii7', 'IVmaj7', 'iv7'], mode: 'major', key: 'C', labScale: 'major',
+    feel: 'Climbing to IV then softening it to minor. One note drops a half step and the mood turns bittersweet.' },
+  { id: 'canon', name: 'Pachelbel / canon', numerals: ['I', 'V', 'vi', 'iii', 'IV', 'I', 'IV', 'V'], sevenths: ['Imaj7', 'V7', 'vi7', 'iii7', 'IVmaj7', 'Imaj7', 'IVmaj7', 'V7'], mode: 'major', key: 'D', labScale: 'major', labPreset: 'canon',
+    feel: 'Eight chords, with the bass walking down and then back up to V.' },
+  { id: 'circle', name: 'iii–vi–ii–V–I (circle)', numerals: ['iii', 'vi', 'ii', 'V', 'I'], sevenths: ['iii7', 'vi7', 'ii7', 'V7', 'Imaj7'], mode: 'major', key: 'C', labScale: 'major',
+    feel: 'Roots fall by 5ths all the way home: the turnaround behind countless standards.' },
+  { id: 'i-iv-v', name: 'i–iv–v (minor)', numerals: ['i', 'iv', 'v'], sevenths: ['i7', 'iv7', 'v7'], mode: 'minor', key: 'A', labScale: 'minor', labPreset: 'minor64',
+    feel: 'Plain natural minor: folk, blues-rock, doom.' },
+];
+
+export const classicById = (id: string) => CLASSICS.find((p) => p.id === id);
 
 // ───────────────────────────── Pickup Music (public URLs only) ─────────────────────────────
 

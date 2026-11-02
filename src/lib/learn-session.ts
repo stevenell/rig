@@ -32,7 +32,10 @@ export function learnRefHref(ref: string): string | null {
   if (kind === 'pickup') return `/learn/pickup#l-${rest}`;
   if (kind === 'prog') return `/learn/progressions?p=${encodeURIComponent(rest)}`;
   if (kind === 'key') return `/learn/circle?key=${encodeURIComponent(rest)}`;
-  if (kind === 'book') return `/learn/books#${rest}`;
+  if (kind === 'book') {
+    const [slug, prog] = rest.split(':');
+    return prog ? `/learn/voicings?p=${encodeURIComponent(prog)}#bookref` : `/learn/books#${slug}`;
+  }
   return null;
 }
 

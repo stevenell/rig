@@ -6,8 +6,10 @@ interface Props {
   frets: number[];
   root: string;
   label: string;
+  /** Strings (0 = low E) holding the same note as the previous chord; drawn with a ring. */
+  held?: number[];
 }
-const { frets, root, label } = Astro.props;
+const { frets, root, label, held = [] } = Astro.props;
 const rootPc = parseNote(root);
 const played = frets.filter((f) => f > 0);
 const lo = played.length ? Math.min(...played) : 1;
@@ -33,10 +35,10 @@ const x = (s: number) => left + s * sx;
         f < 0 ? (
           <text x={x(s)} y={top - 10}>×</text>
         ) : f === 0 ? (
-          <text x={x(s)} y={top - 10}>○</text>
+          <text class:list={[{ held: held.includes(s) }]} x={x(s)} y={top - 10}>○</text>
         ) : (
           <circle
-            class:list={['dot', { root: mod(STANDARD[s] + f, 12) === rootPc }]}
+            class:list={['dot', { root: mod(STANDARD[s] + f, 12) === rootPc, held: held.includes(s) }]}
             cx={x(s)}
             cy={top + (f - start + 0.5) * sy}
             r="5.2"

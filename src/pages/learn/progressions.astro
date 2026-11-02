@@ -23,6 +23,12 @@ const href = (o: { p?: string; f?: string; key?: string }) => {
   return `/learn/progressions?${u}#voicings`;
 };
 const disp = (t: string) => t.replace(/#/g, '♯').replace(/(?<=[A-G])b/g, '♭');
+/** Library entries that match a classic on /learn/voicings. */
+const CLASSIC_FOR: Record<string, string> = {
+  'pop-loop': 'I-V-vi-IV', 'three-chord': 'blues', 'two-five-one': 'ii-V-I', 'rock-bvii': 'mixo-rock',
+  'epic-minor': 'i-bVI-bIII-bVII', andalusian: 'andalusian', blues: 'blues',
+};
+const classic = CLASSIC_FOR[prog.id];
 const general = PROGRESSIONS.filter((p) => !p.genre);
 const genre = PROGRESSIONS.filter((p) => p.genre);
 ---
@@ -85,6 +91,9 @@ const genre = PROGRESSIONS.filter((p) => p.genre);
       <a class="btn ghost" style="flex:none" href={labUrl(tonic, prog.mode, { hash: 'shapes' })}>Lab chord shapes</a>
       <a class="btn ghost" style="flex:none" href={labUrl(tonic, prog.mode, { hash: 'fretboard' })}>Fretboard</a>
       <a class="btn ghost" style="flex:none" href={circleUrl(tonic, prog.mode)}>{disp(tonic)} {prog.mode} on the circle</a>
+      <a class="btn ghost" style="flex:none" href={classic ? `/learn/voicings?p=${classic}&key=${encodeURIComponent(tonic)}` : '/learn/voicings'}>
+        {classic ? 'Every position up the neck' : 'Classic progressions up the neck'}
+      </a>
     </div>
     <p class="muted" style="font-size:0.8rem;margin-top:8px">
       Diagrams are standard tuning, low E on the left; orange dots are roots. For Drop A / drop D, power chords on the lowest string

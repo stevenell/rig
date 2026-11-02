@@ -14,11 +14,13 @@ export const POST: APIRoute = async ({ request }) => {
     return back(form, '/notes');
   }
   const body = field(form, 'body');
-  if (!body) return back(form, '/notes');
+  const title = field(form, 'title', 200);
+  // A title alone is enough when the form says so (book page refs like "Vol 2 p.18").
+  if (!body && !(title && field(form, 'title_only') === '1')) return back(form, '/notes');
   await saveNote(env.DB, {
     id: id || undefined,
     ref: field(form, 'ref', 200) || 'general',
-    title: field(form, 'title', 200),
+    title,
     body,
   });
   return back(form, '/notes');

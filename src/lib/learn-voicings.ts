@@ -82,7 +82,7 @@ const SHAPES: Shape[] = [
 ];
 
 /** Common first-position chords, keyed by symbol. Frets low E first, -1 muted. */
-const OPEN: Record<string, number[]> = {
+export const OPEN: Record<string, number[]> = {
   C: [-1, 3, 2, 0, 1, 0], Cmaj7: [-1, 3, 2, 0, 0, 0], C7: [-1, 3, 2, 3, 1, 0], Cadd9: [-1, 3, 2, 0, 3, 0], Csus2: [-1, 3, 0, 0, 3, 3],
   D: [-1, -1, 0, 2, 3, 2], Dm: [-1, -1, 0, 2, 3, 1], D7: [-1, -1, 0, 2, 1, 2], Dmaj7: [-1, -1, 0, 2, 2, 2], Dm7: [-1, -1, 0, 2, 1, 1],
   Dsus2: [-1, -1, 0, 2, 3, 0], Dsus4: [-1, -1, 0, 2, 3, 3], D5: [-1, -1, 0, 2, 3, -1],
@@ -123,6 +123,9 @@ export function voicingsFor(root: string, q: Quality, symbol: string, family: Fa
   }
   return out;
 }
+
+/** First-position shape for a chord symbol in either enharmonic spelling, if there is a common one. */
+export const openShape = (symbol: string): number[] | undefined => OPEN[symbol] ?? OPEN[enharmonic(symbol)];
 
 const ENH: Record<string, string> = { 'C#': 'Db', Db: 'C#', 'D#': 'Eb', Eb: 'D#', 'F#': 'Gb', Gb: 'F#', 'G#': 'Ab', Ab: 'G#', 'A#': 'Bb', Bb: 'A#' };
 function enharmonic(symbol: string): string {

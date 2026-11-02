@@ -1,0 +1,299 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../layouts/RigLayout.astro';
+import LearnNav from '../../components/LearnNav.astro';
+import ChordBox from '../../components/ChordBox.astro';
+import { BOOKS, CLASSICS, bookRefNote, classicById } from '../../data/learn';
+import { labRoot, parseKey, resolveProgression } from '../../lib/learn-theory';
+import { VIEWS, drawnChords, midiOf, viewPositions, type ViewId } from '../../lib/learn-positions';
+import { listNotesByPrefix, type NoteRow } from '../../lib/db';
+import { parseNote } from '../../lab/lib/theory';
+
+const q = Astro.url.searchParams;
+const prog = classicById(q.get('p') || '') ?? CLASSICS[0];
+const view = (VIEWS.find((v) => v.id === q.get('v'))?.id ?? 'neck') as ViewId;
+const sev = q.get('7ths') === '1' ? true : q.get('7ths') === '0' ? false : !!prog.seventhsDefault;
+
+/** All 12 keys, spelled the way guitarists usually read them. */
+const KEYS = {
+  major: ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'],
+  minor: ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'],
+};
+const keyList = KEYS[prog.mode];
+const asked = parseKey(q.get('key'));
+const tonic = (asked && keyList.find((k) => parseNote(k) === parseNote(asked.tonic))) || prog.key;
+
+const chords = drawnChords(resolveProgression(sev ? prog.sevenths : prog.numerals, tonic, prog.mode));
+const sevenths = drawnChords(resolveProgression(prog.sevenths, tonic, prog.mode));
+const positions = viewPositions(view, chords, sevenths);
+const shown = view === 'drop2' || view === 'shells' ? sevenths : chords;
+const form = prog.form ? resolveProgression(prog.form, tonic, prog.mode).map((c) => c.symbol) : null;
+
+let refs: NoteRow[] = [];
+let dbError = '';
+try {
+  refs = await listNotesByPrefix(env.DB, `book:${BOOKS[0].slug}:`);
+} catch (e: any) {
+  dbError = String(e?.message || e);
+}
+const refsFor = (id: string) =>
+  refs.filter((n) => n.ref === bookRefNote(id)).sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }));
+const mine = refsFor(prog.id);
+
+const disp = (t: string) => t.replace(/#/g, '♯').replace(/(?<=[A-G])b/g, '♭');
+const dispRole = (t: string) => t.replace(/\bb(?=\d)/g, '♭');
+const href = (o: { p?: string; key?: string; v?: ViewId; sev?: boolean }) => {
+  const u = new URLSearchParams({ p: o.p ?? prog.id, key: o.key ?? tonic });
+  const v = o.v ?? view;
+  if (v !== 'neck') u.set('v', v);
+  const s = o.sev ?? sev;
+  if (o.p === undefined && s !== !!prog.seventhsDefault) u.set('7ths', s ? '1' : '0');
+  return `/learn/voicings?${u}`;
+};
+const lab = new URLSearchParams({ key: labRoot(tonic), scale: prog.labScale, tuning: 'standard' });
+if (prog.labPreset) lab.set('prog', prog.labPreset);
+if (sev && prog.labScale !== 'mixolydian') lab.set('sevenths', '1');
+const labHref = `/lab?${lab}`;
+const self = `${href({})}#bookref`;
+const bookName = BOOKS[0].title;
+---
+
+<RigLayout title="Voicings up the neck">
+  <LearnNav />
+  <h1>Voicings up the neck</h1>
+  <p class="lede">
+    One classic progression, every position, any key: the way <a href="/learn/books#progressions-classics">{bookName}</a> works through it.
+    Every shape here is computed from the chord tones, not copied from the book.
+  </p>
+
+  <form method="get" action="/learn/voicings" class="card pick" id="pick">
+    <label>Progression
+      <select name="p" onchange="this.form.submit()">
+        {CLASSICS.map((p) => {
+          const r = refsFor(p.id)[0]?.title;
+          return <option value={p.id} selected={p.id === prog.id}>{disp(p.name)}{r ? ` · ${r}` : ''}</option>;
+        })}
+      </select>
+    </label>
+    <label>Key
+      <select name="key" onchange="this.form.submit()">
+        {keyList.map((k) => <option value={k} selected={k === tonic}>{disp(k)} {prog.mode}</option>)}
+      </select>
+    </label>
+    {view !== 'neck' && <input type="hidden" name="v" value={view} />}
+    {sev !== !!prog.seventhsDefault && <input type="hidden" name="7ths" value={sev ? '1' : '0'} />}
+    <noscript><button type="submit">Go</button></noscript>
+  </form>
+
+  <section class="card" id="prog">
+    <h2 style="margin-top:0">{disp(prog.name)} <small>in {disp(tonic)} {prog.mode}</small></h2>
+    <p class="big-syms">{disp(shown.map((c) => c.symbol).join(' – '))}</p>
+    {form && <p class="muted" style="margin:0 0 6px;font-size:0.85rem">12 bars: {disp(form.join(' | '))}</p>}
+    <p class="muted" style="margin:0 0 8px">{prog.feel}</p>
+    {
+      mine.length > 0 && (
+        <p style="margin:0 0 8px">
+          <a href="#bookref">Book:</a> {mine.map((n) => <span class="badge ch">{n.title}</span>)}
+        </p>
+      )
+    }
+    <div class="row">
+      <a class="btn" style="flex:none" href={labHref}>Practise this in /lab</a>
+      <a class="btn ghost" style="flex:none" href={href({ sev: !sev })}>{sev ? 'Triads instead of 7ths' : 'Use 7th chords'}</a>
+    </div>
+  </section>
+
+  <nav class="filters view-tabs" aria-label="Voicing system" id="positions">
+    {VIEWS.map((v) => <a href={`${href({ v: v.id })}#positions`} aria-current={v.id === view ? 'true' : undefined}>{v.label}</a>)}
+  </nav>
+  <p class="muted" style="font-size:0.88rem;margin:4px 0 10px">
+    {VIEWS.find((v) => v.id === view)!.blurb}
+    {(view === 'drop2' || view === 'shells') && !sev && ' These always use the 7th-chord version of the progression.'}
+  </p>
+
+  {positions.length === 0 && <div class="flag">No playable positions for this combination.</div>}
+  {
+    positions.map((p, i) => (
+      <section class="card position" id={p.id}>
+        <header class="pos-head">
+          <h3>
+            <span class="pos-n">{i + 1}</span> {dispRole(p.label)}
+          </h3>
+          <span class="badge">{p.lo === 0 ? 'nut' : `fret ${p.lo}`}–{p.hi}</span>
+        </header>
+        <p class="muted pos-detail">{disp(dispRole(p.detail))} · {p.travel} fret{p.travel === 1 ? '' : 's'} of movement round the loop</p>
+        <div class="pos-chords">
+          {p.chords.map((c) => (
+            <div class="pchord" role="button" tabindex="0" data-midi={midiOf(c.frets).join(',')} aria-label={`Play ${c.chord.symbol}`}>
+              <div class="pc-sym">{disp(c.chord.symbol)} <small>{c.chord.roman}</small></div>
+              <ChordBox frets={c.frets} root={c.chord.root} label={dispRole(c.shape)} held={c.held} />
+            </div>
+          ))}
+        </div>
+        {
+          p.transitions.length > 0 && (
+            <ol class="vl">
+              {p.transitions.map((t) => (
+                <li>
+                  <b>{disp(t.from)} → {disp(t.to)}</b> {disp(t.tip)}
+                </li>
+              ))}
+            </ol>
+          )
+        }
+        <button type="button" class="btn ghost play-seq" data-seq={JSON.stringify(p.chords.map((c) => midiOf(c.frets)))}>▶ Play position</button>
+      </section>
+    ))
+  }
+  <p class="muted" style="font-size:0.8rem">
+    Standard tuning, low E on the left. Orange dots are roots; a green ring marks a note held over from the previous chord (the last chord
+    leads back to the first). Tap a diagram to hear it. In a drop tuning only the lowest string changes: its notes sit two frets higher,
+    so 6th-string shapes (E and G shapes, 6th-string shells) need re-fingering, while everything on strings 1–5 stays the same.
+  </p>
+
+  <section class="card" id="bookref">
+    <h2 style="margin-top:0">Book ref</h2>
+    <p class="muted" style="margin-top:0">
+      Where {disp(prog.name)} lives in your copy of <a href={BOOKS[0].url} rel="noopener noreferrer">{bookName}</a>, e.g. <em>Vol 2 p.18</em>.
+      Saved as a rig note, so it also shows on <a href="/learn/books#progressions-classics">Books</a> and <a href="/notes?k=book">Notes</a>.
+    </p>
+    {dbError && <div class="flag">Database not ready: <code>{dbError}</code></div>}
+    {mine.map((n) => (
+      <div class="note">
+        <span class="badge ch">{n.title}</span> {n.body && <span class="note-body">{n.body}</span>}
+        <details>
+          <summary>edit</summary>
+          <form class="stack" method="post" action="/api/notes">
+            <input type="hidden" name="id" value={n.id} />
+            <input type="hidden" name="ref" value={n.ref} />
+            <input type="hidden" name="title_only" value="1" />
+            <input type="hidden" name="return" value={self} />
+            <label>Volume / page<input type="text" name="title" value={n.title} required /></label>
+            <label>Note<textarea name="body">{n.body}</textarea></label>
+            <div class="row">
+              <button type="submit" name="_action" value="save">Save</button>
+              <button type="submit" name="_action" value="delete" class="danger" formnovalidate onclick="return confirm('Delete this book ref?')">Delete</button>
+            </div>
+          </form>
+        </details>
+      </div>
+    ))}
+    <form class="stack" method="post" action="/api/notes" style="margin-top:8px">
+      <input type="hidden" name="ref" value={bookRefNote(prog.id)} />
+      <input type="hidden" name="title_only" value="1" />
+      <input type="hidden" name="return" value={self} />
+      <label>Volume / page<input type="text" name="title" required placeholder="Vol 2 p.18" autocomplete="off" /></label>
+      <label>Note (optional)<textarea name="body" placeholder="Positions 3 and 7 are the ones I use; practising in Bb"></textarea></label>
+      <button type="submit" name="_action" value="save">{mine.length ? 'Add another ref' : 'Save book ref'}</button>
+    </form>
+  </section>
+
+  <section class="card theory" id="concepts">
+    <h2 style="margin-top:0">Concepts</h2>
+    <details open>
+      <summary>Voicings and inversions</summary>
+      <p>
+        A chord is a set of notes; a <b>voicing</b> is one particular way of stacking them: which octave each note sits in, which notes are
+        doubled, which string plays what. C major is always C, E and G, but an open C, a barre C at the 8th fret and a three-note C on the top
+        strings all sound different. An <b>inversion</b> names the lowest note. Root position has the root at the bottom, 1st inversion the 3rd,
+        2nd inversion the 5th, and with 7th chords, 3rd inversion the 7th.
+      </p>
+    </details>
+    <details>
+      <summary>CAGED</summary>
+      <p>
+        The five open chords C, A, G, E and D are also five movable shapes. Slide any of them up the neck (your index finger replaces the nut)
+        and the same chord type appears with a new root. For one chord, the five shapes link end to end up the fretboard in the order
+        C-A-G-E-D, so every region of the neck has a shape. The <i>Up the neck</i> tab builds one region per shape and fills in the other
+        chords with whichever shapes sit nearest.
+      </p>
+    </details>
+    <details>
+      <summary>Triads on string sets</summary>
+      <p>
+        A triad is just root, 3rd and 5th: three notes, so three adjacent strings. Each string set (G-B-E, D-G-B, A-D-G) has three
+        inversions of every chord, and they repeat every 12 frets. They're small, so changes become tiny finger moves. They're bright and
+        leave room for the bass, keys or another guitar. Most "how did they get that sound" rhythm parts are triads.
+      </p>
+    </details>
+    <details>
+      <summary>Drop-2</summary>
+      <p>
+        Take a 7th chord in close position (all four notes inside an octave) and drop the second-highest note down an octave. The result
+        spreads nicely across four adjacent strings and is easy to finger. That's why drop-2 is the standard jazz chord-melody and comping
+        voicing. Each 7th chord has four drop-2 inversions on each string set.
+      </p>
+    </details>
+    <details>
+      <summary>Shell voicings</summary>
+      <p>
+        Keep only the root, the 3rd and the 7th. The 3rd says major or minor, the 7th says maj7, 7 or m7, and the 5th rarely adds anything,
+        so dropping it loses nothing. Shells with the root on the 6th string and the 5th string alternate through a ii–V–I with almost no
+        movement, and they leave space for a singer or a soloist.
+      </p>
+    </details>
+    <details>
+      <summary>Voice leading</summary>
+      <p>
+        Hear each chord change as several melodies moving at once, one per string. Good voice leading keeps shared notes where they are
+        and moves the rest by the smallest step. The green rings and the notes under each position show exactly that. Hold the ringed
+        notes down through the change and move only the others; the progression gets smoother and your hand barely travels.
+      </p>
+    </details>
+    <details>
+      <summary>Why one progression in many positions</summary>
+      <ul>
+        <li><b>Fretboard map.</b> Ten versions of four chords join up into a map of the neck, chord by chord, instead of one memorised box.</li>
+        <li><b>Arranging.</b> Same song, new colour: open chords for the verse, high triads for the chorus, a low shell under a solo.</li>
+        <li><b>Two guitars.</b> When someone else strums open chords, pick a position above them (triads at the 7th–12th fret) so you're not doubling them.</li>
+        <li><b>Any key.</b> Movable shapes don't care about the key; transpose by sliding, then check the roots.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Working through the book with this page</summary>
+      <ol>
+        <li>Open the progression the book is on, in the same key, and save the page under <a href="#bookref">Book ref</a> so you can find it again.</li>
+        <li>Play the book's positions first. Use this page to hear each chord (tap it) and to see which notes carry over between chords.</li>
+        <li>Compare: where does the book's version sit, and which tab here covers that region? Try the neighbouring tab for an alternative.</li>
+        <li>Loop it in /lab with the bass and metronome, then change the key here and play the same positions again.</li>
+        <li>Log the session on <a href="/learn">Learn</a> and note which positions felt musical.</li>
+      </ol>
+    </details>
+  </section>
+
+  <script>
+    import { AudioEngine } from '../../lab/lib/audio';
+    const engine = new AudioEngine();
+    const strum = (el: HTMLElement) => {
+      const midi = (el.dataset.midi || '').split(',').filter(Boolean).map(Number);
+      if (!midi.length) return;
+      engine.strum(midi);
+      el.classList.add('ring');
+      setTimeout(() => el.classList.remove('ring'), 350);
+    };
+    document.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      const chord = t.closest<HTMLElement>('[data-midi]');
+      if (chord) return strum(chord);
+      const seq = t.closest<HTMLElement>('[data-seq]');
+      if (!seq) return;
+      const chords: number[][] = JSON.parse(seq.dataset.seq || '[]');
+      const cards = [...(seq.closest('.position')?.querySelectorAll<HTMLElement>('[data-midi]') ?? [])];
+      const t0 = engine.now() + 0.05;
+      chords.forEach((m, i) => {
+        engine.strum(m, t0 + i * 1.1);
+        setTimeout(() => {
+          cards[i]?.classList.add('ring');
+          setTimeout(() => cards[i]?.classList.remove('ring'), 500);
+        }, i * 1100);
+      });
+    });
+    document.addEventListener('keydown', (e) => {
+      const el = (e.target as Element).closest<HTMLElement>('[data-midi]');
+      if (el && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        strum(el);
+      }
+    });
+  </script>
+</RigLayout>
