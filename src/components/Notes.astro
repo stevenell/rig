@@ -18,6 +18,7 @@ const refHref = (r: string) => {
   if (kind === 'song') return `/songs/${rest}`;
   if (kind === 'backup') return `/mc8/backups/${rest}`;
   if (kind === 'mc8') return `/mc8#p-${rest}`;
+  if (kind === 'book') return `/learn/books#${rest}`;
   return null;
 };
 ---

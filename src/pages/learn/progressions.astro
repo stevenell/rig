@@ -1,0 +1,119 @@
+---
+import RigLayout from '../../layouts/RigLayout.astro';
+import LearnNav from '../../components/LearnNav.astro';
+import ChordBox from '../../components/ChordBox.astro';
+import { PROGRESSIONS, progressionById } from '../../data/learn';
+import { GENRES } from '../../data/genres';
+import { CIRCLE, canonicalKey, circleUrl, labUrl, parseKey, resolveProgression } from '../../lib/learn-theory';
+import { FAMILIES, voicingsFor, type Family } from '../../lib/learn-voicings';
+
+const q = Astro.url.searchParams;
+const prog = progressionById(q.get('p') || '') ?? PROGRESSIONS[0];
+const fam = (FAMILIES.find((f) => f.id === q.get('f'))?.id ?? prog.family) as Family;
+const parsedKey = parseKey(q.get('key'));
+const tonic = parsedKey ? canonicalKey(parsedKey.tonic, prog.mode).tonic : prog.key;
+const chords = resolveProgression(prog.numerals, tonic, prog.mode);
+const unique = chords.filter((c, i) => chords.findIndex((x) => x.symbol === c.symbol) === i);
+const keyChoices = CIRCLE.map((k) => (prog.mode === 'major' ? k.major : k.minor));
+const genreName = (id?: string) => GENRES.find((g) => g.id === id)?.name ?? id;
+const href = (o: { p?: string; f?: string; key?: string }) => {
+  const u = new URLSearchParams({ p: o.p ?? prog.id });
+  if (o.key) u.set('key', o.key);
+  if (o.f) u.set('f', o.f);
+  return `/learn/progressions?${u}#voicings`;
+};
+const disp = (t: string) => t.replace(/#/g, '♯').replace(/(?<=[A-G])b/g, '♭');
+const general = PROGRESSIONS.filter((p) => !p.genre);
+const genre = PROGRESSIONS.filter((p) => p.genre);
+---
+
+<RigLayout title="Progressions">
+  <LearnNav />
+  <h1>Progressions &amp; voicings</h1>
+  <p class="lede">
+    An original library: each progression in any key, with the same chords voiced several ways. Open the key in
+    <a href="/lab">/lab</a> to loop it with bass and metronome.
+  </p>
+
+  <section class="card" id="voicings">
+    <h2 style="margin-top:0">{prog.name} <small>{prog.numerals.join(' – ')}</small></h2>
+    <p class="syms" style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;margin:0 0 4px">
+      {disp(chords.map((c) => c.symbol).join(' – '))}
+    </p>
+    <p class="muted" style="margin:0 0 8px">
+      {prog.feel}
+      {prog.genre && <> · <a href={`/genres#${prog.genre}`}>{genreName(prog.genre)} setup</a></>}
+    </p>
+    <div class="flag tip">{prog.idea}</div>
+
+    <form method="get" action="/learn/progressions#voicings" class="row" style="margin:10px 0">
+      <input type="hidden" name="p" value={prog.id} />
+      <input type="hidden" name="f" value={fam} />
+      <label style="flex:1 1 120px">Key
+        <select name="key" onchange="this.form.submit()">
+          {keyChoices.map((k) => <option value={k} selected={k === tonic}>{disp(k)} {prog.mode}</option>)}
+        </select>
+      </label>
+      <noscript><button type="submit">Go</button></noscript>
+    </form>
+
+    <nav class="filters" aria-label="Voicing type">
+      {FAMILIES.map((f) => <a href={href({ f: f.id, key: tonic })} aria-current={f.id === fam ? 'true' : undefined}>{f.label}</a>)}
+    </nav>
+    <p class="muted" style="font-size:0.85rem">{FAMILIES.find((f) => f.id === fam)!.blurb}</p>
+
+    {
+      unique.map((c) => {
+        const vs = voicingsFor(c.root, c.quality, c.symbol, fam);
+        return (
+          <div class="chord-row">
+            <h4>
+              {disp(c.symbol)} <small class="muted">{c.roman} · {disp(c.notes.join(' '))}</small>
+            </h4>
+            <div class="voicings">
+              {vs.map((v) => <ChordBox frets={v.frets} root={c.root} label={v.name} />)}
+            </div>
+          </div>
+        );
+      })
+    }
+
+    <div class="row" style="margin-top:12px">
+      <a class="btn" style="flex:none" href={labUrl(tonic, prog.mode, { prog: prog.labPreset, sevenths: prog.numerals.some((n) => /7|9/.test(n)) })}>
+        {prog.labPreset ? 'Loop it in /lab' : 'Open key in /lab'}
+      </a>
+      <a class="btn ghost" style="flex:none" href={labUrl(tonic, prog.mode, { hash: 'shapes' })}>Lab chord shapes</a>
+      <a class="btn ghost" style="flex:none" href={labUrl(tonic, prog.mode, { hash: 'fretboard' })}>Fretboard</a>
+      <a class="btn ghost" style="flex:none" href={circleUrl(tonic, prog.mode)}>{disp(tonic)} {prog.mode} on the circle</a>
+    </div>
+    <p class="muted" style="font-size:0.8rem;margin-top:8px">
+      Diagrams are standard tuning, low E on the left; orange dots are roots. For Drop A / drop D, power chords on the lowest string
+      become a one-finger barre.
+    </p>
+  </section>
+
+  <h2>Library</h2>
+  <div class="grid">
+    {
+      general.map((p) => (
+        <a class="tile" href={href({ p: p.id })} aria-current={p.id === prog.id ? 'page' : undefined}>
+          <strong>{p.name}</strong>
+          <small>{p.numerals.join(' – ')} · {p.key} {p.mode}</small>
+        </a>
+      ))
+    }
+  </div>
+
+  <h2>Genre progressions &amp; riff ideas</h2>
+  <p class="muted">Tied to the <a href="/genres">Genres</a> setups, so the tone and the riff live next to each other.</p>
+  <div class="grid">
+    {
+      genre.map((p) => (
+        <a class="tile" href={href({ p: p.id })} aria-current={p.id === prog.id ? 'page' : undefined}>
+          <strong>{p.name}</strong>
+          <small>{genreName(p.genre)} · {p.numerals.join(' – ')}</small>
+        </a>
+      ))
+    }
+  </div>
+</RigLayout>

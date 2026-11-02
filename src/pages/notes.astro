@@ -6,7 +6,7 @@ import { listNotes } from '../lib/db';
 
 const ref = Astro.url.searchParams.get('ref') || '';
 const all = await listNotes(env.DB).catch(() => []);
-const kinds = ['general', 'mc8', 'gear', 'song', 'backup', 'setting'];
+const kinds = ['general', 'mc8', 'gear', 'song', 'backup', 'setting', 'book'];
 const kind = Astro.url.searchParams.get('k') || '';
 const shown = all.filter((n) => (ref ? n.ref === ref : !kind || n.ref.split(':')[0] === kind));
 ---

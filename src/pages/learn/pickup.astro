@@ -1,0 +1,126 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../layouts/RigLayout.astro';
+import LearnNav from '../../components/LearnNav.astro';
+import LocalDate from '../../components/LocalDate.astro';
+import { LESSON_STATUS, PICKUP, PICKUP_COURSES, PICKUP_TOOLS } from '../../data/learn';
+import { listLessons, type LessonRow } from '../../lib/learn-db';
+
+let lessons: LessonRow[] = [];
+let dbError = '';
+try {
+  lessons = await listLessons(env.DB);
+} catch (e: any) {
+  dbError = String(e?.message || e);
+}
+const ret = '/learn/pickup';
+const fmtDay = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const statusLabel = (s: string) => LESSON_STATUS.find((x) => x.id === s)?.label ?? s;
+---
+
+<RigLayout title="Pickup Music">
+  <LearnNav />
+  <h1>Pickup Music</h1>
+  <p class="lede">Lessons happen in the Pickup app; this page keeps track of where you are so a session can pick up from it.</p>
+
+  <div class="row" style="margin-bottom:12px">
+    <a class="btn" style="flex:none" href={PICKUP.app} rel="noopener noreferrer">Open Pickup</a>
+    <a class="btn ghost" style="flex:none" href={PICKUP.ios} rel="noopener noreferrer">iOS app</a>
+    <a class="btn ghost" style="flex:none" href={PICKUP.classes} rel="noopener noreferrer">All guitar classes</a>
+  </div>
+
+  {dbError && <div class="flag">Database not ready: <code>{dbError}</code>.</div>}
+
+  <h2>Your lessons</h2>
+  {lessons.length === 0 && <p class="muted">No lessons yet. Add the course and lesson you are on below.</p>}
+  {
+    LESSON_STATUS.map((st) => {
+      const list = lessons.filter((l) => l.status === st.id);
+      return list.length > 0 && (
+        <section class="card">
+          <h3 style="margin-top:0">{st.label} <small>({list.length})</small></h3>
+          {list.map((l) => (
+            <div class="note" id={`l-${l.id}`}>
+              <strong>{l.url ? <a href={l.url} rel="noopener noreferrer">{l.title}</a> : l.title}</strong>
+              <div class="note-meta">
+                {l.course && <span>{l.course}</span>}
+                <span class:list={['badge', `status-${l.status}`]}>{statusLabel(l.status)}</span>
+                <span>{l.last_practiced ? `last practised ${fmtDay(l.last_practiced)}` : 'not practised yet'}</span>
+              </div>
+              {l.notes && <div class="note-body" style="margin-top:4px">{l.notes}</div>}
+              <div class="row" style="margin-top:6px;gap:6px">
+                <form class="inline-form" method="post" action="/api/learn/pickup" style="flex:none">
+                  <input type="hidden" name="id" value={l.id} />
+                  <input type="hidden" name="day" data-today />
+                  <input type="hidden" name="return" value={`${ret}#l-${l.id}`} />
+                  <button type="submit" name="_action" value="practiced">✓ Practised today</button>
+                </form>
+                <a class="btn ghost" style="flex:none;padding:5px 10px;font-size:0.8rem" href={`/learn?m=15#start`}>Session</a>
+              </div>
+              <details>
+                <summary>edit</summary>
+                <form class="stack" method="post" action="/api/learn/pickup">
+                  <input type="hidden" name="id" value={l.id} />
+                  <input type="hidden" name="return" value={`${ret}#l-${l.id}`} />
+                  <label>Lesson / course title<input type="text" name="title" value={l.title} required /></label>
+                  <label>Course<input type="text" name="course" value={l.course} list="pickup-courses" /></label>
+                  <label>URL<input type="url" name="url" value={l.url} inputmode="url" placeholder="https://my.pickupmusic.com/…" /></label>
+                  <div class="row">
+                    <label>Status
+                      <select name="status">
+                        {LESSON_STATUS.map((s) => <option value={s.id} selected={s.id === l.status}>{s.label}</option>)}
+                      </select>
+                    </label>
+                    <label>Last practised<input type="date" name="last_practiced" value={l.last_practiced ?? ''} /></label>
+                  </div>
+                  <label>Notes<textarea name="notes">{l.notes}</textarea></label>
+                  <div class="row">
+                    <button type="submit" name="_action" value="save">Save</button>
+                    <button type="submit" name="_action" value="delete" class="danger" formnovalidate onclick="return confirm('Delete this lesson?')">Delete</button>
+                  </div>
+                </form>
+              </details>
+            </div>
+          ))}
+        </section>
+      );
+    })
+  }
+
+  <section class="card">
+    <h3 style="margin-top:0">+ Add a lesson</h3>
+    <form class="stack" method="post" action="/api/learn/pickup">
+      <input type="hidden" name="return" value={ret} />
+      <label>Lesson / course title<input type="text" name="title" required placeholder="CAGED: the E shape" /></label>
+      <label>Course<input type="text" name="course" list="pickup-courses" placeholder="CAGED Bootcamp" /></label>
+      <label>URL (optional)<input type="url" name="url" inputmode="url" placeholder="Copy the link from the Pickup app" /></label>
+      <div class="row">
+        <label>Status
+          <select name="status">
+            {LESSON_STATUS.map((s) => <option value={s.id} selected={s.id === 'doing'}>{s.label}</option>)}
+          </select>
+        </label>
+        <label>Last practised<input type="date" name="last_practiced" /></label>
+      </div>
+      <label>Notes<textarea name="notes" placeholder="Where you stopped, tempo, what the feedback said"></textarea></label>
+      <button type="submit" name="_action" value="save">Add lesson</button>
+    </form>
+    <datalist id="pickup-courses">
+      {PICKUP_COURSES.map((c) => <option value={c.title} />)}
+    </datalist>
+  </section>
+
+  <h2>Course areas</h2>
+  <section class="card">
+    <p class="muted" style="font-size:0.85rem">Public course pages on pickupmusic.com. Sign in through the app to take them.</p>
+    <ul class="link-list">
+      {PICKUP_COURSES.map((c) => <li><a href={c.url} rel="noopener noreferrer">{c.title}</a> <small>{c.kind}</small></li>)}
+    </ul>
+    <h3>Free tools</h3>
+    <ul class="link-list">
+      {PICKUP_TOOLS.map((t) => <li><a href={t.url} rel="noopener noreferrer">{t.title}</a></li>)}
+      <li><a href={PICKUP.instructors} rel="noopener noreferrer">Instructors</a></li>
+    </ul>
+  </section>
+  <LocalDate />
+</RigLayout>

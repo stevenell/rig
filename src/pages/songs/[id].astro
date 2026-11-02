@@ -3,18 +3,27 @@ import { env } from 'cloudflare:workers';
 import RigLayout from '../../layouts/RigLayout.astro';
 import Notes from '../../components/Notes.astro';
 import { getSong, listNotes, listRecordings } from '../../lib/db';
+import { circleUrl, parseKey } from '../../lib/learn-theory';
 
 const song = await getSong(env.DB, Astro.params.id!);
 if (!song) return new Response('Not found', { status: 404 });
 const [notes, recordings] = await Promise.all([listNotes(env.DB, `song:${song.id}`), listRecordings(env.DB, song.id)]);
 const fmt = (s: string) => new Date(s).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+const songKey = parseKey(song.song_key);
 ---
 
 <RigLayout title={song.title}>
   <p style="margin:0"><a href="/songs">← Songs</a></p>
   <h1>{song.title}</h1>
   <div class="row" style="gap:6px;margin-bottom:12px">
-    {song.song_key && <span class="badge" style="flex:none">{song.song_key}</span>}
+    {
+      song.song_key &&
+        (songKey ? (
+          <a class="badge" style="flex:none" href={circleUrl(songKey.tonic, songKey.mode)} title="Open this key on the circle of fifths">{song.song_key} · circle</a>
+        ) : (
+          <span class="badge" style="flex:none">{song.song_key}</span>
+        ))
+    }
     {song.bpm && <span class="badge" style="flex:none">{song.bpm} BPM</span>}
     {song.mc8_bank && <a class="badge ch" style="flex:none" href="/mc8#banks">MC8 bank {song.mc8_bank}</a>}
     {song.rc505_memory && <span class="badge" style="flex:none">RC-505 mem {song.rc505_memory} (PC {song.rc505_memory - 1}?)</span>}

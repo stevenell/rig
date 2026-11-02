@@ -1,0 +1,11 @@
+---
+/** Fills empty date fields (practiced_on, day, last_practiced) with the phone's local date. */
+---
+
+<script>
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  document.querySelectorAll<HTMLInputElement>('input[data-today]').forEach((i) => {
+    if (!i.value) i.value = today;
+  });
+</script>

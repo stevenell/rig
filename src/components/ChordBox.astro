@@ -1,0 +1,50 @@
+---
+import { STANDARD, fretString } from '../lib/learn-voicings';
+import { mod, parseNote } from '../lab/lib/theory';
+
+interface Props {
+  frets: number[];
+  root: string;
+  label: string;
+}
+const { frets, root, label } = Astro.props;
+const rootPc = parseNote(root);
+const played = frets.filter((f) => f > 0);
+const lo = played.length ? Math.min(...played) : 1;
+const hi = played.length ? Math.max(...played) : 1;
+const start = hi <= 4 ? 1 : lo;
+const rows = Math.max(4, hi - start + 1);
+const W = 92;
+const top = 20;
+const left = 14;
+const sx = (W - left - 8) / 5;
+const sy = 15;
+const H = top + rows * sy + 6;
+const x = (s: number) => left + s * sx;
+---
+
+<div class="vbox">
+  <svg class="cd" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label}: ${fretString(frets)}`}>
+    {start === 1 ? <rect class="nut" x={left} y={top - 3} width={sx * 5} height="3" /> : <text class="pos" x="0" y={top + sy / 2}>{start}</text>}
+    {Array.from({ length: rows + 1 }, (_, r) => <line class="fr" x1={left} x2={left + sx * 5} y1={top + r * sy} y2={top + r * sy} />)}
+    {Array.from({ length: 6 }, (_, s) => <line class="str" x1={x(s)} x2={x(s)} y1={top} y2={top + rows * sy} />)}
+    {
+      frets.map((f, s) =>
+        f < 0 ? (
+          <text x={x(s)} y={top - 10}>×</text>
+        ) : f === 0 ? (
+          <text x={x(s)} y={top - 10}>○</text>
+        ) : (
+          <circle
+            class:list={['dot', { root: mod(STANDARD[s] + f, 12) === rootPc }]}
+            cx={x(s)}
+            cy={top + (f - start + 0.5) * sy}
+            r="5.2"
+          />
+        ),
+      )
+    }
+  </svg>
+  <div class="tab">{fretString(frets)}</div>
+  <div class="lbl">{label}</div>
+</div>

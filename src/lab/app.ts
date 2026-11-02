@@ -79,13 +79,36 @@ export class App {
   }
 
   init(): void {
+    const presetId = this.readUrlParams();
     this.buildControls();
     this.attachListeners();
+    $<HTMLInputElement>("seventhsToggle").checked = this.sevenths;
     // default viz to the first suggested noodling scale
     const first = suggestScales(this.rootName, this.scale)[0];
     this.vizRootName = first.rootName;
     this.vizScaleId = first.scale.id;
+    if (presetId) this.loadPreset(presetId);
     this.renderAll();
+    // Content above the anchor only exists after rendering, so re-apply #shapes / #fretboard-card.
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+
+  /** /lab?key=F%23&scale=minor&prog=minorpop&tuning=dropD&sevenths=1 (links from /learn). Returns the preset id. */
+  readUrlParams(): string | null {
+    const q = new URLSearchParams(location.search);
+    const key = q.get("key");
+    if (key) {
+      const pc = parseNote(key);
+      const root = ALL_ROOTS.find((r) => parseNote(r) === pc);
+      if (root && /^[A-Ga-g][#b]?$/.test(key)) this.rootName = root;
+    }
+    const scale = q.get("scale");
+    if (scale && SCALE_BY_ID[scale]) this.scaleId = scale;
+    const tuning = q.get("tuning");
+    if (tuning && TUNING_BY_ID[tuning]) this.tuningId = tuning;
+    if (q.get("sevenths") === "1") this.sevenths = true;
+    const prog = q.get("prog");
+    return prog && PROGRESSIONS.some((p) => p.id === prog) ? prog : null;
   }
 
   buildControls(): void {

@@ -1,0 +1,95 @@
+/* /learn: phone-first additions on top of rig.css. */
+input[type="date"], input[type="url"] {
+  width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; color-scheme: dark;
+}
+.learn-nav { position: sticky; top: 48px; z-index: 10; background: var(--bg); padding: 8px 2px 6px; margin: -8px -2px 10px; }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 8px 0 12px; }
+.seg a, .seg button {
+  text-align: center; padding: 12px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2);
+  color: var(--text); font-weight: 600; font-family: "Space Grotesk", sans-serif; font-size: 1rem;
+}
+.seg a[aria-current="true"] { background: var(--accent); color: #1a1206; border-color: var(--accent); text-decoration: none; }
+
+.session { list-style: none; margin: 0; padding: 0; counter-reset: blk; }
+.session li { position: relative; padding: 10px 0 10px 44px; border-top: 1px solid var(--line); }
+.session li:first-child { border-top: 0; }
+.session li::before {
+  counter-increment: blk; content: attr(data-min) "′"; position: absolute; left: 0; top: 12px;
+  width: 34px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--accent); font-weight: 700; font-size: 0.85rem; font-family: "Space Grotesk", sans-serif;
+}
+.session strong { display: block; }
+.session p { margin: 2px 0 0; font-size: 0.9rem; color: var(--muted); }
+
+.recent { list-style: none; margin: 0; padding: 0; }
+.recent li { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); font-size: 0.93rem; }
+.recent li:first-child { border-top: 0; }
+.recent .when { flex: none; width: 56px; color: var(--muted); font-size: 0.8rem; }
+.recent .min { flex: none; margin-left: auto; color: var(--accent); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+
+/* circle of fifths */
+.cof-wrap { display: grid; gap: 12px; }
+@media (min-width: 820px) { .cof-wrap { grid-template-columns: minmax(320px, 440px) 1fr; align-items: start; } }
+.cof { width: 100%; max-width: 440px; margin: 0 auto; display: block; touch-action: manipulation; }
+.cof a { cursor: pointer; }
+.cof .seg-maj path { fill: var(--surface-2); stroke: var(--bg); stroke-width: 2; }
+.cof .seg-min path { fill: var(--surface); stroke: var(--bg); stroke-width: 2; }
+.cof a:hover path, .cof a:focus path { fill: #283045; }
+.cof a.on path { fill: var(--accent); }
+.cof a.on text { fill: #1a1206; }
+.cof a.near path { fill: rgba(106, 208, 255, 0.22); }
+.cof text { fill: var(--text); font-family: "Space Grotesk", sans-serif; font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.cof .t-maj { font-size: 17px; }
+.cof .t-min { font-size: 12.5px; fill: var(--muted); }
+.cof .t-sig { font-size: 9px; fill: var(--muted); font-weight: 500; }
+.cof .hub { fill: var(--bg); }
+.cof .hub-t { font-size: 26px; fill: var(--accent); }
+.cof #hub-sig { font-size: 13px; }
+
+.chords { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.chord {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 6px; text-align: center;
+}
+.chord .rn { display: block; font-size: 0.78rem; color: var(--muted); }
+.chord .sy { display: block; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.05rem; }
+.chord .nt { display: block; font-size: 0.72rem; color: var(--muted); }
+.chord.fn-T { border-color: rgba(74, 222, 128, 0.45); }
+.chord.fn-S { border-color: rgba(106, 208, 255, 0.45); }
+.chord.fn-D { border-color: rgba(248, 113, 113, 0.5); }
+
+.prog-line { padding: 8px 0; border-top: 1px solid var(--line); }
+.prog-line:first-child { border-top: 0; }
+.prog-line .syms { font-family: "Space Grotesk", sans-serif; font-weight: 600; }
+.prog-line small { display: block; }
+
+.theory h3 { margin-top: 14px; }
+.theory p, .theory li { font-size: 0.94rem; }
+
+/* chord diagrams */
+.voicings { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.vbox { text-align: center; }
+.vbox svg { width: 100%; max-width: 110px; display: block; margin: 0 auto; }
+.vbox .lbl { font-size: 0.72rem; color: var(--muted); line-height: 1.25; }
+.vbox .tab { font-family: ui-monospace, Menlo, monospace; font-size: 0.78rem; }
+.cd .str, .cd .fr { stroke: var(--muted); stroke-width: 1; }
+.cd .nut { fill: var(--text); }
+.cd .dot { fill: var(--accent-2); }
+.cd .dot.root { fill: var(--accent); }
+.cd text { fill: var(--muted); font-size: 9px; text-anchor: middle; dominant-baseline: central; font-family: "IBM Plex Sans", sans-serif; }
+.cd .pos { text-anchor: start; }
+
+.chord-row { border-top: 1px solid var(--line); padding: 10px 0; }
+.chord-row:first-of-type { border-top: 0; }
+.chord-row h4 { margin: 0 0 6px; font-family: "Space Grotesk", sans-serif; font-size: 1rem; }
+.chord-row h4 small { font-weight: 400; }
+
+.tile[aria-current="page"] { border-color: var(--accent); }
+
+.status-doing { color: var(--accent); border-color: rgba(255, 180, 84, 0.45); }
+.status-done { color: var(--good); border-color: rgba(74, 222, 128, 0.4); }
+.inline-form { display: inline; }
+.inline-form button { padding: 5px 10px; font-size: 0.8rem; }
+.link-list { list-style: none; padding: 0; margin: 0; columns: 2 160px; column-gap: 14px; }
+.link-list li { padding: 4px 0; break-inside: avoid; font-size: 0.93rem; }

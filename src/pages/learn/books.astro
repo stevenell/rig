@@ -1,0 +1,73 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../layouts/RigLayout.astro';
+import LearnNav from '../../components/LearnNav.astro';
+import { BOOKS } from '../../data/learn';
+import { listNotesByPrefix, type NoteRow } from '../../lib/db';
+
+const all: NoteRow[] = await listNotesByPrefix(env.DB, 'book:').catch(() => []);
+const notesFor = (slug: string) =>
+  all
+    .filter((n) => n.ref === `book:${slug}`)
+    .sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }) || b.created_at.localeCompare(a.created_at));
+const ret = '/learn/books';
+---
+
+<RigLayout title="Books">
+  <LearnNav />
+  <h1>Books</h1>
+  <p class="lede">Your own notes per page or chapter: what to practise, which key, what worked. The books' content stays in the books.</p>
+
+  {
+    BOOKS.map((b) => {
+      const notes = notesFor(b.slug);
+      return (
+        <section class="card" id={b.slug}>
+          <h2 style="margin-top:0">{b.title}</h2>
+          <dl class="kv">
+            <dt>Author</dt>
+            <dd>{b.author}</dd>
+            <dt>Publisher</dt>
+            <dd>{b.publisher}</dd>
+            <dt>Link</dt>
+            <dd><a href={b.url} rel="noopener noreferrer">{new URL(b.url).hostname}</a></dd>
+          </dl>
+          <p class="muted" style="margin-top:8px">{b.blurb}</p>
+          {b.question && <div class="flag">{b.question}</div>}
+
+          <h3>Notes <small>({notes.length})</small></h3>
+          <form class="stack" method="post" action="/api/notes">
+            <input type="hidden" name="ref" value={`book:${b.slug}`} />
+            <input type="hidden" name="return" value={`${ret}#${b.slug}`} />
+            <label>Page / chapter<input type="text" name="title" placeholder="p.34 or Vol 2 ch.3" /></label>
+            <label>Note<textarea name="body" required placeholder="Jazz ii-V voicings: practise in G, then Bb"></textarea></label>
+            <button type="submit" name="_action" value="save">Add note</button>
+          </form>
+          {notes.length === 0 && <p class="muted" style="margin-top:10px">No notes yet.</p>}
+          {notes.map((n) => (
+            <div class="note">
+              {n.title && <span class="badge ch">{n.title}</span>} <span class="note-body">{n.body}</span>
+              <details>
+                <summary>edit</summary>
+                <form class="stack" method="post" action="/api/notes">
+                  <input type="hidden" name="id" value={n.id} />
+                  <input type="hidden" name="ref" value={n.ref} />
+                  <input type="hidden" name="return" value={`${ret}#${b.slug}`} />
+                  <label>Page / chapter<input type="text" name="title" value={n.title} /></label>
+                  <label>Note<textarea name="body" required>{n.body}</textarea></label>
+                  <div class="row">
+                    <button type="submit" name="_action" value="save">Save</button>
+                    <button type="submit" name="_action" value="delete" class="danger" formnovalidate onclick="return confirm('Delete this note?')">Delete</button>
+                  </div>
+                </form>
+              </details>
+            </div>
+          ))}
+        </section>
+      );
+    })
+  }
+  <p class="muted" style="font-size:0.85rem">
+    Book notes are ordinary rig notes tagged <code>book:&lt;slug&gt;</code>, so they also show up on <a href="/notes?k=book">Notes</a>.
+  </p>
+</RigLayout>

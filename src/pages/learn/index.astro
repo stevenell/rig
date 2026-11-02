@@ -1,0 +1,137 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../layouts/RigLayout.astro';
+import LearnNav from '../../components/LearnNav.astro';
+import LocalDate from '../../components/LocalDate.astro';
+import { listLessons, listPractice, type LessonRow, type PracticeRow } from '../../lib/learn-db';
+import { SESSION_LENGTHS, buildSession, learnRefHref, lessonToContinue } from '../../lib/learn-session';
+import { BOOKS } from '../../data/learn';
+
+let lessons: LessonRow[] = [];
+let practice: PracticeRow[] = [];
+let dbError = '';
+try {
+  [lessons, practice] = await Promise.all([listLessons(env.DB), listPractice(env.DB, 60)]);
+} catch (e: any) {
+  dbError = String(e?.message || e);
+}
+
+const m = Number(Astro.url.searchParams.get('m'));
+const minutes = (SESSION_LENGTHS as readonly number[]).includes(m) ? m : 0;
+const seedParam = Number(Astro.url.searchParams.get('s'));
+const seed = Number.isFinite(seedParam) && seedParam > 0 ? seedParam : Math.floor(Math.random() * 1e9) + 1;
+const session = minutes ? buildSession(minutes, lessons, seed) : [];
+const reroll = `/learn?m=${minutes}&s=${Math.floor(Math.random() * 1e9) + 1}#start`;
+const cont = lessonToContinue(lessons);
+const sessionRef = session.find((b) => b.kind === 'pickup')?.ref ?? session.find((b) => b.ref)?.ref ?? '';
+
+type Recent = { day: string; title: string; min?: number; href?: string | null };
+const recent: Recent[] = [
+  ...practice.map((p) => ({ day: p.practiced_on, title: p.what, min: p.minutes, href: learnRefHref(p.ref) })),
+  ...lessons
+    .filter((l) => l.last_practiced)
+    .map((l) => ({ day: l.last_practiced!, title: `Pickup: ${l.title}`, href: `/learn/pickup#l-${l.id}` })),
+]
+  .sort((a, b) => b.day.localeCompare(a.day))
+  .filter((r, i, all) => all.findIndex((x) => x.title === r.title) === i)
+  .slice(0, 8);
+
+const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+const weekMin = practice.filter((p) => p.practiced_on > weekAgo).reduce((t, p) => t + p.minutes, 0);
+const fmtDay = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+
+<RigLayout title="Learn">
+  <LearnNav />
+  <h1>Learn</h1>
+  <p class="lede">Grab the guitar and go. {weekMin > 0 ? `${weekMin} min in the last 7 days.` : 'Nothing logged this week yet.'}</p>
+
+  {dbError && <div class="flag">Database not ready: <code>{dbError}</code>. Run <code>npm run db:local</code> once.</div>}
+
+  <section class="card" id="start">
+    <h2 style="margin-top:0">Start practicing</h2>
+    <div class="seg">
+      {SESSION_LENGTHS.map((n) => <a href={`/learn?m=${n}#start`} aria-current={minutes === n ? 'true' : undefined}>{n} min</a>)}
+    </div>
+    {
+      minutes === 0 && (
+        <p class="muted" style="margin:0">
+          Pick a length for a short plan: a warm-up, a progression in a random key{cont ? `, and “${cont.title}” from Pickup` : ''}.
+        </p>
+      )
+    }
+    {
+      session.length > 0 && (
+        <>
+          <ol class="session">
+            {session.map((b) => (
+              <li data-min={b.minutes}>
+                <strong>{b.href ? <a href={b.href}>{b.title}</a> : b.title}</strong>
+                <p>{b.detail}</p>
+              </li>
+            ))}
+          </ol>
+          <div class="row" style="margin-top:8px">
+            <a class="btn ghost" style="flex:none" href={reroll}>↻ Shuffle</a>
+          </div>
+          <details style="margin-top:10px">
+            <summary>Log this session</summary>
+            <form class="stack" method="post" action="/api/learn/log">
+              <input type="hidden" name="return" value="/learn#recent" />
+              <input type="hidden" name="ref" value={sessionRef} />
+              <div class="row">
+                <label>Date<input type="date" name="practiced_on" data-today /></label>
+                <label>Minutes<input type="number" name="minutes" value={minutes} inputmode="numeric" min="0" /></label>
+              </div>
+              <label>What<input type="text" name="what" value={session.map((b) => b.title.replace(/^Warm-up: /, '')).join(' · ')} required /></label>
+              <label>Notes<textarea name="notes" placeholder="Tempo reached, what felt hard, what to try next"></textarea></label>
+              <button type="submit" name="_action" value="save">Save to log</button>
+            </form>
+          </details>
+        </>
+      )
+    }
+  </section>
+
+  <div class="tiles">
+    <a class="tile" href="/learn/circle"><strong>Circle of fifths</strong><small>Keys, chords, progressions</small></a>
+    <a class="tile" href="/learn/progressions"><strong>Progressions</strong><small>Voicings + genre riffs</small></a>
+    <a class="tile" href="/learn/pickup"><strong>Pickup Music</strong><small>{cont ? `Continue: ${cont.title}` : `${lessons.length} lesson${lessons.length === 1 ? '' : 's'}`}</small></a>
+    <a class="tile" href="/learn/books"><strong>Books</strong><small>{BOOKS[0].title.replace(/ \(.*\)$/, '')} + notes</small></a>
+    <a class="tile" href="/lab"><strong>Lab</strong><small>Looper, bass, metronome</small></a>
+    <a class="tile" href="/lab#shapes"><strong>Chord shapes</strong><small>In /lab, any key</small></a>
+    <a class="tile" href="/lab#fretboard-card"><strong>Fretboard</strong><small>Scales + alt tunings</small></a>
+    <a class="tile" href="/learn/log"><strong>Practice log</strong><small>{practice.length} entr{practice.length === 1 ? 'y' : 'ies'}</small></a>
+  </div>
+
+  <h2 id="recent">Recently practised</h2>
+  <section class="card">
+    {recent.length === 0 && <p class="muted">Nothing yet. Log a session or tap “Practised today” on a Pickup lesson.</p>}
+    <ul class="recent">
+      {
+        recent.map((r) => (
+          <li>
+            <span class="when">{fmtDay(r.day)}</span>
+            <span>{r.href ? <a href={r.href}>{r.title}</a> : r.title}</span>
+            {r.min ? <span class="min">{r.min} min</span> : null}
+          </li>
+        ))
+      }
+    </ul>
+    <details style="margin-top:10px">
+      <summary>+ log practice</summary>
+      <form class="stack" method="post" action="/api/learn/log">
+        <input type="hidden" name="return" value="/learn#recent" />
+        <div class="row">
+          <label>Date<input type="date" name="practiced_on" data-today /></label>
+          <label>Minutes<input type="number" name="minutes" inputmode="numeric" min="0" placeholder="20" /></label>
+        </div>
+        <label>What<input type="text" name="what" required placeholder="Triads in G, Pickup CAGED lesson 3…" /></label>
+        <label>Notes<textarea name="notes"></textarea></label>
+        <button type="submit" name="_action" value="save">Save</button>
+      </form>
+    </details>
+    <p style="margin:10px 0 0"><a href="/learn/log">Full log →</a></p>
+  </section>
+  <LocalDate />
+</RigLayout>

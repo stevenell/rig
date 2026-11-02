@@ -1,0 +1,78 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../layouts/RigLayout.astro';
+import LearnNav from '../../components/LearnNav.astro';
+import LocalDate from '../../components/LocalDate.astro';
+import { listPractice, type PracticeRow } from '../../lib/learn-db';
+import { learnRefHref } from '../../lib/learn-session';
+
+let rows: PracticeRow[] = [];
+let dbError = '';
+try {
+  rows = await listPractice(env.DB, 500);
+} catch (e: any) {
+  dbError = String(e?.message || e);
+}
+const total = rows.reduce((t, r) => t + r.minutes, 0);
+const fmtDay = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const ret = '/learn/log';
+---
+
+<RigLayout title="Practice log">
+  <LearnNav />
+  <h1>Practice log</h1>
+  <p class="lede">{rows.length} session{rows.length === 1 ? '' : 's'} · {Math.floor(total / 60)} h {total % 60} min in total.</p>
+  {dbError && <div class="flag">Database not ready: <code>{dbError}</code>.</div>}
+
+  <section class="card">
+    <h3 style="margin-top:0">+ Log practice</h3>
+    <form class="stack" method="post" action="/api/learn/log">
+      <input type="hidden" name="return" value={ret} />
+      <div class="row">
+        <label>Date<input type="date" name="practiced_on" data-today /></label>
+        <label>Minutes<input type="number" name="minutes" inputmode="numeric" min="0" placeholder="20" /></label>
+      </div>
+      <label>What<input type="text" name="what" required /></label>
+      <label>Notes<textarea name="notes"></textarea></label>
+      <button type="submit" name="_action" value="save">Save</button>
+    </form>
+  </section>
+
+  <section class="card">
+    {rows.length === 0 && <p class="muted">Nothing logged yet.</p>}
+    {
+      rows.map((r) => {
+        const href = learnRefHref(r.ref);
+        return (
+          <div class="note">
+            <strong>{href ? <a href={href}>{r.what}</a> : r.what}</strong>
+            <div class="note-meta">
+              <span>{fmtDay(r.practiced_on)}</span>
+              {r.minutes > 0 && <span class="badge ch">{r.minutes} min</span>}
+            </div>
+            {r.notes && <div class="note-body">{r.notes}</div>}
+            <details>
+              <summary>edit</summary>
+              <form class="stack" method="post" action="/api/learn/log">
+                <input type="hidden" name="id" value={r.id} />
+                <input type="hidden" name="ref" value={r.ref} />
+                <input type="hidden" name="return" value={ret} />
+                <div class="row">
+                  <label>Date<input type="date" name="practiced_on" value={r.practiced_on} /></label>
+                  <label>Minutes<input type="number" name="minutes" value={r.minutes} inputmode="numeric" min="0" /></label>
+                </div>
+                <label>What<input type="text" name="what" value={r.what} required /></label>
+                <label>Notes<textarea name="notes">{r.notes}</textarea></label>
+                <div class="row">
+                  <button type="submit" name="_action" value="save">Save</button>
+                  <button type="submit" name="_action" value="delete" class="danger" formnovalidate onclick="return confirm('Delete this entry?')">Delete</button>
+                </div>
+              </form>
+            </details>
+          </div>
+        );
+      })
+    }
+  </section>
+  <LocalDate />
+</RigLayout>

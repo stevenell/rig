@@ -1,0 +1,237 @@
+---
+import RigLayout from '../../layouts/RigLayout.astro';
+import LearnNav from '../../components/LearnNav.astro';
+import {
+  CIRCLE,
+  canonicalKey,
+  describeSignature,
+  diatonicChords,
+  keyId,
+  keySignature,
+  labUrl,
+  neighbours,
+  parseKey,
+  progressionsFor,
+  resolveProgression,
+  type KeySignature,
+  type Mode,
+} from '../../lib/learn-theory';
+
+const FUNC = ['T', 'S', 'T', 'S', 'D', 'T', 'D'];
+const parsed = parseKey(Astro.url.searchParams.get('key'));
+const sel = parsed ? canonicalKey(parsed.tonic, parsed.mode) : { tonic: 'C', mode: 'major' as Mode };
+const selId = keyId(sel.tonic, sel.mode);
+
+const keys = CIRCLE.flatMap((k) => [
+  { tonic: k.major, mode: 'major' as Mode, alt: k.majorAlt, pos: k.pos },
+  { tonic: k.minor, mode: 'minor' as Mode, alt: k.minorAlt, pos: k.pos },
+]);
+// The selected key may be an enharmonic (Gb, Cb, Eb minor...): render it in that spelling.
+const panels = keys.map((k) =>
+  k.alt && k.alt === sel.tonic && k.mode === sel.mode ? { ...k, tonic: k.alt, alt: k.tonic } : k,
+);
+
+const panelData = panels.map((k) => {
+  const n = neighbours(k.tonic, k.mode);
+  const sig = keySignature(k.tonic, k.mode);
+  return {
+    ...k,
+    id: keyId(k.tonic, k.mode),
+    sig,
+    triads: diatonicChords(k.tonic, k.mode),
+    sevenths: diatonicChords(k.tonic, k.mode, true),
+    progs: progressionsFor(k.mode).map((p) => ({ ...p, chords: resolveProgression(p.numerals, k.tonic, k.mode) })),
+    n,
+    near: [n.subdominant, n.dominant, n.relative].map((x) => keyId(x.tonic, x.mode)),
+  };
+});
+const selPanel = panelData.find((p) => p.id === selId) ?? panelData[0];
+const slotId = (pos: number, mode: Mode) => panelData.find((p) => p.pos === pos && p.mode === mode)!.id;
+
+// SVG geometry
+const C = 200;
+const R1 = 196, R2 = 136, R3 = 88;
+const rad = (deg: number) => ((deg - 90) * Math.PI) / 180;
+const pt = (r: number, deg: number) => `${(C + r * Math.cos(rad(deg))).toFixed(2)} ${(C + r * Math.sin(rad(deg))).toFixed(2)}`;
+const sector = (rOut: number, rIn: number, i: number) => {
+  const a0 = i * 30 - 15, a1 = i * 30 + 15;
+  return `M ${pt(rOut, a0)} A ${rOut} ${rOut} 0 0 1 ${pt(rOut, a1)} L ${pt(rIn, a1)} A ${rIn} ${rIn} 0 0 0 ${pt(rIn, a0)} Z`;
+};
+const xy = (r: number, i: number) => ({ x: C + r * Math.cos(rad(i * 30)), y: C + r * Math.sin(rad(i * 30)) });
+const sigShort = (pos: number) => (pos === 0 ? '' : pos <= 6 ? `${pos}♯` : `${12 - pos}♭`);
+const label = (k: { tonic: string; mode: Mode }) => `${k.tonic}${k.mode === 'minor' ? 'm' : ''}`;
+const disp = (t: string) => t.replace(/#/g, '♯').replace(/(?<=[A-G])b/g, '♭');
+const nearSet = new Set(selPanel.near);
+const sigBadge = (s: KeySignature) => (s.count ? `${s.count}${s.type === 'sharps' ? '♯' : '♭'}` : 'no ♯/♭');
+---
+
+<RigLayout title="Circle of fifths">
+  <LearnNav />
+  <h1>Circle of fifths</h1>
+  <p class="lede">Tap a key. Outer ring is major, inner ring is the relative minor.</p>
+
+  <div class="cof-wrap">
+    <svg class="cof" viewBox="0 0 400 400" role="group" aria-label="Circle of fifths">
+      {
+        CIRCLE.map((k) => {
+          const maj = slotId(k.pos, 'major');
+          const min = slotId(k.pos, 'minor');
+          const pm = xy((R1 + R2) / 2 - 4, k.pos);
+          const ps = xy((R1 + R2) / 2 + 17, k.pos);
+          const pn = xy((R2 + R3) / 2, k.pos);
+          return (
+            <>
+              <a href={`?key=${maj}`} data-key={maj} class:list={['seg-maj', { on: maj === selPanel.id, near: nearSet.has(maj) }]} aria-label={`${k.major} major`}>
+                <path d={sector(R1, R2, k.pos)} />
+                <text class="t-maj" x={pm.x} y={pm.y}>{disp(k.major)}{k.majorAlt ? `/${disp(k.majorAlt)}` : ''}</text>
+                <text class="t-sig" x={ps.x} y={ps.y}>{sigShort(k.pos)}</text>
+              </a>
+              <a href={`?key=${min}`} data-key={min} class:list={['seg-min', { on: min === selPanel.id, near: nearSet.has(min) }]} aria-label={`${k.minor} minor`}>
+                <path d={sector(R2, R3, k.pos)} />
+                <text class="t-min" x={pn.x} y={pn.y}>{disp(k.minor)}m</text>
+              </a>
+            </>
+          );
+        })
+      }
+      <circle class="hub" cx={C} cy={C} r={R3 - 2} />
+      <text class="hub-t" x={C} y={C - 10} id="hub-key">{disp(label(selPanel))}</text>
+      <text class="t-sig" x={C} y={C + 18} id="hub-sig">{sigBadge(selPanel.sig)}</text>
+    </svg>
+
+    <div>
+      {
+        panelData.map((k) => (
+          <section class="card key-panel" data-panel={k.id} data-near={k.near.join(' ')} data-label={disp(label(k))} data-sig={sigBadge(k.sig)} hidden={k.id !== selPanel.id}>
+            <h2 style="margin-top:0">
+              {disp(k.tonic)} {k.mode}
+              {k.alt && <small> (= {disp(k.alt)} {k.mode})</small>}
+            </h2>
+            <dl class="kv">
+              <dt>Signature</dt>
+              <dd>{disp(describeSignature(k.sig))}</dd>
+              <dt>Relative {k.mode === 'major' ? 'minor' : 'major'}</dt>
+              <dd><a href={`?key=${keyId(k.n.relative.tonic, k.n.relative.mode)}`} data-key={keyId(k.n.relative.tonic, k.n.relative.mode)}>{disp(label(k.n.relative))}</a> (same notes)</dd>
+              <dt>Neighbours</dt>
+              <dd>
+                IV side <a href={`?key=${keyId(k.n.subdominant.tonic, k.mode)}`} data-key={keyId(k.n.subdominant.tonic, k.mode)}>{disp(label(k.n.subdominant))}</a>
+                · V side <a href={`?key=${keyId(k.n.dominant.tonic, k.mode)}`} data-key={keyId(k.n.dominant.tonic, k.mode)}>{disp(label(k.n.dominant))}</a>
+                · parallel <a href={`?key=${keyId(k.n.parallel.tonic, k.n.parallel.mode)}`} data-key={keyId(k.n.parallel.tonic, k.n.parallel.mode)}>{disp(label(k.n.parallel))}</a>
+              </dd>
+            </dl>
+
+            <h3>Chords in the key</h3>
+            <div class="chords">
+              {k.triads.map((c, i) => (
+                <div class:list={['chord', `fn-${FUNC[i]}`]}>
+                  <span class="rn">{c.roman}</span>
+                  <span class="sy">{disp(c.symbol)}</span>
+                  <span class="nt">{disp(c.notes.join(' '))}</span>
+                </div>
+              ))}
+            </div>
+            <p class="muted" style="font-size:0.8rem;margin:6px 0 0">
+              7ths: {k.sevenths.map((c) => `${c.roman} ${disp(c.symbol)}`).join(' · ')}
+            </p>
+
+            <h3>Progressions</h3>
+            {k.progs.map((p) => (
+              <div class="prog-line">
+                <div>
+                  <strong>{p.name}</strong> <span class="syms">{disp(p.chords.map((c) => c.symbol).join(' – '))}</span>
+                </div>
+                <small>
+                  {p.note} <a href={labUrl(k.tonic, k.mode, { prog: p.labPreset, sevenths: p.numerals.some((x) => /7/.test(x)) })}>{p.labPreset ? 'Loop in /lab' : 'Open key in /lab'}</a>
+                </small>
+              </div>
+            ))}
+
+            <div class="row" style="margin-top:12px">
+              <a class="btn" style="flex:none" href={labUrl(k.tonic, k.mode)}>Play in /lab</a>
+              <a class="btn ghost" style="flex:none" href={labUrl(k.tonic, k.mode, { hash: 'shapes' })}>Chord shapes</a>
+              <a class="btn ghost" style="flex:none" href={labUrl(k.tonic, k.mode, { hash: 'fretboard' })}>Fretboard</a>
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  <h2 id="theory">How it works</h2>
+  <section class="card theory">
+    <h3 style="margin-top:0">Why the circle works</h3>
+    <p>
+      Each step clockwise moves up a perfect fifth (C to G to D…) and adds one sharp; each step anticlockwise moves up a fourth and
+      adds one flat. Keys that sit next to each other share six of their seven notes, so moving to a neighbour sounds smooth and moving
+      across the circle sounds like a jolt. After twelve fifths you are back where you started, which is why the ends meet at F♯/G♭.
+    </p>
+    <p>
+      On guitar this is the 6th-to-5th string relationship: a fifth up from any root on the low E is the same fret on the A string,
+      one string over. A power chord is literally two neighbours on the circle played at once.
+    </p>
+
+    <h3>Finding the chords in a key</h3>
+    <p>
+      Stack every other note of the scale and you get the seven diatonic chords. In major they always come out
+      <strong>I ii iii IV V vi vii°</strong>; in natural minor, <strong>i ii° III iv v VI VII</strong>. Shortcut on the circle: the
+      three majors in a major key are the key itself and its two neighbours (C, F, G), and the three minors sit just inside them (Am, Dm,
+      Em). The leftover chord is the diminished one.
+    </p>
+    <p>
+      In minor keys, players usually make v major (V) so it pulls harder back to i. That one note comes from harmonic minor; the progressions
+      above that use V instead of v do exactly that.
+    </p>
+
+    <h3>Borrowed chords (modal interchange)</h3>
+    <p>
+      Borrowing means taking a chord from the parallel key (same root, other mode) for colour. From C minor, C major can borrow
+      <strong>iv</strong> (Fm), <strong>♭VII</strong> (B♭), <strong>♭VI</strong> (A♭) and <strong>♭III</strong> (E♭). The ♭VII is all over
+      rock and grunge; the minor iv gives that bittersweet sigh before going home. Going the other way, a minor song can end on a major I
+      for a lift.
+    </p>
+    <p>
+      Practical test: if a chord in a song does not fit the key, check whether it fits the parallel key. Usually it does, and the same scale
+      shape with one or two notes changed will solo over it.
+    </p>
+
+    <h3>Secondary dominants</h3>
+    <p>
+      Any major or minor chord in the key can be approached by its own V chord. To point at ii (Dm in C), play its V, which is A7; to point at V
+      (G), play D7. Written V7/ii and V7/V. The trick is a note outside the key that sits a half step below the target's root (C♯ leading into D),
+      so the ear hears it heading somewhere.
+    </p>
+    <p>
+      On guitar, take any diatonic chord, turn it into a dominant 7 (major chord plus ♭7, E-shape or A-shape barre), and resolve it down a
+      fifth, that is, one step anticlockwise on the circle. The <a href="/learn/progressions?p=secondary">secondary dominant turnaround</a> in the
+      progressions library is a ready example.
+    </p>
+  </section>
+
+  <script>
+    const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+    const segs = [...document.querySelectorAll<SVGAElement>('.cof a[data-key]')];
+    const hubKey = document.getElementById('hub-key')!;
+    const hubSig = document.getElementById('hub-sig')!;
+    function show(id: string): boolean {
+      const panel = panels.find((p) => p.dataset.panel === id);
+      if (!panel) return false;
+      const near = new Set((panel.dataset.near || '').split(' '));
+      for (const p of panels) p.hidden = p !== panel;
+      for (const s of segs) {
+        const k = s.dataset.key!;
+        s.classList.toggle('on', k === id);
+        s.classList.toggle('near', near.has(k));
+      }
+      hubKey.textContent = panel.dataset.label || '';
+      hubSig.textContent = panel.dataset.sig || '';
+      history.replaceState(null, '', `?key=${encodeURIComponent(id)}`);
+      return true;
+    }
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<HTMLElement | SVGAElement>('[data-key]');
+      if (!a || !show(a.dataset.key!)) return;
+      e.preventDefault();
+      if (!a.closest('.cof') && window.innerWidth < 820) document.querySelector('.cof')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  </script>
+</RigLayout>
