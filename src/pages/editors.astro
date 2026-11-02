@@ -1,0 +1,143 @@
+---
+import RigLayout from '../layouts/RigLayout.astro';
+import { gearById } from '../data/gear';
+import { nameOf } from '../data/mc8';
+import {
+  EDITORS,
+  FALLBACK,
+  LAPTOP_NOTES,
+  LAPTOP_SETUP,
+  LINK_LABEL,
+  MC8_CHECKS,
+  MC8_ENABLE,
+  MC8_LINK,
+  MC8_UNDO,
+  SINGLE_CLIENT,
+  STUDIO_SENDS,
+} from '../data/editors';
+
+const label = (id: string) => gearById(id)?.name ?? id;
+const yes = (b: boolean) => (b ? 'yes' : 'no');
+const withExports = EDITORS.filter((e) => e.exportsDir);
+---
+
+<RigLayout title="Laptop & editors">
+  <h1>Laptop & editors</h1>
+  <p class="lede">
+    What a laptop can do for each MIDI device: edit, back up, update firmware. One USB cable to the MC8 reaches the Kernoms. The POG3, Tensor,
+    ACS1, NightSky, RC-505 and KeyStep each need their own USB cable.
+  </p>
+  <nav class="filters">
+    <a href="#mc8-link">MC8 link</a>
+    <a href="#setup">What plugs where</a>
+    <a href="#devices">Per device</a>
+    <a href="#mc8-settings">MC8 settings</a>
+    <a href="#ports">One app per port</a>
+    <a href="#truth">Source of truth</a>
+    <a href="#fallback">Fallback</a>
+    <a href="/mc8/build#preset-studio">Kernom slots →</a>
+  </nav>
+
+  <h2 id="mc8-link">Can the MC8 be the laptop's MIDI interface?</h2>
+  <div class="flag tip">
+    <strong>{MC8_LINK.answer}</strong>
+    <p style="margin:6px 0 0">{MC8_LINK.setting}</p>
+    <ul>{MC8_LINK.catches.map((c) => <li>{c}</li>)}</ul>
+  </div>
+
+  <h2 id="setup">One laptop: what plugs where</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Cable</th><th>Reaches</th><th>When</th></tr></thead>
+      <tbody>{LAPTOP_SETUP.map((r) => <tr><td>{r.cable}</td><td>{r.reaches}</td><td><small>{r.when}</small></td></tr>)}</tbody>
+    </table>
+  </div>
+  <div class="card"><ul class="tight">{LAPTOP_NOTES.map((n) => <li>{n}</li>)}</ul></div>
+
+  <h2 id="devices">Per device</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Device</th><th>Editor</th><th>Connection</th><th>Backup</th><th>Firmware</th></tr></thead>
+      <tbody>
+        {
+          EDITORS.map((e) => (
+            <tr>
+              <td><a href={`#ed-${e.device}`}>{label(e.device)}</a></td>
+              <td>{e.url ? <a href={e.url} target="_blank" rel="noopener">{e.app} ↗</a> : e.app}<br /><small>{e.platform}</small></td>
+              <td><small>{LINK_LABEL[e.link]}</small></td>
+              <td><span class={e.backup ? 'badge ch' : 'badge'}>{yes(e.backup)}</span></td>
+              <td><span class={e.firmware ? 'badge ch' : 'badge'}>{yes(e.firmware)}</span></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  {
+    EDITORS.map((e) => (
+      <article class="card" id={`ed-${e.device}`} style="scroll-margin-top:60px">
+        <h3 style="margin-top:0"><a href={`/gear/${e.device}`}>{label(e.device)}</a> · {e.app}</h3>
+        <dl class="kv">
+          <dt>Connect</dt><dd>{e.connection}</dd>
+          <dt>Backup</dt><dd>{e.backupHow}</dd>
+          <dt>Firmware</dt><dd>{e.firmwareHow}</dd>
+          <dt>Master copy</dt><dd>{e.truth}{e.exportsDir && <> <code>exports/{e.exportsDir}/</code></>}</dd>
+        </dl>
+        {e.caveats.length > 0 && <ul class="tight">{e.caveats.map((c) => <li><small>{c}</small></li>)}</ul>}
+        {e.sources.length > 0 && (
+          <p style="margin:6px 0 0"><small>{e.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener">{s.label} ↗</a></>)}</small></p>
+        )}
+      </article>
+    ))
+  }
+
+  <h2 id="mc8-settings">MC8 settings: laptop pass-through</h2>
+  <div class="card">
+    <h3 style="margin-top:0">Turn it on</h3>
+    <ol class="tight">{MC8_ENABLE.map((s) => <li>{s}</li>)}</ol>
+    <h3>Undo</h3>
+    <ol class="tight">{MC8_UNDO.map((s) => <li>{s}</li>)}</ol>
+    <h3>Good to know</h3>
+    <ul class="tight">{MC8_CHECKS.map((s) => <li>{s}</li>)}</ul>
+  </div>
+
+  <h2 id="ports">One app per MIDI port</h2>
+  <div class="flag">
+    <ul>{SINGLE_CLIENT.map((s) => <li>{s}</li>)}</ul>
+  </div>
+
+  <h2 id="truth">Source of truth and backups</h2>
+  <p class="muted">
+    Backup files live in the rig repo under <code>exports/</code>: they are plain preset files, not secrets. The generated MC8 plan files in
+    <code>exports/mc8/</code> stay out of git; everything in the folders below is committed.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Device</th><th>Master</th><th>Folder</th></tr></thead>
+      <tbody>
+        {EDITORS.map((e) => <tr><td>{label(e.device)}</td><td><small>{e.truth}</small></td><td>{e.exportsDir ? <code>exports/{e.exportsDir}/</code> : '—'}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Folders: {withExports.map((e) => e.exportsDir).filter((d, i, a) => a.indexOf(d) === i).map((d) => `exports/${d}/`).join(', ')}.</p>
+
+  <h2>Kernom Preset Studio slots</h2>
+  <div class="card">
+    <p style="margin-top:0">
+      {STUDIO_SENDS.length} Kernom slots in the plan:{' '}
+      {STUDIO_SENDS.map((s, i) => <>{i > 0 && ', '}{nameOf(s.device)} PC {s.pc} {s.name}</>)}.
+      Which ones to send, and the first-run numbering test: <a href="/mc8/build#preset-studio">Build presets → Preset Studio</a>.
+    </p>
+  </div>
+
+  <h2 id="fallback">Fallback: a USB MIDI interface</h2>
+  <div class="card">
+    <p style="margin-top:0">
+      Only if Preset Studio does nothing through the MC8. <a href={FALLBACK.url} target="_blank" rel="noopener">{FALLBACK.pick} ↗</a>, about ${FALLBACK.price}.
+      {FALLBACK.why}
+    </p>
+    <ol class="tight">{FALLBACK.hookup.map((s) => <li>{s}</li>)}</ol>
+    <p class="muted" style="margin-bottom:0">{FALLBACK.alsoTry}</p>
+  </div>
+</RigLayout>

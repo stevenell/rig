@@ -5,6 +5,7 @@ import { gearById } from '../../data/gear';
 import { BUILD_BANKS, BUILD_LAYOUT, BUILD_TARGETS, MANUAL_BUILDS } from '../../data/mc8-build';
 import { nameOf } from '../../data/mc8';
 import { GATE } from '../../data/pedal-presets';
+import { STUDIO_FORMAT_NOTE, STUDIO_SENDS, STUDIO_TEST, studioSendFor } from '../../data/editors';
 
 const page = (key: string) => Math.floor((key.charCodeAt(0) - 65) / 8) + 1;
 const STATUS = { new: 'badge ch', existing: 'badge', factory: 'badge exp' } as const;
@@ -51,6 +52,41 @@ const pf = gearById('pitch-fork-plus');
     </ul>
   </div>
 
+  <h2 id="preset-studio">Kernom: two ways to build</h2>
+  <div class="card">
+    <p style="margin-top:0">
+      <strong>Knobs</strong> (below, per button): dial in on the pedal, hold ON/OFF, press the button. <strong>Preset Studio</strong>: build the sound
+      in <a href="https://kernom.com/pages/kernom-preset-studio" target="_blank" rel="noopener">Kernom Preset Studio</a> on the laptop and send it
+      to the slot through the MC8. That needs USB pass-through turned on first: <a href="/editors#mc8-settings">MC8 settings</a>. Preset Studio
+      only sends, so once you use it, the app is the master copy (<a href="/editors#truth">why</a>).
+    </p>
+    <h3>First run: check the slot numbering</h3>
+    <ol class="tight">{STUDIO_TEST.steps.map((s) => <li>{s}</li>)}</ol>
+    <h3>What to send where</h3>
+    <div class="table-wrap">
+      <table class="tight">
+        <thead><tr><th>Pedal · ch</th><th>Raw PC</th><th>Preset</th><th>Button</th><th>Preset Studio</th></tr></thead>
+        <tbody>
+          {
+            STUDIO_SENDS.map((s) => (
+              <tr>
+                <td><a href={`/gear/${s.device}`}>{nameOf(s.device)}</a> · {s.channel}</td>
+                <td class="num">{s.pc}</td>
+                <td><strong>{s.name}</strong> <span class={STATUS[s.status]}>{STATUS_LABEL[s.status]}</span><br /><small>{s.settings}</small></td>
+                <td><a href={`#${s.device}-${s.pc}`}>{s.button}</a></td>
+                <td><small>{s.action}</small></td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin-bottom:0">
+      The numbers are the raw PCs the MC8 sends. If the first-run test showed the app counts from 1, add 1 in the app. After sending, press the
+      button to check the slot recalls, then tick it here. {STUDIO_FORMAT_NOTE}
+    </p>
+  </div>
+
   {
     BUILD_LAYOUT.map((list, i) => (
       <section>
@@ -73,6 +109,11 @@ const pf = gearById('pitch-fork-plus');
               <dt>Amp from</dt><dd>bank {t.context}{t.usedIn.length > 1 && <small class="muted"> · also used in {t.usedIn.filter((u) => u !== t.context).join(', ')}</small>}</dd>
             </dl>
             <ol class="tight" style="padding-left:18px">{t.how.map((s) => <li>{s}</li>)}</ol>
+            {studioSendFor(t.device, t.slot) && (
+              <p style="margin:4px 0 8px">
+                <small><strong>Or Preset Studio</strong> (ch {studioSendFor(t.device, t.slot)!.channel}): {studioSendFor(t.device, t.slot)!.action} <a href="#preset-studio">How →</a></small>
+              </p>
+            )}
             <details>
               <summary class="muted">What the button sends ({t.msgs.length})</summary>
               <MsgList msgs={t.msgs} />

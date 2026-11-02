@@ -9,7 +9,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ALL_BANKS_FILE, EXPORT_BANKS, MANUAL_SETTINGS, bankFile, exportFileName, hashMatches, mergeIntoBackup } from '../src/lib/mc8-export.ts';
-import { parseBackup } from '../src/lib/mc8.ts';
+import { parseBackup, usbPassThrough } from '../src/lib/mc8.ts';
 
 const args = process.argv.slice(2);
 const opt = (name: string) => {
@@ -43,6 +43,11 @@ if (templatePath) {
   const path = join(out, ALL_BANKS_FILE);
   writeFileSync(path, text);
   console.log(`all banks (template ${templatePath}, banks ${EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced) → ${path}`);
+  const thru = usbPassThrough(template);
+  if (thru.found) {
+    const on = Object.entries(thru.to).filter(([, v]) => v).map(([k]) => k);
+    console.log(`laptop pass-through kept from the template: USB Device → ${on.length ? on.join(', ') : 'nothing'}; USB Virtual MIDI Ports ${thru.virtualPorts ?? '?'} (see /editors)`);
+  }
 }
 
 console.log('\nNot in these files — set by hand in Controller Settings:');

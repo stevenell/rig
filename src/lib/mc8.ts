@@ -300,6 +300,30 @@ export function parseBackup(input: string | Raw): Snapshot {
   };
 }
 
+/** Thru matrix sources and destinations as named in an MC8 Pro All Banks backup (controller settings). */
+export const THRU_PORTS = ['usbHost', 'usbDevice', 'din5', 'mm35', 'omniport', 'bluetooth'] as const;
+export type ThruPort = (typeof THRU_PORTS)[number];
+
+export interface UsbPassThrough {
+  /** False when the file has no MC8 Pro thru matrix (bank file, plain MC8). */
+  found: boolean;
+  /** USB Device (the computer) → each output. */
+  to: Record<Exclude<ThruPort, 'usbDevice'>, boolean>;
+  /** "USB Virtual MIDI Ports": how many of the 4 USB ports are active. */
+  virtualPorts: number | null;
+}
+
+/** Where a backup relays MIDI from the computer, read from controller_settings. */
+export function usbPassThrough(root: Raw): UsbPassThrough {
+  const off = { usbHost: false, din5: false, mm35: false, omniport: false, bluetooth: false };
+  const cs = root?.data?.controller_settings?.data?.controller_settings?.data;
+  const row = cs?.midiThruMatrix?.data?.usbDevice;
+  if (!row || typeof row !== 'object') return { found: false, to: off, virtualPorts: null };
+  const to = { ...off };
+  for (const k of Object.keys(off) as (keyof typeof off)[]) to[k] = row[k] === true;
+  return { found: true, to, virtualPorts: cs.numMidiCable != null ? num(cs.numMidiCable) : null };
+}
+
 // ───────────────────────────── Decoding ─────────────────────────────
 
 export function deviceFor(channel: number): string | null {

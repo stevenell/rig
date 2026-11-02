@@ -25,6 +25,24 @@
     },
     {
       "device": "acs1",
+      "title": "walrusaudio.io (firmware updates + IR Manager, Chrome-based browser)",
+      "kind": "url",
+      "sourceUrl": "https://walrusaudio.io",
+      "retrieved": "2026-11-01",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "acs1",
+      "title": "walrusaudio.io troubleshooting (Windows DFU driver, data cable)",
+      "kind": "url",
+      "sourceUrl": "https://www.walrusaudio.com/pages/walrusaudio-io-troubleshooting",
+      "retrieved": "2026-11-01",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "acs1",
       "kind": "missing",
       "title": "MIDI jack type / TRS standard (Type A vs B)",
       "reason": "Neither the manual nor the product page states the MIDI connector type or TRS wiring.",
@@ -139,6 +157,16 @@
       "sourceUrl": "https://kernom.com/pages/support",
       "retrieved": "2026-11-01",
       "version": null,
+      "bytes": null
+    },
+    {
+      "device": "elipse",
+      "title": "Kernom Preset Studio (free desktop app, Windows/macOS, one-way preset transfer)",
+      "kind": "url",
+      "sourceUrl": "https://kernom.com/pages/kernom-preset-studio",
+      "retrieved": "2026-11-01",
+      "version": "v1.0.2 beta",
+      "file": null,
       "bytes": null
     },
     {
@@ -462,6 +490,15 @@
       "bytes": null
     },
     {
+      "device": "keystep37",
+      "title": "Arturia FAQ: MIDI Control Center firmware update",
+      "kind": "url",
+      "sourceUrl": "https://support.arturia.com/hc/en-us/articles/4405748009362-MIDI-Control-Center-MCC-Firmware-Update",
+      "retrieved": "2026-11-01",
+      "file": null,
+      "bytes": null
+    },
+    {
       "device": "mc8",
       "title": "Morningstar MC8 User Manual (plain MC8; help-centre HTML)",
       "kind": "html",
@@ -513,6 +550,42 @@
     },
     {
       "device": "mc8",
+      "title": "Morningstar Editor, desktop layout (backup/restore, controller settings, firmware tab)",
+      "kind": "url",
+      "sourceUrl": "https://editor.morningstar.io/mcgen2",
+      "retrieved": "2026-11-01",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "mc8",
+      "title": "Morningstar: USB Virtual MIDI Ports (port 1 = editor; others for apps)",
+      "kind": "url",
+      "sourceUrl": "https://help.morningstar.io/en/article/usb-virtual-midi-ports-1ayaxmo/",
+      "retrieved": "2026-11-01",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "mc8",
+      "title": "Morningstar: using the MC as a MIDI interface for an editor (thru routing)",
+      "kind": "url",
+      "sourceUrl": "https://help.morningstar.io/en/article/using-the-mc-as-an-interface-for-the-meris-lvxmercury-and-preditor-1qwz826/",
+      "retrieved": "2026-11-01",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "mc8",
+      "title": "Morningstar FAQ: USB → DIN / Omniport pass-through; Omniports do not send SysEx",
+      "kind": "url",
+      "sourceUrl": "https://manuals.morningstar.io/mc-midi-controller/does-the-mcx-pass-midi-messages-through-from-midi-",
+      "retrieved": "2026-11-01",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "mc8",
       "kind": "missing",
       "title": "MC8 / MC8 PRO PDF manual",
       "reason": "Morningstar publishes HTML only. The legacy page tells users to print to PDF; no official PDF file exists.",
@@ -537,6 +610,16 @@
       "sourceUrl": "https://kernom.com/pages/support",
       "retrieved": "2026-11-01",
       "version": null,
+      "bytes": null
+    },
+    {
+      "device": "moho",
+      "title": "Kernom Preset Studio (free desktop app, Windows/macOS, one-way preset transfer)",
+      "kind": "url",
+      "sourceUrl": "https://kernom.com/pages/kernom-preset-studio",
+      "retrieved": "2026-11-01",
+      "version": "v1.0.2 beta",
+      "file": null,
       "bytes": null
     },
     {
@@ -607,6 +690,25 @@
     },
     {
       "device": "nightsky",
+      "title": "Strymon Update 2 (firmware; NightSky over USB-mini)",
+      "kind": "url",
+      "sourceUrl": "https://www.strymon.net/support/strymon-update-2/",
+      "retrieved": "2026-11-01",
+      "version": "2.0.4.8",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "nightsky",
+      "title": "Strymon Nixie 2 support (supported pedals: NightSky is not one)",
+      "kind": "url",
+      "sourceUrl": "https://www.strymon.net/support/nixie-2/",
+      "retrieved": "2026-11-01",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "nightsky",
       "kind": "missing",
       "title": "Separate NightSky MIDI implementation chart",
       "reason": "Strymon does not publish one; MIDI Specifications are in the user manual pp.36-39.",
@@ -667,6 +769,15 @@
       "sourceUrl": "https://www.ehx.com/products/pog3/",
       "retrieved": "2026-11-01",
       "version": null,
+      "bytes": null
+    },
+    {
+      "device": "pog3",
+      "title": "EHXport app for POG3 (editing, preset backup/restore, firmware; download links on the POG3 page)",
+      "kind": "url",
+      "sourceUrl": "https://www.ehx.com/blog/pog3-ehxport-app-for-windows-now-available/",
+      "retrieved": "2026-11-01",
+      "file": null,
       "bytes": null
     },
     {
@@ -739,6 +850,15 @@
     },
     {
       "device": "rc505",
+      "title": "BOSS RC-505mkII updates & drivers (System Program 1.50, BOSS TONE STUDIO for RC 1.5.0)",
+      "kind": "url",
+      "sourceUrl": "https://www.boss.info/global/support/by_product/rc-505mk2/updates_drivers/",
+      "retrieved": "2026-11-01",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "rc505",
       "kind": "missing",
       "title": "RC-505mkII MIDI Implementation chart",
       "reason": "Not listed on the BOSS support/owner's-manuals pages; guessed static.roland.com URLs return 403. MIDI behaviour is documented in the owner's manual pp.20-21 and Parameter Guide p.29 instead.",
@@ -763,6 +883,16 @@
       "sourceUrl": "https://kernom.com/pages/support",
       "retrieved": "2026-11-01",
       "version": null,
+      "bytes": null
+    },
+    {
+      "device": "ridge",
+      "title": "Kernom Preset Studio (free desktop app, Windows/macOS, one-way preset transfer)",
+      "kind": "url",
+      "sourceUrl": "https://kernom.com/pages/kernom-preset-studio",
+      "retrieved": "2026-11-01",
+      "version": "v1.0.2 beta",
+      "file": null,
       "bytes": null
     },
     {
@@ -1093,6 +1223,15 @@
       "sourceUrl": "https://www.redpandalab.com/content/apps/tensor-editor/index.html",
       "retrieved": "2026-11-01",
       "version": null,
+      "bytes": null
+    },
+    {
+      "device": "tensor",
+      "title": "Red Panda web editors page (browser requirements; Chrome 152 Web MIDI bug)",
+      "kind": "url",
+      "sourceUrl": "https://www.redpandalab.com/editor/",
+      "retrieved": "2026-11-01",
+      "file": null,
       "bytes": null
     },
     {

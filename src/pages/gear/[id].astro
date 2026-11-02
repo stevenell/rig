@@ -8,6 +8,7 @@ import { KIND_LABEL, fmtBytes, manualHref, manualsFor } from '../../data/manuals
 import { overridesFor } from '../../data/overrides';
 import { loadFor, outputLabel } from '../../data/power';
 import { listNotes } from '../../lib/db';
+import { editorFor } from '../../data/editors';
 
 const g = gearById(Astro.params.id!);
 if (!g) return new Response('Not found', { status: 404 });
@@ -22,6 +23,7 @@ const missing = docs.filter((d) => d.kind === 'missing');
 const q = g.quick;
 const load = loadFor(g.id);
 const over = overridesFor(g.id);
+const ed = editorFor(g.id);
 ---
 
 <RigLayout title={g.name}>
@@ -150,6 +152,22 @@ const over = overridesFor(g.id);
       </div>
     </>
   )}
+  {
+    ed && (
+      <>
+        <h2 id="laptop">Laptop / editor</h2>
+        <div class="card">
+          <dl class="kv">
+            <dt>Editor</dt><dd>{ed.url ? <a href={ed.url} target="_blank" rel="noopener">{ed.app} ↗</a> : ed.app} <small>{ed.platform}</small></dd>
+            <dt>Connect</dt><dd>{ed.connection}</dd>
+            <dt>Backup</dt><dd>{ed.backupHow}</dd>
+            <dt>Firmware</dt><dd>{ed.firmwareHow}</dd>
+          </dl>
+          <a href={`/editors#ed-${ed.device}`}>Laptop & editors →</a>
+        </div>
+      </>
+    )
+  }
   {g.presets && (<><h2>Presets</h2><div class="card"><p>{g.presets}</p></div></>)}
   {g.settings && (<><h2>Settings</h2><div class="card"><ul class="tight">{g.settings.map((s) => <li>{s}</li>)}</ul></div></>)}
 

@@ -59,6 +59,7 @@ header (form posts also need a same-origin `Origin` header). Requests without it
 | What the MC8 re-sends on scene load (derived from the plan) | `src/data/overrides.ts` |
 | Manuals index and route | `docs/manuals/manifest.json`, `src/data/manuals.ts`, `src/pages/api/manuals/[...file].ts` |
 | MC8 channel plan, ports, bank plan | `src/data/mc8.ts` |
+| Laptop editors, MC8 USB pass-through, Preset Studio slots, backup folders (`/editors`, `exports/`) | `src/data/editors.ts`, `exports/README.md` |
 | Pedal presets the banks recall (ACS1, Kernom, POG3, gate) | `src/data/pedal-presets.ts` |
 | Genre setups, bass routes | `src/data/genres.ts`, `src/data/bass.ts` |
 | Signal chain lanes, clock plan, shopping list | `src/data/chain.ts` |

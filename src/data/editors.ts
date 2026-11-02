@@ -1,0 +1,386 @@
+/**
+ * Laptop editing: which app edits, backs up or updates each MIDI device, how it
+ * connects, and how the MC8 Pro relays the computer's MIDI to the pedals.
+ * Page: /editors. Sources are vendor pages and manuals (retrieved 2026-11-01).
+ */
+import type { Source } from './gear.ts';
+import { chOf } from './mc8.ts';
+import { BUILD_TARGETS, type BuildTarget } from './mc8-build.ts';
+import type { ThruPort } from '../lib/mc8.ts';
+
+/** How the laptop reaches the device: through the MC8 Pro's USB port, its own USB port, or not at all. */
+export type Link = 'mc8' | 'usb' | 'none';
+
+export const LINK_LABEL: Record<Link, string> = {
+  mc8: 'USB to the MC8, MIDI out an Omniport',
+  usb: 'Own USB cable to the laptop',
+  none: 'No computer connection',
+};
+
+export interface Editor {
+  /** Gear id (gear.ts). */
+  device: string;
+  /** Official app, or 'None'. */
+  app: string;
+  /** Official download or app page. */
+  url?: string;
+  platform: string;
+  link: Link;
+  /** Cable and port, laptop end to device end. */
+  connection: string;
+  backup: boolean;
+  backupHow: string;
+  firmware: boolean;
+  firmwareHow: string;
+  /** Folder under exports/ for backup files (committed to the rig repo). */
+  exportsDir?: string;
+  /** Where the master copy of the presets lives, and the routine that keeps it that way. */
+  truth: string;
+  caveats: string[];
+  sources: Source[];
+}
+
+const SRC = {
+  msEditor: { label: 'Morningstar Editor (desktop layout)', url: 'https://editor.morningstar.io/mcgen2' },
+  msManual: { label: 'MC8 PRO User Manual (MIDI Thru Settings Matrix, USB Virtual MIDI Ports, Omniports and SysEx)', url: 'https://help.morningstar.io/en/article/mc8-pro-user-manual-1yqqr1r/' },
+  msVirtual: { label: 'Morningstar: USB Virtual MIDI Ports (port 1 is the editor\u2019s)', url: 'https://help.morningstar.io/en/article/usb-virtual-midi-ports-1ayaxmo/' },
+  msVirtualWin: { label: 'Morningstar helpdesk: on Windows one app per port, so connect the other app on port 2 first', url: 'https://helpdesk.morningstar.io/support/solutions/articles/43000682703-usb-virtual-midi-ports' },
+  msInterface: { label: 'Morningstar: using the MC as a MIDI interface for an editor (Meris prEditor)', url: 'https://help.morningstar.io/en/article/using-the-mc-as-an-interface-for-the-meris-lvxmercury-and-preditor-1qwz826/' },
+  msThruFaq: { label: 'Morningstar: USB → DIN and Omniport pass-through; Omniports do not send SysEx', url: 'https://manuals.morningstar.io/mc-midi-controller/does-the-mcx-pass-midi-messages-through-from-midi-' },
+  msFirmware: { label: 'MC8 PRO firmware page', url: 'https://firmware.morningstar.io/mc8-pro' },
+  kps: { label: 'Kernom Preset Studio (free, v1.0.2 beta: Windows x86, macOS)', url: 'https://kernom.com/pages/kernom-preset-studio' },
+  kpsForum: { label: 'Morningstar forum: Preset Studio via an MC6 on Windows did nothing for one user; works on Mac; presets are JSON', url: 'https://forum.morningstar.io/t/how-to-send-a-midi-channel-kernom-ridge/6668?page=2' },
+  ehxport: { label: 'EHX POG3 page (EHXport downloads for Windows 10/11 and macOS 12.4+)', url: 'https://www.ehx.com/products/pog3/' },
+  rpEditors: { label: 'Red Panda web editors (Chrome or Firefox 144+; Chrome 152 broke Web MIDI, fixed in 153)', url: 'https://www.redpandalab.com/editor/' },
+  rpTensor: { label: 'Tensor web editor', url: 'https://www.redpandalab.com/content/apps/tensor-editor/index.html' },
+  rpDownloads: { label: 'Red Panda downloads (Tensor firmware 1.2.5; 1.2.7 for S/N 158000+)', url: 'https://www.redpandalab.com/downloads' },
+  nixie: { label: 'Strymon Nixie 2 support (supported pedals list: no NightSky)', url: 'https://www.strymon.net/support/nixie-2/' },
+  strymonUpdate: { label: 'Strymon Update 2 (Windows 11 / macOS; NightSky over its USB-mini)', url: 'https://www.strymon.net/support/strymon-update-2/' },
+  nightskyFw: { label: 'NightSky firmware release notes (v1.07 is current)', url: 'https://www.strymon.net/faq/nightsky-firmware-revision-release-notes/' },
+  walrusIo: { label: 'walrusaudio.io (firmware + IR Manager, Chrome-based browser, free account)', url: 'https://walrusaudio.io' },
+  walrusHelp: { label: 'walrusaudio.io troubleshooting (Windows DFU driver for firmware updates)', url: 'https://www.walrusaudio.com/pages/walrusaudio-io-troubleshooting' },
+  walrusFaq: { label: 'Walrus: ACS1 FAQ (IR format 24-bit 48 kHz mono WAV, data cable)', url: 'https://www.walrusaudio.com/blogs/news/the-acs1-you-a-quick-guide-to-mastering-your-amp-cab-sim' },
+  bossDl: { label: 'BOSS RC-505mkII updates & drivers (System Program 1.50, BOSS TONE STUDIO for RC 1.5.0)', url: 'https://www.boss.info/global/support/by_product/rc-505mk2/updates_drivers/' },
+  bossWav: { label: 'Roland: RC-505mkII WAV import/export via BOSS TONE STUDIO for RC', url: 'https://support.roland.com/hc/en-us/articles/4410019229595-RC-505mkII-Can-I-import-or-export-WAV-files' },
+  arturiaDl: { label: 'Arturia KeyStep 37 mk2 downloads (MIDI Control Center 1.23.0.134, firmware 1.0.4)', url: 'https://www.arturia.com/support/downloads-manuals/product/keystep-37-mk2' },
+  arturiaFw: { label: 'Arturia: MIDI Control Center firmware update (connect directly, not via a hub)', url: 'https://support.arturia.com/hc/en-us/articles/4405748009362-MIDI-Control-Center-MCC-Firmware-Update' },
+  u2midi: { label: 'CME U2MIDI Pro (US$19.99, class compliant, passes SysEx)', url: 'https://www.cme-pro.com/product/u2midi-pro/' },
+} satisfies Record<string, Source>;
+
+const KERNOM = (device: 'ridge' | 'moho' | 'elipse'): Editor => ({
+  device,
+  app: 'Kernom Preset Studio',
+  url: SRC.kps.url,
+  platform: 'Desktop app: Windows x86 or macOS (v1.0.2, beta)',
+  link: 'mc8',
+  connection: `Laptop USB → MC8 Pro USB Device port → Omniport 1 → Ridge → Moho → Elipse (each pedal's 3.5 mm Thru). Preset Studio set to channel ${chOf(device)}.`,
+  backup: false,
+  backupHow: 'Send only: Preset Studio cannot read presets back from the pedal. Its desktop library (preset files) is the backup.',
+  firmware: false,
+  firmwareHow: 'No Kernom firmware updater is published.',
+  exportsDir: 'kernom',
+  truth:
+    'Preset Studio is the master. Build and change sounds in the app, send them to their slots, then copy the library files into exports/kernom/. A tweak saved on the pedal is not seen by the app and is lost the next time the app sends that slot, so redo any pedal-side change in the app.',
+  caveats: [
+    'Sending overwrites the slot with no undo.',
+    'Kernom warns the Roland UM-ONE garbles Preset Studio\u2019s bursts of messages. The MC8 relays them through its own processor; whether it keeps up is untested. If a sent preset comes out wrong, raise MIDI Send Delay or use the CME interface below.',
+    'Which messages Preset Studio sends is not documented. Omniports cannot send SysEx, so if it relies on SysEx, nothing reaches the pedal through the MC8 (see the fallback below).',
+    'The Ridge and Moho must stay in MIDI THRU mode (the default) for the messages to reach the pedals after them.',
+    'Its slot numbering (0- or 1-based) is not documented: test with a spare slot first (see /mc8/build).',
+  ],
+  sources: [SRC.kps, SRC.kpsForum, SRC.msThruFaq],
+});
+
+export const EDITORS: Editor[] = [
+  {
+    device: 'mc8',
+    app: 'Morningstar Editor',
+    url: SRC.msEditor.url,
+    platform: 'Web app in Chrome or Edge (Brave froze here), or the downloadable offline app',
+    link: 'usb',
+    connection: 'Laptop USB → MOD 2 USB-A thru → MC8 Pro USB Device port (USB-C). Not the USB Host port.',
+    backup: true,
+    backupHow: 'Controller Backup → All Banks (.json, including controller settings). Import it under /mc8/history too.',
+    firmware: true,
+    firmwareHow: 'Editor → Firmware Update tab. v3.13.6 is the stable release; v3.14.0 is a pre-release. Back up All Banks first.',
+    exportsDir: 'mc8/backups',
+    truth:
+      'The MC8 is the master for what is actually loaded; src/data/mc8.ts is the plan the bank files are generated from. After every editor session back up All Banks, import it under /mc8/history, and keep the current known-good file in exports/mc8/backups/.',
+    caveats: [
+      'Restoring an All Banks file restores its controller settings too, including the thru matrix and the virtual port count. MC8_All_Banks_Plan_v6.json has pass-through off and one port.',
+      'Run one editor instance only (Morningstar: two can break a backup or restore).',
+      'USB port 1 is the editor\u2019s. Other apps go on port 2 (see the MC8 settings below).',
+    ],
+    sources: [SRC.msEditor, SRC.msManual, SRC.msFirmware],
+  },
+  KERNOM('ridge'),
+  KERNOM('moho'),
+  KERNOM('elipse'),
+  {
+    device: 'pog3',
+    app: 'EHXport',
+    url: SRC.ehxport.url,
+    platform: 'Desktop app: Windows 10/11, macOS 12.4+',
+    link: 'usb',
+    connection: 'Laptop USB → POG3 USB-C (rear).',
+    backup: true,
+    backupHow: 'Preset transfer to and from the computer, plus rearranging presets on the pedal.',
+    firmware: true,
+    firmwareHow: 'EHXport offers updates when it finds the pedal.',
+    exportsDir: 'pog3',
+    truth:
+      'The pedal is the master; EHXport keeps the copy. After saving presets on the pedal (the scenes use 1–6 and 90–93), pull a backup with EHXport into exports/pog3/.',
+    caveats: [
+      'Factory Settings → All settings erases presets for good: back up first.',
+      'Editing goes over USB, not through the MC8: the POG3 is on the MC8\u2019s 5-pin chain, which this setup leaves off.',
+    ],
+    sources: [SRC.ehxport],
+  },
+  {
+    device: 'tensor',
+    app: 'Red Panda Tensor web editor',
+    url: SRC.rpTensor.url,
+    platform: 'Web app: Chrome (153 or later) or Firefox 144+, over https',
+    link: 'usb',
+    connection: 'Laptop USB → Tensor mini-USB. Over the MC8 (Omniport 2 → CTRL jack) the editor can send but not read, and its SysEx cannot leave an Omniport.',
+    backup: false,
+    backupHow: 'None to a file: the Preset tab loads (PC) and saves to the pedal\u2019s 31 slots only.',
+    firmware: true,
+    firmwareHow: 'Drag and drop: hold the left footswitch while powering up (USB mass storage), drag the .bin onto the TENSOR drive, eject. 1.2.7 is for S/N 158000+; otherwise 1.2.5.',
+    truth: 'The pedal is the master. The written settings on /genres and the gear page are the only copy, so update them when a preset changes.',
+    caveats: [
+      'Chrome 152 broke Red Panda\u2019s Web MIDI (fixed in 153): use current Chrome or Firefox.',
+      'Check the serial number before picking a firmware file.',
+      'The Config tab is where channel 5 and Ctrl Port = MIDI In (TRS) are set; Save after each change.',
+    ],
+    sources: [SRC.rpEditors, SRC.rpTensor, SRC.rpDownloads],
+  },
+  {
+    device: 'nightsky',
+    app: 'None (Strymon Update 2 for firmware only)',
+    url: SRC.strymonUpdate.url,
+    platform: 'Strymon Update 2: Windows 11 or macOS',
+    link: 'usb',
+    connection: 'Laptop USB → NightSky USB-mini (rear), for firmware only. Presets are recalled by the MC8 over 5-pin as usual.',
+    backup: false,
+    backupHow: 'None. Nixie 2 does not support the NightSky, and Strymon offers no other preset backup.',
+    firmware: true,
+    firmwareHow: 'Strymon Update 2 detects it and shows installed vs available. v1.07 (March 2021) is current, so it is probably up to date.',
+    truth: 'The pedal is the master. Keep the heel/toe and preset notes on /gear/nightsky current.',
+    caveats: ['Do not unplug USB or power during an update.'],
+    sources: [SRC.nixie, SRC.strymonUpdate, SRC.nightskyFw],
+  },
+  {
+    device: 'acs1',
+    app: 'walrusaudio.io',
+    url: SRC.walrusIo.url,
+    platform: 'Web app in a Chrome-based browser, with a free Walrus account',
+    link: 'usb',
+    connection: 'Laptop USB → ACS1 USB-C, with a data cable (charge-only cables are common).',
+    backup: false,
+    backupHow: 'No preset backup. IR Manager loads your own cab IRs into its 6 user slots; keep the WAV files.',
+    firmware: true,
+    firmwareHow: 'walrusaudio.io → the ACS1 → Firmware. On Windows the first update needs Walrus\u2019s DFU driver (from the site; a Device Manager step you do yourself).',
+    exportsDir: 'acs1',
+    truth:
+      'Presets: the pedal is the master; the amp settings on /genres are the written copy. User IRs: the WAV files in exports/acs1/ are the master, with a note of which slot holds which.',
+    caveats: [
+      'IR format: 24-bit 48 kHz mono WAV, about 200 ms (the site converts other formats).',
+      'Whether a factory reset erases user IRs is not stated: keep the files.',
+      'Only commit IRs you are allowed to keep (bought IR packs have licences).',
+    ],
+    sources: [SRC.walrusIo, SRC.walrusHelp, SRC.walrusFaq],
+  },
+  {
+    device: 'rc505',
+    app: 'BOSS TONE STUDIO for RC (loops) + USB storage backup',
+    url: SRC.bossDl.url,
+    platform: 'Desktop app: Windows / macOS. The backup itself is plain file copying.',
+    link: 'usb',
+    connection: 'Laptop USB → RC-505mkII USB-B. MENU → USB → STORAGE = PREPARING… first (stopped, nothing unsaved).',
+    backup: true,
+    backupHow: 'Copy the whole ROLAND folder off the BOSS RC-505mkII drive. Restore = delete the drive\u2019s ROLAND folder and copy the backup in (replaces every memory). Loops come in and out as WAV through BOSS TONE STUDIO.',
+    firmware: true,
+    firmwareHow: 'System Program from the BOSS updates page (1.50 is current).',
+    exportsDir: 'rc505',
+    truth:
+      'The looper is the master (memories, ASSIGN template, rhythm). Back up the ROLAND folder into exports/rc505/ after changing memories or the ASSIGN template.',
+    caveats: [
+      'Recorded loops make the ROLAND folder big: commit memories and system settings, and keep loop audio out of git if it grows.',
+      'An unofficial third-party editor exists (rc600editor.com); Boss does not make a memory editor.',
+    ],
+    sources: [SRC.bossDl, SRC.bossWav],
+  },
+  {
+    device: 'keystep37',
+    app: 'Arturia MIDI Control Center',
+    url: SRC.arturiaDl.url,
+    platform: 'Desktop app: Windows / macOS (11+)',
+    link: 'usb',
+    connection: 'Laptop USB → KeyStep 37 mk2 USB-C. Move its cable from the oraimo (power only) to the laptop, which powers it while connected.',
+    backup: true,
+    backupHow: 'Recall From / Store To the device; templates save as .keystep, device settings as .keystep_ds.',
+    firmware: true,
+    firmwareHow: 'MIDI Control Center → Firmware Revision → Download Latest (1.0.4 is current). Connect directly, not through a hub.',
+    exportsDir: 'keystep',
+    truth: 'The KeyStep is the master; MIDI Control Center keeps the copy. Save templates and device settings into exports/keystep/ after changing patterns or MIDI settings.',
+    caveats: ['MIDI Control Center may grab its port while open: close it before running a DAW on the KeyStep.'],
+    sources: [SRC.arturiaDl, SRC.arturiaFw],
+  },
+  {
+    device: 'volca-keys',
+    app: 'None',
+    platform: '—',
+    link: 'none',
+    connection: 'No USB: MIDI IN only, fed by the 5-pin chain (KeyStep MIDI Out). A computer reaches it only through that chain.',
+    backup: false,
+    backupHow: 'None. There is no sound memory to back up; the sound is the knobs.',
+    firmware: false,
+    firmwareHow: 'No update path.',
+    truth: 'The sound recipes on /learn/synth/recipes are the record. Its MIDI CC list is in the manuals library if you want to drive it from a DAW.',
+    caveats: ['To play it from a laptop, route USB Device → DIN5 on the MC8 too (it then also reaches the POG3, NightSky, RC-505 and KeyStep).'],
+    sources: [],
+  },
+];
+
+export const editorFor = (device: string) => EDITORS.find((e) => e.device === device);
+
+// ───────────────────────────── MC8 as the laptop's MIDI interface ─────────────────────────────
+
+export const MC8_LINK = {
+  answer: 'Yes, for apps that send ordinary MIDI (CC, PC, notes): the MC8 Pro can relay USB MIDI from the laptop out its Omniports and 5-pin port.',
+  setting: 'Controller Settings → General Configuration → MIDI Thru Settings Matrix: USB Device → Omniport. Both it and USB Virtual MIDI Ports ship off.',
+  catches: [
+    'Omniports cannot send SysEx (Morningstar manual), and the Kernoms are on Omniport 1. Ordinary CC/PC traffic gets through. If Preset Studio turns out to need SysEx, the MC8 cannot carry it to the Kernoms.',
+    'Windows lets one app open a MIDI port at a time. The MC8 has 4 USB ports for this: the editor keeps port 1, and Preset Studio uses port 2.',
+    'Restoring an All Banks file brings back that file\u2019s thru and port settings. v6 has them off.',
+  ],
+};
+
+/** The cells to tick, in the backup's own names (tests check they exist in a real MC8 Pro backup). */
+export const PASS_THROUGH: { from: ThruPort; to: ThruPort[]; virtualPorts: number } = { from: 'usbDevice', to: ['omniport'], virtualPorts: 2 };
+
+export const MC8_ENABLE = [
+  'Back up All Banks first (Controller Backup). Restoring it undoes everything below.',
+  'Open the desktop editor (editor.morningstar.io/mcgen2) in Chrome or Edge and connect.',
+  'Controller Settings → General Configuration → USB Virtual MIDI Ports: 2 → Save.',
+  'Same page → MIDI Thru Settings Matrix: on the USB Device row (the laptop), tick Omniport → Save. Leave DIN5 unticked: the Kernoms only need the Omniport, and DIN5 would also send everything to the POG3, NightSky, RC-505, KeyStep and Volca.',
+  'Power the MC8 off and on (Morningstar says to restart after changing the port count).',
+  'Back up All Banks again and import it under /mc8/history. Build future plan files from this backup so the setting survives a restore.',
+];
+
+export const MC8_UNDO = [
+  'Controller Settings → General Configuration → MIDI Thru Settings Matrix: untick USB Device → Omniport (and DIN5 if you ticked it) → Save.',
+  'USB Virtual MIDI Ports: 1 → Save → restart the MC8.',
+  'Or restore the All Banks backup from before (this also puts the banks back as they were then).',
+];
+
+export const MC8_CHECKS = [
+  'Pass-through works with the editor closed: it is stored on the MC8. The editor is only needed to change it.',
+  'Any app that can open a class-compliant USB MIDI port can use it: Preset Studio, a DAW, MIDI-OX. Windows lists the MC8 as several MIDI ports; pick port 2 (often shown as MIDIOUT2 (…MC8…)) for Preset Studio.',
+  'Channels: the MC8 relays every channel to every Omniport set to MIDI Out. Omniport 1 feeds Ridge (1) → Moho (2) → Elipse (3) → ACS1 (7), and Omniport 2 feeds the Tensor (5), so each pedal acts only on its own channel. Check the Tensor is really on 5 (it ships on 1, like the Ridge).',
+  'SysEx: passes USB → 5-pin, but never out an Omniport. Editors that need SysEx (Tensor, EHXport, Walrus, Strymon) use their own USB port anyway.',
+  'Clock: the MC8 is the clock master. Do not let a DAW send clock into the MC8 port while pass-through is on.',
+  'Do not press MC8 buttons while Preset Studio is sending: the MC8\u2019s own messages would mix into the transfer.',
+];
+
+export const SINGLE_CLIENT = [
+  'Classic Windows MIDI lets one app open a port at a time. An app that finds its port busy shows nothing, or an error.',
+  'With USB Virtual MIDI Ports = 1, Preset Studio and the Morningstar Editor cannot both be open. With 2, open Preset Studio on port 2 first, then the editor on port 1 (Morningstar\u2019s order).',
+  'Browser editors (Morningstar, Tensor, walrusaudio.io) can hold ports while their tab is open. Close MIDI tabs you are not using, and close Brave entirely (it froze on the Morningstar editor here).',
+  'One editor per device at a time: do not run MIDI Control Center and a DAW on the KeyStep together, or two Morningstar editor tabs.',
+  'Newer Windows MIDI Services can share ports between apps, but do not count on it until it is installed and checked on this laptop.',
+];
+
+/** One laptop: what plugs in where. */
+export const LAPTOP_SETUP = [
+  { cable: 'Laptop USB → MOD 2 USB-A (outside) → MC8 Pro USB Device port (inside)', reaches: 'Morningstar Editor, plus Ridge, Moho, Elipse (Preset Studio) and the ACS1/Tensor MIDI channels through Omniports 1–2', when: 'Leave it in: the MOD 2 thru means nothing on the board is unplugged.' },
+  { cable: 'Laptop USB → POG3 USB-C', reaches: 'EHXport', when: 'When editing or backing up POG3 presets' },
+  { cable: 'Laptop USB → Tensor mini-USB', reaches: 'Tensor web editor, firmware', when: 'Setup, preset saves, firmware' },
+  { cable: 'Laptop USB → ACS1 USB-C (data cable)', reaches: 'walrusaudio.io: firmware, IRs', when: 'Firmware and IR changes' },
+  { cable: 'Laptop USB → NightSky USB-mini', reaches: 'Strymon Update 2', when: 'Firmware only' },
+  { cable: 'Laptop USB → RC-505mkII USB-B', reaches: 'ROLAND folder backup, BOSS TONE STUDIO for RC, System Program', when: 'Backups, loop import/export, updates' },
+  { cable: 'Laptop USB → KeyStep 37 mk2 USB-C (moved from the oraimo)', reaches: 'MIDI Control Center', when: 'Templates, settings, firmware' },
+];
+
+export const LAPTOP_NOTES = [
+  'The oraimo\u2019s USB ports are power only (it is a charger): nothing plugged into it is visible to the laptop. The KeyStep moves to the laptop for MIDI Control Center, and back afterwards.',
+  'Only the MC8 cable stays connected. The others are plug-in-when-needed. If the laptop runs short of ports, a small powered USB hub works for everything except firmware updates. Arturia says to update directly, and doing all firmware updates on a direct port is the safe habit.',
+  'The MC8\u2019s USB Host port can drive USB-MIDI pedals, but editors look for their own device by name, and firmware updaters use mass storage or DFU. So the Tensor, POG3 and ACS1 editors need direct USB, not the MC8.',
+  'Power the board before connecting USB (Walrus, Strymon and Red Panda all say the pedal must be on its normal supply).',
+];
+
+/** Only if Preset Studio fails through the MC8. */
+export const FALLBACK = {
+  pick: 'CME U2MIDI Pro',
+  price: 20,
+  url: SRC.u2midi.url,
+  why: 'Class compliant (no driver), 1 in / 1 out, passes SysEx and dense CC bursts, and costs about $20. It is not the UM-ONE that Kernom warns about.',
+  hookup: [
+    'Unplug the Omniport 1 cable from the Ridge\u2019s 3.5 mm MIDI In.',
+    'U2MIDI Pro "TO MIDI IN" plug (black, the interface\u2019s output) → a 5-pin female to 3.5 mm TRS Type A adapter → Ridge MIDI In. The Ridge passes it on to the Moho and Elipse.',
+    'Or, to keep the laptop off the board: interface → MOD 2 MIDI 2 (outside), and a 5-pin → 3.5 mm TRS Type A cable from MIDI 2 (inside) parked next to the Ridge, swapped in when needed.',
+    'Swap the Omniport cable back when done.',
+  ],
+  alsoTry:
+    'Free to try first: the MC8 Pro\u2019s 3.5 mm TRS MIDI Out is Type A, like the Kernoms. Tick USB Device → 3.5 mm in the matrix and move the Ridge cable there. Morningstar only says Omniports cannot send SysEx, so this port might pass it; that is untested.',
+};
+
+// ───────────────────────────── Kernom Preset Studio slots ─────────────────────────────
+
+export const KERNOM_DEVICES = ['ridge', 'moho', 'elipse'] as const;
+export type KernomDevice = (typeof KERNOM_DEVICES)[number];
+
+export interface StudioSend {
+  device: KernomDevice;
+  channel: number;
+  /** Raw PC the plan uses for the slot (what the MC8 sends to recall it). */
+  pc: number;
+  name: string;
+  status: BuildTarget['status'];
+  settings: string;
+  /** BUILD button that recalls the slot, e.g. "37 N". */
+  button: string;
+  usedIn: string[];
+  /** What to do in Preset Studio. */
+  action: string;
+}
+
+const studioAction = (t: BuildTarget): string =>
+  t.status === 'new'
+    ? `Create "${t.name}" from the target settings and send it to raw PC ${t.slot}.`
+    : t.status === 'factory'
+      ? `Nothing to send: the plan uses factory preset ${t.slot}. Sending here replaces the factory sound.`
+      : `Already saved on the pedal. Rebuild it in the app first (by ear, from button ${t.bank} ${t.key}), then send to raw PC ${t.slot}. Sending a guess overwrites the real one.`;
+
+/** Every Kernom slot the plan recalls, in build order. */
+export const STUDIO_SENDS: StudioSend[] = BUILD_TARGETS.filter((t): t is BuildTarget & { device: KernomDevice } =>
+  (KERNOM_DEVICES as readonly string[]).includes(t.device),
+).map((t) => ({
+  device: t.device,
+  channel: chOf(t.device)!,
+  pc: t.slot,
+  name: t.name,
+  status: t.status,
+  settings: t.settings,
+  button: `${t.bank} ${t.key}`,
+  usedIn: t.usedIn,
+  action: studioAction(t),
+}));
+
+export const studioSendFor = (device: string, pc: number) => STUDIO_SENDS.find((s) => s.device === device && s.pc === pc);
+
+/** First run: prove the slot numbering before sending anything the plan relies on. */
+export const STUDIO_TEST = {
+  device: 'ridge' as KernomDevice,
+  pc: 100,
+  steps: [
+    'Make an obvious test sound in Preset Studio (e.g. Ridge with DRIVE and VOLUME at maximum) and send it to the slot the app calls 100.',
+    'On the MC8 editor\u2019s Edit Preset tab, test-send a PC 100 on channel 1 (the Msg button sends it when pass-through is on). Or use any MC8 preset that sends Ridge PC 100.',
+    'If the test sound comes back, the app\u2019s numbers are raw PCs: send planned presets to the numbers below as they are. If it only comes back on PC 99, the app counts from 1: add 1 to every number below.',
+    'Write down which it was on /gear/ridge (notes).',
+  ],
+};
+
+export const STUDIO_FORMAT_NOTE =
+  'No starter preset files are generated: Kernom has not published Preset Studio\u2019s preset format. A forum post says it uses JSON, but there is no schema or sample to copy, so the targets stay as knob settings to enter in the app.';
