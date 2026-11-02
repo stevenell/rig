@@ -1,0 +1,207 @@
+---
+import { GENRES } from '../data/genres';
+import { MOODS, STYLES } from '../data/campfire';
+import { DIFFICULTIES, GUITARS, STATUSES, TUNINGS } from '../lib/tabs';
+import type { TabRow } from '../lib/tabs-db';
+import type { SongRow } from '../lib/db';
+
+interface Props {
+  tab?: TabRow | null;
+  songs: SongRow[];
+  /** Prefill for a new entry (e.g. /tabs?url=…). */
+  url?: string;
+  /** Where to go after saving; {id} becomes the entry id. */
+  returnTo?: string;
+}
+const { tab, songs, url = '', returnTo } = Astro.props;
+const sources = tab?.sources.length ? tab.sources : [{ url, label: '', preferred: true }];
+const genres = [...new Set([...STYLES, ...GENRES.map((g) => g.name)])];
+---
+
+<form class="stack tab-form" method="post" action="/api/tabs" enctype="multipart/form-data">
+  {tab && <input type="hidden" name="id" value={tab.id} />}
+  {returnTo && <input type="hidden" name="return" value={returnTo} />}
+
+  <div class="src-list" data-src-list>
+    {
+      sources.map((s, i) => (
+        <div class="src-row" data-src-row>
+          <label class="src-url">
+            {i === 0 ? 'Tab link' : 'Another link'}
+            <input type="url" name="src_url" value={s.url} placeholder="Paste an Ultimate Guitar, Songsterr, YouTube … link" inputmode="url" autocomplete="off" />
+          </label>
+          <div class="row src-meta">
+            <input type="text" name="src_label" value={s.label} placeholder="Label, e.g. UG chords ver 3" aria-label="Link label" />
+            <label class="pref"><input type="radio" name="preferred" value={i} checked={s.preferred} /> preferred</label>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <div class="row" style="gap:6px">
+    <button type="button" class="ghost" data-paste style="flex:none">Paste link</button>
+    <button type="button" class="ghost" data-add-src style="flex:none">+ another link</button>
+  </div>
+  <p class="muted split-hint" data-split hidden>
+    Songsterr links run artist and title together. Tap the <strong>last word of the artist</strong>:
+    <span class="split-words" data-split-words></span>
+  </p>
+
+  <div class="row">
+    <label>Song<input type="text" name="title" value={tab?.title ?? ''} required placeholder="Filled from the link" /></label>
+    <label>Artist<input type="text" name="artist" value={tab?.artist ?? ''} /></label>
+  </div>
+  <div class="row">
+    <label>Status
+      <select name="status">
+        {STATUSES.map((s) => <option value={s.id} selected={(tab?.status ?? 'want') === s.id}>{s.label}</option>)}
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="campfire" value="1" checked={!!tab?.campfire} /> Campfire-friendly</label>
+  </div>
+
+  <details open={!!tab}>
+    <summary>Tuning, guitar, tags, links, file</summary>
+    <div class="stack">
+      <div class="row">
+        <label>Tuning
+          <input type="text" name="tuning" list="tab-tunings" value={tab?.tuning ?? 'Standard'} />
+        </label>
+        <label>Capo<input type="number" name="capo" min="0" max="12" inputmode="numeric" value={tab?.capo ?? 0} /></label>
+        <label>Key<input type="text" name="song_key" value={tab?.song_key ?? ''} placeholder="G, F#m…" /></label>
+      </div>
+      <div class="row">
+        <label>Guitar
+          <select name="guitar">
+            <option value="">—</option>
+            {GUITARS.map((g) => <option value={g.id} selected={tab?.guitar === g.id}>{g.label}</option>)}
+          </select>
+        </label>
+        <label>Difficulty
+          <select name="difficulty">
+            <option value="">—</option>
+            {DIFFICULTIES.slice(1).map((d, i) => <option value={i + 1} selected={tab?.difficulty === i + 1}>{i + 1} · {d}</option>)}
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Genre<input type="text" name="genre" list="tab-genres" value={tab?.genre ?? ''} /></label>
+        <label>Mood<input type="text" name="moods" value={tab?.moods ?? ''} placeholder={MOODS.slice(0, 4).join(', ')} /></label>
+      </div>
+      <label>Notes<textarea name="notes" placeholder="Which version is right, the riff fingering, where the capo goes…">{tab?.notes ?? ''}</textarea></label>
+      <div class="row">
+        <label>MC8 bank<input type="number" name="mc8_bank" min="1" max="128" inputmode="numeric" value={tab?.mc8_bank ?? ''} /></label>
+        <label>RC-505 memory<input type="number" name="rc505_memory" min="1" max="99" inputmode="numeric" value={tab?.rc505_memory ?? ''} /></label>
+      </div>
+      <label>Song (in /songs)
+        <select name="song_id">
+          <option value="">—</option>
+          {songs.map((s) => <option value={s.id} selected={tab?.song_id === s.id}>{s.title}</option>)}
+        </select>
+      </label>
+      <label>{tab?.file_key ? 'Replace tab file' : 'Tab file'} (PDF or photo, 20 MB max)
+        <input type="file" name="file" accept="application/pdf,image/*" />
+      </label>
+    </div>
+  </details>
+
+  <button type="submit" name="_action" value="save">{tab ? 'Save' : 'Add tab'}</button>
+
+  <datalist id="tab-tunings">{TUNINGS.map((t) => <option value={t} />)}</datalist>
+  <datalist id="tab-genres">{genres.map((g) => <option value={g} />)}</datalist>
+</form>
+
+<style>
+  .src-row { display: grid; gap: 6px; padding-bottom: 8px; border-bottom: 1px dashed var(--line); margin-bottom: 8px; }
+  .src-meta > input { flex: 3 1 160px; }
+  .pref { display: flex; flex-direction: row; align-items: center; gap: 6px; flex: 0 0 auto; font-size: 0.85rem; }
+  .check { display: flex; flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
+  input[type='url'] {
+    width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px;
+  }
+  .split-words { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .split-words :global(button) { padding: 4px 9px; font-size: 0.85rem; }
+  .split-words :global(button.artist) { background: var(--accent); }
+  .split-words :global(button.song) { background: var(--surface-2); color: var(--text); }
+</style>
+
+<script>
+  import { extractUrl, parseTabUrl, titleCase } from '../lib/tabs';
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('form.tab-form')) {
+    const list = form.querySelector<HTMLElement>('[data-src-list]')!;
+    const title = form.querySelector<HTMLInputElement>('input[name=title]')!;
+    const artist = form.querySelector<HTMLInputElement>('input[name=artist]')!;
+    const split = form.querySelector<HTMLElement>('[data-split]')!;
+    const splitWords = form.querySelector<HTMLElement>('[data-split-words]')!;
+
+    const renderSplit = (words: string[], at: number) => {
+      splitWords.replaceChildren(
+        ...words.map((w, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = w;
+          b.className = i < at ? 'artist' : 'song';
+          b.onclick = () => {
+            artist.value = titleCase(words.slice(0, i + 1).join('-'));
+            title.value = titleCase(words.slice(i + 1).join('-'));
+            renderSplit(words, i + 1);
+          };
+          return b;
+        }),
+      );
+    };
+
+    const fill = (row: HTMLElement) => {
+      const input = row.querySelector<HTMLInputElement>('input[name=src_url]')!;
+      const label = row.querySelector<HTMLInputElement>('input[name=src_label]')!;
+      const url = extractUrl(input.value);
+      if (!url) return;
+      input.value = url;
+      const p = parseTabUrl(url);
+      if (!p) return;
+      if (!label.value) label.value = p.label;
+      if (p.title && !title.value) title.value = p.title;
+      if (p.artist && !artist.value) artist.value = p.artist;
+      if (p.ambiguousSplit && p.ambiguousSplit.length > 1 && title.value === p.title) {
+        split.hidden = false;
+        renderSplit(p.ambiguousSplit, p.ambiguousSplit.length - p.title.split(' ').length);
+      }
+    };
+
+    const wire = (row: HTMLElement) => {
+      const input = row.querySelector<HTMLInputElement>('input[name=src_url]')!;
+      input.addEventListener('change', () => fill(row));
+      input.addEventListener('paste', () => setTimeout(() => fill(row), 0));
+    };
+    list.querySelectorAll<HTMLElement>('[data-src-row]').forEach(wire);
+    const first = list.querySelector<HTMLElement>('[data-src-row]');
+    if (first && first.querySelector<HTMLInputElement>('input[name=src_url]')!.value && !title.value) fill(first);
+
+    form.querySelector('[data-add-src]')!.addEventListener('click', () => {
+      const rows = list.querySelectorAll<HTMLElement>('[data-src-row]');
+      const row = rows[0].cloneNode(true) as HTMLElement;
+      row.querySelectorAll('input[type=url], input[type=text]').forEach((i) => ((i as HTMLInputElement).value = ''));
+      const radio = row.querySelector<HTMLInputElement>('input[type=radio]')!;
+      radio.value = String(rows.length);
+      radio.checked = false;
+      row.querySelector('.src-url')!.firstChild!.textContent = 'Another link';
+      list.append(row);
+      wire(row);
+      row.querySelector<HTMLInputElement>('input[name=src_url]')!.focus();
+    });
+
+    form.querySelector('[data-paste]')!.addEventListener('click', async () => {
+      const rows = [...list.querySelectorAll<HTMLElement>('[data-src-row]')];
+      const row = rows.find((r) => !r.querySelector<HTMLInputElement>('input[name=src_url]')!.value) ?? rows[0];
+      const input = row.querySelector<HTMLInputElement>('input[name=src_url]')!;
+      try {
+        input.value = (await navigator.clipboard.readText()).trim();
+        fill(row);
+      } catch {
+        input.focus();
+      }
+    });
+  }
+</script>

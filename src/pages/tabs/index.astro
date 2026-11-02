@@ -1,0 +1,205 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../layouts/RigLayout.astro';
+import TabForm from '../../components/TabForm.astro';
+import { listSongs } from '../../lib/db';
+import { DIFFICULTIES, GUITARS, STATUSES, guitarLabel, preferredSource, statusLabel } from '../../lib/tabs';
+import { listTabs, type TabRow } from '../../lib/tabs-db';
+
+let tabs: TabRow[] = [];
+let dbError = '';
+try {
+  tabs = await listTabs(env.DB);
+} catch (e: any) {
+  dbError = String(e?.message || e);
+}
+const songs = await listSongs(env.DB).catch(() => []);
+const url = Astro.url.searchParams.get('url') ?? Astro.url.searchParams.get('text') ?? '';
+const added = Astro.url.searchParams.get('added');
+const tunings = [...new Set(tabs.map((t) => t.tuning).filter(Boolean))].sort();
+const guitars = GUITARS.filter((g) => tabs.some((t) => t.guitar === g.id));
+const tags = [...new Set(tabs.flatMap((t) => [t.genre, ...t.moods.split(',')]).map((s) => s.trim().toLowerCase()).filter(Boolean))].sort();
+const haystack = (t: TabRow) =>
+  [t.title, t.artist, t.genre, t.moods, t.tuning, t.song_key, t.notes, guitarLabel(t.guitar), ...t.sources.map((s) => s.label)]
+    .join(' ')
+    .toLowerCase();
+---
+
+<RigLayout title="Tabs">
+  <h1>Tabs</h1>
+  <p class="lede">
+    The tabs you actually use, with the good version marked. Campfire songs and chord shapes are on
+    <a href="/campfire">Campfire</a>; work out your own in the <a href="/lab">Lab</a>.
+  </p>
+
+  {
+    dbError && (
+      <div class="flag">
+        Tabs table not ready: <code>{dbError}</code>. Run <code>npx wrangler d1 execute dustandstars --local --file db/tabs.sql</code>.
+      </div>
+    )
+  }
+
+  <section class="card quick" id="add">
+    <details open={!!url || tabs.length === 0}>
+      <summary><strong>+ Add a tab</strong> <small>paste a link; UG and Songsterr fill in the song</small></summary>
+      <TabForm songs={songs} url={url} returnTo="/tabs?added={id}" />
+    </details>
+  </section>
+
+  {
+    tabs.length > 0 && (
+      <section class="tab-tools">
+        <input type="search" id="q" placeholder={`Search ${tabs.length} tab${tabs.length === 1 ? '' : 's'}`} autocomplete="off" />
+        <div class="filters" id="chips">
+          <button type="button" class="chip" data-f="all" aria-pressed="true">All</button>
+          {STATUSES.map((s) => <button type="button" class="chip" data-f={`status:${s.id}`}>{s.label}</button>)}
+          <button type="button" class="chip" data-f="campfire">Campfire</button>
+          <button type="button" class="chip" data-f="file">Has file</button>
+        </div>
+        <div class="row selects">
+          {guitars.length > 0 && (
+            <select id="f-guitar" aria-label="Guitar">
+              <option value="">Any guitar</option>
+              {guitars.map((g) => <option value={g.id}>{g.label}</option>)}
+            </select>
+          )}
+          {tunings.length > 1 && (
+            <select id="f-tuning" aria-label="Tuning">
+              <option value="">Any tuning</option>
+              {tunings.map((t) => <option value={t}>{t}</option>)}
+            </select>
+          )}
+          {tags.length > 0 && (
+            <select id="f-tag" aria-label="Genre or mood">
+              <option value="">Any genre / mood</option>
+              {tags.map((t) => <option value={t}>{t}</option>)}
+            </select>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <div class="tab-list" id="list">
+    {
+      tabs.map((t) => {
+        const pref = preferredSource(t.sources);
+        return (
+          <article
+            class:list={['card', 'tab', { added: t.id === added }]}
+            id={`t-${t.id}`}
+            data-q={haystack(t)}
+            data-status={t.status}
+            data-campfire={t.campfire ? '1' : ''}
+            data-file={t.file_key ? '1' : ''}
+            data-guitar={t.guitar}
+            data-tuning={t.tuning}
+            data-tags={[t.genre, ...t.moods.split(',')].map((s) => s.trim().toLowerCase()).filter(Boolean).join('|')}
+          >
+            <div class="tab-main">
+              <a class="tab-name" href={`/tabs/${t.id}`}>
+                <strong>{t.title}</strong>
+                {t.artist && <small>{t.artist}</small>}
+              </a>
+              {pref ? (
+                <a class="btn open" href={pref.url} target="_blank" rel="noopener noreferrer">
+                  Open<span>{pref.label}</span>
+                </a>
+              ) : t.file_key ? (
+                <a class="btn open" href={`/api/tabs/${t.id}/file`} target="_blank">
+                  Open<span>file</span>
+                </a>
+              ) : null}
+            </div>
+            <div class="badges">
+              <span class={`badge st-${t.status}`}>{statusLabel(t.status)}</span>
+              {t.tuning && t.tuning !== 'Standard' && <span class="badge warn">{t.tuning}</span>}
+              {t.capo > 0 && <span class="badge ch">capo {t.capo}</span>}
+              {t.song_key && <span class="badge">{t.song_key}</span>}
+              {t.guitar && <span class="badge">{guitarLabel(t.guitar)}</span>}
+              {t.difficulty && <span class="badge">{DIFFICULTIES[t.difficulty]}</span>}
+              {t.campfire ? <span class="badge exp">campfire</span> : null}
+              {t.file_key && <a class="badge stereo" href={`/api/tabs/${t.id}/file`} target="_blank">file</a>}
+              {t.sources.length > 1 && <span class="badge">{t.sources.length} links</span>}
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+  <p class="muted" id="none" hidden>No tabs match.</p>
+
+  <details class="card">
+    <summary>Adding from the phone</summary>
+    <ul class="tight">
+      <li>In the UG or Songsterr app/site: Share → Copy link. Here: <strong>Paste link</strong>, check the song name, <strong>Add tab</strong>.</li>
+      <li>Song and artist come from the link itself (nothing is fetched). For Songsterr, tap the last word of the artist to fix the split.</li>
+      <li>Shortcut: <code>/tabs?url=&lt;link&gt;</code> opens this form with the link filled in (handy for an iOS Shortcut or a bookmarklet).</li>
+      <li>Mark the good version as <em>preferred</em>; the big Open button always goes there.</li>
+    </ul>
+  </details>
+</RigLayout>
+
+<style>
+  .quick summary small { color: var(--muted); margin-left: 4px; }
+  .tab-tools { position: sticky; top: 52px; z-index: 5; background: var(--bg); padding: 6px 0 2px; }
+  .tab-tools input[type='search'] { margin-bottom: 8px; }
+  .chip { flex: none; font-size: 0.82rem; font-weight: 500; padding: 5px 11px; border-radius: 99px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .chip[aria-pressed='true'] { background: var(--accent); color: #1a1206; border-color: var(--accent); }
+  .selects { margin-bottom: 10px; }
+  .selects select { flex: 1 1 120px; padding: 6px 8px; }
+  .tab { padding: 12px; margin-bottom: 8px; }
+  .tab.added { border-color: var(--accent); }
+  .tab-main { display: flex; align-items: center; gap: 10px; }
+  .tab-name { flex: 1; min-width: 0; color: var(--text); }
+  .tab-name strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 1.05rem; }
+  .tab-name small { display: block; }
+  .open { flex: none; display: grid; text-align: center; padding: 10px 16px; min-width: 92px; line-height: 1.1; }
+  .open span { font-size: 0.7rem; font-weight: 500; opacity: 0.75; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .st-can_play { color: var(--good); border-color: rgba(74, 222, 128, 0.4); }
+  .st-learning { color: var(--accent); border-color: rgba(255, 180, 84, 0.45); }
+</style>
+
+<script>
+  const q = document.querySelector<HTMLInputElement>('#q');
+  const items = [...document.querySelectorAll<HTMLElement>('#list .tab')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('#chips .chip')];
+  const sel = (id: string) => document.querySelector<HTMLSelectElement>(id);
+  const guitar = sel('#f-guitar');
+  const tuning = sel('#f-tuning');
+  const tag = sel('#f-tag');
+  let chip = 'all';
+
+  const apply = () => {
+    const words = (q?.value || '').toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const el of items) {
+      const d = el.dataset;
+      const ok =
+        words.every((w) => d.q!.includes(w)) &&
+        (chip === 'all' ||
+          (chip.startsWith('status:') && d.status === chip.slice(7)) ||
+          (chip === 'campfire' && !!d.campfire) ||
+          (chip === 'file' && !!d.file)) &&
+        (!guitar?.value || d.guitar === guitar.value) &&
+        (!tuning?.value || d.tuning === tuning.value) &&
+        (!tag?.value || d.tags!.split('|').includes(tag.value));
+      el.hidden = !ok;
+      if (ok) shown++;
+    }
+    document.querySelector<HTMLElement>('#none')!.hidden = shown > 0 || items.length === 0;
+  };
+
+  q?.addEventListener('input', apply);
+  [guitar, tuning, tag].forEach((s) => s?.addEventListener('change', apply));
+  for (const c of chips) {
+    c.addEventListener('click', () => {
+      chip = c.dataset.f!;
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      apply();
+    });
+  }
+  document.querySelector('.tab.added')?.scrollIntoView({ block: 'center' });
+</script>

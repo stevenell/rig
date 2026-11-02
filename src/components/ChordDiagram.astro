@@ -1,0 +1,70 @@
+---
+/**
+ * Fixed open-chord diagram in the same style as the Lab's generated shapes.
+ * Tap-to-hear is wired by the page (data-midis, standard tuning).
+ */
+import type { Shape } from '../data/campfire';
+
+interface Props {
+  shape: Shape;
+  size?: number;
+}
+const { shape, size = 104 } = Astro.props;
+const STD = [40, 45, 50, 55, 59, 64];
+const frets = [...shape.frets].map((c) => (c === 'x' ? -1 : Number(c)));
+const fingers = [...shape.fingers];
+const maxFret = Math.max(...frets, 0);
+const base = maxFret > 4 ? Math.min(...frets.filter((f) => f > 0)) : 1;
+const W = 118, H = 150, left = 18, right = W - 14, nutY = 34, rows = 4;
+const sx = (right - left) / 5;
+const sy = (H - nutY - 16) / rows;
+const x = (s: number) => left + s * sx;
+const cy = (f: number) => nutY + (f - base + 0.5) * sy;
+const midis = frets.map((f, s) => (f >= 0 ? STD[s] + f : null)).filter((m) => m !== null).join(',');
+const b = shape.barre;
+const underBarre = (f: number, s: number) => !!b && f === b.fret && s >= b.from && s <= b.to;
+const dots = frets.map((f, s) => ({ f, s, finger: fingers[s] })).filter((d) => d.f > 0 && !underBarre(d.f, d.s));
+---
+
+<figure class="chord" data-midis={midis} title={`${shape.name} · ${shape.frets}`}>
+  <svg viewBox={`0 0 ${W} ${H}`} width={size} role="img" aria-label={`${shape.name} chord, frets ${shape.frets}`}>
+    {base > 1 && <text class="fr" x="2" y={nutY + sy * 0.62}>{base}fr</text>}
+    {base === 1 && <rect x={left} y={nutY - 4} width={right - left} height="4" class="nut" />}
+    {Array.from({ length: rows + 1 }, (_, f) => <line x1={left} y1={nutY + f * sy} x2={right} y2={nutY + f * sy} class="fretline" />)}
+    {Array.from({ length: 6 }, (_, s) => <line x1={x(s)} y1={nutY} x2={x(s)} y2={nutY + rows * sy} class="stringline" />)}
+    {frets.map((f, s) => (f === -1 ? <text class="mark" x={x(s)} y={nutY - 9}>×</text> : f === 0 ? <text class="mark open" x={x(s)} y={nutY - 9}>○</text> : null))}
+    {
+      b && (
+        <g>
+          <rect x={x(b.from) - 8} y={cy(b.fret) - 8} width={x(b.to) - x(b.from) + 16} height="16" rx="8" class="barre" />
+          <text class="dot-lbl" x={(x(b.from) + x(b.to)) / 2} y={cy(b.fret)}>1</text>
+        </g>
+      )
+    }
+    {
+      dots.map((d) => (
+        <g>
+          <circle cx={x(d.s)} cy={cy(d.f)} r="8" class="dot" />
+          {d.finger !== '-' && <text class="dot-lbl" x={x(d.s)} y={cy(d.f)}>{d.finger}</text>}
+        </g>
+      ))
+    }
+  </svg>
+  <figcaption>{shape.name}</figcaption>
+</figure>
+
+<style>
+  .chord { margin: 0; display: grid; justify-items: center; gap: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .chord svg { background: #0e1220; border-radius: 8px; height: auto; transition: transform 0.08s ease; }
+  .chord:active svg { transform: scale(0.97); }
+  figcaption { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.95rem; }
+  .fretline { stroke: #39415a; stroke-width: 1; }
+  .stringline { stroke: #4a5372; stroke-width: 1; }
+  .nut { fill: #aab3cc; }
+  .dot { fill: var(--accent-2); }
+  .barre { fill: var(--accent-2); opacity: 0.9; }
+  .dot-lbl { fill: #04121b; font-size: 9px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .mark { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+  .mark.open { fill: var(--accent-2); }
+  .fr { fill: var(--muted); font-size: 10px; }
+</style>

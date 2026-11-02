@@ -1,0 +1,132 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../layouts/RigLayout.astro';
+import TabForm from '../../components/TabForm.astro';
+import { campfireSong } from '../../data/campfire';
+import { listSongs } from '../../lib/db';
+import { DIFFICULTIES, STATUSES, guitarLabel, preferredSource, statusLabel } from '../../lib/tabs';
+import { getTab } from '../../lib/tabs-db';
+
+const tab = await getTab(env.DB, Astro.params.id!);
+if (!tab) return new Response('Not found', { status: 404 });
+const songs = await listSongs(env.DB).catch(() => []);
+const pref = preferredSource(tab.sources);
+const camp = tab.campfire_id ? campfireSong(tab.campfire_id) : undefined;
+const error = Astro.url.searchParams.get('error');
+const added = Astro.url.searchParams.get('added');
+const isImage = tab.file_mime?.startsWith('image/');
+const fmtSize = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} kB`);
+---
+
+<RigLayout title={tab.title}>
+  <p style="margin:0"><a href="/tabs">← Tabs</a></p>
+  <h1>{tab.title}</h1>
+  {tab.artist && <p class="muted" style="margin-top:-2px">{tab.artist}</p>}
+
+  {error && <div class="flag">File not saved: {error}</div>}
+  {added && <div class="flag tip">Added to your tabs from Campfire. Swap the UG search link for the version you like and mark it preferred.</div>}
+
+  {
+    pref && (
+      <a class="btn open-big" href={pref.url} target="_blank" rel="noopener noreferrer">
+        Open preferred <span>{pref.label}</span>
+      </a>
+    )
+  }
+
+  <div class="row badges">
+    <span class="badge">{statusLabel(tab.status)}</span>
+    <span class:list={['badge', { warn: tab.tuning !== 'Standard' }]}>{tab.tuning}</span>
+    {tab.capo > 0 && <span class="badge ch">capo {tab.capo}</span>}
+    {tab.song_key && <span class="badge">key {tab.song_key}</span>}
+    {tab.guitar && <a class="badge" href={`/gear/${tab.guitar}`}>{guitarLabel(tab.guitar)}</a>}
+    {tab.difficulty && <span class="badge">{tab.difficulty} · {DIFFICULTIES[tab.difficulty]}</span>}
+    {tab.campfire ? <span class="badge exp">campfire</span> : null}
+    {tab.genre && <span class="badge">{tab.genre}</span>}
+    {tab.moods.split(',').map((m) => m.trim()).filter(Boolean).map((m) => <span class="badge">{m}</span>)}
+  </div>
+
+  <form class="row status-row" method="post" action="/api/tabs">
+    <input type="hidden" name="id" value={tab.id} />
+    <input type="hidden" name="_action" value="status" />
+    <input type="hidden" name="return" value={`/tabs/${tab.id}`} />
+    {STATUSES.map((s) => <button type="submit" name="status" value={s.id} class:list={[{ ghost: tab.status !== s.id }]}>{s.label}</button>)}
+  </form>
+
+  {
+    tab.sources.length > 0 && (
+      <section class="card">
+        <h3 style="margin-top:0">Links</h3>
+        <ul class="tight srcs">
+          {tab.sources.map((s) => (
+            <li>
+              <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
+              {s.preferred && <span class="badge ch">preferred</span>}
+              <small class="url">{s.url.replace(/^https?:\/\/(www\.)?/, '')}</small>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {tab.notes && <div class="card note-body">{tab.notes}</div>}
+
+  {
+    tab.file_key && (
+      <section class="card">
+        <h3 style="margin-top:0">Tab file</h3>
+        {isImage ? (
+          <a href={`/api/tabs/${tab.id}/file`} target="_blank"><img class="tab-img" src={`/api/tabs/${tab.id}/file`} alt={`Tab for ${tab.title}`} /></a>
+        ) : (
+          <p><a class="btn ghost" href={`/api/tabs/${tab.id}/file`} target="_blank">Open {tab.file_name}</a></p>
+        )}
+        <form method="post" action="/api/tabs" class="row" style="margin-top:8px">
+          <small style="flex:1">{tab.file_name} · {fmtSize(tab.file_bytes ?? 0)}</small>
+          <input type="hidden" name="id" value={tab.id} />
+          <button type="submit" name="_action" value="remove_file" class="danger" style="flex:none" onclick="return confirm('Remove the file?')">Remove file</button>
+        </form>
+      </section>
+    )
+  }
+
+  {
+    (camp || tab.song_id || tab.mc8_bank || tab.rc505_memory) && (
+      <section class="card">
+        <h3 style="margin-top:0">Linked</h3>
+        <ul class="tight">
+          {camp && (
+            <li>
+              Campfire: <a href={`/campfire?play=${camp.id}`}>play mode</a> · <a href={`/campfire#s-${camp.id}`}>{camp.title} chords</a>
+            </li>
+          )}
+          {tab.song_id && <li>Song: <a href={`/songs/${tab.song_id}`}>{tab.song_title || 'open'}</a></li>}
+          {tab.mc8_bank && <li>MC8 bank <a href="/mc8#banks">{tab.mc8_bank}</a></li>}
+          {tab.rc505_memory && <li>RC-505 memory {tab.rc505_memory} (<a href="/gear/rc505">RC-505</a>)</li>}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="card">
+    <h3 style="margin-top:0">Edit</h3>
+    <TabForm tab={tab} songs={songs} />
+  </section>
+
+  <form method="post" action="/api/tabs">
+    <input type="hidden" name="id" value={tab.id} />
+    <button type="submit" name="_action" value="delete" class="danger" onclick="return confirm('Delete this tab entry (and its file)?')">Delete tab</button>
+  </form>
+</RigLayout>
+
+<style>
+  .open-big { display: grid; text-align: center; font-size: 1.15rem; padding: 16px; margin: 10px 0 12px; }
+  .open-big span { font-size: 0.8rem; font-weight: 500; opacity: 0.75; }
+  .badges { gap: 4px; margin-bottom: 10px; }
+  .badges > * { flex: none; }
+  .status-row { gap: 6px; margin-bottom: 12px; }
+  .status-row button { flex: 1 1 0; padding: 8px 6px; font-size: 0.85rem; }
+  .srcs li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+  .srcs .url { flex-basis: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab-img { max-width: 100%; border-radius: 8px; display: block; }
+</style>

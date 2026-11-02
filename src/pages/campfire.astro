@@ -1,0 +1,467 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../layouts/RigLayout.astro';
+import ChordDiagram from '../components/ChordDiagram.astro';
+import {
+  CAMPFIRE_SONGS, CHORD_NAMES, CHORD_SETS, DIFFICULTY, ERAS, MOODS, SHAPES, SHAPE_GROUPS, STRUMS, STYLES, strumById,
+} from '../data/campfire';
+import { ROOTS } from '../lib/campfire';
+import { campfireTabIds } from '../lib/tabs-db';
+
+const inTabs = await campfireTabIds(env.DB).catch(() => ({}) as Record<string, string>);
+---
+
+<RigLayout title="Campfire">
+  <h1>Campfire</h1>
+  <p class="lede">
+    Open-chord shapes, capo maths, strums, and {CAMPFIRE_SONGS.length} songs people know. Chords and structure only; progressions are
+    the <strong>common version</strong>, so check the linked tab before a gig.
+  </p>
+  <nav class="jump">
+    <a href="#chords">Chords</a><a href="#capo">Capo</a><a href="#strums">Strums</a><a href="#songs">Songs</a>
+    <a href="/tabs">My tabs</a>
+    <a href="/lab">Lab</a>
+    <a href="/learn">Learn</a>
+    <a href="/learn/progressions">Progressions</a>
+  </nav>
+
+  <h2 id="chords">Chord shapes</h2>
+  <p class="muted">Tap a diagram to hear it. Numbers are fingers (1 index … 4 pinky); ○ open, × don't play.</p>
+  {
+    SHAPE_GROUPS.map((g) => (
+      <section class="card">
+        <h3 style="margin-top:0">{g.title}</h3>
+        <p class="muted small">{g.blurb}</p>
+        <div class="shapes">
+          {SHAPES.filter((s) => s.group === g.id).map((s) => (
+            <div class="shape">
+              <ChordDiagram shape={s} />
+              {s.tip && <small>{s.tip}</small>}
+            </div>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  <h2 id="capo">Capo helper</h2>
+  <section class="card">
+    <div class="row">
+      <label>Key you want to sound in
+        <select id="capo-key">
+          {ROOTS.map((r) => <option value={r} selected={r === 'Bb'}>{r}</option>)}
+        </select>
+      </label>
+      <label>Mode
+        <select id="capo-mode">
+          <option value="">major</option>
+          <option value="m">minor</option>
+        </select>
+      </label>
+    </div>
+    <div id="capo-out" class="capo-out"></div>
+    <p class="muted small">
+      Capo 8+ is left out: past fret 7 the open shapes get cramped and thin. Why these chords belong together:
+      <a href="/learn/circle">circle of fifths</a>.
+    </p>
+  </section>
+
+  <section class="card">
+    <h3 style="margin-top:0">Transposer</h3>
+    <label>Chords<input type="text" id="tr-in" value="G D Em C" autocomplete="off" autocapitalize="characters" /></label>
+    <div class="row">
+      <label>Move by
+        <select id="tr-semi">
+          {Array.from({ length: 23 }, (_, i) => i - 11).map((n) => <option value={n} selected={n === 0}>{n > 0 ? `+${n}` : n} semitone{Math.abs(n) === 1 ? '' : 's'}</option>)}
+        </select>
+      </label>
+      <label>…or re-capo: from
+        <select id="tr-from">{Array.from({ length: 10 }, (_, i) => <option value={i}>capo {i}</option>)}</select>
+      </label>
+      <label>to
+        <select id="tr-to">{Array.from({ length: 10 }, (_, i) => <option value={i}>capo {i}</option>)}</select>
+      </label>
+    </div>
+    <p class="tr-out"><span class="muted">Result</span> <strong id="tr-out"></strong></p>
+    <p class="muted small" id="tr-explain"></p>
+  </section>
+
+  <h2 id="strums">Strumming patterns</h2>
+  <p class="muted">D down · U up · B bass note · X chuck (palm mute) · — keep the hand moving, miss the strings.</p>
+  <div class="strums">
+    {
+      STRUMS.map((s) => (
+        <section class="card strum" id={`strum-${s.id}`}>
+          <strong>{s.name}</strong>
+          <div class="grid-strum" style={`--n:${s.counts.length}`}>
+            {s.counts.map((c) => <span class="cnt">{c}</span>)}
+            {s.strokes.map((k) => <span class:list={['stk', `k-${k === '-' ? 'skip' : k}`]}>{k === '-' ? '—' : k}</span>)}
+          </div>
+          <small>{s.use}</small>
+        </section>
+      ))
+    }
+  </div>
+
+  <h2 id="songs">Songs</h2>
+  <div class="flag tip">
+    Common versions, not transcriptions. Recordings often use extra voicings, riffs or a different key, so open the
+    UG link to check. No lyrics are stored here.
+  </div>
+
+  <section class="card filters-card">
+    <input type="search" id="s-q" placeholder="Search title or artist" autocomplete="off" />
+    <div class="row">
+      <label>Only these chords
+        <select id="s-set">
+          <option value="">Any chords</option>
+          {CHORD_SETS.map((c, i) => <option value={i}>{c.label}</option>)}
+        </select>
+      </label>
+      <label>Capo
+        <select id="s-capo">
+          <option value="">Either</option>
+          <option value="none">No capo</option>
+          <option value="capo">Capo</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label>Mood
+        <select id="s-mood"><option value="">Any</option>{MOODS.map((m) => <option value={m}>{m}</option>)}</select>
+      </label>
+      <label>Era
+        <select id="s-era"><option value="">Any</option>{ERAS.map((e) => <option value={e}>{e}</option>)}</select>
+      </label>
+      <label>Style
+        <select id="s-style"><option value="">Any</option>{STYLES.map((e) => <option value={e}>{e}</option>)}</select>
+      </label>
+    </div>
+    <details id="mine-box">
+      <summary>Chords I can play <span id="mine-count" class="muted"></span></summary>
+      <p class="muted small">Tick what you know (saved on this phone). Slash chords count as their main chord; any F option counts as F.</p>
+      <div class="mine" id="mine">
+        {CHORD_NAMES.map((c) => <label class="mine-chip"><input type="checkbox" value={c} /> {c}</label>)}
+      </div>
+      <label class="check"><input type="checkbox" id="mine-only" /> Only show songs I can play</label>
+      <p class="small" id="mine-next"></p>
+    </details>
+    <p class="muted small" style="margin:6px 0 0"><span id="s-count"></span></p>
+  </section>
+
+  <div id="song-list">
+    {
+      CAMPFIRE_SONGS.map((s) => (
+        <article
+          class="card song"
+          id={`s-${s.id}`}
+          data-id={s.id}
+          data-q={`${s.title} ${s.artist}`.toLowerCase()}
+          data-capo={s.capo}
+          data-moods={s.moods.join('|')}
+          data-era={s.era}
+          data-style={s.style}
+          data-chords={s.chords.join(' ')}
+        >
+          <header class="song-head">
+            <div>
+              <strong>{s.title}</strong>
+              <small>{s.artist} · {s.year < 1900 ? 'trad' : s.year}</small>
+            </div>
+            <button type="button" class="play" data-play={s.id}>Play mode</button>
+          </header>
+          <div class="badges">
+            <span class="badge ch">key {s.key}</span>
+            <span class="badge">{s.capo ? `capo ${s.capo} · ${s.shapeKey} shapes` : 'no capo'}</span>
+            <span class="badge">{DIFFICULTY[s.difficulty]}</span>
+            <a class="badge" href={`#strum-${s.strum}`}>{strumById(s.strum)?.name}</a>
+            {s.moods.map((m) => <span class="badge">{m}</span>)}
+          </div>
+          <div class="chips">{s.chords.map((c) => <span class="chord-chip">{c}</span>)}</div>
+          <dl class="secs">
+            {s.sections.map((x) => (
+              <Fragment>
+                <dt>{x.name}</dt>
+                <dd>{x.prog}</dd>
+              </Fragment>
+            ))}
+          </dl>
+          {s.note && <p class="muted small">{s.note}</p>}
+          <div class="row actions">
+            <a class="btn ghost" href={s.ugSearch} target="_blank" rel="noopener noreferrer">UG tabs</a>
+            {inTabs[s.id] ? (
+              <a class="btn ghost" href={`/tabs/${inTabs[s.id]}`}>In my tabs →</a>
+            ) : (
+              <form method="post" action="/api/tabs">
+                <input type="hidden" name="_action" value="campfire" />
+                <input type="hidden" name="campfire_id" value={s.id} />
+                <button type="submit" class="ghost">Add to my tabs</button>
+              </form>
+            )}
+          </div>
+        </article>
+      ))
+    }
+  </div>
+  <p class="muted" id="s-none" hidden>No songs match. Loosen a filter, or tick one more chord.</p>
+
+  <div id="play" class="play-mode" hidden role="dialog" aria-modal="true" aria-label="Play mode">
+    <div class="pm-bar">
+      <button type="button" class="ghost" data-pm="close" aria-label="Close">✕</button>
+      <button type="button" class="ghost" data-pm="down" aria-label="Transpose down">♭</button>
+      <span id="pm-shift" class="pm-shift"></span>
+      <button type="button" class="ghost" data-pm="up" aria-label="Transpose up">♯</button>
+      <button type="button" class="ghost" data-pm="smaller" aria-label="Smaller text">A−</button>
+      <button type="button" class="ghost" data-pm="bigger" aria-label="Bigger text">A+</button>
+    </div>
+    <div class="pm-body" id="pm-body"></div>
+    <p class="pm-foot" id="pm-foot"></p>
+  </div>
+</RigLayout>
+
+<style>
+  .jump { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; }
+  .jump a { flex: none; font-size: 0.85rem; padding: 4px 11px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+  .small { font-size: 0.85rem; }
+  .shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px 8px; }
+  .shape { display: grid; justify-items: center; align-content: start; gap: 2px; text-align: center; }
+  .shape small { font-size: 0.72rem; line-height: 1.3; }
+  .capo-out { display: grid; gap: 8px; margin-top: 10px; }
+  .capo-out :global(.capo-opt) { background: var(--surface-2); border-radius: 10px; padding: 10px; }
+  .capo-out :global(.big) { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; }
+  .tr-out { margin: 6px 0; font-size: 1.15rem; }
+  .tr-out strong { font-family: 'Space Grotesk', sans-serif; color: var(--accent); margin-left: 6px; }
+  .strums { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .strum { margin: 0; }
+  .grid-strum { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; margin: 8px 0; text-align: center; }
+  .cnt { font-size: 0.75rem; color: var(--muted); }
+  .stk { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.15rem; background: var(--surface-2); border-radius: 6px; padding: 4px 0; }
+  .k-D { color: var(--accent); }
+  .k-U { color: var(--accent-2); }
+  .k-B { color: var(--good); }
+  .k-X { color: var(--clock); }
+  .k-skip { color: var(--line); }
+  .filters-card .row { margin-top: 6px; }
+  .filters-card .row label { flex: 1 1 100px; }
+  .filters-card select { padding: 6px 8px; }
+  .mine { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 8px; }
+  .mine-chip { display: flex; flex-direction: row; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--text); font-size: 0.85rem; }
+  .mine-chip:has(input:checked) { border-color: var(--accent); background: rgba(255, 180, 84, 0.12); }
+  .check { display: flex; flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
+  .song-head { display: flex; gap: 10px; align-items: flex-start; }
+  .song-head > div { flex: 1; min-width: 0; }
+  .song-head strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 1.08rem; }
+  .song-head small { display: block; }
+  .play { flex: none; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chord-chip { font-family: 'Space Grotesk', sans-serif; font-weight: 700; padding: 1px 8px; border-radius: 6px; background: var(--surface-2); }
+  .chord-chip.missing { color: var(--bad); }
+  .secs { display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; margin: 10px 0 6px; font-size: 0.95rem; }
+  .secs dt { color: var(--muted); }
+  .secs dd { margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; word-spacing: 0.2em; }
+  .actions { gap: 6px; margin-top: 8px; }
+  .actions > * { flex: 0 0 auto; }
+  .actions form { display: contents; }
+
+  .play-mode {
+    position: fixed; inset: 0; z-index: 100; background: #05070b; color: var(--text);
+    display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .pm-bar { display: flex; gap: 6px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .pm-bar button { padding: 8px 12px; font-size: 1rem; }
+  .pm-bar [data-pm='close'] { margin-right: auto; }
+  .pm-shift { min-width: 3.5em; text-align: center; color: var(--muted); font-size: 0.9rem; }
+  .pm-body { flex: 1; overflow-y: auto; padding: 14px 16px 24px; font-size: var(--pm, 30px); line-height: 1.25; }
+  .pm-body :global(h3) { font-size: 0.8em; margin: 0 0 2px; }
+  .pm-body :global(.pm-meta) { font-size: 0.5em; color: var(--muted); margin-bottom: 0.6em; }
+  .pm-body :global(.pm-sec) { margin: 0 0 0.7em; }
+  .pm-body :global(.nm) { font-size: 0.45em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-2); }
+  .pm-body :global(.pg) { font-family: 'Space Grotesk', sans-serif; font-weight: 700; word-spacing: 0.35em; }  .pm-foot { font-size: 0.75rem; color: var(--muted); padding: 0 16px 8px; margin: 0; }
+</style>
+
+<script>
+  import { AudioEngine } from '../lab/lib/audio';
+  import { CAMPFIRE_SONGS, CHORD_SETS, campfireSong, strumById } from '../data/campfire';
+  import { capoOptions, keyPrefersFlats, missingChords, playable, transposeKey, transposeLine, transposeProgression, usesOnly } from '../lib/campfire';
+
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  // ── tap to hear ──
+  const audio = new AudioEngine();
+  document.querySelectorAll<HTMLElement>('.chord[data-midis]').forEach((el) =>
+    el.addEventListener('click', () => audio.strum(el.dataset.midis!.split(',').map(Number))),
+  );
+
+  // ── capo helper ──
+  const capoKey = $<HTMLSelectElement>('#capo-key');
+  const capoMode = $<HTMLSelectElement>('#capo-mode');
+  const renderCapo = () => {
+    const key = capoKey.value + capoMode.value;
+    const opts = capoOptions(key);
+    $('#capo-out').innerHTML = opts.length
+      ? opts
+          .map(
+            (o) => `<div class="capo-opt">
+              <div class="big">${o.capo === 0 ? 'No capo' : `Capo ${o.capo}`} · ${esc(o.shapeKey)} shapes</div>
+              <div>Play <strong>${o.shapes.map(esc).join(' ')}</strong></div>
+              <div class="muted">sounds ${o.sounding.map(esc).join(' ')}${o.note ? ` · ${esc(o.note)}` : ''}</div>
+            </div>`,
+          )
+          .join('')
+      : '<p class="muted">No open-shape family within capo 7.</p>';
+  };
+  capoKey.addEventListener('change', renderCapo);
+  capoMode.addEventListener('change', renderCapo);
+  renderCapo();
+
+  // ── transposer ──
+  const trIn = $<HTMLInputElement>('#tr-in');
+  const trSemi = $<HTMLSelectElement>('#tr-semi');
+  const trFrom = $<HTMLSelectElement>('#tr-from');
+  const trTo = $<HTMLSelectElement>('#tr-to');
+  const renderTr = (src?: 'semi' | 'capo') => {
+    if (src === 'capo') trSemi.value = String(Number(trFrom.value) - Number(trTo.value));
+    if (src === 'semi') trFrom.value = trTo.value = '0';
+    const n = Number(trSemi.value);
+    $('#tr-out').textContent = transposeProgression(trIn.value, n);
+    const from = Number(trFrom.value);
+    const to = Number(trTo.value);
+    $('#tr-explain').textContent =
+      from !== to
+        ? `Same sound with the capo moved from ${from} to ${to}: shapes shift ${from - to > 0 ? 'up' : 'down'} ${Math.abs(from - to)}.`
+        : n
+          ? `Changes the key by ${n > 0 ? '+' : ''}${n}. To keep your shapes, put a capo on ${((n % 12) + 12) % 12} instead.`
+          : '';
+  };
+  trIn.addEventListener('input', () => renderTr());
+  trSemi.addEventListener('change', () => renderTr('semi'));
+  trFrom.addEventListener('change', () => renderTr('capo'));
+  trTo.addEventListener('change', () => renderTr('capo'));
+  renderTr();
+
+  // ── song filters ──
+  const cards = [...document.querySelectorAll<HTMLElement>('#song-list .song')];
+  const mineBoxes = [...document.querySelectorAll<HTMLInputElement>('#mine input[type=checkbox]')];
+  const mineOnly = $<HTMLInputElement>('#mine-only');
+  const STORE = 'rig.campfire.mine';
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || '{}');
+    mineBoxes.forEach((b) => (b.checked = (saved.chords || []).includes(b.value)));
+    mineOnly.checked = !!saved.only;
+  } catch {}
+  const mine = () => mineBoxes.filter((b) => b.checked).map((b) => b.value);
+
+  const applySongs = () => {
+    const q = $<HTMLInputElement>('#s-q').value.toLowerCase().trim();
+    const set = $<HTMLSelectElement>('#s-set').value;
+    const capo = $<HTMLSelectElement>('#s-capo').value;
+    const mood = $<HTMLSelectElement>('#s-mood').value;
+    const era = $<HTMLSelectElement>('#s-era').value;
+    const style = $<HTMLSelectElement>('#s-style').value;
+    const known = mine();
+    let shown = 0;
+    for (const el of cards) {
+      const d = el.dataset;
+      const chords = d.chords!.split(' ');
+      const ok =
+        (!q || d.q!.includes(q)) &&
+        (!set || usesOnly(chords, CHORD_SETS[Number(set)].chords)) &&
+        (!capo || (capo === 'none' ? d.capo === '0' : d.capo !== '0')) &&
+        (!mood || d.moods!.split('|').includes(mood)) &&
+        (!era || d.era === era) &&
+        (!style || d.style === style) &&
+        (!mineOnly.checked || !known.length || usesOnly(chords, known));
+      el.hidden = !ok;
+      if (ok) shown++;
+      const miss = new Set(known.length ? missingChords(chords, known) : []);
+      el.querySelectorAll<HTMLElement>('.chord-chip').forEach((c) => c.classList.toggle('missing', miss.has(c.textContent!.split('/')[0])));
+    }
+    $('#s-count').textContent = `${shown} of ${cards.length} songs`;
+    $('#s-none').hidden = shown > 0;
+    const p = playable(CAMPFIRE_SONGS, known);
+    $('#mine-count').textContent = known.length ? `· ${known.length} ticked, ${p.yes.length} songs playable` : '';
+    const next = new Map<string, number>();
+    p.oneAway.forEach((x) => next.set(x.missing[0], (next.get(x.missing[0]) || 0) + 1));
+    const best = [...next].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    $('#mine-next').textContent = known.length && best.length
+      ? `Learn next: ${best.map(([c, n]) => `${c} (+${n} song${n === 1 ? '' : 's'})`).join(', ')}`
+      : '';
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ chords: known, only: mineOnly.checked }));
+    } catch {}
+  };
+  document.querySelectorAll('#s-q, #s-set, #s-capo, #s-mood, #s-era, #s-style').forEach((el) =>
+    el.addEventListener(el.id === 's-q' ? 'input' : 'change', applySongs),
+  );
+  [...mineBoxes, mineOnly].forEach((b) => b.addEventListener('change', applySongs));
+  applySongs();
+
+  // ── play mode ──
+  const pm = $('#play');
+  let current: string | null = null;
+  let shift = 0;
+  let size = Number(localStorage.getItem('rig.campfire.pm') || 30);
+  let lock: WakeLockSentinel | null = null;
+
+  const wake = async () => {
+    try {
+      if ('wakeLock' in navigator && !pm.hidden) lock = await navigator.wakeLock.request('screen');
+    } catch {
+      lock = null;
+    }
+    $('#pm-foot').textContent = lock ? 'Screen stays on while play mode is open.' : 'Screen wake lock not available here; keep tapping to stop the phone dimming.';
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !pm.hidden) wake();
+  });
+
+  const renderPm = () => {
+    const s = current ? campfireSong(current) : undefined;
+    if (!s) return;
+    const key = transposeKey(s.key, shift);
+    const flats = keyPrefersFlats(transposeKey(s.shapeKey, shift));
+    const line = (p: string) => transposeLine(p, shift, flats).split('|').map((x) => esc(x.trim())).join('<br>');
+    $('#pm-shift').textContent = shift ? `${shift > 0 ? '+' : ''}${shift}` : 'orig';
+    const pmBody = $('#pm-body');
+    pmBody.style.setProperty('--pm', `${size}px`);
+    pmBody.innerHTML = `
+      <h3>${esc(s.title)}</h3>
+      <div class="pm-meta">${esc(s.artist)} · key ${esc(key)} · ${s.capo ? `capo ${s.capo}` : 'no capo'} · ${esc(strumById(s.strum)?.name ?? '')}</div>
+      ${s.sections.map((x) => `<div class="pm-sec"><div class="nm">${esc(x.name)}</div><div class="pg">${line(x.prog)}</div></div>`).join('')}
+      <div class="pm-meta">Common version · check the tab</div>`;
+  };
+  const open = (id: string) => {
+    current = id;
+    shift = 0;
+    pm.hidden = false;
+    document.body.style.overflow = 'hidden';
+    renderPm();
+    wake();
+    history.replaceState(null, '', `?play=${id}`);
+  };
+  const close = () => {
+    pm.hidden = true;
+    document.body.style.overflow = '';
+    lock?.release().catch(() => {});
+    lock = null;
+    history.replaceState(null, '', location.pathname + (current ? `#s-${current}` : ''));
+  };
+  document.querySelectorAll<HTMLElement>('[data-play]').forEach((b) => b.addEventListener('click', () => open(b.dataset.play!)));
+  pm.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLElement>('[data-pm]')?.dataset.pm;
+    if (a === 'close') close();
+    if (a === 'up') shift = shift >= 11 ? 0 : shift + 1;
+    if (a === 'down') shift = shift <= -11 ? 0 : shift - 1;
+    if (a === 'bigger') size = Math.min(64, size + 4);
+    if (a === 'smaller') size = Math.max(18, size - 4);
+    if (a === 'bigger' || a === 'smaller') localStorage.setItem('rig.campfire.pm', String(size));
+    if (a && a !== 'close') renderPm();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !pm.hidden) close();
+  });
+  const startId = new URLSearchParams(location.search).get('play');
+  if (startId && campfireSong(startId)) open(startId);
+</script>

@@ -24,6 +24,7 @@ const tabs = [
   { href: '/ideas', label: 'Ideas', icon: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3' },
   { href: '/lab', label: 'Lab', icon: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z' },
   { href: '/learn', label: 'Learn', icon: 'M2 8l10-5 10 5-10 5zM6 10v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 8v6' },
+  { href: '/tabs', label: 'Tabs', icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7' },
 ];
 ---
 
@@ -56,6 +57,7 @@ const tabs = [
         <a href="/power" aria-current={current('/power')}>Power</a>
         <a href="/board" aria-current={current('/board')}>Board</a>
         <a href="/songs" aria-current={current('/songs')}>Songs</a>
+        <a href="/campfire" aria-current={current('/campfire')}>Campfire</a>
         <a href="/notes" aria-current={current('/notes')}>Notes</a>
       </nav>
       {isDev && <span class="dev-pill" title="No Cloudflare Access in astro dev">local dev</span>}

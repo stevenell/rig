@@ -68,6 +68,8 @@ header (form posts also need a same-origin `Origin` header). Requests without it
 | Songwriting sandbox (ex guitar-lab) | `src/lab/` (engines + client app), `src/pages/lab/index.astro`, `src/styles/lab.css` |
 | Lab archive (July 2026 guitar-lab docs) | `src/lab/archive/*.md`, listed in `src/data/lab.ts` |
 | Auth gate | `src/lib/auth.ts`, `src/middleware.ts` |
+| Tabs library (`/tabs`, URL-slug autofill, files in R2 `tabs/`) | `src/lib/tabs.ts`, `src/lib/tabs-db.ts`, `src/pages/tabs/`, `src/pages/api/tabs/`, `db/tabs.sql` |
+| Campfire (open chords, capo helper, strums, singalong songs, play mode) | `src/data/campfire.ts`, `src/lib/campfire.ts`, `src/pages/campfire.astro` |
 | Schema | `db/schema.sql` |
 
 ## Deploy

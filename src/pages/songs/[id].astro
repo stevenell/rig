@@ -4,10 +4,16 @@ import RigLayout from '../../layouts/RigLayout.astro';
 import Notes from '../../components/Notes.astro';
 import { getSong, listNotes, listRecordings } from '../../lib/db';
 import { circleUrl, parseKey } from '../../lib/learn-theory';
+import { preferredSource } from '../../lib/tabs';
+import { tabsForSong } from '../../lib/tabs-db';
 
 const song = await getSong(env.DB, Astro.params.id!);
 if (!song) return new Response('Not found', { status: 404 });
-const [notes, recordings] = await Promise.all([listNotes(env.DB, `song:${song.id}`), listRecordings(env.DB, song.id)]);
+const [notes, recordings, tabs] = await Promise.all([
+  listNotes(env.DB, `song:${song.id}`),
+  listRecordings(env.DB, song.id),
+  tabsForSong(env.DB, song.id).catch(() => []),
+]);
 const fmt = (s: string) => new Date(s).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 const songKey = parseKey(song.song_key);
 ---
@@ -29,6 +35,23 @@ const songKey = parseKey(song.song_key);
     {song.rc505_memory && <span class="badge" style="flex:none">RC-505 mem {song.rc505_memory} (PC {song.rc505_memory - 1}?)</span>}
   </div>
   {song.notes && <div class="card note-body">{song.notes}</div>}
+
+  {
+    tabs.length > 0 && (
+      <div class="card">
+        <strong>Tabs</strong>
+        {tabs.map((t) => {
+          const pref = preferredSource(t.sources);
+          return (
+            <div class="row" style="margin-top:6px">
+              <a href={`/tabs/${t.id}`}>{t.title}</a>
+              {pref && <a class="btn ghost" style="flex:none" href={pref.url} target="_blank" rel="noopener noreferrer">Open {pref.label}</a>}
+            </div>
+          );
+        })}
+      </div>
+    )
+  }
 
   <h2>Ideas ({recordings.length})</h2>
   <p><a class="btn" href={`/ideas?song=${song.id}`}>Record an idea for this song</a></p>
