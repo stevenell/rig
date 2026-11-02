@@ -7,15 +7,18 @@ import { nameOf } from '../data/mc8';
 <RigLayout title="Expression">
   <h1>Expression pedals</h1>
   <p class="lede">
-    <a href="/gear/ex-p">M-Audio EX-P</a> (~10k) and the incoming <a href="/gear/ampero-press-25k">Hotone Ampero Press 25kΩ</a>. Both are TRS, tip = wiper.
+    Three pedals, all on the floor in front of the board, all TRS with the wiper on the tip:
+    <a href="/gear/ex-p">EX-P #1</a> → MC8 Omniport 3 (per-bank targets),
+    <a href="/gear/ex-p-2">EX-P #2</a> → Pitch Fork+ EXP (bends, preset 15) and the
+    <a href="/gear/ampero-press-25k">Hotone Ampero Press 25kΩ</a> → NightSky EXP. Both EX-Ps: polarity switch on "M-Audio", range knob fully counter-clockwise.
   </p>
 
-  <h2>Recommended placement</h2>
+  <h2>Placement</h2>
   {
     PLACEMENTS.map((p, i) => (
       <section class="card">
         <h3 style="margin-top:0">
-          {i < 2 && <span class="badge exp">recommended</span>} {p.title}
+          {i < 3 && <span class="badge exp">standard</span>} {p.title}
         </h3>
         <p>{p.body}</p>
         <ul class="tight">{p.settings.map((s) => <li>{s}</li>)}</ul>
@@ -48,6 +51,6 @@ import { nameOf } from '../data/mc8';
   <div class="card"><ul class="tight">{CURVE_NOTES.map((n) => <li>{n}</li>)}</ul></div>
 
   <div class="flag">
-    Wrong pot value will not damage anything — it just gives a short or jittery sweep. Kernom’s EXP wiring and pot value are not published; try the EX-P on a Kernom before buying anything for it.
+    Wrong pot value will not damage anything — it just gives a short or jittery sweep. Kernom’s EXP wiring and pot value are not published; try an EX-P on a Kernom before buying anything for it.
   </div>
 </RigLayout>

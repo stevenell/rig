@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GEAR, gearById } from '../src/data/gear.ts';
-import { BASS_RIG_POWER, CS11, CS11_OUTPUTS, LOADS, VOCAL_POWER, loadFor, outputUse, powerSummary } from '../src/data/power.ts';
+import { ALL_OUTPUTS, BASS_RIG_POWER, CS11, CS11_OUTPUTS, LOADS, VOCAL_POWER, XP5, loadFor, outputUse, powerSummary } from '../src/data/power.ts';
 import { AUDIO_LANES, BASS_LANES, CONTROL_LANES, MIDI_LANES, VOCAL_LANES } from '../src/data/chain.ts';
 import { EXP_RANGES, SCENE_OVERRIDES } from '../src/data/overrides.ts';
 
@@ -25,16 +25,25 @@ test('CS11 output labels add up to 3450 mA', () => {
   );
 });
 
-test('CS11 plan: one device per output, high-current loads on 500 mA outputs, total under capacity', () => {
+test('CS11 + XP5 plan: one device per output, high-current loads on 500 mA outputs, totals under capacity', () => {
   const used = LOADS.filter((l) => l.output).map((l) => l.output);
   assert.equal(new Set(used).size, used.length);
-  for (const id of used) assert.ok(CS11_OUTPUTS.some((o) => o.id === id), id);
-  for (const l of LOADS.filter((x) => x.output && (x.mA ?? 0) > 400)) {
-    assert.equal(outputUse(l.output!).output.mA, 500, `${l.device} needs a high-current output`);
+  for (const id of used) assert.ok(ALL_OUTPUTS.some((o) => o.id === id), id);
+  for (const l of LOADS.filter((x) => x.output)) {
+    assert.ok(!outputUse(l.output!).over, `${l.device} fits its output`);
   }
-  assert.ok(powerSummary().used < CS11.labelTotal);
-  for (const d of ['rc505', 'frfr-go', 'vt12', 'volca-keys', 'keystep37', 'alesis-kit']) {
-    assert.equal(LOADS.find((l) => l.device === d)?.output, undefined, `${d} must not be on the CS11`);
+  for (const d of ['mc8', 'nightsky', 'acs1', 'pog3', 'ridge', 'moho']) {
+    assert.equal(outputUse(loadFor(d)!.output!).output.mA, 500, `${d} needs a 500 mA output`);
+  }
+  const s = powerSummary();
+  assert.ok(s.cs11 <= CS11.labelTotal);
+  assert.ok(s.xp5 <= XP5.labelTotal);
+  assert.ok(s.used < CS11.labelTotal, 'combined load fits even if the XP5 counts against the CS11');
+  assert.equal(loadFor('pitch-fork-plus')?.output, 'o6');
+  assert.equal(loadFor('hm300')?.mA, 30);
+  assert.equal(loadFor('volca-keys')?.optional, true);
+  for (const d of ['rc505', 'frfr-go', 'vt12', 'keystep37', 'alesis-kit', 'oraimo-s120']) {
+    assert.equal(LOADS.find((l) => l.device === d)?.output, undefined, `${d} must not be on the board supply`);
   }
 });
 

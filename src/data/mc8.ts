@@ -220,13 +220,13 @@ export const PORTS: { port: string; mode: string; feeds: string; cable: string }
   {
     port: 'Omniport 3',
     mode: 'Expression (Voltage Divider)',
-    feeds: 'M-Audio EX-P (polarity "M-Audio", range knob fully CCW). Calibrate heel/toe.',
+    feeds: 'M-Audio EX-P #1 (polarity switch "M-Audio" = wiper on tip, as the MC8 needs; range knob fully CCW). Calibrate heel/toe. EX-P #2 is not on the MC8: it lives in the Pitch Fork+ EXP jack.',
     cable: '1/4" TRS–TRS',
   },
   {
     port: 'Omniport 4',
     mode: 'Spare — Expression or Aux switch',
-    feeds: 'Hotone 25K if you want it multi-targeted; otherwise free for an aux switch (tap / bank) later.',
+    feeds: 'Hotone 25K if you want it multi-targeted (it normally goes straight to the NightSky EXP); otherwise free for an aux switch (tap / bank) later.',
     cable: '1/4" TRS–TRS',
   },
   {
@@ -538,7 +538,7 @@ export const BANKS: PlanBank[] = [
     n: 31,
     name: 'METAL',
     purpose:
-      `C-7 Pro in drop A. Ridge as a tight boost into the Red/Tread amps, ACS1 gate ON (7.3) in every heavy scene. POG3 only as the whammy (F). Expression = POG3 warp: the Pitch Fork+ has no MIDI, so the MC8 EX-P cannot bend it; for Pitch Fork+ bends plug a second pedal into its own EXP jack (preset ${PITCH_FORK.bend}), or hold its BYPASS on preset ${PITCH_FORK.dive} for a momentary dive. Page 2 M = SWEDEATH: step on the HM300 (manual) for Swedish death metal. N = HARMONY: lead with a Pitch Fork+ fifth (by hand).`,
+      `C-7 Pro in drop A. Ridge as a tight boost into the Red/Tread amps, ACS1 gate ON (7.3) in every heavy scene. POG3 only as an octave-up lead (F). EX-P #1 (MC8) = ACS1 volume swell, the same foot motion as HARDCORE. Bends come from EX-P #2, which is always plugged into the Pitch Fork+ EXP jack (preset ${PITCH_FORK.bend}, by hand: the Pitch Fork+ has no MIDI); hold its BYPASS on preset ${PITCH_FORK.dive} for a momentary dive. Page 2 M = SWEDEATH: step on the HM300 (manual) for Swedish death metal. N = HARMONY: lead with a Pitch Fork+ fifth (by hand).`,
     onEnter: nsEnter,
     presets: [
       {
@@ -563,9 +563,9 @@ export const BANKS: PlanBank[] = [
       stomp('E', 'ridge', 28, 'RIDGE'),
       toggle(
         'F',
-        'WHAMMY',
-        'POG3 WARP preset (92) on with expression enabled; the EX-P bends it. Press again to bypass.',
-        [cc('Press', 'pog3', 81, pog3Load(POG3.warp), 'load preset 92 WARP + ON'), cc('Press', 'pog3', 73, 127, 'EXP on')],
+        'OCT UP',
+        'POG3 OCT UP (90) on for octave leads and doubled riffs; press again to bypass. Whammy bends are on EX-P #2 → Pitch Fork+.',
+        [cc('Press', 'pog3', 81, pog3Load(POG3.octUp), 'load preset 90 OCT UP + ON')],
         [cc('Press', 'pog3', 79, 0, 'bypass')],
       ),
       stomp('G', 'acs1', 31, 'BOOST'),
@@ -587,15 +587,7 @@ export const BANKS: PlanBank[] = [
         msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight), ...amp(ACS1.metal, true, true), ...verb(NIGHTSKY.plate, 'onboard 2 = lead plate')],
       },
     ],
-    exp: [
-      {
-        slot: 3,
-        port: 'Omniport 3',
-        pedal: 'EX-P',
-        name: 'Whammy',
-        targets: [{ device: 'pog3', cc: 4, min: 0, max: 127, note: 'POG3 EXP; Warp mode in preset 92 (WHAMMY on F)' }],
-      },
-    ],
+    exp: [swell],
   },
   {
     n: 32,

@@ -287,8 +287,7 @@ test('genre banks follow the HOME pattern: A–D scenes, H = HOME<, an expressio
     assert.equal(b.plan.exp?.length, 1, `${b.name} expression`);
     for (const p of b.plan.presets) assert.ok(p.name.length <= 10, `${b.name} ${p.name}`);
   }
-  assert.deepEqual(planOf(31).exp![0].targets.map((t) => [t.device, t.cc]), [['pog3', 4]]);
-  for (const n of [32, 33, 34, 35, 36]) assert.deepEqual(planOf(n).exp![0].targets.map((t) => [t.device, t.cc]), [['acs1', 22], ['acs1', 23]]);
+  for (const n of [31, 32, 33, 34, 35, 36]) assert.deepEqual(planOf(n).exp![0].targets.map((t) => [t.device, t.cc]), [['acs1', 22], ['acs1', 23]]);
 });
 
 test('every ACS1 preset change is followed by explicit boost and gate; gate on only in heavy scenes', () => {
@@ -404,8 +403,8 @@ test('Pitch Fork+ scenes: METAL N / HARDCORE M HARMONY and GRUNGE M DOUBLE name 
     assert.ok(!p.toggle, 'a scene');
     assert.match(p.purpose, new RegExp(`preset ${preset}\\b.*by hand`));
   }
-  assert.deepEqual(planOf(31).exp![0].targets.map((t) => t.device), ['pog3'], 'METAL EX-P stays on the POG3 (the Pitch Fork+ cannot take MIDI expression)');
-  assert.match(planOf(31).purpose, new RegExp(`EXP jack \\(preset ${PITCH_FORK.bend}\\)`));
+  assert.deepEqual(planOf(31).exp![0].targets.map((t) => t.device), ['acs1', 'acs1'], 'METAL EX-P #1 is the ACS1 swell; bends are on EX-P #2 in the Pitch Fork+');
+  assert.match(planOf(31).purpose, new RegExp(`EX-P #2.*Pitch Fork\\+ EXP jack \\(preset ${PITCH_FORK.bend}`));
 });
 
 test('SONG template: tuning rule is a note on enter (default standard) and is not exported as a message', () => {

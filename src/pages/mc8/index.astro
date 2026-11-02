@@ -57,11 +57,12 @@ const setup = [
     </p>
     <h3>Primary: one All Banks file ({ALL_BANKS_FILE})</h3>
     <div class="flag tip">
-      Ready-made: <code>MC8_All_Banks_Plan_v4.json</code> in Downloads was built from your Nov 1 11:37 backup with banks
-      {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced. <strong>v4 supersedes v1, v2 and v3</strong>: use v4 whether or not an
-      earlier one was ever restored. New in v4: METAL N HARMONY, HARDCORE M HARMONY, GRUNGE M DOUBLE (Pitch Fork+ by hand) and BASS M
-      REAL BASS (an actual bass through the board). Still in it from v3: METAL M SWEDEATH. Restore v4 and check bank 1 says HOME, bank 31
-      page 2 shows SWEDEATH and HARMONY, and bank 36 page 2 shows REAL BASS.
+      Ready-made: <code>MC8_All_Banks_Plan_v5.json</code> in Downloads was built from your Nov 1 11:37 backup with banks
+      {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced. <strong>v5 supersedes v1–v4</strong>: use v5 whether or not an
+      earlier one was ever restored. New in v5: METAL F is OCT UP (POG3 preset 90) instead of WHAMMY, and the METAL expression pedal
+      (EX-P #1) is the ACS1 volume swell, like HARDCORE. Bends moved to EX-P #2, which is plugged straight into the Pitch Fork+.
+      Still in it from v4: METAL N / HARDCORE M HARMONY, GRUNGE M DOUBLE, BASS M REAL BASS and METAL M SWEDEATH. Restore v5 and check
+      bank 1 says HOME, bank 31 shows OCT UP on F and SWEDEATH / HARMONY on page 2, and bank 36 page 2 shows REAL BASS.
     </div>
     <p class="muted">
       The Pitch Fork+ has no MIDI, so nothing in these files controls it: no tuning message on song banks, no TUNE buttons on SETUP, and no
@@ -69,7 +70,7 @@ const setup = [
     </p>
     <ol class="tight">
       <li>Controller Backup → Backup your controller → <strong>All Banks</strong>: save your own full backup (and import it under <a href="/mc8/history">History</a>). Restoring it is the undo.</li>
-      <li>Upload that backup below (or use the ready-made v4 file). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
+      <li>Upload that backup below (or use the ready-made v5 file). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
       <li>Desktop editor → <strong>Controller Backup</strong> tab → <strong>Restore your data</strong> → <strong>Choose backup file</strong> → pick the file → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
       <li>Check the banks on the controller (1 HOME, 30 SETUP, 31–36 genres), then back up All Banks again and import it under History.</li>
     </ol>

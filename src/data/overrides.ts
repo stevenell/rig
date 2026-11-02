@@ -37,7 +37,7 @@ const WHY: Record<string, string> = {
   'pog3:CC114': 'FAKE BASS forces the fifth = 0.',
   'pog3:CC115': 'FAKE BASS forces +1 oct = 0.',
   'pog3:CC116': 'FAKE BASS forces +2 oct = 0.',
-  'pog3:CC73': 'WHAMMY/WARP turn POG3 expression on; it stays on until a preset load resets it.',
+  'pog3:CC73': 'WARP (TEXTURE O) turns POG3 expression on; it stays on until a preset load resets it.',
   'ridge:CC28': 'Every scene sends bypass first; scenes that use the Ridge then send a PC (which turns it on).',
   'ridge:PC': 'Scenes recall Ridge MIDI slots; save knob tweaks into the slot (ON/OFF hold, slow blue blink, then the PC).',
   'moho:CC28': 'Every scene sends bypass first.',

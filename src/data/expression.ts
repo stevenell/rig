@@ -48,6 +48,15 @@ export const EXP_JACKS: ExpJack[] = [
     midiAlt: 'CC4 (+ CC36 fine) drives the same function',
   },
   {
+    device: 'pitch-fork-plus',
+    jack: '1/4" EXP (TRS), taken by EX-P #2',
+    wiring: 'Wiper on TIP, toe-down on RING (EHX manual); or 0–5 V CV on TS',
+    pot: '10k linear ideal',
+    exP: 'Yes — EHX suggests the "M-Audio EX-P (set to M-Audio)". This is EX-P #2.',
+    hotone: 'Probably (25k), untested',
+    midiAlt: 'None: the Pitch Fork+ has no MIDI, so the MC8 cannot reach it',
+  },
+  {
     device: 'tensor',
     jack: 'Shared CTRL jack (used for MIDI in this rig)',
     wiring: 'Tip = wiper, ring = 3.3 V ref',
@@ -96,20 +105,29 @@ export const EXP_JACKS: ExpJack[] = [
 
 export const PLACEMENTS = [
   {
-    title: 'EX-P → MC8 Omniport 3 (recommended)',
-    body: 'The 10k EX-P is exactly what the MC8 wants, and the Tensor can only get expression over MIDI (its CTRL jack is the MIDI input). Per-bank targets: HOME = ACS1 volume swell, LOOPER = RC-505 current-track level, TEXTURE = Tensor morph (CC4), METAL = POG3 warp/whammy (CC4, with WHAMMY on), HARDCORE / GRUNGE / DOOM / PUNK / BASS = ACS1 volume swell.',
+    title: 'EX-P #1 → MC8 Omniport 3 (standard)',
+    body: 'The 10k EX-P is exactly what the MC8 wants, and the Tensor can only get expression over MIDI (its CTRL jack is the MIDI input). On the floor in front of the MC8. Per-bank targets: HOME = ACS1 volume swell, LOOPER = RC-505 current-track level, TEXTURE = Tensor morph (CC4), METAL / HARDCORE / GRUNGE / DOOM / PUNK / BASS = ACS1 volume swell.',
     settings: [
-      'EX-P bottom switch: "M-Audio"; side range knob fully counter-clockwise.',
+      'EX-P bottom switch: "M-Audio" (wiper on tip, which the MC8 Omniport needs); side range knob fully counter-clockwise.',
       'MC8: Controller Settings → Configure Omniports → 3 = Expression → restart → E+H → Calibrate (Voltage Divider, heel → Next, toe → Next).',
       'Sensitivity: High (drop to Medium if values jitter).',
     ],
   },
   {
-    title: 'Hotone 25K → NightSky EXP jack (recommended)',
+    title: 'EX-P #2 → Pitch Fork+ EXP (standard)',
+    body: 'The Pitch Fork+ has no MIDI, so it gets its own pedal, always plugged in, on the floor in front of it. Preset 15 BEND routes EXP to FREQ (SHF1): heel = unison, toe = +1 octave. Pick the preset by hand; the dive (preset 16) needs no pedal.',
+    settings: [
+      'EX-P #2 bottom switch: "M-Audio". EHX wants the wiper on TIP and toe-down on RING; "M-Audio" puts the wiper on the tip. "Other" moves it to the ring and the sweep will not work properly.',
+      'Range knob fully counter-clockwise (full sweep).',
+      'Per Pitch Fork+ preset: EXP mode FREQ (bends), GLIS or VOL. If preset 15 bends backwards, change SHIFT 1 rather than the EX-P switch.',
+    ],
+  },
+  {
+    title: 'Hotone 25K → NightSky EXP jack (standard)',
     body: 'Impedance-matched to Strymon, zero MIDI setup, and the heel/toe morph is saved inside each NightSky preset. Classic ambient move: heel = dry-ish room, toe = huge shimmer with longer decay and higher mix.',
     settings: [
       'NightSky globals: EXP jack mode = Expression (green, factory default).',
-      'Per preset: hold PRESET 1 + 8 → heel: set knobs → toe: set knobs → press any preset to save.',
+      'Per preset: hold PRESET 1 + 8 → heel: set knobs → toe: set knobs → press any preset to save. Full steps and per-preset suggestions on the NightSky gear page.',
       'Starter morph: heel MIX 25% / DECAY 30% / SHIMMER off → toe MIX 70% / DECAY 90% / SHIMMER level 60%.',
       'Optional: the Hotone\u2019s passive volume path (100k) can sit between the POG3 and the Tensor for swells into the ambience — but it moves together with the EXP, so try it before committing.',
     ],
@@ -121,7 +139,7 @@ export const PLACEMENTS = [
   },
   {
     title: 'Alternative: EX-P straight into a Kernom (drive morph)',
-    body: 'The Kernom full-knob morph (e.g. Ridge clean-boost heel → saturated lead toe) is only reachable with a pedal in its own EXP jack. Worth it if you find yourself wanting gain sweeps more than Tensor morphing.',
+    body: 'The Kernom full-knob morph (e.g. Ridge clean-boost heel → saturated lead toe) is only reachable with a pedal in its own EXP jack. Both EX-Ps are now taken (MC8, Pitch Fork+), so this would need a fourth pedal.',
     settings: ['Set the heel/toe sounds per MIDI preset (hold both switches → PRESET = heel, ON/OFF = toe).'],
   },
 ];

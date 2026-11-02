@@ -83,11 +83,11 @@ test('genre bank messages decode with names from the gear catalog (ACS1 gate, PO
   const bank = parseBackup(bankFile(metal, new Date('2026-11-01T00:00:00Z'))).banks[0];
   assert.equal(bank.index, 30);
   assert.equal(bank.name, 'METAL');
-  assert.deepEqual(bank.presets.slice(0, 8).map((p) => p.shortName), ['RHYTHM', 'TIGHT', 'LEAD', 'CLEAN', 'RIDGE', 'WHAMMY', 'BOOST', 'HOME<']);
+  assert.deepEqual(bank.presets.slice(0, 8).map((p) => p.shortName), ['RHYTHM', 'TIGHT', 'LEAD', 'CLEAN', 'RIDGE', 'OCT UP', 'BOOST', 'HOME<']);
   const rhythm = bank.presets[0].messages.map(describeFull);
   assert.ok(rhythm.includes('PC 3 → ACS1 MkII (Mako) (ch 7)'), rhythm.join('\n'));
   assert.ok(rhythm.includes('CC 89 = 93 (Gate threshold) → ACS1 MkII (Mako) (ch 7)'));
-  assert.match(describeFull(bank.expPresets[2].messages[0]), /^Exp CC 4 0–127 .*POG3/);
+  assert.match(describeFull(bank.expPresets[2].messages[0]), /^Exp CC 22 0–105 .*ACS1/);
 
   const bass = parseBackup(bankFile(EXPORT_BANKS.find((b) => b.name === 'BASS')!)).banks[0];
   const fake = bass.presets[0].messages.map(describeFull);

@@ -33,8 +33,9 @@ const over = overridesFor(g.id);
     <dl class="kv">
       {g.io && (<><dt>I/O</dt><dd>{g.io}</dd></>)}
       {g.stereo && (<><dt>Stereo</dt><dd>{g.stereo}</dd></>)}
-      {g.power && (<><dt>Power</dt><dd>{g.power}{load?.output && <> · <a href="/power">CS11 {outputLabel(load.output)}</a></>}</dd></>)}
+      {g.power && (<><dt>Power</dt><dd>{g.power}{load?.output && <> · <a href="/power">{outputLabel(load.output)}</a></>}</dd></>)}
       {g.status === 'incoming' && (<><dt>Status</dt><dd><span class="badge warn">on the way</span></dd></>)}
+      {g.status === 'planned' && (<><dt>Status</dt><dd><span class="badge warn">to buy</span></dd></>)}
     </dl>
     <div class="row" style="margin-top:10px">
       {stored.length > 0 && <a class="btn" style="flex:none" href="#manuals">Manuals ({stored.length})</a>}
@@ -75,7 +76,7 @@ const over = overridesFor(g.id);
           <dl class="kv">
             <dt>Needs</dt><dd>{load.volts} · {load.polarity} · {load.plug}</dd>
             <dt>Draw</dt><dd>{load.mA != null ? `${load.mA} mA` : 'unknown'} <small>({load.basis})</small>{load.uncertain && <> <span class="badge warn">uncertain</span></>}</dd>
-            <dt>Supply</dt><dd>{load.output ? <>CS11 {outputLabel(load.output)}</> : load.supply}</dd>
+            <dt>Supply</dt><dd>{load.output ? <>{outputLabel(load.output)}</> : load.supply}</dd>
           </dl>
           {load.note && <p style="margin-top:8px"><small>{load.note}</small></p>}
           <a href="/power">Power plan →</a>
@@ -130,6 +131,23 @@ const over = overridesFor(g.id);
   }
 
   {g.expression && (<><h2>Expression</h2><div class="card"><p>{g.expression}</p><a href="/expression">Expression plan →</a></div></>)}
+  {g.expSetup && (
+    <>
+      <h2 id="exp-setup">Set expression heel/toe</h2>
+      <div class="card">
+        <ol>{g.expSetup.steps.map((s) => <li>{s}</li>)}</ol>
+        <p><strong>Saving:</strong> {g.expSetup.save}</p>
+        <p><strong>MORPH vs heel/toe:</strong> {g.expSetup.morph}</p>
+        <div class="table-wrap">
+          <table class="tight">
+            <thead><tr><th>Preset</th><th>Used for</th><th>Heel</th><th>Toe</th></tr></thead>
+            <tbody>{g.expSetup.presets.map((p) => <tr><td>{p.preset}</td><td><small>{p.use}</small></td><td><small>{p.heel}</small></td><td><small>{p.toe}</small></td></tr>)}</tbody>
+          </table>
+        </div>
+        {g.expSetup.notes && <ul class="tight">{g.expSetup.notes.map((n) => <li><small>{n}</small></li>)}</ul>}
+      </div>
+    </>
+  )}
   {g.presets && (<><h2>Presets</h2><div class="card"><p>{g.presets}</p></div></>)}
   {g.settings && (<><h2>Settings</h2><div class="card"><ul class="tight">{g.settings.map((s) => <li>{s}</li>)}</ul></div></>)}
 

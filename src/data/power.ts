@@ -1,14 +1,19 @@
 /**
- * Power plan: Truetone 1 SPOT Pro CS11 outputs and what is on each.
+ * Power plan: Truetone 1 SPOT Pro CS11 + XP5 expansion (16 isolated 9 V
+ * outputs) and what is on each, plus the oraimo charging station that feeds
+ * the mains and USB devices.
  *
- * Output ratings are from Truetone (CS11 manual v1.3 + product page). Device
+ * Output ratings are from Truetone (CS11 manual v1.3, XP5 manual v1.4). Device
  * figures are from each manual; `basis` says whether a number is a published
  * draw or only a supply recommendation (which overstates the real draw), and
  * `uncertain` marks numbers that are guesses or conflict between sources.
  */
 
+export type Unit = 'CS11' | 'XP5';
+
 export interface Output {
   id: string;
+  unit: Unit;
   n: number;
   volts: string;
   mA: number;
@@ -22,19 +27,30 @@ export const CS11 = {
   labelTotal: 3450,
 };
 
+export const XP5 = {
+  name: 'Truetone 1 SPOT Pro XP5',
+  /** XP5 manual: keep everything on the XP5 (or two linked XP5s) at 2500 mA or less. */
+  labelTotal: 2500,
+  price: 109.99,
+};
+
 export const CS11_OUTPUTS: Output[] = [
-  { id: 'o1', n: 1, volts: '9 V', mA: 500, highCurrent: true },
-  { id: 'o2', n: 2, volts: '9 V', mA: 500, highCurrent: true },
-  { id: 'o3', n: 3, volts: '9 V (18 V)', mA: 100, switchable: 'DIP 1: off 9 V / on 18 V' },
-  { id: 'o4', n: 4, volts: '9 V (18 V)', mA: 100, switchable: 'DIP 2: off 9 V / on 18 V' },
-  { id: 'o5', n: 5, volts: '9 V (12 V)', mA: 250, switchable: 'DIP 3: off 9 V / on 12 V' },
-  { id: 'o6', n: 6, volts: '9 V (12 V)', mA: 250, switchable: 'DIP 4: off 9 V / on 12 V' },
-  { id: 'o7', n: 7, volts: '9 V', mA: 250 },
-  { id: 'o8', n: 8, volts: '9 V', mA: 250 },
-  { id: 'o9', n: 9, volts: '9 V', mA: 250 },
-  { id: 'o10', n: 10, volts: '9 V', mA: 500, highCurrent: true },
-  { id: 'o11', n: 11, volts: '9 V', mA: 500, highCurrent: true },
+  { id: 'o1', unit: 'CS11', n: 1, volts: '9 V', mA: 500, highCurrent: true },
+  { id: 'o2', unit: 'CS11', n: 2, volts: '9 V', mA: 500, highCurrent: true },
+  { id: 'o3', unit: 'CS11', n: 3, volts: '9 V (18 V)', mA: 100, switchable: 'DIP 1: off 9 V / on 18 V' },
+  { id: 'o4', unit: 'CS11', n: 4, volts: '9 V (18 V)', mA: 100, switchable: 'DIP 2: off 9 V / on 18 V' },
+  { id: 'o5', unit: 'CS11', n: 5, volts: '9 V (12 V)', mA: 250, switchable: 'DIP 3: off 9 V / on 12 V' },
+  { id: 'o6', unit: 'CS11', n: 6, volts: '9 V (12 V)', mA: 250, switchable: 'DIP 4: off 9 V / on 12 V' },
+  { id: 'o7', unit: 'CS11', n: 7, volts: '9 V', mA: 250 },
+  { id: 'o8', unit: 'CS11', n: 8, volts: '9 V', mA: 250 },
+  { id: 'o9', unit: 'CS11', n: 9, volts: '9 V', mA: 250 },
+  { id: 'o10', unit: 'CS11', n: 10, volts: '9 V', mA: 500, highCurrent: true },
+  { id: 'o11', unit: 'CS11', n: 11, volts: '9 V', mA: 500, highCurrent: true },
 ];
+
+export const XP5_OUTPUTS: Output[] = [1, 2, 3, 4, 5].map((n) => ({ id: `x${n}`, unit: 'XP5', n, volts: '9 V', mA: 500, highCurrent: true }));
+
+export const ALL_OUTPUTS: Output[] = [...CS11_OUTPUTS, ...XP5_OUTPUTS];
 
 export interface Load {
   device: string;
@@ -45,9 +61,13 @@ export interface Load {
   mA: number | null;
   basis: string;
   uncertain?: boolean;
-  /** CS11 output id, if it is on the CS11. */
+  /** CS11 (o1–o11) or XP5 (x1–x5) output id, if it is on the board supply. */
   output?: string;
-  /** How it is powered when not on the CS11. */
+  /** On the board supply only if Steven wants it there. */
+  optional?: boolean;
+  /** Which Truetone DC cable (or adapter chain) runs to it. */
+  cable?: string;
+  /** How it is powered when not on the board supply. */
   supply: string;
   /** Converter plug or special cable. */
   adapter?: string;
@@ -58,17 +78,18 @@ const CN = 'center-negative';
 const BARREL = '5.5 × 2.1 mm barrel';
 
 export const LOADS: Load[] = [
-  // ── High-current outputs (500 mA) ──
+  // ── CS11 high-current outputs (500 mA) ──
   {
     device: 'mc8',
     volts: '9–12 V (run at 9 V)',
     polarity: CN,
     plug: BARREL,
     mA: 500,
-    basis: 'Morningstar minimum for the MC8 Pro at 70% brightness; +100 mA with the relay ports',
+    basis: 'Morningstar minimum for the MC8 Pro at 70% brightness; +100 mA with the relay ports (unused here)',
     output: 'o1',
+    cable: 'DC18 (white, 18")',
     supply: 'CS11',
-    note: 'The old plan budgeted 250 mA; that was the plain MC8 figure (120 mA) with margin. The Pro needs a 500 mA output. Plug size not stated by Morningstar.',
+    note: 'Exactly the label, which Truetone says each output exceeds. The relay ports are unused, so 500 mA is the real need. If it ever resets, lower the screen/LED brightness first.',
   },
   {
     device: 'nightsky',
@@ -78,6 +99,7 @@ export const LOADS: Load[] = [
     mA: 300,
     basis: 'Strymon minimum supply rating; no published draw',
     output: 'o2',
+    cable: 'DC22 (blue, 22")',
     supply: 'CS11',
     note: 'Only a minimum is published, so it gets a 500 mA output for margin.',
   },
@@ -89,6 +111,7 @@ export const LOADS: Load[] = [
     mA: 300,
     basis: 'Walrus minimum supply rating ("isolated, 300 mA min"); no published draw',
     output: 'o10',
+    cable: 'DC18 (white, 18")',
     supply: 'CS11',
     note: 'Walrus: isolated output, no daisy chain.',
   },
@@ -100,21 +123,11 @@ export const LOADS: Load[] = [
     mA: 300,
     basis: 'EHX published draw ("Current Draw: 300mA at 9V")',
     output: 'o11',
+    cable: 'DC18 (white, 18")',
     supply: 'CS11',
     note: 'EHX ships a 9.6 V / 500 mA supply; a 9 V output is fine.',
   },
-  // ── 250 mA outputs ──
-  {
-    device: 'tensor',
-    volts: '9 V',
-    polarity: CN,
-    plug: BARREL,
-    mA: 220,
-    basis: 'Red Panda published consumption (panel says 250 mA supply)',
-    output: 'o5',
-    supply: 'CS11',
-    note: 'Output 5 is switchable: DIP 3 must stay OFF (9 V).',
-  },
+  // ── XP5 (all 500 mA) ──
   {
     device: 'ridge',
     volts: '9 V (max 9 V)',
@@ -123,8 +136,10 @@ export const LOADS: Load[] = [
     mA: 300,
     basis: 'Kernom: 250 mA minimum, 300 mA+ recommended; no published draw',
     uncertain: true,
-    output: 'o7',
-    supply: 'CS11',
+    output: 'x1',
+    cable: 'DC12 (yellow, 12", from the XP5 box)',
+    supply: 'XP5',
+    note: 'On a 500 mA output: the 300 mA recommendation with 200 mA spare. This is what the XP5 is for.',
   },
   {
     device: 'moho',
@@ -134,19 +149,23 @@ export const LOADS: Load[] = [
     mA: 300,
     basis: 'Kernom: 250 mA minimum, 300 mA+ recommended; no published draw',
     uncertain: true,
-    output: 'o8',
-    supply: 'CS11',
+    output: 'x2',
+    cable: 'DC12 (yellow, 12", from the XP5 box)',
+    supply: 'XP5',
+    note: 'On a 500 mA output, like the Ridge.',
   },
+  // ── CS11 250 mA outputs ──
   {
-    device: 'elipse',
+    device: 'tensor',
     volts: '9 V',
     polarity: CN,
     plug: BARREL,
-    mA: 200,
-    basis: 'Kernom manual: 150 mA minimum, 200 mA+ recommended (FAQ says 250 mA)',
-    uncertain: true,
-    output: 'o9',
+    mA: 220,
+    basis: 'Red Panda published consumption (panel says 250 mA supply)',
+    output: 'o5',
+    cable: 'DC26 (purple, 26")',
     supply: 'CS11',
+    note: 'Output 5 is switchable: DIP 3 must stay OFF (9 V).',
   },
   {
     device: 'pitch-fork-plus',
@@ -156,10 +175,39 @@ export const LOADS: Load[] = [
     mA: 120,
     basis: 'EHX manual: "requires at least 120mA at 9VDC" (ships with a 9.6 V / 200 mA adapter)',
     output: 'o6',
+    cable: 'DC18 (white, 18")',
     supply: 'CS11',
-    note: 'Output 6 (250 mA) is switchable: DIP 4 must stay OFF (9 V). Freed when the Echo Master moved to its own supply on the mic stand.',
+    note: 'Output 6 (250 mA) is switchable: DIP 4 must stay OFF (9 V). 130 mA spare.',
   },
-  // ── 100 mA outputs ──
+  {
+    device: 'elipse',
+    volts: '9 V',
+    polarity: CN,
+    plug: BARREL,
+    mA: 200,
+    basis: 'Kernom manual: 150 mA minimum, 200 mA+ recommended (FAQ says 250 mA)',
+    uncertain: true,
+    output: 'o7',
+    cable: 'DC12 (yellow, 12")',
+    supply: 'CS11',
+    note: 'Even the FAQ\u2019s 250 mA fits the label. If it ever resets, swap it with a spare XP5 output.',
+  },
+  {
+    device: 'volca-keys',
+    volts: '9 V',
+    polarity: 'center-POSITIVE',
+    plug: '1.7 mm center pin (CIOKS: 4.75 × 1.7; Thomann lists the KA-350 as 4.8 × 1.7)',
+    mA: 100,
+    basis: 'no published draw; ~100 mA reported by users; the Korg KA-350 adapter is 9 V 1.7 A',
+    uncertain: true,
+    output: 'o8',
+    optional: true,
+    cable: 'CYR (red) reverse-polarity plug + 5.5 × 2.1 → 1.7 mm pin adapter + a 2–3 m 5.5 × 2.1 DC extension (it is off the board)',
+    supply: 'Optional on CS11 output 8. Otherwise 6× AA (about 10 h) or its own Korg KA-350',
+    adapter: 'CYR (red) + 2.1 → 1.7 mm adapter',
+    note: 'Center-positive: a straight CS11 cable would reverse it. Meter the plug (center = +) before the first connection. Keeping its own adapter or batteries is just as good.',
+  },
+  // ── CS11 100 mA outputs ──
   {
     device: 'hm300',
     volts: '9 V',
@@ -168,6 +216,7 @@ export const LOADS: Load[] = [
     mA: 30,
     basis: 'Behringer published consumption (recommends a 100 mA supply)',
     output: 'o3',
+    cable: 'DC22 (blue, 22")',
     supply: 'CS11',
     note: 'Output 3 is switchable: DIP 1 must stay OFF (9 V). Behringer says "2 mm" jack; a standard 2.1 mm plug fits (Thomann). Take the battery out.',
   },
@@ -179,6 +228,7 @@ export const LOADS: Load[] = [
     mA: 20,
     basis: 'On-Stage published consumption (GTP7000); polarity from RockBoard',
     output: 'o4',
+    cable: 'DC26 (purple, 26")',
     supply: 'CS11',
     note: 'Output 4 is switchable: DIP 2 must stay OFF (9 V). On-Stage GTP7000: 20 mA, so 80 mA of the label is spare.',
   },
@@ -193,7 +243,17 @@ export const LOADS: Load[] = [
     supply: 'Own included DBA 9 V adapter, at the mic stand',
     note: 'Mounted on the mic stand and moves with it, so it is not on the board supply. Connect power before the XLRs.',
   },
-  // ── Not on the CS11 ──
+  // ── Not on the board supply ──
+  {
+    device: 'oraimo-s120',
+    volts: 'mains 125 V',
+    polarity: '—',
+    plug: 'Attached 5 ft mains cord',
+    mA: null,
+    basis: 'AC outlets 1250 W total (pass-through); USB 120 W total',
+    supply: 'Wall outlet',
+    note: 'Feeds the CS11 (AC 1) and the RC-505 adapter (AC 2), runs the KeyStep (USB-C3) and charges the receivers and phone. See "oraimo" below.',
+  },
   {
     device: 'rc505',
     volts: '9 V',
@@ -201,8 +261,8 @@ export const LOADS: Load[] = [
     plug: 'Boss PSB-1U',
     mA: 1000,
     basis: 'Boss published draw (1.0 A with phantom, 0.9 A without)',
-    supply: 'Own Boss PSB-1U adapter (9 V, 2 A)',
-    note: 'Draws 4× the CS11\u2019s biggest output; Boss says use only the PSB-1U. Never on the CS11.',
+    supply: 'Own Boss PSB-1U adapter (9 V, 2 A), plugged into the oraimo AC outlet 2',
+    note: 'Draws 2× the biggest board output; Boss says use only the PSB-1U. Never on the CS11 or XP5.',
   },
   {
     device: 'frfr-go',
@@ -211,8 +271,8 @@ export const LOADS: Load[] = [
     plug: 'C7 (figure-8) mains cable',
     mA: null,
     basis: '45 W from the wall; internal Li-ion (13 h, recharge ≤ 3 h)',
-    supply: 'Mains (C7 cable) or its battery',
-    note: 'No DC input at all: it cannot go on the CS11.',
+    supply: 'Wall outlet (both oraimo AC outlets are taken), or its battery',
+    note: 'No DC input at all. 45 W would fit the oraimo\u2019s 1250 W easily if an outlet were free (e.g. with the RC-505 on the wall instead).',
   },
   // ── Bass rig: supply UNKNOWN (see BASS_RIG_POWER) ──
   {
@@ -252,20 +312,8 @@ export const LOADS: Load[] = [
     plug: 'DC jack or USB-B',
     mA: null,
     basis: 'Arturia: 12 V DC 1.5 A adapter (not included) or USB',
-    supply: 'USB (computer or phone charger)',
-    note: 'Center-positive 12 V at up to 1.5 A: the CS11 12 V outputs are center-negative and 250 mA. Use USB.',
-  },
-  {
-    device: 'volca-keys',
-    volts: '9 V',
-    polarity: 'center-POSITIVE',
-    plug: 'Korg KA-350 (size not published)',
-    mA: null,
-    basis: 'no published draw; Korg KA-350 adapter is 9 V 1.7 A',
-    uncertain: true,
-    supply: '6× AA (about 10 h) or a Korg KA-350',
-    adapter: 'CYR (red) reverse-polarity plug if ever put on a CS11 9 V output',
-    note: 'Center-positive: a straight CS11 cable would reverse it. Off the board anyway.',
+    supply: 'oraimo USB-C3 (5 V) → USB-C to USB-B cable',
+    note: 'Caution: USB from a GaN charger can add whine or ground noise. If you hear it, use the DC jack: a 12 V 1.5 A center-positive adapter on the wall (never the board supply: its 12 V outputs are center-negative and 250 mA).',
   },
   {
     device: 'vt12',
@@ -303,7 +351,7 @@ export const LOADS: Load[] = [
     plug: 'USB-C',
     mA: 1000,
     basis: 'Positive Grid recommends a 5 V / 1 A charger',
-    supply: 'Internal 500 mAh batteries (6 h), USB charging',
+    supply: 'Internal 500 mAh batteries (6 h); charge on the oraimo USB-A',
   },
   {
     device: 'joyo-jw06',
@@ -312,7 +360,7 @@ export const LOADS: Load[] = [
     plug: 'USB (charging case)',
     mA: 2000,
     basis: 'JOYO: 5 V / 2 A charger into the case',
-    supply: 'Internal batteries (5+ h) + charging case',
+    supply: 'Internal batteries (5+ h) + charging case; charge the case on the oraimo USB-C2',
   },
   {
     device: 'tribit',
@@ -355,7 +403,7 @@ export const VOCAL_POWER = {
 export const BASS_RIG_POWER = {
   devices: ['tuner-bass', 'fig-fumb'],
   status: 'UNKNOWN',
-  why: 'The bass corner is across the room and mostly for other people, so it has its own power: neither pedal is on the CS11 (or the planned CIOKS), and nothing from the main board is in the corner. Neither pedal documents a battery option.',
+  why: 'The bass corner is across the room and mostly for other people, so it has its own power: neither pedal is on the CS11 or XP5, and nothing from the main board is in the corner. Neither pedal documents a battery option.',
   /** Supply ratings, not draws: the Fig Fumb product page asks for 100 mA, the tuner draws 20 mA. */
   supplyTarget: '9 V DC, center-negative, 2.1 mm, at least 150 mA in total (draws add up to 75 mA)',
   options: [
@@ -379,25 +427,63 @@ export const BASS_RIG_POWER = {
     },
   ],
   notes: [
-    'Keep it separate from the board: do not borrow a CS11 or CIOKS output for it. When the board moves to the CIOKS, the retired CS11 could become the bass corner\u2019s supply.',
+    'Keep it separate from the board: do not borrow a CS11 or XP5 output for it. Three XP5 outputs are spare, but the corner is across the room: give it its own supply.',
     'Never the Alesis or Volca adapters: both are center-POSITIVE.',
   ],
 };
 
 export const POWER_NOTES = [
-  'All 11 front outputs are isolated, regulated and center-negative, with 5.5 × 2.1 mm cables (11 included: 2× 26", 2× 22", 4× 18", 3× 12", plus an MC2 combiner).',
-  'Output numbers are not printed on the unit: number 1–11 left to right as in the manual diagram, and label the cables.',
-  'Outputs 3–6 have DIP switches on the bottom (3/4: 9 or 18 V; 5/6: 9 or 12 V). Every device here is 9 V: leave all four switches OFF.',
-  'Anything drawing more than 400 mA goes on 1, 2, 10 or 11 (Truetone).',
-  'Truetone says each output handles more than its label; the real limit is the 3450 mA total. A pedal on too small an output just fails to start; nothing is damaged.',
-  'Rear 12 V output: center-POSITIVE, for Truetone XP5/XP8 expansion boxes only. Do not plug pedals into it.',
-  'Converter plugs in the box: CYR (red, reverse polarity 2.1 mm), CL6 (green, reverse 2.5 mm), C2.5 (gray, 2.5 mm), C35 (black, 3.5 mm), CBAT (battery clip).',
+  'CS11: 11 isolated, regulated, center-negative outputs with 5.5 × 2.1 mm cables (11 included: 2× DC26 purple, 2× DC22 blue, 4× DC18 white, 3× DC12 yellow, plus an MC2 combiner).',
+  'XP5: 5 more isolated 9 V 500 mA outputs. It has no adapter: the included 20" DCLINK runs from the CS11 rear 12 V jack to either XP5 input. In the box: 3× DC18, 2× DC12, DCLINK, CYR.',
+  'Output numbers are not printed on either unit: number the CS11 1–11 left to right as in its manual, the XP5 1–5, and label the cables (e.g. "C1", "X1").',
+  'CS11 outputs 3–6 have DIP switches on the bottom (3/4: 9 or 18 V; 5/6: 9 or 12 V). Every device here is 9 V: leave all four switches OFF. The XP5 is 9 V only.',
+  'Anything drawing more than 400 mA goes on CS11 1, 2, 10, 11 or any XP5 output (Truetone).',
+  'Truetone says each output handles more than its label; the limits that matter are the totals: 3450 mA for the CS11 and 2500 mA for the XP5. A pedal on too small an output just fails to start; nothing is damaged.',
+  'CS11 rear 12 V output and the XP5 link jacks: center-POSITIVE, for Truetone expansion boxes only. Never a pedal.',
+  'Converter plugs: CS11 box CYR (red, reverse polarity 2.1 mm), CL6 (green, reverse 2.5 mm), C2.5 (gray, 2.5 mm), C35 (black, 3.5 mm), CBAT (battery clip); XP5 box another CYR.',
 ];
 
-export const outputById = (id: string) => CS11_OUTPUTS.find((o) => o.id === id);
+/** The oraimo HyperGaN S120 charging station: mains for the CS11 and RC-505, USB for the KeyStep and chargers. */
+export const ORAIMO_PLAN = {
+  device: 'oraimo-s120',
+  ac: [
+    { port: 'AC outlet 1', device: 'truetone-cs11', what: 'CS11 IEC mains cable (via the MOD 2 patch bay IEC thru)', watts: 'CS11 input 100–240 V, 1.5 A max; about 25–30 W for this board (estimate: 2.7 A × 9 V at ~85% efficiency)' },
+    { port: 'AC outlet 2', device: 'rc505', what: 'Boss PSB-1U adapter (RC-505mkII)', watts: 'about 10 W (1.0 A at 9 V)' },
+  ],
+  usb: [
+    { port: 'USB-C3 (30 W)', device: 'keystep37', what: 'KeyStep 37 bus power, USB-C → USB-B cable', mA: 500, note: 'USB 2.0 port maximum; real draw likely lower. Fallback: its DC jack.' },
+    { port: 'USB-C1 (100 W)', device: 'phone', what: 'Phone', mA: null, note: 'Plug it in before the set: a new device can make the charger reset every port for a moment.' },
+    { port: 'USB-C2 (100 W)', device: 'joyo-jw06', what: 'JOYO JW-06 charging case', mA: 2000, note: '5 V / 2 A (10 W)' },
+    { port: 'USB-A (30 W)', device: 'spark-link', what: 'Spark LINK TX/RX (one set at a time)', mA: 1000, note: '5 V / 1 A' },
+  ],
+  wall: [{ device: 'frfr-go', what: 'HeadRush FRFR-GO: its own C7 mains cable on a wall outlet (both oraimo AC outlets are taken). 45 W would fit the oraimo if an outlet were free.' }],
+  capacity: [
+    'AC: about 40 W planned (CS11 + RC-505) of 1250 W. Adding the FRFR-GO (45 W) would still be under 10%.',
+    'USB: about 25 W while everything charges (KeyStep 2.5 W, JOYO case 10 W, Spark LINK 5 W, a phone 5–25 W) of 120 W. With all four ports in use, USB-C3 and USB-A share about 24 W (oraimo chart), so the KeyStep (2.5 W) and Spark LINK (5 W) fit.',
+  ],
+  cautions: [
+    'KeyStep on GaN USB: switch-mode chargers can put whine or ground noise into a synth. If the Volca/KeyStep path hums or whines, run the KeyStep from its DC jack (12 V 1.5 A center-positive adapter on the wall) or add a USB ground-loop isolator.',
+    'Check the oraimo AC outlets are 3-pin (grounded) before running the CS11 from them: Truetone says never remove the ground pin on IEC cables. If they are 2-pin, plug the CS11 into the wall instead.',
+    'It is not a surge protector or power conditioner. For gigs on unknown mains, put a surge-protected strip before it.',
+    'US 120 V only (the AC outlets pass mains straight through).',
+  ],
+  mounting: [
+    'Put it beside the board at the rear right, next to the MOD 2 patch bay, where every mains lead is short. Dual Lock it to the floor end of the XPND\u2019s rear rail or to a small plywood plate that sits under the board\u2019s rear feet, so stepping on cables cannot drag it.',
+    'Under the board only if the clearance allows: the AC outlets are on both sides and the PSB-1U brick and the CS11 IEC plug stick out sideways. Leave air around it; it gets warm.',
+    'Keep mains away from feet and signal: run the oraimo cord and the two AC leads along the rear edge only, cable-tied to the rear rail, never across the front where you stand. Cross audio/MIDI at 90° if you must.',
+    'Strain relief: loop and tie each mains lead to the rail 5–10 cm from its plug so a tug pulls the tie, not the plug. Use the oraimo\u2019s 5 ft cord to reach the wall rather than a second extension.',
+    'Unplug the oraimo cord from the wall (not the board end) when packing up, and never coil mains in with the guitar cables.',
+  ],
+};
+
+export const outputById = (id: string) => ALL_OUTPUTS.find((o) => o.id === id);
+export const outputName = (id: string) => {
+  const o = outputById(id);
+  return o ? `${o.unit} ${o.n}` : id;
+};
 export const outputLabel = (id: string) => {
   const o = outputById(id);
-  return o ? `output ${o.n} (${o.volts}, ${o.mA} mA)` : id;
+  return o ? `${o.unit} output ${o.n} (${o.volts}, ${o.mA} mA)` : id;
 };
 export const loadFor = (device: string) => LOADS.find((l) => l.device === device);
 
@@ -408,12 +494,20 @@ export function outputUse(id: string) {
   return { output: o, loads, used, headroom: loads.length ? o.mA - used : null, over: used > o.mA };
 }
 
-export function powerSummary() {
-  const on = LOADS.filter((l) => l.output);
-  const uses = CS11_OUTPUTS.map((o) => outputUse(o.id));
+/** Totals per unit. `withOptional` adds the optional loads (the Volca). */
+export function powerSummary(opts: { withOptional?: boolean } = {}) {
+  const { withOptional = true } = opts;
+  const on = LOADS.filter((l) => l.output && (withOptional || !l.optional));
+  const sum = (unit: Unit) => on.filter((l) => outputById(l.output!)!.unit === unit).reduce((s, l) => s + (l.mA ?? 0), 0);
+  const uses = ALL_OUTPUTS.map((o) => outputUse(o.id));
+  const cs11 = sum('CS11');
+  const xp5 = sum('XP5');
   return {
-    used: on.reduce((s, l) => s + (l.mA ?? 0), 0),
+    cs11,
+    xp5,
+    used: cs11 + xp5,
     unknown: on.filter((l) => l.mA == null || l.uncertain).length,
+    outputs: ALL_OUTPUTS.length,
     outputsUsed: uses.filter((u) => u.loads.length).length,
     outputsFree: uses.filter((u) => !u.loads.length).length,
     overloaded: uses.filter((u) => u.over).length,
@@ -423,22 +517,23 @@ export function powerSummary() {
 /** Computed checks first, then the rig-specific warnings. */
 export function powerWarnings(nameOf: (device: string) => string = (d) => d): string[] {
   const w: string[] = [];
-  for (const o of CS11_OUTPUTS) {
+  for (const o of ALL_OUTPUTS) {
     const u = outputUse(o.id);
     if (u.over)
       w.push(
-        `Output ${o.n} is labelled ${o.mA} mA but ${u.loads.map((l) => nameOf(l.device)).join(' + ')} ${u.loads.length > 1 ? 'are' : 'is'} budgeted at ${u.used} mA.`,
+        `${o.unit} output ${o.n} is labelled ${o.mA} mA but ${u.loads.map((l) => nameOf(l.device)).join(' + ')} ${u.loads.length > 1 ? 'are' : 'is'} budgeted at ${u.used} mA.`,
       );
   }
   const s = powerSummary();
-  if (s.used > CS11.labelTotal) w.push(`Total ${s.used} mA is over the CS11\u2019s ${CS11.labelTotal} mA.`);
+  if (s.cs11 > CS11.labelTotal) w.push(`CS11 total ${s.cs11} mA is over its ${CS11.labelTotal} mA.`);
+  if (s.xp5 > XP5.labelTotal) w.push(`XP5 total ${s.xp5} mA is over its ${XP5.labelTotal} mA.`);
+  if (s.used > CS11.labelTotal) w.push(`CS11 + XP5 together draw ${s.used} mA, over the CS11\u2019s ${CS11.labelTotal} mA: Truetone does not say whether the XP5 load counts against it.`);
   w.push(
-    'Ridge and Moho on 250 mA outputs: Kernom asks for 250 mA minimum and recommends 300. Truetone says the outputs deliver more than the label and the total has lots of room, so this should be fine; if either resets when engaged or a PC arrives, measure it (Truetone mA meter) or swap it with the Tensor.',
-    'MC8 Pro needs at least 500 mA (600 mA with the relay ports): output 1 only. Do not put it on a 250 mA output.',
-    'NightSky, ACS1 and POG3 publish only "300 mA minimum" supply ratings (POG3: a 300 mA draw), so they take the other 500 mA outputs.',
-    'DIP switches for outputs 3–6 must all be OFF (9 V). The HM300, tuner, Tensor and Pitch Fork+ sit on those outputs, and the NightSky/Ridge are 9 V maximum.',
-    'RC-505mkII draws about 1 A: its own PSB-1U only. FRFR-GO is mains/battery. VT-12 is a 3 V device. KeyStep 37, Volca Keys and the Alesis module are center-positive: none of these go on the CS11.',
-    'All 11 outputs are used (the Pitch Fork+ took output 6 when the Echo Master moved to its own supply on the mic stand). Adding a board pedal means a Truetone XP5/XP8 on the rear 12 V jack, or sharing a 100 mA output with the MC2 cable only for tiny pedals (e.g. HM300 30 mA + tuner 20 mA on one output).',
+    'MC8 Pro needs at least 500 mA (600 mA with the relay ports, which are unused): CS11 output 1. Never a 250 mA output.',
+    'NightSky, ACS1 and POG3 publish only "300 mA minimum" supply ratings (POG3: a 300 mA draw), so they take CS11 outputs 2, 10 and 11. The Ridge and Moho (250 mA minimum, 300 recommended) are on XP5 outputs 1 and 2 at 500 mA.',
+    'DIP switches for CS11 outputs 3–6 must all be OFF (9 V). The HM300, tuner, Tensor and Pitch Fork+ sit on those outputs, and the NightSky/Ridge are 9 V maximum.',
+    'RC-505mkII draws about 1 A: its own PSB-1U only (on the oraimo AC 2). FRFR-GO is mains/battery. VT-12 is a 3 V device. KeyStep 37 and the Alesis module are center-positive: none of these go on the board supply. The Volca Keys is center-positive too: only through a CYR + 1.7 mm adapter.',
+    `${s.outputsFree} outputs are free for new pedals (${ALL_OUTPUTS.filter((o) => !outputUse(o.id).loads.length).map((o) => `${o.unit} ${o.n}`).join(', ')}); the XP5 ones are 500 mA.`,
     'Bass corner power is UNKNOWN but separate: the second GTP7000 and the Fig Fumb are not on the board supply. See "Bass corner" below.',
   );
   return w;

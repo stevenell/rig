@@ -1,7 +1,7 @@
 {
   "generated": "2026-11-02",
   "storage": "r2://dustandstars-rig/manuals/",
-  "totalBytes": 214975603,
+  "totalBytes": 216257739,
   "entries": [
     {
       "device": "acs1",
@@ -1024,6 +1024,16 @@
       "bytes": 370336
     },
     {
+      "device": "taylor-gs-mini",
+      "title": "Taylor ES-B (pre-2022) guide: two knobs, tuner, 2× CR2032 battery replacement",
+      "kind": "html",
+      "file": "taylor-gs-mini/es-b-guide-pre-2022.html",
+      "sourceUrl": "https://taylorguitars.zendesk.com/hc/en-us/articles/360057003012-ES-B-Pre-2022",
+      "retrieved": "2026-11-01",
+      "version": "Article body via the Zendesk Help Center API (the page itself is behind a browser check)",
+      "bytes": 11069
+    },
+    {
       "device": "tensor",
       "title": "Tensor Owner's Manual (includes MIDI CC, PC and SysEx implementation)",
       "kind": "manual",
@@ -1148,6 +1158,16 @@
       "reason": "Not stated in the manual, product page or FAQ. The FAQ only says it is 'high-current' and can run a Quad Cortex (~2 A draw, 3 A rated); a search summary claimed 2.5 A but no Truetone page shows that figure.",
       "file": null,
       "bytes": null
+    },
+    {
+      "device": "truetone-xp5",
+      "title": "Truetone 1 SPOT Pro XP5 owner's manual (outputs, 2500 mA limit, DCLINK from the CS11 rear 12 V jack)",
+      "kind": "manual",
+      "file": "truetone-xp5/manual.pdf",
+      "sourceUrl": "https://www.truetone.com/MANUALS/XP5-User-Manual-v1-4-2026-0906.pdf",
+      "retrieved": "2026-11-01",
+      "version": "v1.4 (2026-09-06)",
+      "bytes": 1271067
     },
     {
       "device": "tuner",

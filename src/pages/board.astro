@@ -7,18 +7,22 @@ import {
   CABLE_NOTES,
   LAYOUT,
   LAYOUT_NOTES,
+  CIOKS_PLAN,
+  CIOKS_RATING,
+  ORAIMO_MOUNTING,
   OUTLETS,
   PATCH_BAY,
   QUESTIONS,
   RECOMMENDATION,
   SUPPLIES,
+  SUPPLY_COST,
   TIPS,
   UNCERTAIN,
-  VALUE_PLAN,
   XPND,
   XPND_FACTS,
   XPND_VERDICT,
   BOARD_SOURCES,
+  boardLoad,
   cableTotals,
   powerBudget,
   type CableGroup,
@@ -26,19 +30,20 @@ import {
 } from '../data/board';
 
 const overall = SUPPLIES.find((s) => s.id === RECOMMENDATION.overall)!;
-const value = SUPPLIES.find((s) => s.id === RECOMMENDATION.value)!;
-const core = powerBudget({ includeOptional: false });
-const full = powerBudget();
-const corePct = Math.round((core.total / core.limit) * 100);
-const fullPct = Math.round((full.total / full.limit) * 100);
+const alternative = SUPPLIES.find((s) => s.id === RECOMMENDATION.alternative)!;
+const load = boardLoad({ includeOptional: false });
+const loadAll = boardLoad();
+const totalPct = Math.round((load.total / load.cs11Limit) * 100);
+const cioks = powerBudget({ includeOptional: false });
+const cioksPct = Math.round((cioks.total / cioks.limit) * 100);
 
 const cab = cableTotals();
-const SUPPLY_PRICE = 446;
-const costLo = SUPPLY_PRICE + cab.lo - cab.maybeLo;
-const costHi = SUPPLY_PRICE + cab.hi;
+const costLo = SUPPLY_COST + cab.lo - cab.maybeLo;
+const costHi = SUPPLY_COST + cab.hi;
 
 const groups = [...new Set(CABLES.map((c) => c.group))] as CableGroup[];
-const units = ['DC7 v2', 'CIOKS 8', 'USB-C'] as const;
+const units = ['CS11', 'XP5'] as const;
+const cioksUnits = ['DC7 v2', 'CIOKS 8'] as const;
 
 const name = (id?: string) => {
   const g = id ? gearById(id) : undefined;
@@ -86,17 +91,18 @@ const allSources = Object.values(BOARD_SOURCES);
 
 <RigLayout title="Board">
   <h1>Pedalboard build</h1>
-  <p class="lede">The D'Addario XPND plan: layout, a new supply, every output and every cable to buy.</p>
+  <p class="lede">The D'Addario XPND plan: layout, the CS11 + XP5 supply, every output and every cable to buy.</p>
 
   <div class="card">
     <dl class="kv">
-      <dt>Board</dt><dd>{BOARD.name} ({BOARD.w} × {BOARD.d} mm)</dd>
+      <dt>Board</dt><dd>{BOARD.name} ({BOARD.w} × {BOARD.d} mm), model PW-XPNDPB-02</dd>
       <dt>Supply</dt><dd><strong>{overall.name}</strong> · {overall.price}</dd>
-      <dt>Value pick</dt><dd>{value.name} · {value.price}</dd>
-      <dt>Load</dt><dd>{core.boardMA} mA at 9 V on the board · {core.total.toFixed(1)} W of {core.limit} W ({corePct}%)</dd>
-      <dt>Rough cost</dt><dd><strong>{money(costLo)}–{money(costHi)}</strong> <small class="muted">supply + patch bay + cables; the low end assumes you already own the "maybe own" cables</small></dd>
+      <dt>Alternative</dt><dd>{alternative.name} · {alternative.price}</dd>
+      <dt>Load</dt><dd>CS11 {load.cs11} of {load.cs11Limit} mA · XP5 {load.xp5} of {load.xp5Limit} mA · {load.total} mA together ({totalPct}% of the CS11 alone){loadAll.total !== load.total && <> · {loadAll.total} mA with the optional Volca</>}</dd>
+      <dt>Mains &amp; USB</dt><dd><a href="/power#oraimo">oraimo HyperGaN S120</a> (owned): CS11 + RC-505 on its AC outlets, KeyStep and chargers on USB</dd>
+      <dt>Rough cost</dt><dd><strong>{money(costLo)}–{money(costHi)}</strong> <small class="muted">XP5 + patch bay + cables; the low end assumes you already own the "maybe own" cables</small></dd>
     </dl>
-    <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, corePct)}%`} /></div>
+    <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, totalPct)}%`} /></div>
   </div>
 
   <h2 id="xpnd">The board: XPND 2</h2>
@@ -204,22 +210,25 @@ const allSources = Object.values(BOARD_SOURCES);
   <h2 id="supply">Power supply</h2>
   <div class="grid">
     <div class="card">
-      <span class="badge">best overall</span>
+      <span class="badge">recommended</span>
       <h3 style="margin-top:6px">{overall.name}</h3>
-      <p><strong>{overall.price}</strong> · {overall.outputs} outputs · {overall.usb}</p>
-      <ul>{RECOMMENDATION.why.slice(0, 4).map((w) => <li>{w}</li>)}</ul>
+      <p><strong>{overall.price}</strong> · {overall.outputs} outputs · USB: {overall.usb}</p>
+      <ul>{RECOMMENDATION.why.map((w) => <li>{w}</li>)}</ul>
     </div>
     <div class="card">
-      <span class="badge exp">best value</span>
-      <h3 style="margin-top:6px">{value.name}</h3>
-      <p><strong>{value.price}</strong> · {value.outputs} outputs · USB: {value.usb.toLowerCase()}</p>
-      <p>{RECOMMENDATION.why[4]}</p>
+      <span class="badge exp">alternative</span>
+      <h3 style="margin-top:6px">{alternative.name}</h3>
+      <p><strong>{alternative.price}</strong> · {alternative.outputs} outputs</p>
+      <p>{RECOMMENDATION.alternativeWhy}</p>
     </div>
   </div>
   <div class="flag tip">
     <strong>Before you plug in</strong>
     <ul>{RECOMMENDATION.cautions.map((c) => <li>{c}</li>)}</ul>
   </div>
+  <h3 id="oraimo">The oraimo charging station</h3>
+  <p>Steven's oraimo HyperGaN S120 sits beside the board and supplies mains to the CS11 and RC-505, plus USB. Port plan on the <a href="/power#oraimo">power page</a>.</p>
+  <ul>{ORAIMO_MOUNTING.map((m) => <li>{m}</li>)}</ul>
 
   <h3>Comparison</h3>
   <div class="table-wrap">
@@ -231,7 +240,7 @@ const allSources = Object.values(BOARD_SOURCES);
             <tr style={s.ok ? '' : 'opacity:.7'}>
               <td>
                 <strong>{s.name}</strong>
-                {s.pick && <> <span class={`badge${s.pick === 'value' ? ' exp' : s.pick === 'runner-up' ? ' midi' : ''}`}>{s.pick === 'overall' ? 'best overall' : s.pick === 'value' ? 'best value' : 'runner-up'}</span></>}
+                {s.pick && <> <span class={`badge${s.pick === 'alternative' ? ' exp' : s.pick === 'runner-up' ? ' midi' : ''}`}>{s.pick === 'overall' ? 'recommended' : s.pick === 'alternative' ? 'alternative' : 'runner-up'}</span></>}
                 {!s.ok && <> <span class="badge warn">not for this rig</span></>}
               </td>
               <td>{s.outputs}</td>
@@ -254,34 +263,34 @@ const allSources = Object.values(BOARD_SOURCES);
     </table>
   </div>
 
-  <h2 id="outlets">Output plan</h2>
-  <p class="muted">On the recommended bundle. Every DC outlet gives {660} mA at 9 V; set each switch to 9 V unless shown.</p>
+  <h2 id="outlets">Output plan: CS11 + XP5</h2>
+  <p class="muted">16 isolated, center-negative 9 V outputs, 5.5 × 2.1 mm. Leave CS11 DIP switches 1–4 OFF. Cables are the Truetone ones from each box. Same plan as the <a href="/power">power page</a>.</p>
   <div class="card">
     <dl class="kv">
-      <dt>Core load</dt><dd>{core.total.toFixed(1)} W of {core.limit} W ({corePct}%): DC7 outlets {core.dc7W.toFixed(1)} W, USB {core.usbW.toFixed(1)} W, CIOKS 8 {core.c8W.toFixed(1)} W (÷ 0.85 at the AUX)</dd>
-      <dt>Everything</dt><dd>{full.total.toFixed(1)} W ({fullPct}%) with the Volca and the JOYO case charging at 2 A</dd>
-      <dt>Board, 9 V</dt><dd>{core.boardMA} mA including the Pitch Fork+ (120 mA) (the CS11 is rated 3450 mA)</dd>
+      <dt>CS11</dt><dd>{load.cs11} mA of {load.cs11Limit} mA ({Math.round((load.cs11 / load.cs11Limit) * 100)}%){loadAll.cs11 !== load.cs11 && <> · {loadAll.cs11} mA with the optional Volca</>}</dd>
+      <dt>XP5</dt><dd>{load.xp5} mA of {load.xp5Limit} mA ({Math.round((load.xp5 / load.xp5Limit) * 100)}%), fed from the CS11 rear 12 V jack by the DCLINK</dd>
+      <dt>Together</dt><dd>{load.total} mA: under the CS11's {load.cs11Limit} mA even if the XP5 counts against it · {load.free} outputs free</dd>
     </dl>
-    <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, fullPct)}%`} /></div>
-    <p><small class="muted">Budget rule from the DC7 v2 manual: (USB W + outlet W) × 1.14 + AUX W ≤ 48 W. The draws are supply ratings, so real load is lower.</small></p>
+    <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, totalPct)}%`} /></div>
+    <p><small class="muted">Draws are published figures or supply recommendations (which overstate the real draw).</small></p>
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Out</th><th>Device</th><th>V</th><th>mA</th><th>Cable</th><th>Basis</th></tr></thead>
+      <thead><tr><th>Out</th><th>Rating</th><th>Device</th><th>mA</th><th>Cable</th><th>Basis</th></tr></thead>
       <tbody>
         {
           units.map((u) => (
             <>
-              <tr><th colspan="6">{u}</th></tr>
+              <tr><th colspan="6">{u === 'CS11' ? 'Truetone CS11 (outputs 1–11)' : 'Truetone XP5 (outputs 1–5)'}</th></tr>
               {OUTLETS.filter((o) => o.unit === u).map((o) => (
-                <tr style={o.device === 'spare' ? 'opacity:.6' : ''}>
-                  <td class="num">{o.n ?? '—'}</td>
+                <tr style={o.device ? '' : 'opacity:.6'}>
+                  <td class="num">{o.n}</td>
+                  <td><small>{o.rating} mA · {o.volts}</small></td>
                   <td>
-                    {o.gear ? <a href={`/gear/${o.gear}`}>{o.device}</a> : o.device}
+                    {o.gear ? <a href={`/gear/${o.gear}`}>{name(o.gear) ?? o.device}</a> : <small class="muted">spare</small>}
                     {o.optional && <> <span class="badge exp">optional</span></>}
                     {o.uncertain && <> <span class="badge warn">uncertain</span></>}
                   </td>
-                  <td>{o.volts}</td>
                   <td class="num">{o.mA || '—'}</td>
                   <td><small>{o.cable}</small></td>
                   <td><small>{o.basis}</small></td>
@@ -294,14 +303,27 @@ const allSources = Object.values(BOARD_SOURCES);
     </table>
   </div>
   <details>
-    <summary>Value plan: keep the CS11, add an XP5</summary>
+    <summary>Alternative: CIOKS DC7 v2 + CIOKS 8 output plan</summary>
+    <p><small>Every outlet gives {CIOKS_RATING} mA at 9 V; set every voltage switch to 9 V. Load {cioks.boardMA} mA, {cioks.total.toFixed(1)} W of the DC7 v2's {cioks.limit} W budget ({cioksPct}%) without the Volca. USB stays on the oraimo.</small></p>
     <div class="table-wrap">
       <table class="tight">
-        <thead><tr><th>Output</th><th>Device</th></tr></thead>
-        <tbody>{VALUE_PLAN.map((v) => <tr><td>{v.out}</td><td>{v.device}</td></tr>)}</tbody>
+        <thead><tr><th>Unit</th><th>Out</th><th>Device</th><th>mA</th><th>Cable</th></tr></thead>
+        <tbody>
+          {cioksUnits.map((u) =>
+            CIOKS_PLAN.filter((o) => o.unit === u).map((o) => (
+              <tr style={o.device === 'spare' ? 'opacity:.6' : ''}>
+                <td>{o.unit}</td>
+                <td class="num">{o.n}</td>
+                <td>{o.gear ? <a href={`/gear/${o.gear}`}>{o.device}</a> : o.device}{o.optional && <> <span class="badge exp">optional</span></>}</td>
+                <td class="num">{o.mA || '—'}</td>
+                <td><small>{o.cable}</small></td>
+              </tr>
+            )),
+          )}
+        </tbody>
       </table>
     </div>
-    <p><small>The CS11 12 V rear jack should only feed the XP5. XP5 outlets share a 2500 mA limit (XP5 manual).</small></p>
+    <p><small>Budget rule from the DC7 v2 manual: (USB W + outlet W) × 1.14 + AUX W ≤ 48 W.</small></p>
   </details>
 
   <h2 id="patch-bay">Patch bay: {PATCH_BAY.pick}</h2>
@@ -319,7 +341,7 @@ const allSources = Object.values(BOARD_SOURCES);
     <dl class="kv">
       <dt>Buy everything</dt><dd><strong>{money(cab.lo)}–{money(cab.hi)}</strong> (cables, patch bay, mounting)</dd>
       <dt>"Maybe own"</dt><dd>{money(cab.maybeLo)}–{money(cab.maybeHi)} of that, if your old board's cables still fit</dd>
-      <dt>With the supply</dt><dd>{money(costLo)}–{money(costHi)} on the {overall.name.split(' (')[0]}</dd>
+      <dt>With the supply</dt><dd>{money(costLo)}–{money(costHi)} with the XP5 (${SUPPLY_COST})</dd>
     </dl>
   </div>
   {

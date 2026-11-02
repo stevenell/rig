@@ -46,7 +46,7 @@ export const GENRES: Genre[] = [
       {
         gear: 'pitch-fork-plus',
         state: 'optional',
-        role: `Manual (no MIDI). Bends: preset ${PITCH_FORK.bend} with a second expression pedal in its own EXP jack (the MC8 EX-P cannot reach it), or preset ${PITCH_FORK.dive}: hold BYPASS for a momentary octave dive, no pedal needed. Harmony leads: preset ${PITCH_FORK.harmony} (a fifth up) with N HARMONY. Off for riffs.`,
+        role: `Manual (no MIDI). Bends: preset ${PITCH_FORK.bend} with EX-P #2, which is always plugged into its EXP jack (the MC8 cannot reach it), or preset ${PITCH_FORK.dive}: hold BYPASS for a momentary octave dive, no pedal needed. Harmony leads: preset ${PITCH_FORK.harmony} (a fifth up) with N HARMONY. Off for riffs.`,
       },
       { gear: 'ridge', state: 'on', role: `Tight boost, MIDI slot ${RIDGE.tight}: low gain, high level.`, knobs: 'DRIVE 8–9 o\u2019clock · VOLUME 2–3 o\u2019clock · MID 1 · PRE TONE 1–2 · POST TONE noon' },
       { gear: 'moho', state: 'off', role: 'Not used.' },
@@ -54,7 +54,7 @@ export const GENRES: Genre[] = [
       {
         gear: 'pog3',
         state: 'scene',
-        role: `Off for riffs. WHAMMY (F) loads preset ${POG3.warp} (Warp) and the EX-P bends it. Sub-octave off on the 7-string: −1 octave of low A is 27.5 Hz mud.`,
+        role: `Off for riffs. OCT UP (F) loads preset ${POG3.octUp} for octave leads or doubled riffs. Sub-octave off on the 7-string: −1 octave of low A is 27.5 Hz mud.`,
       },
       { gear: 'tensor', state: 'off', role: 'Off; the gate would cut its holds anyway.' },
       { gear: 'nightsky', state: 'scene', role: `Off for rhythm. LEAD loads onboard ${NIGHTSKY.plate + 1} (lead plate).` },
@@ -64,11 +64,11 @@ export const GENRES: Genre[] = [
       'Lead = rhythm sound + ACS1 boost, not more gain. If solos get lost, raise Mid on the ACS1 before Gain.',
       'Palm-muted chugs: use TIGHT (B). If the low A flubs, raise the METAL TGT HPF toward 60–70 Hz.',
       'Width: record the riff twice on two RC-505 tracks and pan them L50 / R50 (track PAN).',
-      `Two whammy options: the POG3 (F WHAMMY, bent by the MC8 EX-P) or the Pitch Fork+ (preset ${PITCH_FORK.bend} with its own pedal, or the ${PITCH_FORK.dive} dive on its footswitch). Use one at a time.`,
+      `Whammy = the Pitch Fork+ only: preset ${PITCH_FORK.bend} with EX-P #2 (right foot pedal, in front of the Pitch Fork+), or the ${PITCH_FORK.dive} dive on its footswitch. EX-P #1 (centre, MC8) is the ACS1 volume swell, as in HARDCORE.`,
       'Re-check tuning between songs: a heavy low string on a hardtail drifts with temperature.',
     ],
     unverified: [
-      'WARP heel/toe direction: if the bend goes the wrong way, set Reverse ON in the POG3 EXP menu.',
+      `Pitch Fork+ FREQ heel/toe direction on preset ${PITCH_FORK.bend} is assumed (heel = unison, toe = +1 octave): if it bends backwards, see the Pitch Fork+ gear page.`,
       'Pitch Fork+ tracking on the C-7\u2019s low A string is not documented: the bends and harmonies are for leads on the higher strings.',
     ],
   },

@@ -138,25 +138,26 @@ export const MIDI_LANES: Lane[] = [
 
 export const CONTROL_LANES: Lane[] = [
   {
-    title: 'Expression',
+    title: 'Expression 1 (EX-P #1 → MC8 Omniport 3)',
+    note: 'On the floor in front of the MC8. Per-bank targets: METAL, HARDCORE and the other genre banks = ACS1 volume swell.',
     nodes: [
-      { label: 'M-Audio EX-P', sub: 'polarity "M-Audio", range fully CCW', gear: 'ex-p' },
-      { label: 'MC8 Omniport 3', sub: 'Expression · per-bank targets (Tensor CC4, ACS1 vol, RC-505 level…)', gear: 'mc8', link: '1/4" TRS', signal: 'exp' },
+      { label: 'M-Audio EX-P #1', sub: 'polarity "M-Audio", range fully CCW', gear: 'ex-p' },
+      { label: 'MC8 Omniport 3', sub: 'Expression · per-bank targets (ACS1 vol, Tensor CC4, RC-505 level…)', gear: 'mc8', link: '1/4" TRS', signal: 'exp' },
     ],
   },
   {
-    title: 'Expression 2',
+    title: 'Expression 2 (EX-P #2 → Pitch Fork+ EXP)',
+    note: 'The Pitch Fork+ has no MIDI, so it has its own pedal, always plugged in. Bends on preset 15 (FREQ = SHF1); the momentary dive is preset 16 (hold BYPASS).',
+    nodes: [
+      { label: 'M-Audio EX-P #2', sub: 'polarity "M-Audio", range fully CCW', gear: 'ex-p-2' },
+      { label: 'Pitch Fork+ EXP', sub: 'FREQ = SHF1 in preset 15', gear: 'pitch-fork-plus', link: '1/4" TRS (hard-wired)', signal: 'exp' },
+    ],
+  },
+  {
+    title: 'Expression 3 (Hotone → NightSky EXP)',
     nodes: [
       { label: 'Hotone Ampero Press 25K', sub: 'EXP OUT (25k)', gear: 'ampero-press-25k' },
-      { label: 'Strymon NightSky EXP', sub: 'native heel/toe morph, saved per preset', gear: 'nightsky', link: '1/4" TRS', signal: 'exp' },
-    ],
-  },
-  {
-    title: 'Pitch Fork+ bends (optional)',
-    note: 'The Pitch Fork+ has no MIDI, so the MC8 EX-P cannot bend it. Bends need a pedal in its own EXP jack (preset 15), or use the momentary dive (preset 16) with no pedal.',
-    nodes: [
-      { label: 'Second expression pedal', sub: '10k linear TRS, e.g. another M-Audio EX-P (not bought yet)' },
-      { label: 'Pitch Fork+ EXP', sub: 'FREQ = SHF1 in preset 15', gear: 'pitch-fork-plus', link: '1/4" TRS', signal: 'exp' },
+      { label: 'Strymon NightSky EXP', sub: 'native heel/toe sweep, saved per preset', gear: 'nightsky', link: '1/4" TRS', signal: 'exp' },
     ],
   },
   {
@@ -212,7 +213,7 @@ export const CLOCK_PLAN = {
 export const SHOPPING: { item: string; qty: number; why: string; have?: boolean }[] = [
   { item: '1/4" TRS (M) → 3.5 mm TRS (M) straight cable', qty: 1, why: 'MC8 Omniport 1 → Ridge MIDI In' },
   { item: '3.5 mm TRS–TRS short patch (straight, "Type A to Type A")', qty: 3, why: 'Ridge → Moho → Elipse → ACS1 thru chain' },
-  { item: '1/4" TRS–TRS cable', qty: 3, why: 'Omniport 2 → Tensor CTRL; EX-P → Omniport 3; Hotone → NightSky EXP' },
+  { item: '1/4" TRS–TRS cable', qty: 2, why: 'Omniport 2 → Tensor CTRL; Hotone → NightSky EXP (both EX-Ps have hard-wired cables)' },
   { item: '5-pin DIN MIDI cable', qty: 5, why: 'MC8 → POG3 → NightSky → RC-505 → KeyStep → Volca' },
   { item: '1/4" TRS (M) → 2× 1/4" TS (M) Y/insert cable', qty: 1, why: 'Tensor stereo out → NightSky L/R in' },
   { item: '1/4" TS patch cables', qty: 4, why: 'NightSky L/R → ACS1 L/R; ACS1 L/R → RC-505 INST 1 L/R' },
@@ -220,7 +221,7 @@ export const SHOPPING: { item: string; qty: number; why: string; have?: boolean 
   { item: '3.5 mm (M) → 1/4" TS cable', qty: 1, why: 'Volca Keys out → RC-505 INST 2' },
   { item: '1/4" TS → 3.5 mm TRS (mono-bridged) cables', qty: 2, why: 'RC-505 SUB 1 L/R → Tribits' },
   { item: 'XLR cables (long enough to follow the mic stand)', qty: 2, why: 'Vocal: mic → Echo Master (on the stand) → RC-505 MIC 1' },
-  { item: 'Optional: second 10k expression pedal (e.g. M-Audio EX-P)', qty: 1, why: 'Pitch Fork+ EXP jack for bends (preset 15); the MC8 cannot reach it' },
+  { item: 'Second M-Audio EX-P (on the way)', qty: 1, why: 'EX-P #2 → Pitch Fork+ EXP jack for bends (preset 15); hard-wired cable, nothing else to buy', have: true },
   { item: '1/4" TS instrument cable + 2× 1/4" TS patch', qty: 1, why: 'Bass corner (separate): Stiletto → GTP7000 → Fig Fumb → Rumble 25' },
   { item: '9 V center-negative supply for 2 pedals (see /power#bass-rig)', qty: 1, why: 'Bass corner (separate, not the board supply): GTP7000 (20 mA) + Fig Fumb (55 mA)' },
   { item: '3.5 mm TRS–TRS stereo aux cable', qty: 1, why: 'Alesis module PHONES → Tribit AUX' },

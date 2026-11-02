@@ -301,7 +301,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
     slot: `Preset ${POG3.warp} (CC81 = ${pog3Load(POG3.warp)})`,
     name: 'WARP',
     status: 'new',
-    used: 'METAL whammy (MC8 expression → POG3 CC4)',
+    used: 'Optional: TEXTURE bank O WARP with the Hotone on Omniport 4 (no longer the METAL whammy: bends moved to EX-P #2 → Pitch Fork+)',
     settings:
       'DRY 0, +1 OCT 100%, other voices 0, FOCUS on. EXP mode Warp, Heel Trans 120 (octave down = unison at heel), Toe Trans 0 (+1 octave at toe). EXP enabled. Calibrate the MC8, not the POG3 (the pedal is on the MC8).',
   },
@@ -353,9 +353,9 @@ export const PEDAL_PRESETS: PedalPreset[] = [
     slot: `Preset ${PITCH_FORK.bend}`,
     name: 'BEND',
     status: 'new',
-    used: 'Metal whammy bends with an expression pedal in the Pitch Fork+ EXP jack',
+    used: 'METAL whammy bends with EX-P #2 (standard setup, always in the Pitch Fork+ EXP jack)',
     settings:
-      'DRY 0, SHIFT 1 = 1OCT (an octave up) knob at unity, SHIFT 2 knob 0. EXP → FREQ = SHF1. Needs an expression pedal plugged straight into the Pitch Fork+ (the MC8 cannot reach it).',
+      'DRY 0, SHIFT 1 = 1OCT (an octave up) knob at unity, SHIFT 2 knob 0. EXP → FREQ = SHF1. EX-P #2 plugs straight into the Pitch Fork+ EXP jack (polarity switch on M-Audio, range knob fully CCW); the MC8 cannot reach it.',
   },
   {
     gear: 'pitch-fork-plus',

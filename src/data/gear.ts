@@ -75,13 +75,22 @@ export interface QuickRef {
   exp?: string;
 }
 
+/** Step-by-step expression heel/toe setup, with suggested settings per preset. */
+export interface ExpSetup {
+  steps: string[];
+  save: string[];
+  morph: string[];
+  presets: { preset: string; use: string; heel: string; toe: string }[];
+  notes?: string[];
+}
+
 export interface Gear {
   id: string;
   name: string;
   maker: string;
   category: Category;
   role: string;
-  status?: 'owned' | 'incoming' | 'placeholder';
+  status?: 'owned' | 'incoming' | 'planned' | 'placeholder';
   chainOrder?: number;
   io?: string;
   stereo?: string;
@@ -94,6 +103,7 @@ export interface Gear {
   unverified?: string[];
   /** Extracted from the manual so the PDF does not need opening. */
   quick?: QuickRef;
+  expSetup?: ExpSetup;
   /** Open questions for Steven. */
   questions?: string[];
   manual?: Source;
@@ -202,32 +212,34 @@ export const GEAR: Gear[] = [
     name: 'GS Mini-e Koa',
     maker: 'Taylor',
     category: 'guitars',
-    role: 'Small acoustic-electric for couch practice, songwriting and travel. Taylor ES-B pickup/preamp with a built-in tuner.',
+    role: 'Small acoustic-electric for couch practice, songwriting and travel. Older (pre-2022) Taylor ES-B pickup/preamp: two knobs, built-in tuner, coin-cell batteries.',
     io: '1/4" endpin jack (active ES-B: input 1 MΩ, output 1 kΩ)',
     stereo: 'mono',
-    power: '9 V battery in the ES-B unit (2022+), or 2× CR2032 (pre-2022 ES-B)',
+    power: '2× CR2032 3 V lithium coin cells in the ES-B tray (6 V total): about 300 h per pair (Taylor). Steven\u2019s is the older two-knob ES-B, not the 2022+ 9 V version.',
     midi: null,
     settings: [
       'Specs (Taylor, current GS Mini-e Koa): solid Hawaiian koa top, layered koa back and sides, Neo-Tropical mahogany neck, West African Crelicam ebony board and bridge, 23-1/2" scale, 20 frets, 1-11/16" Nubone nut, Micarta saddle, matte finish, non-cutaway. Strings: D\u2019Addario XS coated phosphor bronze medium .013–.056.',
       'Body (all GS Minis): scaled-down Grand Symphony, 17-5/8" long, 14-3/8" wide, 4-7/16" deep.',
-      'Electronics: Taylor ES-B (behind-the-saddle pickup with three piezo sensors + a preamp/tuner unit in the side of the upper bass bout, facing you). The non-"Plus" Koa models use ES-B; only the Koa Plus has ES2.',
-      'ES-B 2022+: Volume slider, Low 100 Hz / Mid 800 Hz / High 3 kHz sliders (±10 dB), tuner (mutes the output, no auto-off), 9 V battery (open the unit from the bottom; 500+ h preamp only, 50+ h with the tuner). Pre-2022 ES-B: Volume + Tone knobs, 2× CR2032.',
+      'Electronics: Taylor ES-B, pre-2022 version (confirmed: two knobs). Behind-the-saddle pickup with three piezo sensors, plus a preamp/tuner unit in the side of the upper bass bout, facing you.',
+      'Controls (pre-2022 ES-B): VOLUME and TONE knobs, and a tuner on/off button. Tone acts like an electric guitar\u2019s passive tone control: the biggest change is between 1 and 5.',
+      'Tuner: press the button on the unit. The LED shows the note name (A–G), a light by # for sharps, three lights for flat/sharp, and green "OK" in tune. It switches itself off after 3 minutes.',
       'Into the rig: RC-505 INST 2 with GAIN = INST, or a DI into a MIC input. A plain TS cable is fine.',
     ],
     quick: {
       setup: [
-        'Plug in (ES-B): guitar volume to min and amp/RC-505 input down, plug in, EQ flat, then bring the guitar volume up.',
-        'Battery light at plug-in: one flash = OK; stays on = about 4.5 V, replace.',
-        'Plugging in switches the preamp on: unplug when done.',
+        'Plug in (Taylor): TONE fully up (10, far right) and VOLUME at MIN (far left). Turn the amp/RC-505 input down, plug in, set the amp EQ flat, then raise the guitar VOLUME. Roll TONE back to taste.',
+        'Low battery: the tuner display shows "L" at about 4.5 V. Replace both cells together.',
+        'Replace the batteries: pinch the two clips on the front of the preamp/tuner unit inward and pull the tray out. Take out both CR2032s and fit two new ones, + side as marked inside the tray. Push the tray back until the clips catch.',
+        'Unplug the cable when you stop playing, to save the cells.',
       ],
     },
-    manual: { label: 'Taylor ES-B guide (2022+)', url: 'https://www.taylorguitars.com/support/electronics/taylor-es-b-acoustic-electronics' },
+    manual: { label: 'Taylor ES-B guide (pre-2022, CR2032)', url: 'https://taylorguitars.zendesk.com/hc/en-us/articles/360057003012-ES-B-Pre-2022' },
     sources: [
       { label: 'Taylor GS Mini-e Koa specs', url: 'https://www.taylorguitars.com/guitars/acoustic/gs-mini-e-koa' },
-      { label: 'ES-B pre-2022 guide', url: 'https://taylorguitars.zendesk.com/hc/en-us/articles/360057003012-ES-B-Pre-2022' },
+      { label: 'ES-B 2022+ guide (not this guitar)', url: 'https://www.taylorguitars.com/support/electronics/taylor-es-b-acoustic-electronics' },
     ],
     unverified: [
-      'ES-B generation: sliders (Volume + 3-band EQ) = 2022+ with a 9 V battery; two knobs (Volume + Tone) = pre-2022 with 2× CR2032. Look at the side unit.',
+      'Whether the jack switches the preamp on: the pre-2022 guide does not say. Most endpin-jack preamps do, so unplug anyway.',
       'Older GS Mini-e Koa units had different neck/board woods (e.g. sapele neck); the specs above are the current model.',
     ],
   },
@@ -361,7 +373,7 @@ export const GEAR: Gear[] = [
     name: 'Rumble 25 (V3)',
     maker: 'Fender',
     category: 'bassrig',
-    role: 'Bass practice combo at the end of the bass rig: Schecter Stiletto → GTP7000 → Fig Fumb → Rumble 25.',
+    role: 'Bass practice combo at the end of the bass rig: Schecter Stiletto → GTP7000 → Fig Fumb → Rumble 25. Steven\u2019s is the V3 (confirmed).',
     chainOrder: 3,
     io: '1/4" instrument input (1 MΩ), 1/8" stereo AUX IN (25 kΩ, not affected by the amp controls), 1/4" PHONES (stereo, 32 Ω minimum; mutes the speaker). No line out, no effects loop, no footswitch.',
     stereo: 'mono amp; stereo headphone out',
@@ -374,7 +386,7 @@ export const GEAR: Gear[] = [
       'AUX IN is mixed after the controls: plug a phone in for play-along tracks and set its level at the phone.',
     ],
     gotchas: ['Headphones in PHONES mute the speaker.', 'No line or DI out: to record the bass, use the RC-505 INST 2 route instead (see /bass).'],
-    unverified: ['V3 assumed (current model, 8" speaker, 2370xxx model numbers). The manual covers the Rumble 15 and 25 together.'],
+    unverified: ['The manual covers the Rumble 15 and 25 together.'],
     manual: { label: 'Rumble 15/25 owner\u2019s manual (Fender PDF)', url: 'https://www.fmicassets.com/Damroot/Original/10002/237010_bamp_manual_all_revA.pdf' },
     sources: [{ label: 'Fender Rumble 25 page', url: 'https://www.fender.com/products/rumble-25' }],
   },
@@ -390,16 +402,18 @@ export const GEAR: Gear[] = [
     power: '9 V DC center-negative, 2.1 mm barrel, needs at least 120 mA (EHX manual). Ships with an EHX 9.6 V / 200 mA adapter.',
     midi: null,
     expression:
-      'EXP jack: TRS expression pedal (10k linear ideal; wiper on TIP, toe-down on RING) or tip–sleeve 0–5 V CV. EHX lists the M-Audio EX-P as suitable. Per preset, EXP mode routes it to FREQ (pitch bend: SHF1 / SHF2 / BOTH / 1XS2 cross-shift), GLIS (glide rise/fall time) or VOL (levels, blends, crossfades). Not reachable from the MC8: plug a pedal straight in.',
+      'EXP jack: TRS expression pedal (10k linear ideal; wiper on TIP, toe-down on RING) or tip–sleeve 0–5 V CV. EHX lists the M-Audio EX-P as suitable. Per preset, EXP mode routes it to FREQ (pitch bend: SHF1 / SHF2 / BOTH / 1XS2 cross-shift), GLIS (glide rise/fall time) or VOL (levels, blends, crossfades). Not reachable from the MC8, so it has its own pedal: M-Audio EX-P #2 (polarity switch on "M-Audio", range knob fully counter-clockwise) plugged straight into EXP, for bends on preset 15.',
     presets:
       '100 slots: 1–10 factory (restorable), 11–100 empty. LIVE (before slot 1) is a scratch template that resets at power-up. No MIDI recall: PRESET button + VALUE knob, the USER footswitch set to JUMP (chains of presets), or an EXT foot controller.',
     settings: [
       'Two independent pitch voices (SHIFT 1 and SHIFT 2), each ±3 octaves in semitones, plus detune (D.) ±1–99 cents. Separate DRY, SHIFT 1 and SHIFT 2 level knobs. X-MOD: cross-modulation (ring/FM) and S2D2 (adds SHIFT 2\u2019s detune to its interval).',
       'BYPASS footswitch: LATCH mode LATC (toggle on/bypass) or MOME (momentary: hold = glide up/down to the shift at the RISE/FALL rate, 4 ms–8 s; release = back to bypass). USER footswitch: AUXO, SHF1/SHF2 mute, JUMP to a preset, HOLD a glide, or a pseudo-expression crossfade (BLND, 1XF2, 1X2D, D1X2, 1XS2; momentary or latch via TOGL).',
-      'Rig presets: 11 = −1/2 (Eb), 12 = −1 (D standard), 13 = fifth harmony, 14 = detune double, 15 = bend (needs a pedal in EXP), 16 = momentary dive. Full settings on /genres#presets.',
+      'Rig presets: 11 = −1/2 (Eb), 12 = −1 (D standard), 13 = fifth harmony, 14 = detune double, 15 = bend (EX-P #2 in EXP), 16 = momentary dive. Full settings on /genres#presets.',
+      'EX-P #2 polarity: "M-Audio". EHX wants the wiper on TIP and toe-down on RING; the EX-P\u2019s "M-Audio" position puts the wiper on the tip (EHX suggests "M-Audio EX-P (set to M-Audio)"). "Other" moves the wiper to the ring, which this jack cannot read.',
       'Retuning: the tuner sits before it, so tune the guitar to standard as usual; with preset 11 on, the tuner still reads E while the rig sounds Eb. DRY at 0 in the tuning presets, or you hear both pitches.',
       'In the chain: tuner → Pitch Fork+ → HM300. Pitch shifters track best on a clean, unclipped signal, so it goes before every drive.',
-      'Power: CS11 output 6 (250 mA, DIP 4 OFF = 9 V) now; CIOKS 8 outlet 6 on the planned board.',
+      'Power: CS11 output 6 (250 mA, DIP 4 OFF = 9 V). It needs 120 mA, so 130 mA spare.',
+      'Size (EHX): 4.75 × 4.13 × 2.25" = 121 × 105 × 57 mm including knobs and switches. Upright on the board: 105 wide × 121 deep (Stompbox Garden measures 102 W × 121 D × 47 H without knobs).',
     ],
     quick: {
       save: [
@@ -418,7 +432,7 @@ export const GEAR: Gear[] = [
         'AUX mode: leave it on ALL. Any other AUX setting moves those voices OFF the MAIN output, and only MAIN is wired.',
         'Momentary presets change what BYPASS does (hold = effect). The BYPASS LED stays lit until a FALL glide has finished.',
       ],
-      exp: 'TRS, 10k linear ideal, wiper = tip, toe-down = ring (EHX). Suggested by EHX: EHX Expression, EHX Dual Expression, M-Audio EX-P, Moog EP-2/EP-3, Roland EV-5, Boss FV-500L. Or 0–5 V CV on tip–sleeve.',
+      exp: 'TRS, 10k linear ideal, wiper = tip, toe-down = ring (EHX). In this rig: M-Audio EX-P #2, polarity switch "M-Audio", range knob fully counter-clockwise. Also suggested by EHX: EHX Expression, EHX Dual Expression, Moog EP-2/EP-3, Roland EV-5, Boss FV-500L. Or 0–5 V CV on tip–sleeve.',
     },
     gotchas: [
       'No MIDI at all (no DIN, no TRS MIDI, no USB). The MC8 cannot bypass it, load a preset or move its expression, so no MC8 scene turns it off. A tuning preset left on carries into every scene: check the BYPASS LED (off = standard pitch) when you change songs or banks.',
@@ -429,12 +443,15 @@ export const GEAR: Gear[] = [
     unverified: [
       'Whether the DRY / SHIFT level knobs are stored per preset. Inferred yes: the manual says LIVE "uses the actual knob positions" and the PRESET LED blinks until "controls are adjusted back to the original stored value". Check after saving preset 11.',
       'Power-up state (bypassed or engaged, which preset): not in the manual. Check once; if it powers up engaged on a tuning preset, store something neutral in the last-used slot before powering off.',
-      'EXP FREQ direction (heel = unison, toe = the shift value) is assumed; if preset 15 bends backwards, swap SHIFT 1 to the other side of unison or flip the EX-P polarity switch.',
+      'EXP FREQ direction (heel = unison, toe = the shift value) is assumed: the manual only states heel/toe for 1XS2 and BLND. If preset 15 bends backwards, change SHIFT 1 in the preset. Leave the EX-P switch on "M-Audio": "Other" puts the wiper on the ring and the sweep stops working properly.',
       'Latency figure and low-note tracking range: not published.',
-      'Case size for the board layout (about 105 × 121 mm used): not checked against EHX. Measure.',
+      'Jack positions (top or sides): check before packing it tight next to the HM300.',
     ],
     manual: { label: 'Pitch Fork+ manual (EHX PDF)', url: 'https://www.ehx.com/wp-content/uploads/2022/11/pitch-fork-plus-manual.pdf' },
-    sources: [{ label: 'EHX Pitch Fork+ page', url: 'https://www.ehx.com/products/pitch-fork-plus/' }],
+    sources: [
+      { label: 'EHX Pitch Fork+ page (size, 120 mA)', url: 'https://www.ehx.com/products/pitch-fork-plus/' },
+      { label: 'EHX: M-Audio EX-P "set to M-Audio" (tip = wiper)', url: 'https://www.ehx.com/topic/memory-boy-and-an-expression-pedal/' },
+    ],
   },
   {
     id: 'hm300',
@@ -947,7 +964,40 @@ export const GEAR: Gear[] = [
       ],
     },
     expression:
-      '1/4" TRS EXP jack (factory mode = Expression). Strymon wants ≥ 25k → the Hotone 25K is the matched pedal. Heel/toe morph across any knobs: hold PRESET 1+8, set heel knobs, set toe knobs, press any preset to save (per preset). MIDI CC100 does the same morph only if MIDI Expression (CC60) is ON in that preset.',
+      '1/4" TRS EXP jack (factory mode = Expression). Strymon wants ≥ 25k, so the Hotone 25K is the matched pedal (the EX-Ps go to the MC8 and the Pitch Fork+). Heel/toe sweeps any knobs between two settings, stored per preset: see "Set expression heel/toe" below. MIDI CC100 does the same sweep only if MIDI Expression (CC60) is ON in that preset.',
+    expSetup: {
+      steps: [
+        'Once, in globals: hold INFINITE while connecting power, release when the three footswitch LEDs light. Turn REVERB until the INFINITE LED is GREEN (EXP jack = Expression, the factory default). Press any footswitch to exit.',
+        'Plug the Hotone 25K EXP OUT into the NightSky EXP jack with a TRS cable.',
+        'Load the preset to set up (PRESET 1–8; press the lit button again for amber 9–16), e.g. onboard 1.',
+        'Hold PRESET 1 and PRESET 8 together for one second, until all eight PRESET buttons flash GREEN.',
+        'Rock the pedal back to HEEL. Buttons 1–4 flash GREEN. Turn the knobs to the heel sound; once a knob moves, 1–4 flash RED.',
+        'Rock the pedal forward to TOE. Buttons 5–8 flash GREEN. Turn the knobs to the toe sound; once a knob moves, 5–8 flash RED.',
+        'Press a PRESET button to store and exit (the manual says any; press the lit one to be safe). The buttons stop flashing.',
+      ],
+      save: [
+        'Heel/toe lives in the preset, so save the preset afterwards or it is lost when another preset loads: hold FAVORITE until it flashes blue, release, then press FAVORITE again to save to the current slot.',
+        'Strymon: expression settings are "saved and recalled as part of the onboard favorite setting and MIDI accessible presets". Each preset has its own heel/toe; a preset without one ignores the pedal.',
+        'Knobs not turned during setup are not swept. Unplugging the pedal leaves the preset at its saved knob settings.',
+      ],
+      morph: [
+        'MORPH is separate from heel/toe. It is a third knob set per preset, reached by holding the ON footswitch (or MC8 bank 3 G MORPH, CC36): NightSky glides from the current sound to the morph sound at the Morph Speed, and back on release.',
+        'Set the morph sound: hold PRESET 2 and PRESET 7 until 1–8 flash GREEN, set the knobs, press any PRESET to exit. Morph Speed: hold ON and turn REVERB. Then save the preset.',
+        'Use them for different jobs: heel/toe for a gradual swell under your foot, MORPH for a momentary "throw" (a huge decay or shimmer jump) without moving the pedal. If both are set on the same knob, which wins is not documented: keep MORPH on knobs the pedal does not sweep (e.g. pedal = MIX/DECAY, morph = SIZE/PITCH or LOW CUT).',
+      ],
+      presets: [
+        { preset: 'Onboard 1 · room (PC 0)', use: 'HOME A, CLEAN, HARDCORE RHYTHM, GRUNGE, PUNK LEAD', heel: 'Saved sound: MIX ~25%, DECAY ~30%, SHIMMER off', toe: 'MIX ~45%, DECAY ~55%. A small lift for a chorus or a ringing last chord, still a room' },
+        { preset: 'Onboard 2 · lead plate (PC 1)', use: 'HOME C LEAD, METAL C/N, HARDCORE C/M, GRUNGE C', heel: 'Saved plate: MIX ~30%, DECAY ~45%', toe: 'MIX ~55%, DECAY ~75%, HIGH CUT a little brighter. Push for long held notes; back off for fast runs' },
+        { preset: 'Onboard 3 · shimmer (PC 2)', use: 'HOME E OCTAVE', heel: 'Shimmer level 0, MIX ~30%: a plain hall under the POG3 organ', toe: 'Shimmer level ~60%, MIX ~60%, DECAY ~80%. Fades the shimmer in instead of having it always on' },
+        { preset: 'Onboard 4 · huge pad (PC 3)', use: 'HOME F AMBIENT, HARDCORE B BREAKDOWN, DOOM A–D', heel: 'MIX ~25%, DECAY ~30%, SHIMMER off (the classic starter from the expression plan)', toe: 'MIX ~70%, DECAY ~90%, shimmer level ~60%. Toe down before FREEZE for the biggest frozen chord' },
+        { preset: 'Onboard 5 · dark (PC 4)', use: 'HOME G GLITCH (under the Tensor)', heel: 'Saved sound: HIGH CUT low, MIX ~35%', toe: 'MIX ~60%, DECAY ~85%, HIGH CUT opened. A dark wash that brightens as you push' },
+      ],
+      notes: [
+        'Starting points, not from Strymon. NightSky knobs have no numbers: the % values are rough knob positions from fully counter-clockwise.',
+        'Set heel to the preset\u2019s normal sound. Then the pedal parked heel-down sounds exactly like the MC8 scene that loaded it.',
+        'The MC8 does not touch the Hotone: it only loads the preset (PC) and can send CC100 from Omniport 4 if you ever move the Hotone there.',
+      ],
+    },
     presets: 'Sequencer: hold INFINITE to enter; 8 steps of Size/Pitch with glide; FAVORITE taps tempo (or runs it on clock). Loading a preset stops the sequence.',
     quick: {
       save: [
@@ -1230,7 +1280,7 @@ export const GEAR: Gear[] = [
     name: '1 SPOT Pro CS11',
     maker: 'Truetone',
     category: 'power',
-    role: 'The board\u2019s power supply: 11 isolated, regulated outputs. See /power for what goes on each.',
+    role: 'The board\u2019s power supply, kept for the XPND build: 11 isolated, regulated outputs, plus a Truetone XP5 on its rear 12 V jack for 5 more (16 in total). See /power for what goes on each.',
     io: '11 isolated front outputs (5.5 × 2.1 mm, center-negative) + rear 12 V expansion output (center-POSITIVE, for XP5/XP8 only); IEC mains inlet 100–240 V',
     power: 'Outputs 1, 2, 10, 11: 9 V 500 mA · 3, 4: 9 or 18 V 100 mA · 5, 6: 9 or 12 V 250 mA · 7, 8, 9: 9 V 250 mA. Total of the labels 3450 mA.',
     midi: null,
@@ -1242,12 +1292,76 @@ export const GEAR: Gear[] = [
       'Size 205 × 86 × 50 mm, 971 g. 5-year warranty.',
     ],
     gotchas: [
-      'Rear 12 V output is center-positive and meant for XP5/XP8 boxes (the manual says pedals on it will add noise). Do not use it for pedals.',
+      'Rear 12 V output is center-positive and meant for XP5/XP8 boxes (the manual says pedals on it will add noise). It feeds the XP5 only, through the XP5\u2019s DCLINK cable.',
       'Never set a DIP switch on for a 9 V pedal: 12/18 V can damage it.',
+      'Mains: IEC inlet, 100–240 V, 1.5 A max. Keep the ground pin (Truetone: never remove the grounding pin on IEC cables). In this rig its IEC cable runs from the oraimo\u2019s AC outlet 1.',
     ],
-    unverified: ['Current rating of the rear 12 V output (Truetone only says it can run a Quad Cortex).'],
+    unverified: ['Current rating of the rear 12 V output (Truetone only says it is "high-current" and runs a Quad Cortex). Whether XP5 load counts against the 3450 mA label total is not stated; the plan keeps the combined load under 3450 mA anyway.'],
     manual: { label: 'CS11 owner\u2019s manual v1.3 (Truetone)', url: 'https://www.truetone.com/MANUALS/CS11-User-Manual-v1.3-2024-0515.pdf' },
     sources: [{ label: 'Truetone CS11 page', url: 'https://www.truetone.com/CS11/' }],
+  },
+  {
+    id: 'truetone-xp5',
+    name: '1 SPOT Pro XP5',
+    maker: 'Truetone',
+    category: 'power',
+    status: 'planned',
+    role: 'To buy (~$110): expansion box for the CS11. Five more isolated 9 V 500 mA outputs, powered from the CS11\u2019s rear 12 V jack, so no extra wall adapter. Runs the Ridge and Moho on full 500 mA outputs.',
+    io: 'Two linked 12 V DC input jacks on the back (either one takes power, the other can feed a second XP5). Five 9 V outputs, 5.5 × 2.1 mm, center-negative.',
+    power: 'Input: 12 V DC from the CS11 rear expansion output via the included DCLINK cable. Outputs 1–5: 9 V, 500 mA each, independently isolated and filtered. Total of the labels 2500 mA.',
+    midi: null,
+    settings: [
+      'Connection: the included DCLINK (20", 508 mm, right-angle both ends, 5.5 × 2.1 mm) goes from the CS11 rear 12 V jack to either XP5 input jack. Do not use the CS11 rear jack for anything else.',
+      'In the box: 3× DC18 (18", white), 2× DC12 (12", yellow), 1× DCLINK, 1× CYR reverse-polarity plug (red). The manual\u2019s text also calls the CYR "not included"; the cable list includes it. Check the box.',
+      'Size 88 × 88 × 30 mm, 336 g. 9 V only: no switches. 5-year warranty.',
+      'Mount it under the XPND next to the CS11 (30 mm tall), or use it as a pedal riser (Truetone shows both).',
+      'Plain XP5 has no power adapter (the XP5-PS version adds a 12 V 2.5 A one). The CS11 powers this one.',
+    ],
+    gotchas: [
+      'The 12 V link jacks are center-positive: never plug a pedal into them. Truetone only lists a Quad Cortex (with CYR) or a 12 V HeadRush modeler as OK there.',
+      'Each output delivers more than its label; keep the total of everything on the XP5 (and on a second linked XP5) at 2500 mA or less.',
+    ],
+    unverified: ['Price: $109.99 from Truetone\u2019s store, Nov 2026.'],
+    manual: { label: 'XP5 owner\u2019s manual v1.4 (Truetone)', url: 'https://www.truetone.com/MANUALS/XP5-User-Manual-v1-4-2026-0906.pdf' },
+    sources: [
+      { label: 'Truetone XP5 page (specs)', url: 'https://www.truetone.com/XP5/' },
+      { label: 'Truetone store: XP5', url: 'https://store.truetone.com/products/1-spot-pro-xp5-power-supply' },
+      { label: 'Truetone accessories (DCLINK)', url: 'https://www.truetone.com/Accessories/' },
+    ],
+  },
+  {
+    id: 'oraimo-s120',
+    name: 'HyperGaN S120 charging station',
+    maker: 'oraimo',
+    category: 'power',
+    role: 'The rig\u2019s mains + USB hub (owned). Its 2 AC outlets feed the CS11 and the RC-505 adapter; its USB ports run the KeyStep 37 and charge the wireless receivers and the phone. Because of it, the board supply does not need USB.',
+    io: '3× USB-C (PD with PPS), 1× USB-A, 2× AC outlets (one on each side); 5 ft (1.5 m) mains cord.',
+    power: 'Mains in, 125 V AC. AC outlets: 1250 W total (125 V, 10 A pass-through). USB: 120 W total. USB-C1/C2 up to 100 W, USB-C3 and USB-A up to 30 W each.',
+    midi: null,
+    settings: [
+      'Model OCW-A108F, "HyperGaN S120" (Amazon B0BW9C52PG). The plug-in HyperGaN C120F (OCW-E109F) has the same USB ports but no AC outlets: not this one.',
+      'USB sharing (oraimo charts): one USB-C device = 100 W. C1 + C2 = 60 + 60 W. Three USB-C = 45 + 45 + 30 W. All four ports = 45 + 45 W, with USB-C3 and USB-A sharing about 24 W (the C120F chart says 10 W each).',
+      'PPS on all USB-C ports (C1/C2 3.3–21 V up to 5 A; C3 up to 1.5 A, per the C120F test). The rig only needs plain 5 V.',
+      'Size about 4.5 × 2 × 1.5" (114 × 51 × 38 mm), per a review. US 120 V only (the AC outlets pass mains straight through).',
+      'Assignment: AC 1 → CS11 IEC cable (through the patch bay\u2019s IEC thru). AC 2 → RC-505 PSB-1U. USB-C3 → KeyStep 37. USB-C1 → phone. USB-C2 → JOYO JW-06 case. USB-A → Spark LINK (one set at a time). See /power#oraimo.',
+      'Mounting: Dual Lock it beside the board at the rear right (near the patch bay), or under the rear rail only if the side outlets and plugs clear the floor. Plugs stick out of both sides, so leave room there.',
+    ],
+    gotchas: [
+      'GaN chargers are switch-mode. USB power into the KeyStep can add whine or a ground hum through its MIDI/audio path. If it does, run the KeyStep from its DC jack instead (12 V 1.5 A center-positive adapter, not the board supply).',
+      'Multi-port chargers commonly cut every USB port for a moment when a device is plugged in or unplugged, while they renegotiate power. Plug the phone in before the set, not while the KeyStep is running a sequence. Not documented by oraimo: test it once.',
+      'Not a power conditioner or surge protector (oraimo lists only overvoltage/overcurrent/short-circuit protection for the USB side).',
+      'It gets warm under load (reviews). Keep it in open air, not wedged against the CS11.',
+    ],
+    unverified: [
+      'Whether the AC outlets are 3-pin (grounded) on Steven\u2019s unit: check. The CS11 IEC cable must keep its ground; if the outlets are 2-pin, plug the CS11 into the wall instead.',
+      'Per-port voltages for the USB-A port and the four-port split are from the C120F sister model and reviews; oraimo\u2019s S120 page is not online.',
+    ],
+    sources: [
+      { label: 'Amazon: oraimo 120W charging station (OCW-A108F)', url: 'https://www.amazon.com/Charging-Station-Outlets-Charger-Included/dp/B0BW9C52PG' },
+      { label: 'The Gadgeteer review (OCW-A108F specs, port sharing)', url: 'https://the-gadgeteer.com/2023/07/09/oraimo-usb-charger-review-power-for-the-whole-family/' },
+      { label: 'Lon.TV review (1250 W pass-through, 120 V only)', url: 'https://blog.lon.tv/2023/07/22/oraimo-usb-c-gan-charger-power-strip-review/' },
+      { label: 'oraimo C120F sister model (per-port specs)', url: 'https://www.oraimo.com/en/product/120w-gan-super-fast-charging-4-port-multi-device-charging-hypergan-c120f' },
+    ],
   },
 
   // ───────────────────────────── Wireless ─────────────────────────────
@@ -1412,17 +1526,56 @@ export const GEAR: Gear[] = [
     name: 'EX-P',
     maker: 'M-Audio',
     category: 'control',
-    role: 'Expression pedal #1 → MC8 Omniport 3.',
+    role: 'Expression pedal #1 → MC8 Omniport 3: per-bank targets (ACS1 swell, RC-505 track level, Tensor morph). On the floor in front of the MC8.',
     io: 'Hardwired 1/4" TRS cable (about 1.8 m / 6 ft; no jack); polarity switch on the bottom (M-Audio / Other); range knob on the side. Passive.',
-    quick: { setup: ['Reversed sweep? Flip the pedal over and toggle the polarity switch; if that does not help, reconnect with the host powered off.', 'Range knob fully counter-clockwise for the full sweep.'] },
+    quick: {
+      setup: [
+        'Polarity switch: "M-Audio". Morningstar wants the wiper on the tip, and "M-Audio" is the tip-wiper position.',
+        'Range knob fully counter-clockwise for the full sweep.',
+        'MC8: Omniport 3 = Expression, restart, then E+H → Edit Expression Preset → Calibrate → Voltage Divider → heel → Next → toe → Next.',
+        'Sweep backwards on the MC8? Swap min and max in that bank\u2019s expression preset rather than using "Other" (which moves the wiper to the ring). If it is still odd, reconnect with the MC8 powered off (M-Audio).',
+      ],
+    },
     midi: null,
     expression:
-      '~10k linear pot + 1k series resistor. "M-Audio" position = tip is wiper (standard). Range knob fully counter-clockwise for full sweep. Ideal for the MC8 (10k is Morningstar\u2019s sweet spot); weak match for Strymon (wants ≥ 25k).',
-    unverified: ['10k pot value and pin mapping are from teardowns/user measurements (the 1k series resistor is confirmed by Red Panda).'],
+      '~10k linear pot + 1k series resistor. "M-Audio" position = tip is wiper (standard); "Other" = ring is wiper (Blackaddr teardown). Range knob fully counter-clockwise for full sweep. Ideal for the MC8 (10k is Morningstar\u2019s sweet spot); weak match for Strymon (wants ≥ 25k).',
+    unverified: [
+      '10k pot value and pin mapping are from teardowns/user measurements (the 1k series resistor is confirmed by Red Panda). M-Audio does not publish which wire each switch position uses.',
+    ],
     manual: { label: 'M-Audio EX-P page', url: 'https://www.m-audio.com/accessories/ex-p' },
     sources: [
       { label: 'M-Audio support: polarity', url: 'https://support.m-audio.com/en/support/solutions/articles/69000861879' },
+      { label: 'Morningstar MC8 manual (wiper on tip)', url: 'https://manuals.morningstar.io/mc-midi-controller/MC8-User-Manual.929989199.html' },
+      { label: 'Blackaddr: EX-P teardown ("M-AUDIO" = tip wiper)', url: 'http://blackaddr.com/expression-pedal-repair-and-mod/' },
       { label: 'Red Panda: EX-P setup', url: 'https://support.redpandalab.com/support/solutions/articles/43000774406' },
+    ],
+  },
+  {
+    id: 'ex-p-2',
+    name: 'EX-P #2',
+    maker: 'M-Audio',
+    category: 'control',
+    status: 'incoming',
+    role: 'Expression pedal #2 (on the way), dedicated to the Pitch Fork+ EXP jack for whammy bends (preset 15 BEND). The Pitch Fork+ has no MIDI, so this is the only way to bend it. On the floor in front of the Pitch Fork+.',
+    io: 'Same as EX-P #1: hardwired 1/4" TRS cable (about 1.8 m), polarity switch on the bottom, range knob on the side. Passive.',
+    midi: null,
+    quick: {
+      setup: [
+        'Polarity switch: "M-Audio". The Pitch Fork+ manual: wiper on TIP, toe-down on RING. EHX suggests the "M-Audio EX-P (set to M-Audio)".',
+        'Range knob fully counter-clockwise, so heel-to-toe covers the whole bend.',
+        'Plug the hardwired cable straight into the Pitch Fork+ EXP jack. No calibration step on the Pitch Fork+.',
+        'Pitch Fork+ preset 15: EXP → FREQ = SHF1, SHIFT 1 = 1OCT, DRY 0. Heel = unison (assumed), toe = an octave up. If it bends the wrong way, change SHIFT 1 in the preset; do not use "Other".',
+        'In other presets EXP FREQ is OFF (the tuning presets set it OFF on purpose), so a bumped pedal does nothing there.',
+      ],
+      exp: 'TRS, ~10k linear, "M-Audio" = wiper on tip. Matches the Pitch Fork+ (10k linear ideal).',
+    },
+    expression: 'Pitch Fork+ EXP only. Not on the MC8: Omniport 4 stays free for the Hotone or an aux switch.',
+    unverified: ['10k pot value and switch wiring are from teardowns, as for EX-P #1.'],
+    manual: { label: 'M-Audio EX-P page', url: 'https://www.m-audio.com/accessories/ex-p' },
+    sources: [
+      { label: 'Pitch Fork+ manual (EXP wiring)', url: 'https://www.ehx.com/wp-content/uploads/2022/11/pitch-fork-plus-manual.pdf' },
+      { label: 'EHX: EX-P "set to M-Audio"', url: 'https://www.ehx.com/topic/memory-boy-and-an-expression-pedal/' },
+      { label: 'M-Audio support: polarity', url: 'https://support.m-audio.com/en/support/solutions/articles/69000861879' },
     ],
   },
   {
@@ -1431,7 +1584,7 @@ export const GEAR: Gear[] = [
     maker: 'Hotone',
     category: 'control',
     status: 'incoming',
-    role: 'Expression pedal #2 (on the way) → NightSky EXP jack (matched 25k), or MC8 Omniport 4.',
+    role: 'The third expression pedal (on the way) → NightSky EXP jack (matched 25k): heel/toe per NightSky preset. Or MC8 Omniport 4 for multi-target sweeps. On the floor in front of the NightSky.',
     io: '1/4" mono IN + OUT (passive volume, 100k pot) and 1/4" TRS EXP OUT (25k pot) — both work at once',
     midi: null,
     expression:
@@ -1459,7 +1612,7 @@ export const GEAR: Gear[] = [
     category: 'synth',
     role: 'Keyboard / sequencer / arp driving the Volca Keys; follows the rig clock.',
     io: '5-pin DIN MIDI In + Out, USB-B, CV pitch/gate/mod outs, 3.5 mm Sync In/Out, sustain in',
-    power: 'USB (computer or phone charger), or a 12 V DC 1.5 A center-POSITIVE adapter (not included). Not for the CS11.',
+    power: 'USB bus power: oraimo charging station USB-C3 (5 V) through a USB-C → USB-B cable. Fallback: its DC jack with a 12 V DC 1.5 A center-POSITIVE adapter (not included). Not for the CS11/XP5.',
     midi: {
       connector: 'DIN In/Out + USB',
       defaultChannel: '1 (Shift + key 1–16)',
@@ -1484,6 +1637,7 @@ export const GEAR: Gear[] = [
     gotchas: [
       'Notes arriving on ch 16 transpose its sequence — another reason nothing in the rig uses ch 16.',
       'The sequencer will not run if the clock switches are not on Internal and no external clock is arriving.',
+      'USB from a GaN charger (the oraimo) can add whine or ground hum, heard through the Volca/RC-505 path. If it does, switch to the DC jack (12 V 1.5 A center-positive adapter on the wall); a USB isolator is the other fix.',
     ],
     unverified: ['Original KeyStep 37 assumed (rear clock DIP switches). Arturia now sells a KeyStep 37 mk2 with a different manual: check the unit.'],
     manual: { label: 'KeyStep 37 manual v1.1 (PDF)', url: 'https://dl.arturia.net/products/keystep-37/manual/keystep-37_Manual_1_1_EN.pdf' },
@@ -1497,7 +1651,7 @@ export const GEAR: Gear[] = [
     role: '3-voice analog poly synth with delay.',
     io: '5-pin MIDI In (no Out), 3.5 mm Sync In/Out, 3.5 mm headphone/line out',
     stereo: 'mono',
-    power: '6× AA (about 10 h alkaline) or the Korg KA-350 (9 V, center-POSITIVE). Not for a straight CS11 cable.',
+    power: '6× AA (about 10 h alkaline) or the Korg KA-350 (9 V, center-POSITIVE). Optional: CS11 output 8 through a CYR reverse-polarity plug + a 2.1 → 1.7 mm pin adapter. Never a straight CS11 cable.',
     midi: {
       connector: '5-pin DIN In only',
       defaultChannel: '1',
@@ -1534,7 +1688,7 @@ export const GEAR: Gear[] = [
     gotchas: [
       'Feed it MIDI clock OR a Sync In pulse, not both (inferred: a connected Sync In makes it ignore the internal step clock).',
       'If global 7 "MIDI RX ShortMessage" is Off it ignores notes AND CCs.',
-      'Center-positive power: a CS11 output needs the CYR (red) reverse-polarity plug.',
+      'Center-positive power with a 1.7 mm pin: a CS11 output needs the CYR (red) reverse-polarity plug AND a 5.5 × 2.1 → 1.7 mm pin adapter. Check the polarity with a meter before the first plug-in. Two stacked adapters are fragile; tape them, or keep the KA-350 / batteries.',
     ],
     unverified: ['KA-350 polarity (center-positive) is from Korg-shop/retailer listings; plug size and draw not published.'],
     manual: { label: 'Volca Keys owner\u2019s manual (PDF)', url: 'https://cdn.korg.com/us/support/download/files/93f9f953416733d196f8d817bb3bc668.pdf' },
