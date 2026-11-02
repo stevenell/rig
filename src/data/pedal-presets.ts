@@ -235,8 +235,20 @@ export const pog3Load = (preset: number) => preset - 1;
 /**
  * Pitch Fork+ user slots (1–10 are the factory presets). The pedal has no MIDI:
  * these are selected by hand (PRESET + VALUE) or stepped with the USER footswitch.
+ * The slot numbers and settings live in pitchfork.ts with the other recipes.
  */
-export const PITCH_FORK = { halfDown: 11, wholeDown: 12, harmony: 13, double: 14, bend: 15, dive: 16 } as const;
+import { PITCH_FORK, pfRecipeAt, pfSummary } from './pitchfork.ts';
+export { PITCH_FORK };
+
+/** What each MC8-plan slot is used for (the settings come from the recipe). */
+const PF_USED: Record<number, string> = {
+  [PITCH_FORK.halfDown]: 'Half-step-down songs (SONG banks), grunge',
+  [PITCH_FORK.wholeDown]: 'D standard on the Avenger; drop C = Avenger in drop D + this',
+  [PITCH_FORK.harmony]: 'METAL N / HARDCORE M HARMONY leads',
+  [PITCH_FORK.double]: 'GRUNGE M DOUBLE, shoegaze walls',
+  [PITCH_FORK.bend]: 'METAL whammy bends with EX-P #2 (standard setup, always in the Pitch Fork+ EXP jack)',
+  [PITCH_FORK.dive]: 'Metal dive bombs without an expression pedal',
+};
 
 export interface PedalPreset {
   gear: string;
@@ -325,63 +337,8 @@ export const PEDAL_PRESETS: PedalPreset[] = [
     used: 'BASS → FAKE BASS',
     settings: 'DRY 0, −1 OCT 100%, −2 OCT 0, +5th/+1/+2 0, FOCUS off, ATTACK 0, FILTER ~30% with Q low, DETUNE 0. LEFT out on.',
   },
-  {
-    gear: 'pitch-fork-plus',
-    n: PITCH_FORK.halfDown,
-    slot: `Preset ${PITCH_FORK.halfDown}`,
-    name: '−1/2 (Eb)',
-    status: 'new',
-    used: 'Half-step-down songs (SONG banks), grunge',
-    settings:
-      'Start from LIVE. SHIFT 1 = −m2 (one semitone down), SHIFT 1 knob at unity (about 2–3 o\u2019clock: match the bypassed level), DRY knob 0, SHIFT 2 knob 0. AUX = ALL, EXP FREQ = OFF (so a pedal cannot bend the tuning), USER = OFF/SHF2, LATCH = LATC.',
-  },
-  {
-    gear: 'pitch-fork-plus',
-    n: PITCH_FORK.wholeDown,
-    slot: `Preset ${PITCH_FORK.wholeDown}`,
-    name: '−1 (D std)',
-    status: 'new',
-    used: 'D standard on the Avenger; drop C = Avenger in drop D + this',
-    settings: 'As preset 11 but SHIFT 1 = −M2 (two semitones down). DRY 0, SHIFT 2 knob 0, EXP FREQ OFF.',
-  },
-  {
-    gear: 'pitch-fork-plus',
-    n: PITCH_FORK.harmony,
-    slot: `Preset ${PITCH_FORK.harmony}`,
-    name: 'HARM 5th',
-    status: 'new',
-    used: 'METAL N / HARDCORE M HARMONY leads',
-    settings:
-      'DRY knob full, SHIFT 1 = P5 (a fifth up) with its knob about 60% of the dry, SHIFT 2 = −1OC with its knob 0 (raise it for an octave-down double). Fixed interval, not key-aware: a fifth (or P4) fits almost every riff; a third is wrong on half the scale.',
-  },
-  {
-    gear: 'pitch-fork-plus',
-    n: PITCH_FORK.double,
-    slot: `Preset ${PITCH_FORK.double}`,
-    name: 'DOUBLE',
-    status: 'new',
-    used: 'GRUNGE M DOUBLE, shoegaze walls',
-    settings:
-      'Tight double-track: DRY full, SHIFT 1 = D. −8 cents, SHIFT 2 = D. +8 cents, both knobs about 60%. X-MOD 0. More cents (12–15) = wider and more chorus-like; factory preset 3 (−23c / +12c) is a ready-made wide version.',
-  },
-  {
-    gear: 'pitch-fork-plus',
-    n: PITCH_FORK.bend,
-    slot: `Preset ${PITCH_FORK.bend}`,
-    name: 'BEND',
-    status: 'new',
-    used: 'METAL whammy bends with EX-P #2 (standard setup, always in the Pitch Fork+ EXP jack)',
-    settings:
-      'DRY 0, SHIFT 1 = 1OCT (an octave up) knob at unity, SHIFT 2 knob 0. EXP → FREQ = SHF1. EX-P #2 plugs straight into the Pitch Fork+ EXP jack (polarity switch on M-Audio, range knob fully CCW); the MC8 cannot reach it.',
-  },
-  {
-    gear: 'pitch-fork-plus',
-    n: PITCH_FORK.dive,
-    slot: `Preset ${PITCH_FORK.dive}`,
-    name: 'DIVE',
-    status: 'new',
-    used: 'Metal dive bombs without an expression pedal',
-    settings:
-      'DRY 0, SHIFT 1 = −1OC knob at unity, SHIFT 2 knob 0. LATCH = MOME (momentary): RISE ~25, FALL ~15, LINK OFF, DEST SHF1. Hold BYPASS to glide down an octave, release to come back (bypass).',
-  },
+  ...Object.values(PITCH_FORK).map((n): PedalPreset => {
+    const r = pfRecipeAt(n)!;
+    return { gear: 'pitch-fork-plus', n, slot: `Preset ${n}`, name: r.name, status: 'new', used: PF_USED[n], settings: pfSummary(r) };
+  }),
 ];

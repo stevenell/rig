@@ -1,0 +1,187 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../../layouts/RigLayout.astro';
+import Notes from '../../../components/Notes.astro';
+import { gearById } from '../../../data/gear';
+import { BANKS } from '../../../data/mc8';
+import {
+  PF_FACTS,
+  PF_RECIPES,
+  PF_SAVE_STEPS,
+  PF_SLOTS,
+  PF_TWEAK_STEPS,
+  PF_UNCERTAIN,
+  PF_USES,
+  PF_USE_LABEL,
+  filterPf,
+  isPfUse,
+  pfNoteRef,
+  pfRecipe,
+  pfSettingsHref,
+} from '../../../data/pitchfork';
+import { listNotesByPrefix, type NoteRow } from '../../../lib/db';
+
+const q = Astro.url.searchParams.get('use');
+const use = isPfUse(q) ? q : null;
+const list = filterPf(use);
+const notes = await listNotesByPrefix(env.DB, 'pf:').catch(() => [] as NoteRow[]);
+const notesFor = (slot: number) => notes.filter((n) => n.ref === pfNoteRef(slot));
+const guitar = (id: string) => gearById(id)?.name ?? id;
+const bankName = (n: number | string) => BANKS.find((b) => b.n === n)?.name ?? '';
+const keyName = (n: number | string, key?: string) => (key ? BANKS.find((b) => b.n === n)?.presets.find((p) => p.key === key)?.name ?? '' : '');
+const mc8Label = (n: number | string, key?: string) => `${typeof n === 'number' ? 'bank ' + n : 'song banks ' + n} ${bankName(n)}${key ? ` ${key} ${keyName(n, key)}` : ''}`.trim();
+const mc8Href = (n: number | string) => `/mc8#bank-${n}`;
+const sharedWith = (slot: number) => PF_RECIPES.filter((r) => r.shares && r.slot === slot);
+---
+
+<RigLayout title="Pitch Fork+ settings to try">
+  <p style="margin:0"><a href="/gear/pitch-fork-plus">← Pitch Fork+</a> · <a href="/mc8/build#pitch-fork">Build checklist</a> · <a href="/genres">Genres</a></p>
+  <h1>Pitch Fork+ settings to try</h1>
+  <p class="lede">
+    Best-guess starting points, saved by hand (no MIDI). Build each from LIVE, save it in its slot, play it, then write what you changed under
+    "My tweaks". Knobs are clock positions: 7:00 = 0 (fully left), noon = half, 5:00 = full.
+  </p>
+
+  <nav class="filters" aria-label="Use">
+    <a href={pfSettingsHref(null, 'list')} aria-current={!use ? 'true' : undefined}>All ({PF_RECIPES.length})</a>
+    {PF_USES.map((u) => <a href={pfSettingsHref(u, 'list')} aria-current={use === u ? 'true' : undefined}>{PF_USE_LABEL[u]} ({filterPf(u).length})</a>)}
+    <a href="#slots">Slot plan</a>
+    <a href="#how">How it works</a>
+  </nav>
+
+  <p class="muted" id="list" style="font-size:0.95rem">
+    {list.map((r, i) => <>{i > 0 && ' · '}<a href={`#${r.id}`}>{r.slot} {r.name}</a></>)}
+  </p>
+
+  {
+    list.map((r) => {
+      const s = r.setup ?? pfRecipe(r.shares!)?.setup;
+      return (
+        <section class="card pf" id={r.id}>
+          {!r.shares && <span id={`slot-${r.slot}`} class="pf-anchor" />}
+          <div class="preset-head">
+            <span class="key p2 pf-slot">{r.shares ? `${r.slot}*` : r.slot}</span>
+            <span class="preset-name">{r.name}</span>
+            {PF_SLOTS.find((x) => x.slot === r.slot)?.core && <span class="badge ch">MC8 plan</span>}
+          </div>
+          <h2>{r.title}</h2>
+          <div class="tags">
+            {r.uses.map((u) => <a class="badge ch" href={pfSettingsHref(u, 'list')}>{PF_USE_LABEL[u]}</a>)}
+            {r.genres.map((g) => <a class="badge" href={`/genres#${g}`}>{g}</a>)}
+          </div>
+          {r.shares && (
+            <p class="flag tip">
+              No separate save: uses <a href={`#${r.shares}`}>slot {r.slot} ({pfRecipe(r.shares)?.name})</a>
+              {r.id === 'c7-down' && <> and <a href="#eb">slot 11</a></>}.
+            </p>
+          )}
+          {s && !r.shares && (
+            <table class="pf-set">
+              <tbody>
+                <tr><th>DRY</th><td>{s.dry}</td></tr>
+                <tr><th>SHIFT 1</th><td><strong>{s.shift1}</strong> · knob {s.s1Level}</td></tr>
+                <tr><th>SHIFT 2</th><td><strong>{s.shift2}</strong> · knob {s.s2Level}</td></tr>
+                <tr><th>EXP</th><td>FREQ {s.exp.freq} · GLIS {s.exp.glis} · VOL {s.exp.vol}</td></tr>
+                <tr><th>USER</th><td>{s.user}</td></tr>
+                <tr><th>X-MOD</th><td>{s.xmod}</td></tr>
+                <tr><th>LATCH</th><td>{s.latch}</td></tr>
+                <tr><th>AUX</th><td>ALL</td></tr>
+              </tbody>
+            </table>
+          )}
+          <dl class="kv pf-kv">
+            <dt>EX-P #2</dt><dd>{r.pedal}</dd>
+            <dt>Guitar</dt><dd>{r.guitars.map((g, i) => <>{i > 0 && ' · '}<a href={`/gear/${g}`}>{guitar(g)}</a></>)}</dd>
+            <dt>Play</dt><dd>{r.play}</dd>
+            <dt>Why</dt><dd>{r.why}</dd>
+            <dt>Tweak first</dt><dd>{r.tweak}</dd>
+            <dt>Chain</dt><dd>{r.chain}</dd>
+            <dt>MC8</dt>
+            <dd>
+              <ul class="tight" style="margin:0;padding-left:18px">
+                {r.mc8.map((m) => <li><a href={mc8Href(m.bank)}>{mc8Label(m.bank, m.key)}</a>: {m.note}</li>)}
+              </ul>
+            </dd>
+          </dl>
+          {r.unverified && (
+            <div class="flag">
+              <strong>Not in the manual</strong>
+              <ul>{r.unverified.map((u) => <li>{u}</li>)}</ul>
+            </div>
+          )}
+          {!r.shares && <Notes ref={pfNoteRef(r.slot)} notes={notesFor(r.slot)} heading={`My tweaks · slot ${r.slot}`} />}
+        </section>
+      );
+    })
+  }
+
+  <h2 id="slots">Slot plan</h2>
+  <p class="muted">
+    1–10 stay factory. 11–16 are the slots the MC8 plan names; 17–29 are optional. 30–100 are free for your own copies. The MC8 cannot load
+    any of them: the table says which banks expect which slot, so pick it by hand when you enter the bank.
+  </p>
+  <div class="table-wrap">
+    <table class="pf-slots">
+      <thead><tr><th>Slot</th><th>Recipe</th><th>Expected by (MC8, by hand)</th></tr></thead>
+      <tbody>
+        {
+          PF_SLOTS.map((x) => {
+            const r = pfRecipe(x.recipe)!;
+            const refs = [r, ...sharedWith(x.slot)].flatMap((y) => y.mc8);
+            return (
+              <tr>
+                <td class="num"><strong>{x.slot}</strong>{x.core && <><br /><span class="badge ch">plan</span></>}</td>
+                <td><a href={`#${r.id}`}>{r.name}</a><br /><small>{r.title}</small></td>
+                <td><small>{refs.map((m, i) => <>{i > 0 && ' · '}{mc8Label(m.bank, m.key)}</>)}</small></td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Save a new slot (from LIVE)</h3>
+  <ol class="pf-steps">{PF_SAVE_STEPS.map((s) => <li>{s}</li>)}</ol>
+  <h3>Tweak a saved slot</h3>
+  <ol class="pf-steps">{PF_TWEAK_STEPS.map((s) => <li>{s}</li>)}</ol>
+  <div class="flag tip">
+    <strong>With the MC8.</strong> No scene can turn the Pitch Fork+ on or off or change its slot, and HOME does not reset it. Pick the slot when
+    you enter a bank, and check the BYPASS LED when you leave (off = standard pitch). A song bank in Eb gets "-1/2" in its name as a reminder.
+  </div>
+
+  <h2 id="how">How the pedal works (from the manual)</h2>
+  {
+    PF_FACTS.map((f) => (
+      <div class="card">
+        <h3 style="margin-top:0">{f.title}</h3>
+        <ul class="tight">{f.items.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    ))
+  }
+  <div class="flag">
+    <strong>Not in the manual / to check on the pedal</strong>
+    <ul>{PF_UNCERTAIN.map((s) => <li>{s}</li>)}</ul>
+  </div>
+  <p class="muted"><a href="/gear/pitch-fork-plus#manuals">Manual PDF in the library →</a></p>
+
+  <style>
+    .pf { scroll-margin-top: 70px; font-size: 1.05rem; }
+    .pf-anchor { display: block; scroll-margin-top: 70px; }
+    .pf h2 { margin: 6px 0 4px; font-size: 1.15rem; }
+    .pf .tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 10px; }
+    .pf .tags .badge { font-size: 0.8rem; }
+    .pf-slot { font-size: 1.1rem; min-width: 2.6em; text-align: center; }
+    .pf-set { font-size: 1.08rem; margin: 6px 0 10px; }
+    .pf-set th { text-align: left; white-space: nowrap; color: var(--muted); font-weight: 600; width: 1%; padding: 6px 10px 6px 0; vertical-align: top; }
+    .pf-set td { padding: 6px 0; }
+    .pf-set strong { color: var(--accent); }
+    .pf-kv { font-size: 1rem; }
+    .pf-kv dt { font-weight: 600; }
+    .pf-steps li, .pf-slots td { font-size: 1rem; margin: 4px 0; }
+    @media (max-width: 560px) {
+      .pf-kv { grid-template-columns: 1fr; gap: 2px; }
+      .pf-kv dd { margin: 0 0 8px; }
+    }
+  </style>
+</RigLayout>

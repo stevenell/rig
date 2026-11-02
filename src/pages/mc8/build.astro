@@ -7,6 +7,9 @@ import { nameOf } from '../../data/mc8';
 import { GATE } from '../../data/pedal-presets';
 import { STUDIO_FILES, STUDIO_FORMAT_NOTE, STUDIO_SENDS, STUDIO_TEST, studioSendFor } from '../../data/editors';
 import { ELIPSE_FACTORY } from '../../data/kernom';
+import { PF_SLOTS, pfRecipe } from '../../data/pitchfork';
+
+const PF_OPTIONAL = PF_SLOTS.filter((x) => !x.core);
 
 const page = (key: string) => Math.floor((key.charCodeAt(0) - 65) / 8) + 1;
 const STATUS = { new: 'badge ch', existing: 'badge', factory: 'badge exp' } as const;
@@ -160,7 +163,8 @@ const pf = gearById('pitch-fork-plus');
   <h2 id="pitch-fork">Pitch Fork+ presets (by hand, no button)</h2>
   <p class="muted">
     No MIDI, so the MC8 cannot load these. Build them on the pedal. The rest of the board can sit on any BUILD button (e.g. 37 A ACS CLEAN), or
-    the scene that uses the preset.
+    the scene that uses the preset. Full recipes, the slot plan and "my tweaks" notes:
+    <a href="/gear/pitch-fork-plus/settings">Pitch Fork+ settings to try</a>.
   </p>
   {
     MANUAL_BUILDS.map((p) => (
@@ -174,7 +178,7 @@ const pf = gearById('pitch-fork-plus');
         <dl class="kv" style="margin-top:8px">
           <dt>Pedal</dt><dd><a href={`/gear/${p.gear}`}>{pf?.name ?? p.gear}</a> · {p.slot}</dd>
           <dt>Used in</dt><dd>{p.used}</dd>
-          <dt>Target</dt><dd>{p.settings} <a href={`/genres#preset-${p.gear}-${p.n}`}>Table →</a></dd>
+          <dt>Target</dt><dd>{p.settings} <a href={`/gear/pitch-fork-plus/settings#slot-${p.n}`}>Recipe →</a></dd>
         </dl>
         <details>
           <summary class="muted">Save on the Pitch Fork+</summary>
@@ -184,9 +188,16 @@ const pf = gearById('pitch-fork-plus');
     ))
   }
 
+  <h3 id="pitch-fork-optional">Optional Pitch Fork+ slots ({PF_OPTIONAL.length})</h3>
+  <p class="muted">Not needed by any MC8 scene; build them when you want the sound. Same save procedure.</p>
+  <ul class="tight">
+    {PF_OPTIONAL.map((x) => <li><a href={`/gear/pitch-fork-plus/settings#slot-${x.slot}`}><strong>PF {x.slot}</strong> {x.name}</a> <small class="muted">{pfRecipe(x.recipe)?.title}</small></li>)}
+  </ul>
+
   <div class="flag">
     <strong>Unverified / to confirm</strong>
     <ul>
+      <li>Pitch Fork+: whether the level knobs are stored per preset, and most expression heel/toe directions, are not in the manual. See <a href="/gear/pitch-fork-plus/settings#how">the settings page</a>.</li>
       <li>Kernom (Ridge, Moho): what a PC to an empty slot does. Build new slots from live knobs, then hold ON/OFF (slow blue) and press the button: the PC is the save trigger, which is why it is the last message.</li>
       <li>Kernom numbering: the plan sends raw PC n for slot n (raw PC 0 = favorite). Kernom's manual labels slots "PC 1 to 128" with the favorite as 1, so its "slot 4" may be our PC 3. Nothing to change: the save and the recall both use the same raw PC.</li>
       <li>Tensor: PC 0–1 = presets 1–2 assumes 0-based PCs (manual only says "31 presets"). Saving by PC uses the same number either way.</li>

@@ -68,7 +68,7 @@ export const GENRES: Genre[] = [
       'Re-check tuning between songs: a heavy low string on a hardtail drifts with temperature.',
     ],
     unverified: [
-      `Pitch Fork+ FREQ heel/toe direction on preset ${PITCH_FORK.bend} is assumed (heel = unison, toe = +1 octave): if it bends backwards, see the Pitch Fork+ gear page.`,
+      `Pitch Fork+ preset ${PITCH_FORK.bend} uses FREQ 1XS2, whose heel/toe direction EHX documents (heel = unison, toe = +1 octave). An older save with FREQ = SHF1 may bend the other way: re-save it from /gear/pitch-fork-plus/settings.`,
       'Pitch Fork+ tracking on the C-7\u2019s low A string is not documented: the bends and harmonies are for leads on the higher strings.',
     ],
   },

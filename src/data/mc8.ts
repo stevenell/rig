@@ -11,6 +11,7 @@
  */
 import { gearById } from './gear.ts';
 import { ACS1, ELIPSE, GATE, MOHO, NIGHTSKY, PITCH_FORK, POG3, RIDGE, TENSOR, acs1Slot, pog3Load } from './pedal-presets.ts';
+import { PF_EXTRA } from './pitchfork.ts';
 
 export type Action =
   | 'Press'
@@ -587,7 +588,7 @@ export const BANKS: PlanBank[] = [
       {
         key: 'M',
         name: 'SWEDEATH',
-        purpose: `Swedish death metal: step on the HM300 (manual, no MIDI). Ridge, Moho, Elipse, POG3 and Tensor off; NightSky off (dry); ACS1 SWEDEATH (PC ${ACS1.swedeath}, ${acs1Slot(ACS1.swedeath)}, London low gain) with the gate a bit above the usual: CC${GATE.cc} = ${GATE.hm2} (about ${GATE.hm2Display}). The Ridge stays off because it sits after the HM300, so it cannot tighten its input. Step off the HM300 before pressing another scene.`,
+        purpose: `Swedish death metal: step on the HM300 (manual, no MIDI). Ridge, Moho, Elipse, POG3 and Tensor off; NightSky off (dry); ACS1 SWEDEATH (PC ${ACS1.swedeath}, ${acs1Slot(ACS1.swedeath)}, London low gain) with the gate a bit above the usual: CC${GATE.cc} = ${GATE.hm2} (about ${GATE.hm2Display}). The Ridge stays off because it sits after the HM300, so it cannot tighten its input. Step off the HM300 before pressing another scene. Optional: Pitch Fork+ preset ${PF_EXTRA.swedeath} (octave-down layer into the HM300), by hand.`,
         msgs: [...allOff(), ...amp(ACS1.swedeath, { v: GATE.hm2, display: GATE.hm2Display }), ...verb(null)],
       },
       {
@@ -705,7 +706,7 @@ export const BANKS: PlanBank[] = [
       {
         key: 'A',
         name: 'RIFF',
-        purpose: 'Moho doom fuzz → ACS1 DOOM (Citrus), gate off, huge pad.',
+        purpose: `Moho doom fuzz → ACS1 DOOM (Citrus), gate off, huge pad. Optional: Pitch Fork+ preset ${PF_EXTRA.doom} (octave + low fifth drone), by hand; not with B SUB RIFF.`,
         msgs: [...allOff(), pc('Press', 'moho', MOHO.doom, 'slot 2 = doom fuzz'), ...amp(ACS1.doom, false), ...verb(NIGHTSKY.pad, 'onboard 4 = huge pad')],
       },
       {
@@ -842,7 +843,7 @@ export const BANKS: PlanBank[] = [
       {
         key: 'M',
         name: 'REAL BASS',
-        purpose: `An actual bass through the board (miKro or Stiletto into the patch bay): Ridge, Moho, Elipse, POG3 and Tensor off, ACS1 on with BASS (PC ${ACS1.bass}), boost off, gate off, NightSky off. Pitch Fork+ and HM300 off (by hand). For a fuzz-bass part, bank 1 J MOHO. B GUITAR returns.`,
+        purpose: `An actual bass through the board (miKro or Stiletto into the patch bay): Ridge, Moho, Elipse, POG3 and Tensor off, ACS1 on with BASS (PC ${ACS1.bass}), boost off, gate off, NightSky off. Pitch Fork+ and HM300 off (by hand), or Pitch Fork+ preset ${PF_EXTRA.bass8} for an octave-up course. For a fuzz-bass part, bank 1 J MOHO. B GUITAR returns.`,
         msgs: [...allOff(), cc('Press', 'acs1', 30, 127, 'ACS1 on'), ...amp(ACS1.bass, false), ...verb(null)],
       },
     ],

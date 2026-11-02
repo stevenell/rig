@@ -408,7 +408,7 @@ export const GEAR: Gear[] = [
     settings: [
       'Two independent pitch voices (SHIFT 1 and SHIFT 2), each ±3 octaves in semitones, plus detune (D.) ±1–99 cents. Separate DRY, SHIFT 1 and SHIFT 2 level knobs. X-MOD: cross-modulation (ring/FM) and S2D2 (adds SHIFT 2\u2019s detune to its interval).',
       'BYPASS footswitch: LATCH mode LATC (toggle on/bypass) or MOME (momentary: hold = glide up/down to the shift at the RISE/FALL rate, 4 ms–8 s; release = back to bypass). USER footswitch: AUXO, SHF1/SHF2 mute, JUMP to a preset, HOLD a glide, or a pseudo-expression crossfade (BLND, 1XF2, 1X2D, D1X2, 1XS2; momentary or latch via TOGL).',
-      'Rig presets: 11 = −1/2 (Eb), 12 = −1 (D standard), 13 = fifth harmony, 14 = detune double, 15 = bend (EX-P #2 in EXP), 16 = momentary dive. Full settings on /genres#presets.',
+      'Rig presets: 11 = −1/2 (Eb), 12 = −1 (D standard), 13 = fifth harmony, 14 = detune double, 15 = bend (EX-P #2 in EXP), 16 = momentary dive; 17–29 are optional recipes (octaves, organ, shimmer, thirds, doom, Swedish death, acoustic, bass). Every slot with its settings, filters and "my tweaks" notes: /gear/pitch-fork-plus/settings.',
       'EX-P #2 polarity: "M-Audio". EHX wants the wiper on TIP and toe-down on RING; the EX-P\u2019s "M-Audio" position puts the wiper on the tip (EHX suggests "M-Audio EX-P (set to M-Audio)"). "Other" moves the wiper to the ring, which this jack cannot read.',
       'Retuning: the tuner sits before it, so tune the guitar to standard as usual; with preset 11 on, the tuner still reads E while the rig sounds Eb. DRY at 0 in the tuning presets, or you hear both pitches.',
       'In the chain: tuner → Pitch Fork+ → HM300. Pitch shifters track best on a clean, unclipped signal, so it goes before every drive.',
@@ -443,7 +443,8 @@ export const GEAR: Gear[] = [
     unverified: [
       'Whether the DRY / SHIFT level knobs are stored per preset. Inferred yes: the manual says LIVE "uses the actual knob positions" and the PRESET LED blinks until "controls are adjusted back to the original stored value". Check after saving preset 11.',
       'Power-up state (bypassed or engaged, which preset): not in the manual. Check once; if it powers up engaged on a tuning preset, store something neutral in the last-used slot before powering off.',
-      'EXP FREQ direction (heel = unison, toe = the shift value) is assumed: the manual only states heel/toe for 1XS2 and BLND. If preset 15 bends backwards, change SHIFT 1 in the preset. Leave the EX-P switch on "M-Audio": "Other" puts the wiper on the ring and the sweep stops working properly.',
+      'EXP heel/toe direction is only stated for FREQ 1XS2 (heel = SHIFT 1, toe = SHIFT 2) and VOL BLND (heel = dry, toe = shifts), so preset 15 uses 1XS2 (SHIFT 1 = D. +1c, SHIFT 2 = 1OCT). SHF1 / SHF2 / BOTH directions are not stated. Leave the EX-P switch on "M-Audio": "Other" puts the wiper on the ring and the sweep stops working properly.',
+      'There is no heel/toe range programming on this pedal: the sweep runs between the preset\u2019s own settings (the EXP routing is stored per preset, as the factory presets show).',
       'Latency figure and low-note tracking range: not published.',
       'Jack positions (top or sides): check before packing it tight next to the HM300.',
     ],
@@ -1564,7 +1565,7 @@ export const GEAR: Gear[] = [
         'Polarity switch: "M-Audio". The Pitch Fork+ manual: wiper on TIP, toe-down on RING. EHX suggests the "M-Audio EX-P (set to M-Audio)".',
         'Range knob fully counter-clockwise, so heel-to-toe covers the whole bend.',
         'Plug the hardwired cable straight into the Pitch Fork+ EXP jack. No calibration step on the Pitch Fork+.',
-        'Pitch Fork+ preset 15: EXP → FREQ = SHF1, SHIFT 1 = 1OCT, DRY 0. Heel = unison (assumed), toe = an octave up. If it bends the wrong way, change SHIFT 1 in the preset; do not use "Other".',
+        'Pitch Fork+ preset 15: EXP → FREQ = 1XS2, SHIFT 1 = D. +1c, SHIFT 2 = 1OCT, both level knobs equal, DRY 0. Heel = unison, toe = an octave up (the direction EHX documents for 1XS2). Do not use "Other".',
         'In other presets EXP FREQ is OFF (the tuning presets set it OFF on purpose), so a bumped pedal does nothing there.',
       ],
       exp: 'TRS, ~10k linear, "M-Audio" = wiper on tip. Matches the Pitch Fork+ (10k linear ideal).',

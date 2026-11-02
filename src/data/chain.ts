@@ -147,10 +147,10 @@ export const CONTROL_LANES: Lane[] = [
   },
   {
     title: 'Expression 2 (EX-P #2 → Pitch Fork+ EXP)',
-    note: 'The Pitch Fork+ has no MIDI, so it has its own pedal, always plugged in. Bends on preset 15 (FREQ = SHF1); the momentary dive is preset 16 (hold BYPASS).',
+    note: 'The Pitch Fork+ has no MIDI, so it has its own pedal, always plugged in. Bends on preset 15 (FREQ = 1XS2); the momentary dive is preset 16 (hold BYPASS).',
     nodes: [
       { label: 'M-Audio EX-P #2', sub: 'polarity "M-Audio", range fully CCW', gear: 'ex-p-2' },
-      { label: 'Pitch Fork+ EXP', sub: 'FREQ = SHF1 in preset 15', gear: 'pitch-fork-plus', link: '1/4" TRS (hard-wired)', signal: 'exp' },
+      { label: 'Pitch Fork+ EXP', sub: 'FREQ = 1XS2 in preset 15', gear: 'pitch-fork-plus', link: '1/4" TRS (hard-wired)', signal: 'exp' },
     ],
   },
   {

@@ -20,6 +20,7 @@ const refHref = (r: string) => {
   if (kind === 'mc8') return `/mc8#p-${rest}`;
   if (kind === 'book') return `/learn/books#${rest}`;
   if (kind === 'synth-patch') return `/learn/synth/patches?role=${rest}`;
+  if (kind === 'pf') return `/gear/pitch-fork-plus/settings#slot-${rest}`;
   return null;
 };
 ---
