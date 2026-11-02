@@ -1,0 +1,163 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../../layouts/RigLayout.astro';
+import Notes from '../../../components/Notes.astro';
+import { gearById } from '../../../data/gear';
+import { BANKS } from '../../../data/mc8';
+import { PEDAL_PRESETS } from '../../../data/pedal-presets';
+import { PF_USE_LABEL, isPfUse, type PfUse } from '../../../data/pitchfork';
+import { PITCH_RULE, POG3_NEW, POG3_RECIPES, pog3Load, pog3NoteRef, pog3Summary, type Pog3Recipe } from '../../../data/pog3';
+import { listNotesByPrefix, type NoteRow } from '../../../lib/db';
+
+const q = Astro.url.searchParams.get('use');
+const use = isPfUse(q) ? q : null;
+const list = use ? POG3_RECIPES.filter((r) => r.uses.includes(use)) : POG3_RECIPES;
+const uses = [...new Set(POG3_RECIPES.flatMap((r) => r.uses))] as PfUse[];
+const href = (u: PfUse | null) => `/gear/pog3/settings${u ? `?use=${u}` : ''}#list`;
+const notes = await listNotesByPrefix(env.DB, 'pog3:').catch(() => [] as NoteRow[]);
+const notesFor = (preset: number) => notes.filter((n) => n.ref === pog3NoteRef(preset));
+const guitar = (id: string) => gearById(id)?.name ?? id;
+const bankName = (n: number | string) => BANKS.find((b) => b.n === n)?.name ?? '';
+const keyName = (n: number | string, key: string) => BANKS.find((b) => b.n === n)?.presets.find((p) => p.key === key)?.name ?? '';
+const mc8Label = (n: number | string, key: string) => `bank ${n} ${bankName(n)} ${key} ${keyName(n, key)}`.trim();
+const stored = (n: number) => PEDAL_PRESETS.find((p) => p.gear === 'pog3' && p.n === n);
+const settingsOf = (r: Pog3Recipe) => (r.setup ? pog3Summary(r) : stored(r.preset)?.settings ?? '');
+const firstFor = (preset: number) => POG3_RECIPES.find((r) => r.preset === preset);
+const presets = [...new Set(POG3_RECIPES.map((r) => r.preset))].sort((a, b) => a - b);
+---
+
+<RigLayout title="POG3 settings to try">
+  <p style="margin:0"><a href="/gear/pog3">← POG3</a> · <a href="/mc8/build">Build checklist</a> · <a href="/gear/pitch-fork-plus/settings">Pitch Fork+ settings</a> · <a href="/genres">Genres</a></p>
+  <h1>POG3 settings to try</h1>
+  <p class="lede">
+    The octave and fifth sounds, on the pedal the MC8 can recall. Each scene loads the preset with CC81 (value = preset − 1, which also turns
+    the POG3 on), so once a preset is saved it comes back with the button. Sliders are % of travel.
+  </p>
+
+  <div class="flag tip">
+    <strong>Which pitch pedal?</strong>
+    <ul class="tight">{PITCH_RULE.map((s) => <li>{s}</li>)}</ul>
+  </div>
+
+  <nav class="filters" aria-label="Use">
+    <a href={href(null)} aria-current={!use ? 'true' : undefined}>All ({POG3_RECIPES.length})</a>
+    {uses.map((u) => <a href={href(u)} aria-current={use === u ? 'true' : undefined}>{PF_USE_LABEL[u]} ({POG3_RECIPES.filter((r) => r.uses.includes(u)).length})</a>)}
+    <a href="#presets">Preset plan</a>
+  </nav>
+
+  <p class="muted" id="list" style="font-size:0.95rem">
+    {list.map((r, i) => <>{i > 0 && ' · '}<a href={`#${r.id}`}>{r.preset} {r.name}</a></>)}
+  </p>
+
+  {
+    list.map((r) => {
+      const s = r.setup;
+      const owner = firstFor(r.preset) === r;
+      return (
+        <section class="card pf" id={r.id}>
+          {owner && <span id={`preset-${r.preset}`} class="pf-anchor" />}
+          <div class="preset-head">
+            <span class="key p2 pf-slot">{r.preset}</span>
+            <span class="preset-name">{r.name}</span>
+            {POG3_NEW.includes(r.preset) && r.setup ? <span class="badge warn">new preset</span> : <span class="badge ch">reuses {r.preset}</span>}
+            <small class="muted">CC81 = {pog3Load(r.preset)}</small>
+          </div>
+          <h2>{r.title}</h2>
+          <div class="tags">
+            {r.uses.map((u) => <a class="badge ch" href={href(u)}>{PF_USE_LABEL[u]}</a>)}
+            {r.genres.map((g) => <a class="badge" href={`/genres#${g}`}>{g}</a>)}
+          </div>
+          {s ? (
+            <table class="pf-set">
+              <tbody>
+                <tr><th>Voices</th><td>DRY <strong>{s.dry}</strong> · −2 {s.sub2} · −1 {s.sub1} · +5th <strong>{s.fifth}</strong> · +1 {s.up1} · +2 {s.up2}</td></tr>
+                <tr><th>ATTACK</th><td>{s.attack}</td></tr>
+                <tr><th>FILTER</th><td>{s.filter}</td></tr>
+                <tr><th>DETUNE</th><td>{s.detune}</td></tr>
+                <tr><th>Buttons on</th><td>{s.on.join(', ')} <small>(others off; pans centre)</small></td></tr>
+              </tbody>
+            </table>
+          ) : (
+            <p class="flag tip">
+              No new preset: {settingsOf(r)}
+              {r.overrides && <> The MC8 button sends <strong>{r.overrides}</strong> after loading it.</>}
+            </p>
+          )}
+          <dl class="kv pf-kv">
+            <dt>Guitar</dt><dd>{r.guitars.map((g, i) => <>{i > 0 && ' · '}<a href={`/gear/${g}`}>{guitar(g)}</a></>)}</dd>
+            <dt>Play</dt><dd>{r.play}</dd>
+            <dt>Why</dt><dd>{r.why}</dd>
+            <dt>Tweak first</dt><dd>{r.tweak}</dd>
+            <dt>Chain</dt><dd>{r.chain}</dd>
+            <dt>MC8</dt>
+            <dd>
+              <ul class="tight" style="margin:0;padding-left:18px">
+                {r.mc8.map((m) => <li><a href={`/mc8#bank-${m.bank}`}>{mc8Label(m.bank, m.key)}</a>: {m.note}</li>)}
+              </ul>
+            </dd>
+            <dt>Was</dt><dd><small>{r.replaces} (previous plan)</small></dd>
+            {r.preDriveAlt && (<><dt>Pre-drive alt</dt><dd><small>{r.preDriveAlt}</small></dd></>)}
+          </dl>
+          {r.unverified && (
+            <div class="flag">
+              <strong>Not in the manual</strong>
+              <ul>{r.unverified.map((u) => <li>{u}</li>)}</ul>
+            </div>
+          )}
+          {owner && <Notes ref={pog3NoteRef(r.preset)} notes={notesFor(r.preset)} heading={`My tweaks · preset ${r.preset}`} />}
+        </section>
+      );
+    })
+  }
+
+  <h2 id="presets">Preset plan</h2>
+  <p class="muted">
+    1 and 90–93 were already in the plan; 94–98 are new. Save each on the pedal, then the MC8 build bank (37/38) has a button that loads it
+    for checking: <a href="/mc8/build">build checklist</a>.
+  </p>
+  <div class="table-wrap">
+    <table class="pf-slots">
+      <thead><tr><th>Preset</th><th>Name</th><th>Settings</th><th>Recalled by</th></tr></thead>
+      <tbody>
+        {
+          presets.map((n) => {
+            const rs = POG3_RECIPES.filter((r) => r.preset === n);
+            const p = stored(n);
+            return (
+              <tr>
+                <td class="num"><strong>{n}</strong>{POG3_NEW.includes(n) && <><br /><span class="badge warn">new</span></>}</td>
+                <td>{p?.name ?? rs[0].name}<br /><small>{rs.map((r, i) => <>{i > 0 && ' · '}<a href={`#${r.id}`}>{r.name}</a></>)}</small></td>
+                <td><small>{p?.settings ?? ''}</small></td>
+                <td><small>{rs.flatMap((r) => r.mc8).map((m, i) => <>{i > 0 && ' · '}{mc8Label(m.bank, m.key)}</>)}</small></td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="flag tip">
+    <strong>Saving.</strong> Set the sliders and buttons, then save to the preset number on the POG3 (or from the MC8: CC80 with value = preset − 1
+    saves the current sound there). Back the set up with EHXport afterwards: <a href="/editors">Laptop & editors</a>.
+  </div>
+
+  <style>
+    .pf { scroll-margin-top: 70px; font-size: 1.05rem; }
+    .pf-anchor { display: block; scroll-margin-top: 70px; }
+    .pf h2 { margin: 6px 0 4px; font-size: 1.15rem; }
+    .pf .tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 10px; }
+    .pf .tags .badge { font-size: 0.8rem; }
+    .pf-slot { font-size: 1.1rem; min-width: 2.6em; text-align: center; }
+    .pf-set { font-size: 1.08rem; margin: 6px 0 10px; }
+    .pf-set th { text-align: left; white-space: nowrap; color: var(--muted); font-weight: 600; width: 1%; padding: 6px 10px 6px 0; vertical-align: top; }
+    .pf-set td { padding: 6px 0; }
+    .pf-set strong { color: var(--accent); }
+    .pf-kv { font-size: 1rem; }
+    .pf-kv dt { font-weight: 600; }
+    .pf-slots td { font-size: 1rem; }
+    @media (max-width: 560px) {
+      .pf-kv { grid-template-columns: 1fr; gap: 2px; }
+      .pf-kv dd { margin: 0 0 8px; }
+    }
+  </style>
+</RigLayout>

@@ -132,7 +132,7 @@ export const EDITORS: Editor[] = [
     firmwareHow: 'EHXport offers updates when it finds the pedal.',
     exportsDir: 'pog3',
     truth:
-      'The pedal is the master; EHXport keeps the copy. After saving presets on the pedal (the scenes use 1–6 and 90–93), pull a backup with EHXport into exports/pog3/.',
+      'The pedal is the master; EHXport keeps the copy. After saving presets on the pedal (the scenes use 1 and 90–98), pull a backup with EHXport into exports/pog3/.',
     caveats: [
       'Factory Settings → All settings erases presets for good: back up first.',
       'Editing goes over USB, not through the MC8: the POG3 is on the MC8\u2019s 5-pin chain, which this setup leaves off.',

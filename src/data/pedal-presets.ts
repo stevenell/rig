@@ -228,9 +228,9 @@ export const NIGHTSKY = { room: 0, plate: 1, shimmer: 2, pad: 3, dark: 4 } as co
 /** Tensor presets (PC 0–1 = presets 1–2, assuming 0-based PCs). */
 export const TENSOR = { stretch: 0, random: 1 } as const;
 
-/** POG3 presets in the manual's 1-based numbering. CC81 value = preset − 1. */
-export const POG3 = { organ: 1, octUp: 90, sub: 91, warp: 92, fakeBass: 93 } as const;
-export const pog3Load = (preset: number) => preset - 1;
+/** POG3 presets in the manual's 1-based numbering (defined in pog3.ts). CC81 value = preset − 1. */
+import { POG3, POG3_NEW, POG3_RECIPES, pog3Load, pog3Summary } from './pog3.ts';
+export { POG3, pog3Load };
 
 /**
  * Pitch Fork+ user slots (1–10 are the factory presets). The pedal has no MIDI:
@@ -244,7 +244,6 @@ export { PITCH_FORK };
 const PF_USED: Record<number, string> = {
   [PITCH_FORK.halfDown]: 'Half-step-down songs (SONG banks), grunge',
   [PITCH_FORK.wholeDown]: 'D standard on the Avenger; drop C = Avenger in drop D + this',
-  [PITCH_FORK.harmony]: 'METAL N / HARDCORE M HARMONY leads',
   [PITCH_FORK.double]: 'GRUNGE M DOUBLE, shoegaze walls',
   [PITCH_FORK.bend]: 'METAL whammy bends with EX-P #2 (standard setup, always in the Pitch Fork+ EXP jack)',
   [PITCH_FORK.dive]: 'Metal dive bombs without an expression pedal',
@@ -337,6 +336,18 @@ export const PEDAL_PRESETS: PedalPreset[] = [
     used: 'BASS → FAKE BASS',
     settings: 'DRY 0, −1 OCT 100%, −2 OCT 0, +5th/+1/+2 0, FOCUS off, ATTACK 0, FILTER ~30% with Q low, DETUNE 0. LEFT out on.',
   },
+  ...POG3_NEW.map((n): PedalPreset => {
+    const r = POG3_RECIPES.find((x) => x.preset === n && x.setup)!;
+    return {
+      gear: 'pog3',
+      n,
+      slot: `Preset ${n} (CC81 = ${pog3Load(n)})`,
+      name: r.name,
+      status: 'new',
+      used: r.mc8.map((m) => `${m.bank} ${m.key}`).join(', ') + ` (was Pitch Fork+: ${r.replaces.replace(/^Pitch Fork\+ /, '')})`,
+      settings: pog3Summary(r),
+    };
+  }),
   ...Object.values(PITCH_FORK).map((n): PedalPreset => {
     const r = pfRecipeAt(n)!;
     return { gear: 'pitch-fork-plus', n, slot: `Preset ${n}`, name: r.name, status: 'new', used: PF_USED[n], settings: pfSummary(r) };

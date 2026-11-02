@@ -391,19 +391,20 @@ test('Pitch Fork+: no MIDI, so no plan message or expression targets it and ch 9
   assert.match(planOf(30).purpose, /no MIDI/);
 });
 
-test('Pitch Fork+ scenes: METAL N / HARDCORE M HARMONY and GRUNGE M DOUBLE name the preset to pick by hand', () => {
-  const cases: [number, string, string, number][] = [
-    [31, 'N', 'HARMONY', PITCH_FORK.harmony],
-    [32, 'M', 'HARMONY', PITCH_FORK.harmony],
-    [33, 'M', 'DOUBLE', PITCH_FORK.double],
-  ];
-  for (const [n, key, name, preset] of cases) {
+test('Pitch-pedal scenes: HARMONY loads POG3 HARM 5 over MIDI; GRUNGE M DOUBLE names the Pitch Fork+ preset to pick by hand', () => {
+  for (const [n, key] of [[31, 'N'], [32, 'M']] as const) {
     const p = planOf(n).presets.find((x) => x.key === key)!;
-    assert.equal(p.name, name);
-    assert.ok(p.name.length <= LIMITS.shortName);
+    assert.equal(p.name, 'HARMONY');
     assert.ok(!p.toggle, 'a scene');
-    assert.match(p.purpose, new RegExp(`preset ${preset}\\b.*by hand`));
+    const i = p.msgs.findIndex((m) => m.device === 'pog3' && m.type === 'CC' && m.n === 81);
+    assert.ok(i >= 0 && p.msgs[i].v === pog3Load(POG3.harm5), `${n} ${key} loads POG3 ${POG3.harm5}`);
+    assert.ok(p.msgs.slice(0, i).some((m) => m.device === 'pog3' && m.n === 79), 'after the all-off, so the bypass does not cancel it');
+    assert.doesNotMatch(p.purpose, /by hand[^.]*fifth|fifth[^.]*by hand/);
   }
+  const d = planOf(33).presets.find((x) => x.key === 'M')!;
+  assert.equal(d.name, 'DOUBLE');
+  assert.ok(!d.toggle, 'a scene');
+  assert.match(d.purpose, new RegExp(`preset ${PITCH_FORK.double}\\b.*by hand`));
   assert.deepEqual(planOf(31).exp![0].targets.map((t) => t.device), ['acs1', 'acs1'], 'METAL EX-P #1 is the ACS1 swell; bends are on EX-P #2 in the Pitch Fork+');
   assert.match(planOf(31).purpose, new RegExp(`EX-P #2.*Pitch Fork\\+ EXP jack \\(preset ${PITCH_FORK.bend}`));
 });

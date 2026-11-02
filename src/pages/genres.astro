@@ -4,8 +4,10 @@ import { gearById } from '../data/gear';
 import { GENRES, type PedalState } from '../data/genres';
 import { ACS1_PRESETS, GATE, PEDAL_PRESETS, acs1Slot } from '../data/pedal-presets';
 import { PF_RECIPES } from '../data/pitchfork';
+import { POG3_RECIPES, pog3Href } from '../data/pog3';
 
 const pfFor = (genre: string) => PF_RECIPES.filter((r) => r.genres.includes(genre));
+const pogFor = (genre: string) => POG3_RECIPES.filter((r) => r.genres.includes(genre));
 
 const gearName = (id: string) => {
   const g = gearById(id);
@@ -32,6 +34,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
     {GENRES.map((g) => <a href={`#${g.id}`}>{g.name}</a>)}
     <a href="#presets">Presets to store</a>
     <a href="/bass">Bass →</a>
+    <a href="/gear/pog3/settings">POG3 recipes →</a>
     <a href="/gear/pitch-fork-plus/settings">Pitch Fork+ recipes →</a>
   </nav>
 
@@ -83,6 +86,12 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
           <p style="margin:8px 0 0">
             <strong>Pitch Fork+ to try:</strong>{' '}
             {pfFor(g.id).map((r, i) => <>{i > 0 && ' · '}<a href={`/gear/pitch-fork-plus/settings#${r.id}`}>{r.slot} {r.name}</a></>)}
+          </p>
+        )}
+        {pogFor(g.id).length > 0 && (
+          <p style="margin:4px 0 0">
+            <strong>POG3 to try (MC8 recalls it):</strong>{' '}
+            {pogFor(g.id).map((r, i) => <>{i > 0 && ' · '}<a href={pog3Href(r.id)}>{r.preset} {r.name}</a></>)}
           </p>
         )}
         <h3>Tips</h3>
@@ -168,8 +177,8 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
     <li>POG3: set the sliders and buttons, then hold the NavCoder about 1 s and pick the preset number. The MC8 loads it with CC81 = preset − 1.</li>
     <li>
       Pitch Fork+ (no MIDI, so the MC8 never loads these): PRESET → turn VALUE to LIVE → press VALUE → set SHIFT 1/2 and the three level knobs →
-      PRESET → turn VALUE to the slot (11–16, empty = no dot) → hold VALUE 2 s until the PRESET LED stops blinking. Slots 1–10 are the factory
-      presets; leave them. Optional slots 17–29, the full save steps and per-slot notes: <a href="/gear/pitch-fork-plus/settings">Pitch Fork+ settings to try</a>.
+      PRESET → turn VALUE to the slot (11–15, empty = no dot) → hold VALUE 2 s until the PRESET LED stops blinking. Slots 1–10 are the factory
+      presets; leave them. Optional slots 16–21, the full save steps and per-slot notes: <a href="/gear/pitch-fork-plus/settings">Pitch Fork+ settings to try</a>.
     </li>
   </ul>
 

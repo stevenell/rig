@@ -115,7 +115,7 @@ export const PLACEMENTS = [
   },
   {
     title: 'EX-P #2 → Pitch Fork+ EXP (standard)',
-    body: 'The Pitch Fork+ has no MIDI, so it gets its own pedal, always plugged in, on the floor in front of it. Preset 15 BEND routes EXP to FREQ 1XS2 (SHIFT 1 = D. +1c, SHIFT 2 = 1OCT): heel = unison, toe = +1 octave, the direction EHX documents. Pick the preset by hand; the dive (preset 16) needs no pedal.',
+    body: 'The Pitch Fork+ has no MIDI, so it gets its own pedal, always plugged in, on the floor in front of it. Preset 14 BEND routes EXP to FREQ 1XS2 (SHIFT 1 = D. +1c, SHIFT 2 = 1OCT): heel = unison, toe = +1 octave, the direction EHX documents. Pick the preset by hand; the dive (preset 15) needs no pedal.',
     settings: [
       'EX-P #2 bottom switch: "M-Audio". EHX wants the wiper on TIP and toe-down on RING; "M-Audio" puts the wiper on the tip. "Other" moves it to the ring and the sweep will not work properly.',
       'Range knob fully counter-clockwise (full sweep).',

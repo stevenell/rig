@@ -3,6 +3,7 @@
  * source the MC8 plan (mc8.ts) sends, so the page and the banks agree.
  */
 import { ACS1, ELIPSE, GATE, MOHO, NIGHTSKY, PITCH_FORK, POG3, RIDGE, acs1Slot } from './pedal-presets.ts';
+import { PF_EXTRA } from './pitchfork.ts';
 
 export type PedalState = 'on' | 'off' | 'scene' | 'optional';
 
@@ -46,7 +47,7 @@ export const GENRES: Genre[] = [
       {
         gear: 'pitch-fork-plus',
         state: 'optional',
-        role: `Manual (no MIDI). Bends: preset ${PITCH_FORK.bend} with EX-P #2, which is always plugged into its EXP jack (the MC8 cannot reach it), or preset ${PITCH_FORK.dive}: hold BYPASS for a momentary octave dive, no pedal needed. Harmony leads: preset ${PITCH_FORK.harmony} (a fifth up) with N HARMONY. Off for riffs.`,
+        role: `Manual (no MIDI). Bends: preset ${PITCH_FORK.bend} with EX-P #2, which is always plugged into its EXP jack (the MC8 cannot reach it), or preset ${PITCH_FORK.dive}: hold BYPASS for a momentary octave dive, no pedal needed. Harmony thirds: preset ${PF_EXTRA.thirds} (the fifth now comes from the POG3). Off for riffs.`,
       },
       { gear: 'ridge', state: 'on', role: `Tight boost, MIDI slot ${RIDGE.tight}: low gain, high level.`, knobs: 'DRIVE 8–9 o\u2019clock · VOLUME 2–3 o\u2019clock · MID 1 · PRE TONE 1–2 · POST TONE noon' },
       { gear: 'moho', state: 'off', role: 'Not used.' },
@@ -54,7 +55,7 @@ export const GENRES: Genre[] = [
       {
         gear: 'pog3',
         state: 'scene',
-        role: `Off for riffs. OCT UP (F) loads preset ${POG3.octUp} for octave leads or doubled riffs. Sub-octave off on the 7-string: −1 octave of low A is 27.5 Hz mud.`,
+        role: `Off for riffs. OCT UP (F) loads preset ${POG3.octUp} for octave leads; N HARMONY loads HARM 5 (${POG3.harm5}, a fifth under the lead); O SWE SUB adds ${POG3.sub} under M SWEDEATH. Keep the sub low on the 7-string: −1 octave of low A is 27.5 Hz mud.`,
       },
       { gear: 'tensor', state: 'off', role: 'Off; the gate would cut its holds anyway.' },
       { gear: 'nightsky', state: 'scene', role: `Off for rhythm. LEAD loads onboard ${NIGHTSKY.plate + 1} (lead plate).` },
@@ -93,7 +94,7 @@ export const GENRES: Genre[] = [
       { gear: 'ridge', state: 'off', role: 'Off. It sits after the HM300, so it cannot act as a tight boost into it; after it, it only adds gain to an already maxed distortion.' },
       { gear: 'moho', state: 'off', role: 'Not used.' },
       { gear: 'elipse', state: 'off', role: 'Not used.' },
-      { gear: 'pog3', state: 'off', role: 'Off.' },
+      { gear: 'pog3', state: 'optional', role: `METAL O SWE SUB: preset ${POG3.sub} with the −1 voice at about 30%, after the HM300. Pitch Fork+ ${PF_EXTRA.swedeAlt} is the pre-HM300 alternative.` },
       { gear: 'tensor', state: 'off', role: 'Off.' },
       { gear: 'nightsky', state: 'optional', role: 'Off (dry). J NSKY turns it on with whatever preset is loaded; a small room is fine, but the gate cuts the tail.' },
       { gear: 'acs1', state: 'on', role: `SWEDEATH (PC ${ACS1.swedeath}, ${acs1Slot(ACS1.swedeath)}): London at low gain, 4x12, bass down, HPF 75 Hz. Never a high-gain preset under the HM300.` },
@@ -122,11 +123,11 @@ export const GENRES: Genre[] = [
     acs1: [ACS1.hardcore, ACS1.breakdown],
     gate: { on: true, note: 'ON at 7.3. FRZ+OPEN (F) opens it while a freeze rings.' },
     pedals: [
-      { gear: 'pitch-fork-plus', state: 'optional', role: `Manual. Metalcore harmony leads: preset ${PITCH_FORK.harmony} with M HARMONY; breakdown dives: preset ${PITCH_FORK.dive} (hold BYPASS). Off for rhythm.` },
+      { gear: 'pitch-fork-plus', state: 'optional', role: `Manual. Breakdown dives: preset ${PITCH_FORK.dive} (hold BYPASS); harmony thirds: preset ${PF_EXTRA.thirds}. Off for rhythm.` },
       { gear: 'ridge', state: 'on', role: `Same tight boost (slot ${RIDGE.tight}). Push DRIVE a notch if the amp feels thin.` },
       { gear: 'moho', state: 'off', role: 'Not used.' },
       { gear: 'elipse', state: 'off', role: 'Not used.' },
-      { gear: 'pog3', state: 'off', role: 'Off (same low-A mud problem as metal).' },
+      { gear: 'pog3', state: 'scene', role: `M HARMONY loads HARM 5 (preset ${POG3.harm5}): a fifth under the lead. Sub off (same low-A mud problem as metal).` },
       { gear: 'tensor', state: 'off', role: 'Off.' },
       {
         gear: 'nightsky',
@@ -259,7 +260,7 @@ export const GENRES: Genre[] = [
       { gear: 'pitch-fork-plus', state: 'optional', role: `Manual. Preset ${PITCH_FORK.double} detune double (±8 cents), or factory preset 3 (−23c / +12c) for a wider, seasick wall. Before the fuzz, so the fuzz thickens all three voices.` },
       { gear: 'moho', state: 'on', role: 'HOME D FUZZ (slot 1).' },
       { gear: 'elipse', state: 'on', role: 'Add with HOME K (vibe or chorus preset).' },
-      { gear: 'pog3', state: 'optional', role: 'HOME E OCTAVE for an organ-like wall.' },
+      { gear: 'pog3', state: 'optional', role: `HOME T WASH (preset ${POG3.wash}: detuned octave wall after the fuzz), Q SHIMMER (${POG3.shim}) or E OCTAVE for an organ-like wall.` },
       { gear: 'nightsky', state: 'on', role: 'HOME N on; swap to the huge pad or shimmer preset on the pedal.' },
       { gear: 'acs1', state: 'on', role: `Driven (PC ${ACS1.driven}) under the fuzz.` },
     ],

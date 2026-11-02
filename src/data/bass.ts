@@ -4,7 +4,6 @@
  * Parameter Guide.
  */
 import { ACS1, PITCH_FORK, POG3, pog3Load } from './pedal-presets.ts';
-import { PF_EXTRA } from './pitchfork.ts';
 
 export interface Route {
   id: string;
@@ -45,10 +44,10 @@ export const ROUTES: Route[] = [
       {
         title: 'Board (REAL BASS does the MIDI part)',
         items: [
-          `Pitch Fork+: OFF by default (step off it). Only for a half-step-down song (preset ${PITCH_FORK.halfDown}, same as the guitar); low-note tracking on a bass is not documented, so test before relying on it. Optional: preset ${PF_EXTRA.bass8} adds an octave-up course (8-string-bass sheen); recipe on /gear/pitch-fork-plus/settings#bass8.`,
+          `Pitch Fork+: OFF by default (step off it). Only for a half-step-down song (preset ${PITCH_FORK.halfDown}, same as the guitar); low-note tracking on a bass is not documented, so test before relying on it.`,
           'HM300: off (HM-2 lows on a bass are mud).',
           'Ridge and Moho: off. Optional fuzz bass: bank 1 J MOHO for one part; fuzz thins the lows, so blend with a clean bass track on the RC-505 rather than playing it all fuzzed.',
-          'Elipse and Tensor: off. POG3: off (no sub on a real bass; 41 Hz is already the low E).',
+          `Elipse and Tensor: off. POG3: off by default (no sub on a real bass; 41 Hz is already the low E). For an octave-up course (8-string-bass sheen) press N BASS OCT+: preset ${POG3.octUp} with the dry full and +1 at about 35%; recipe on /gear/pog3/settings#bass8.`,
           `ACS1: on, BASS (PC ${ACS1.bass}): Fullerton clean, cab 2, LPF 3.5 kHz. If L ACS BYPASS left it bypassed, REAL BASS turns it back on.`,
           'Gate: off. A bass rings and decays slowly, and threshold 7.3 would chop the tail.',
           'NightSky: off (REAL BASS sends it off). A small room (bank 1 N NSKY) is fine for ambient bass lines; long tails blur the low end.',

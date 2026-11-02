@@ -147,10 +147,10 @@ export const CONTROL_LANES: Lane[] = [
   },
   {
     title: 'Expression 2 (EX-P #2 → Pitch Fork+ EXP)',
-    note: 'The Pitch Fork+ has no MIDI, so it has its own pedal, always plugged in. Bends on preset 15 (FREQ = 1XS2); the momentary dive is preset 16 (hold BYPASS).',
+    note: 'The Pitch Fork+ has no MIDI, so it has its own pedal, always plugged in. Bends on preset 14 (FREQ = 1XS2); the momentary dive is preset 15 (hold BYPASS).',
     nodes: [
       { label: 'M-Audio EX-P #2', sub: 'polarity "M-Audio", range fully CCW', gear: 'ex-p-2' },
-      { label: 'Pitch Fork+ EXP', sub: 'FREQ = 1XS2 in preset 15', gear: 'pitch-fork-plus', link: '1/4" TRS (hard-wired)', signal: 'exp' },
+      { label: 'Pitch Fork+ EXP', sub: 'FREQ = 1XS2 in preset 14', gear: 'pitch-fork-plus', link: '1/4" TRS (hard-wired)', signal: 'exp' },
     ],
   },
   {
@@ -221,7 +221,7 @@ export const SHOPPING: { item: string; qty: number; why: string; have?: boolean 
   { item: '3.5 mm (M) → 1/4" TS cable', qty: 1, why: 'Volca Keys out → RC-505 INST 2' },
   { item: '1/4" TS → 3.5 mm TRS (mono-bridged) cables', qty: 2, why: 'RC-505 SUB 1 L/R → Tribits' },
   { item: 'XLR cables (long enough to follow the mic stand)', qty: 2, why: 'Vocal: mic → Echo Master (on the stand) → RC-505 MIC 1' },
-  { item: 'Second M-Audio EX-P (on the way)', qty: 1, why: 'EX-P #2 → Pitch Fork+ EXP jack for bends (preset 15); hard-wired cable, nothing else to buy', have: true },
+  { item: 'Second M-Audio EX-P (on the way)', qty: 1, why: 'EX-P #2 → Pitch Fork+ EXP jack for bends (preset 14); hard-wired cable, nothing else to buy', have: true },
   { item: '1/4" TS instrument cable + 2× 1/4" TS patch', qty: 1, why: 'Bass corner (separate): Stiletto → GTP7000 → Fig Fumb → Rumble 25' },
   { item: '9 V center-negative supply for 2 pedals (see /power#bass-rig)', qty: 1, why: 'Bass corner (separate, not the board supply): GTP7000 (20 mA) + Fig Fumb (55 mA)' },
   { item: '3.5 mm TRS–TRS stereo aux cable', qty: 1, why: 'Alesis module PHONES → Tribit AUX' },

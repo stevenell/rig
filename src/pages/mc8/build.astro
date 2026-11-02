@@ -8,6 +8,7 @@ import { GATE } from '../../data/pedal-presets';
 import { STUDIO_FILES, STUDIO_FORMAT_NOTE, STUDIO_SENDS, STUDIO_TEST, studioSendFor } from '../../data/editors';
 import { ELIPSE_FACTORY } from '../../data/kernom';
 import { PF_SLOTS, pfRecipe } from '../../data/pitchfork';
+import { POG3_NEW } from '../../data/pog3';
 
 const PF_OPTIONAL = PF_SLOTS.filter((x) => !x.core);
 
@@ -52,6 +53,10 @@ const pf = gearById('pitch-fork-plus');
         0 = off), not trusted to the saved preset. The buttons send the same values, so what you hear while building is what the scene plays.
       </li>
       <li>Pitch Fork+ and HM300 have no MIDI: keep them off while building (Pitch Fork+ LED off = standard pitch). The Pitch Fork+ presets are at the end of this page.</li>
+      <li>
+        Octaves and fifths are on the POG3 (the MC8 recalls it); the Pitch Fork+ only keeps tunings, other intervals, the double and the expression
+        sounds. New POG3 presets {POG3_NEW.join(', ')}: <a href="/gear/pog3/settings">POG3 settings to try</a>.
+      </li>
       <li>Ticks are saved in this browser only.</li>
     </ul>
   </div>

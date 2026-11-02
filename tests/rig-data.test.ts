@@ -79,7 +79,7 @@ test('MC8 scene overrides include the gate, boost, NightSky globals and fake-bas
   assert.ok(find('nightsky', 'CC 60'));
   assert.ok(find('nightsky', 'CC 63'));
   for (const n of [111, 112, 113, 114, 115, 116]) assert.ok(find('pog3', `CC ${n}`), `POG3 CC${n}`);
-  assert.equal(find('pog3', 'CC 113')!.values.join(), '127');
+  assert.deepEqual([...find('pog3', 'CC 113')!.values].sort(), ['0', '127', '40'], 'fake bass full, SWE SUB ~30%, BASS OCT+ off');
 });
 
 test('expression ranges come from the plan', () => {

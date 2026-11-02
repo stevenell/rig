@@ -19,6 +19,7 @@ import {
   pfRecipe,
   pfSettingsHref,
 } from '../../../data/pitchfork';
+import { PITCH_RULE, POG3_RECIPES, pog3Href, pog3Recipe } from '../../../data/pog3';
 import { listNotesByPrefix, type NoteRow } from '../../../lib/db';
 
 const q = Astro.url.searchParams.get('use');
@@ -42,6 +43,16 @@ const sharedWith = (slot: number) => PF_RECIPES.filter((r) => r.shares && r.slot
     "My tweaks". Knobs are clock positions: 7:00 = 0 (fully left), noon = half, 5:00 = full.
   </p>
 
+  <div class="flag tip">
+    <strong>Which pitch pedal?</strong>
+    <ul class="tight">{PITCH_RULE.map((s) => <li>{s}</li>)}</ul>
+    <p style="margin:6px 0 0">
+      Moved to the POG3 (MC8 recalls them):
+      {POG3_RECIPES.map((r, i) => <>{i > 0 && ' · '}<a href={pog3Href(r.id)}>{r.preset} {r.name}</a></>)}.
+      <a href={pog3Href()}>POG3 settings to try →</a>
+    </p>
+  </div>
+
   <nav class="filters" aria-label="Use">
     <a href={pfSettingsHref(null, 'list')} aria-current={!use ? 'true' : undefined}>All ({PF_RECIPES.length})</a>
     {PF_USES.map((u) => <a href={pfSettingsHref(u, 'list')} aria-current={use === u ? 'true' : undefined}>{PF_USE_LABEL[u]} ({filterPf(u).length})</a>)}
@@ -63,7 +74,14 @@ const sharedWith = (slot: number) => PF_RECIPES.filter((r) => r.shares && r.slot
             <span class="key p2 pf-slot">{r.shares ? `${r.slot}*` : r.slot}</span>
             <span class="preset-name">{r.name}</span>
             {PF_SLOTS.find((x) => x.slot === r.slot)?.core && <span class="badge ch">MC8 plan</span>}
+            {r.altOf && <a class="badge warn" href={pog3Href(r.altOf)}>alt (pre-drive)</a>}
           </div>
+          {r.altOf && (
+            <p class="flag tip">
+              The default is the POG3: <a href={pog3Href(r.altOf)}>{pog3Recipe(r.altOf)?.name}</a>. This slot is the pre-drive version, for when
+              the difference matters.
+            </p>
+          )}
           <h2>{r.title}</h2>
           <div class="tags">
             {r.uses.map((u) => <a class="badge ch" href={pfSettingsHref(u, 'list')}>{PF_USE_LABEL[u]}</a>)}
@@ -117,7 +135,7 @@ const sharedWith = (slot: number) => PF_RECIPES.filter((r) => r.shares && r.slot
 
   <h2 id="slots">Slot plan</h2>
   <p class="muted">
-    1–10 stay factory. 11–16 are the slots the MC8 plan names; 17–29 are optional. 30–100 are free for your own copies. The MC8 cannot load
+    1–10 stay factory. 11–15 are the slots the MC8 plan names; 16–21 are optional. If you saved the earlier plan, bend and dive moved down one (15 → 14, 16 → 15). 30–100 are free for your own copies. The MC8 cannot load
     any of them: the table says which banks expect which slot, so pick it by hand when you enter the bank.
   </p>
   <div class="table-wrap">

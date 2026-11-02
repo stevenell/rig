@@ -13,6 +13,7 @@
 import { gearById } from './gear.ts';
 import { BANKS, BUILD_BANK_NUMBERS, allOff, cc, jump, jumpHome, nameOf, pc, type PlanBank, type PlanMsg, type PlanPreset } from './mc8.ts';
 import { ACS1_PRESETS, ELIPSE, GATE, MOHO, NIGHTSKY, PEDAL_PRESETS, POG3, RIDGE, TENSOR, acs1Slot, pog3Load } from './pedal-presets.ts';
+import { POG3_NEW } from './pog3.ts';
 import { asciiText } from '../lib/ascii.ts';
 
 /** Build order: the amp first (everything else is heard through it), then the chain. */
@@ -104,6 +105,11 @@ const ABBR: Record<string, string> = {
   sub: 'SUB',
   warp: 'WRP',
   fakeBass: 'BAS',
+  harm5: 'HR5',
+  shim: 'SHM',
+  twelve: '12S',
+  organPad: 'ORG',
+  wash: 'WSH',
   stretch: 'STR',
   random: 'RND',
   room: 'ROOM',
@@ -283,7 +289,10 @@ function details(r: Recall, use?: Use) {
   }
   const name = pp?.name ?? (role ? ROLE_NAMES[role] ?? role.toUpperCase() : `SLOT ${slotNumber(r)}`);
   const abbr = role ? ABBR[role] : undefined;
-  if (pp) return { name, abbr, status: pp.status, settings: pp.settings, settingsHref: `/genres#preset-${r.device}-${r.slot}` } as const;
+  if (pp) {
+    const settingsHref = r.device === 'pog3' && POG3_NEW.includes(r.slot) ? `/gear/pog3/settings#preset-${r.slot}` : `/genres#preset-${r.device}-${r.slot}`;
+    return { name, abbr, status: pp.status, settings: pp.settings, settingsHref } as const;
+  }
   const note = (use?.msgs ?? []).find((m) => recallOf(m) && recallId(recallOf(m)!) === recallId(r))?.note;
   if (r.device === 'elipse') return { name, abbr, status: 'factory', settings: `Factory preset${note ? `: ${note.replace(/^factory /, '')}` : ''}.`, settingsHref: '/gear/elipse' } as const;
   if (r.device === 'nightsky') {

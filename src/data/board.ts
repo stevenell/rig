@@ -163,7 +163,7 @@ export const LAYOUT: LayoutItem[] = [
   // Floor, just in front of the board.
   { id: 'ampero', label: 'Hotone', gear: 'ampero-press-25k', kind: 'floor', x: 54, y: 345, w: 81, d: 162, h: 51, row: 'floor', note: 'Expression 3: EXP OUT → NightSky EXP (TRS–TRS, 1–1.5 m). In front of the NightSky.', source: SRC.ampero },
   { id: 'exp-p', label: 'EX-P #1', gear: 'ex-p', kind: 'floor', x: 363, y: 345, w: 90, d: 210, h: 54, row: 'floor', note: 'Expression 1: hard-wired 2.1 m TRS cable to MC8 Omniport 3, polarity switch on M-Audio. In front of the MC8.', source: SRC.exp },
-  { id: 'exp-p-2', label: 'EX-P #2', gear: 'ex-p-2', kind: 'floor', x: 640, y: 345, w: 90, d: 210, h: 54, row: 'floor', note: 'Expression 2: hard-wired cable to the Pitch Fork+ EXP jack, polarity switch on M-Audio. In front of the Pitch Fork+ (preset 15 bends).', source: SRC.exp },
+  { id: 'exp-p-2', label: 'EX-P #2', gear: 'ex-p-2', kind: 'floor', x: 640, y: 345, w: 90, d: 210, h: 54, row: 'floor', note: 'Expression 2: hard-wired cable to the Pitch Fork+ EXP jack, polarity switch on M-Audio. In front of the Pitch Fork+ (preset 14 bends).', source: SRC.exp },
   // Under the board (dashed in the diagram).
   { id: 'cs11', label: 'CS11 (under)', gear: 'truetone-cs11', kind: 'under', x: 300, y: 118, w: 205, d: 86, h: 50, row: 'under', uncertain: '50 mm tall: check the clearance under the fixed section.', source: SRC.cs11 },
   { id: 'xp5', label: 'XP5 (under)', gear: 'truetone-xp5', kind: 'under', x: 515, y: 118, w: 88, d: 88, h: 30, row: 'under', note: 'DCLINK (20") from the CS11 rear 12 V jack.', source: SRC.xp5 },
@@ -620,7 +620,7 @@ export const CABLES: CableItem[] = [
   // Expression.
   { group: 'Expression', item: '1/4" TRS–TRS', qty: 1, length: '1–1.5 m', route: 'Ampero Press EXP OUT (floor) → NightSky EXP', each: [10, 16], owned: 'maybe' },
   { group: 'Expression', item: 'none: EX-P #1 cable is hard-wired (≈ 2.1 m)', qty: 0, length: '—', route: 'EX-P #1 → MC8 Omniport 3', each: [0, 0], owned: 'included' },
-  { group: 'Expression', item: 'none: EX-P #2 cable is hard-wired (≈ 2.1 m)', qty: 0, length: '—', route: 'EX-P #2 → Pitch Fork+ EXP (bends, preset 15)', each: [0, 0], owned: 'included' },
+  { group: 'Expression', item: 'none: EX-P #2 cable is hard-wired (≈ 2.1 m)', qty: 0, length: '—', route: 'EX-P #2 → Pitch Fork+ EXP (bends, preset 14)', each: [0, 0], owned: 'included' },
   // Power.
   { group: 'Power', item: 'Truetone DC cables from the CS11 box (2× DC26, 2× DC22, 4× DC18, 3× DC12)', qty: 11, length: '12–26"', route: 'One per CS11 output (see output plan)', each: [0, 0], owned: 'included' },
   { group: 'Power', item: 'Truetone DC cables + DCLINK from the XP5 box (3× DC18, 2× DC12, DCLINK 20")', qty: 1, length: '12–20"', route: 'Ridge, Moho, spares; DCLINK: CS11 rear 12 V → XP5 input', each: [0, 0], owned: 'included' },

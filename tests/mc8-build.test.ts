@@ -117,10 +117,10 @@ test('non-ACS1 buttons replay the amp of the scene that uses the slot', () => {
   assert.ok(fake.msgs.some((m) => m.device === 'pog3' && m.n === 111 && m.v === 0), 'FAKE BASS voice levels as the scene sends them');
 });
 
-test('Pitch Fork+ (no MIDI) has no button but its six manual presets 11–16 are on the checklist', () => {
+test('Pitch Fork+ (no MIDI) has no button but its five manual presets 11–15 are on the checklist', () => {
   assert.ok(!BUILD_TARGETS.some((t) => (t.device as string) === 'pitch-fork-plus'));
   assert.deepEqual(MANUAL_BUILDS.map((p) => p.n), Object.values(PITCH_FORK));
-  assert.deepEqual(MANUAL_BUILDS.map((p) => p.n), [11, 12, 13, 14, 15, 16]);
+  assert.deepEqual(MANUAL_BUILDS.map((p) => p.n), [11, 12, 13, 14, 15]);
 });
 
 test('BUILD bank files are exported and are valid Pro single-bank files', () => {

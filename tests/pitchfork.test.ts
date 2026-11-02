@@ -49,9 +49,9 @@ test('Shared recipes point at a real recipe with the same slot; every saved reci
   assert.ok(PF_RECIPES.length >= 12 && PF_RECIPES.length <= 20, `12–20 recipes (${PF_RECIPES.length})`);
 });
 
-test('MC8 plan slots 11–16 come from the recipes, so /genres and /mc8/build match the settings page', () => {
+test('MC8 plan slots 11–15 come from the recipes, so /genres and /mc8/build match the settings page', () => {
   const pf = PEDAL_PRESETS.filter((p) => p.gear === 'pitch-fork-plus');
-  assert.deepEqual(pf.map((p) => p.n), [11, 12, 13, 14, 15, 16]);
+  assert.deepEqual(pf.map((p) => p.n), [11, 12, 13, 14, 15]);
   for (const p of pf) {
     const r = PF_RECIPES.find((x) => x.slot === p.n && !x.shares)!;
     assert.equal(p.settings, pfSummary(r));
@@ -105,7 +105,19 @@ test('Recipe MC8 references name real banks and buttons; genres, guitars and use
 
 test('MC8 scenes that mention an optional Pitch Fork+ slot use the PF_EXTRA numbers', () => {
   const purpose = (n: number, key: string) => BANKS.find((b) => b.n === n)!.presets.find((p) => p.key === key)!.purpose;
-  assert.match(purpose(31, 'M'), new RegExp(`Pitch Fork\\+ preset ${PF_EXTRA.swedeath}\\b`));
-  assert.match(purpose(34, 'A'), new RegExp(`Pitch Fork\\+ preset ${PF_EXTRA.doom}\\b`));
-  assert.match(purpose(36, 'M'), new RegExp(`Pitch Fork\\+ preset ${PF_EXTRA.bass8}\\b`));
+  assert.match(purpose(31, 'M'), new RegExp(`Pitch Fork\\+ alternative .* preset ${PF_EXTRA.swedeAlt}\\b`));
+  assert.match(purpose(31, 'N'), new RegExp(`Pitch Fork\\+ preset ${PF_EXTRA.thirds}\\b`));
+  assert.match(purpose(34, 'B'), new RegExp(`Pitch Fork\\+ preset ${PF_EXTRA.doom4}\\b`));
+  assert.doesNotMatch(purpose(36, 'M'), /Pitch Fork\+ preset/, 'the bass octave course moved to the POG3');
+});
+
+test('Pitch Fork+ keeps only what the POG3 cannot do: no octave-only or fifth recipe except a marked pre-drive alt', () => {
+  const POG_INTERVAL = /^(-?[12]OC|[12]OCT|[+-]?P5)\b/;
+  for (const r of PF_RECIPES.filter((x) => x.setup)) {
+    const s = r.setup!;
+    const audible = [s.shift1, ...(/silent/.test(s.shift2) ? [] : [s.shift2])];
+    const static_ = s.exp.freq === 'OFF' && s.exp.glis === 'OFF' && /^LATC/.test(s.latch);
+    if (static_ && audible.every((v) => POG_INTERVAL.test(v))) assert.ok(r.altOf, `${r.id}: an octave/fifth-only slot must be a marked alt of a POG3 recipe`);
+  }
+  for (const r of PF_RECIPES.filter((x) => x.altOf)) assert.ok(PF_SLOTS.some((x) => x.slot === r.slot && !x.core), `${r.id}: alts are optional slots`);
 });
