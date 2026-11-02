@@ -1,0 +1,114 @@
+---
+import RigLayout from '../layouts/RigLayout.astro';
+import { CATEGORY_LABEL, GEAR, type Category } from '../data/gear';
+import { KIND_LABEL, MANUALS, fmtBytes, manualHref, manualsFor } from '../data/manuals';
+import { EXP_RANGES, SCENE_OVERRIDES } from '../data/overrides';
+import { nameOf } from '../data/mc8';
+
+const cats = Object.keys(CATEGORY_LABEL) as Category[];
+const groups = cats
+  .map((c) => ({ c, items: GEAR.filter((g) => g.category === c).map((g) => ({ g, docs: manualsFor(g.id) })) }))
+  .filter((x) => x.items.length);
+const files = MANUALS.filter((m) => m.file);
+const total = files.reduce((s, m) => s + (m.bytes ?? 0), 0);
+const devicesWith = new Set(MANUALS.filter((m) => m.kind !== 'missing').map((m) => m.device)).size;
+const missing = MANUALS.filter((m) => m.kind === 'missing');
+const without = GEAR.filter((g) => !manualsFor(g.id).some((m) => m.kind !== 'missing'));
+const label = (id: string) => {
+  const g = GEAR.find((x) => x.id === id);
+  return g ? `${g.maker.startsWith('(') || g.maker === '—' ? '' : g.maker + ' '}${g.name}` : id;
+};
+---
+
+<RigLayout title="Manuals">
+  <h1>Manuals</h1>
+  <p class="lede">
+    {files.length} documents ({fmtBytes(total)}) for {devicesWith} of {GEAR.length} devices, stored privately and served
+    behind Access. The quick reference on each gear page covers saving, MIDI and power, so these are for the deep cuts.
+  </p>
+  <nav class="filters">
+    <a href="#library">Library</a>
+    <a href="#overrides">MC8 overrides</a>
+    <a href="#exp">Expression ranges</a>
+    <a href="#missing">Missing</a>
+    <a href="/power">Power →</a>
+  </nav>
+
+  <h2 id="library">Library</h2>
+  {
+    groups.map(({ c, items }) => (
+      <>
+        <h3>{CATEGORY_LABEL[c]}</h3>
+        <div class="card">
+          {items.map(({ g, docs }) => (
+            <div class="note">
+              <a href={`/gear/${g.id}`}><strong>{label(g.id)}</strong></a>
+              {docs.filter((d) => d.kind !== 'missing').length === 0 && <small> · nothing stored</small>}
+              <ul class="tight">
+                {docs
+                  .filter((d) => d.kind !== 'missing')
+                  .map((d) => (
+                    <li>
+                      <a href={manualHref(d)} target="_blank" rel="noopener">{d.title}</a> <span class="badge">{KIND_LABEL[d.kind]}</span>{' '}
+                      <small>{[d.version, fmtBytes(d.bytes)].filter(Boolean).join(' · ')}</small>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </>
+    ))
+  }
+
+  <h2 id="overrides">Settings the MC8 re-sends on scene load</h2>
+  <p class="muted">
+    Derived from the MC8 plan. These messages go out every time a scene (or bank) loads, so the same setting saved on
+    the pedal is overwritten. Change it in the MC8 plan, not on the pedal. Toggle-only messages are left out.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Device</th><th>Message</th><th>Values sent</th><th>So…</th></tr></thead>
+      <tbody>
+        {
+          SCENE_OVERRIDES.map((o) => (
+            <tr>
+              <td><a href={`/gear/${o.device}`}>{nameOf(o.device)}</a></td>
+              <td class="num">{o.what}<br /><small>{o.param}</small></td>
+              <td>{o.values.join(', ')}</td>
+              <td>{o.why ?? ''}<br /><small>{o.where.length} preset{o.where.length === 1 ? '' : 's'}: {o.where.slice(0, 4).join(' · ')}{o.where.length > 4 ? ' …' : ''}</small></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="exp">Expression ranges the MC8 sends</h2>
+  <p class="muted">Per-bank expression targets. A min/max set on the pedal does not limit these; the MC8 range does.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Bank</th><th>Pedal → port</th><th>Target</th><th>Range</th></tr></thead>
+      <tbody>
+        {
+          EXP_RANGES.map((e) => (
+            <tr>
+              <td>{e.bank}<br /><small>{e.name}</small></td>
+              <td>{e.pedal}<br /><small>{e.port}</small></td>
+              <td><a href={`/gear/${e.device}`}>{nameOf(e.device)}</a> CC {e.cc}<br /><small>{e.note}</small></td>
+              <td class="num">{e.range}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="missing">Missing</h2>
+  <div class="card">
+    <ul class="tight">
+      {missing.map((m) => <li><a href={`/gear/${m.device}`}>{label(m.device)}</a>: {m.title}. <small>{m.reason}</small></li>)}
+      {without.filter((g) => !missing.some((m) => m.device === g.id)).map((g) => <li><a href={`/gear/${g.id}`}>{label(g.id)}</a>: no manual (no model to look up).</li>)}
+    </ul>
+  </div>
+</RigLayout>

@@ -20,7 +20,7 @@ test('parses a v1 All Banks backup and skips empty messages', () => {
 test('decodes channel → device and CC names from the gear catalog', () => {
   const s = parseBackup(backupV1('a'));
   const [ridgeOff, acsPc] = s.banks[0].presets[0].messages;
-  assert.equal(describeFull(ridgeOff), 'CC 28 = 0 (Engage / bypass (undocumented)) → Ridge (ch 1)');
+  assert.equal(describeFull(ridgeOff), 'CC 28 = 0 (FS on/off (engage / bypass)) → Ridge (ch 1)');
   assert.equal(describeFull(acsPc), 'PC 0 → ACS1 MkII (Mako) (ch 7)');
 });
 

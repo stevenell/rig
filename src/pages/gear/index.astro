@@ -1,6 +1,7 @@
 ---
 import RigLayout from '../../layouts/RigLayout.astro';
 import { CATEGORY_LABEL, GEAR, type Category } from '../../data/gear';
+import { manualsFor } from '../../data/manuals';
 
 const cat = Astro.url.searchParams.get('c') as Category | null;
 const cats = Object.keys(CATEGORY_LABEL) as Category[];
@@ -12,7 +13,7 @@ const grouped = cats.map((c) => ({ c, items: items.filter((g) => g.category === 
 
 <RigLayout title="Gear">
   <h1>Gear</h1>
-  <p class="lede">{GEAR.length} items. Manuals and MIDI charts are linked on each page.</p>
+  <p class="lede">{GEAR.length} items. Each page has a quick reference, power and its manuals. <a href="/manuals">Manuals</a> · <a href="/power">Power</a></p>
   <nav class="filters">
     <a href="/gear" aria-current={!cat ? 'true' : undefined}>All</a>
     {cats.map((c) => <a href={`/gear?c=${c}`} aria-current={cat === c ? 'true' : undefined}>{CATEGORY_LABEL[c]}</a>)}
@@ -35,6 +36,7 @@ const grouped = cats.map((c) => ({ c, items: items.filter((g) => g.category === 
                 {g.midi?.plannedChannel && <span class="badge ch" style="flex:none">ch {g.midi.plannedChannel}</span>}
                 {g.stereo?.includes('stereo') && <span class="badge stereo" style="flex:none">stereo</span>}
                 {g.expression && <span class="badge exp" style="flex:none">exp</span>}
+                {manualsFor(g.id).some((m) => m.file) && <span class="badge" style="flex:none">manual</span>}
                 {g.status === 'incoming' && <span class="badge warn" style="flex:none">on the way</span>}
                 {g.status === 'placeholder' && <span class="badge warn" style="flex:none">fill in</span>}
               </div>

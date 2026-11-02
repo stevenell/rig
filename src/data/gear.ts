@@ -8,22 +8,30 @@
  */
 
 export type Category =
-  | 'guitar-chain'
+  | 'guitars'
+  | 'basses'
+  | 'pedals'
   | 'control'
-  | 'synth'
-  | 'vocal'
+  | 'power'
   | 'monitoring'
+  | 'wireless'
+  | 'vocal'
+  | 'synth'
   | 'drums'
-  | 'instruments';
+  | 'speakers';
 
 export const CATEGORY_LABEL: Record<Category, string> = {
-  'guitar-chain': 'Guitar chain',
+  guitars: 'Guitars',
+  basses: 'Basses',
+  pedals: 'Pedals & board',
   control: 'Control',
-  synth: 'Synth',
+  power: 'Power',
+  monitoring: 'Amps & monitoring',
+  wireless: 'Wireless',
   vocal: 'Vocal',
-  monitoring: 'Monitoring',
+  synth: 'Synth',
   drums: 'Drums',
-  instruments: 'Guitars & basses',
+  speakers: 'Speakers',
 };
 
 export interface Source {
@@ -52,6 +60,19 @@ export interface Midi {
   altCcs?: { title: string; ccs: CC[] };
 }
 
+export interface QuickRef {
+  /** Save a tweak to the current preset: exact presses. */
+  save?: string[];
+  /** Select a preset slot. */
+  select?: string[];
+  /** Factory reset. */
+  reset?: string[];
+  /** Extra setup steps (pairing, MIDI, menus). */
+  setup?: string[];
+  /** Expression jack: type, polarity, pot value. */
+  exp?: string;
+}
+
 export interface Gear {
   id: string;
   name: string;
@@ -69,6 +90,10 @@ export interface Gear {
   settings?: string[];
   gotchas?: string[];
   unverified?: string[];
+  /** Extracted from the manual so the PDF does not need opening. */
+  quick?: QuickRef;
+  /** Open questions for Steven. */
+  questions?: string[];
   manual?: Source;
   midiChart?: Source;
   sources?: Source[];
@@ -80,26 +105,52 @@ export const GEAR: Gear[] = [
     id: 'schecter-avenger',
     name: 'Avenger FR-S',
     maker: 'Schecter',
-    category: 'instruments',
-    role: 'Main guitar. Floyd Rose + Sustainiac (the "-S"), so the sustainer can feed long notes into the Tensor/NightSky.',
+    category: 'guitars',
+    role: 'Main guitar. Floyd Rose 1500 + Sustainiac Stealth PRO (the "S"), so the sustainer can feed long notes into the Tensor/NightSky.',
     chainOrder: 0,
     io: '1/4" mono out',
     stereo: 'mono',
+    power: '9 V battery (clip-in compartment on the back) for the Sustainiac, which is also the active neck pickup',
     midi: null,
-    settings: ['Sustainiac on → great source for NightSky Freeze / Tensor hold textures.'],
-    unverified: ['FR-S = Floyd Rose + Sustainiac is the usual Schecter naming; confirm on this unit.'],
+    settings: [
+      'Specs (Schecter): 25.5" scale, 24 X-jumbo stainless frets, Floyd Rose 1500 with 41.3 mm locking nut, ebony board, Grover 18:1 tuners, Ernie Ball 10–46. Volume, Tone (or Volume/Volume: check), 3-way, Sustainiac ON/OFF and MODE mini switches.',
+      'Sustainiac on → great source for NightSky Freeze / Tensor hold textures. Sustain happens at the guitar, so it works at any volume.',
+    ],
+    quick: {
+      setup: [
+        'Sustainiac ON/OFF: ON is DOWN. While it is on, only the BRIDGE pickup is heard, whatever the selector says (the neck unit is driving the strings).',
+        'MODE: down = Fundamental (infinite sustain of the note) · middle = Mix (fundamental on high notes, harmonics on low; best top 3 strings, frets 3–8) · up = Harmonic (blooms to the 3rd/4th/5th harmonic).',
+        'Stronger sustain: raise the driver and bridge pickup together, a bit closer on the treble side. If it fights you, lower both. Small moves matter.',
+        'Battery: plugging in puts the sustainer on standby (~2 mA; a plugged-in guitar drains a battery in about 250 h). 15–40 h of sustain per battery. When the neck pickup stops working (~7 V), replace it.',
+      ],
+    },
+    gotchas: [
+      'The neck pickup needs the battery even with the sustainer off. Unplug when not playing.',
+      'Use alkaline or standard 9 V lithium. Not current-limited rechargeables (the sustainer pulses), and never two 9 V (18 V destroys the board).',
+      'Floyd Rose: retuning one string moves the others, which is why the C-7 Pro holds drop A.',
+    ],
+    unverified: [
+      'Which Avenger FR S variant this is: Special Edition (Satin Candy Apple Red, Apocalypse-VI), Apocalypse (Red Reign), Pryzm Vespid (Metallic Red, active Fishman Fluence with its own battery) or 50th Anniversary (Gold Burst). Check the finish.',
+      'Volume/Tone vs Volume/Volume (Schecter EU and US dealers disagree).',
+    ],
+    manual: { label: 'Sustainiac owner\u2019s manual (Schecter, Stealth PRO)', url: 'http://dallashodgson.info/files/Schecter_HellraiserC-1_FR_S_Manual.pdf' },
+    sources: [
+      { label: 'Schecter Avenger FR-S', url: 'https://www.schecterguitars.com/Avenger-FR-S' },
+      { label: 'Sustainiac FAQ', url: 'https://www.sustainiac.com/faq.htm' },
+      { label: 'Sustainiac: performing (modes)', url: 'https://www.sustainiac.com/perform.htm' },
+    ],
   },
   {
     id: 'schecter-c7-pro',
     name: 'C-7 Pro',
     maker: 'Schecter',
-    category: 'instruments',
+    category: 'guitars',
     role: 'Heavy guitar: 7-string in drop A (A E A D G B E) for metal and hardcore. Same chain as the Avenger; the hardtail stays in drop A, so the Floyd guitar never has to be retuned.',
     io: '1/4" mono out (passive)',
     stereo: 'mono',
     midi: null,
     settings: [
-      'Specs (Schecter): 26.5" scale, bolt-on 3-pc maple neck with carbon rods, 16" radius, 24 X-jumbo frets, Graph Tech Tusq nut (48 mm), Schecter Custom Hardtail string-through, 2× passive Diamond Decimator humbuckers, push-pull volume = coil split. Ships with 9–62.',
+      'Specs (Schecter): 26.5" scale, bolt-on 3-pc maple neck with carbon rods (Ultra Thin C), wenge board, 16" radius, 24 X-jumbo frets, Graph Tech XL Black Tusq nut (48 mm), mahogany body with burl top, Schecter Custom Hardtail string-through, 2× passive Diamond Decimator humbuckers, Volume (push-pull) / Tone / 3-way. Ships with Ernie Ball 9–62.',
       'Strings for drop A: 9–62 is floppy at A. Use a 7-string set with a .064–.068 low string, e.g. 10-13-17-30-42-54-64, or swap in a single .068 for more tension. Keep the B/E strings you like; only the low end needs weight.',
       'Nut: the slot is cut for .062. If the new low string pings or sticks while tuning, the slot needs a light widening (a tech job; do not deepen it).',
       'Truss rod: more string tension pulls the neck forward. Retune to drop A, wait an hour, check relief (fret the low A at fret 1 and the last fret; about 0.25 mm / .010" gap at fret 8). The 2-way rod takes a 4 mm (5/32") Allen key; quarter turns.',
@@ -113,32 +164,169 @@ export const GEAR: Gear[] = [
     unverified: [
       'String gauges, action and relief figures are common starting points for 26.5" drop A, not Schecter specs.',
       'Whether the nut needs widening depends on the gauge you pick.',
+      'Push-pull = coil split: Schecter only says "Volume (Push-Pull)".',
+      'That this is the hardtail C-7 Pro (models 3636 Aurora Burst / 3637 Charcoal Burst), not the C-7 Pro FR.',
     ],
     manual: { label: 'Schecter C-7 Pro specs', url: 'https://www.schecterguitars.com/C-7-Pro' },
+  },
+  {
+    id: 'gretsch-g5191',
+    name: 'G5191BK Tim Armstrong Electromatic Hollow Body',
+    maker: 'Gretsch',
+    category: 'guitars',
+    role: 'Tim Armstrong signature hollow body: punk/ska rhythm and cleaner tones. Hollow, so keep it away from high gain and loud monitors (feedback).',
+    io: '1/4" mono out (passive)',
+    stereo: 'mono',
+    midi: null,
+    settings: [
+      'Specs (Gretsch): single-cut hollow body, 5-ply arched maple top, laminated maple, 2.75" deep, parallel tone bars with sound post; 1-pc maple neck, bound rosewood board, 12.6" radius, 22 jumbo frets; 24.33" (618 mm) scale; graphite nut 42.86 mm; Grover Sta-Tite tuners; gold hardware.',
+      'Pickups: 2× "Black Top" Filter\u2019Tron humbuckers. 3-way toggle (bridge / both / neck). Controls: neck volume, bridge volume, master volume and tone(s).',
+      'Bridge: Adjusto-Matic on a floating base with a Harp tailpiece. No Bigsby on the BK (only the G5191TMS has one). The bridge floats: mark its position before a string change.',
+      'Strings: nickel .011–.049.',
+      'In the rig: same chain as the Avenger; PUNK (bank 35) and GRUNGE (33) suit it. Lower the ACS1 gain a notch and keep the room/NightSky modest.',
+    ],
+    unverified: [
+      'Knob count: Gretsch lists 5 controls; most Electromatic hollow bodies have 4. Count them.',
+      'Zero fret: the 2013 catalog says "graphite nut with zero fret"; the current spec page does not mention one.',
+      'Colour/year of this unit (BK = Matte/Flat Black with gold hardware; MS = Man Salmon).',
+    ],
+    sources: [
+      { label: 'Gretsch G5191BK', url: 'https://gretschguitars.com/gear/build/hollow-body/g5191bk-tim-armstrong-signature-electromatic-hollow-body-with-gold-hardware/2516000506' },
+      { label: 'Gretsch owner\u2019s manual (web)', url: 'https://www.gretschguitars.com/support/owners-manual' },
+    ],
+  },
+  {
+    id: 'taylor-gs-mini',
+    name: 'GS Mini',
+    maker: 'Taylor',
+    category: 'guitars',
+    role: 'Small acoustic for couch practice, songwriting and travel.',
+    io: 'Acoustic only, or 1/4" endpin jack if it is a GS Mini-e',
+    stereo: 'mono',
+    midi: null,
+    settings: [
+      'All GS Minis: scaled-down Grand Symphony body (17-5/8" long, 14-3/8" wide, 4-7/16" deep), 23-1/2" scale, 20 frets, 1-11/16" nut, solid top, layered back and sides. Strings: D\u2019Addario XS phosphor bronze medium .013–.056.',
+      'Variants: GS Mini (spruce/sapele), Mahogany, Koa, Rosewood: no electronics. GS Mini-e (any wood): Taylor ES-B. GS Mini-e Koa Plus / Rosewood Plus: Taylor ES2.',
+      'How to tell: the label inside the soundhole names the model. A 1/4" jack in the endpin = an "-e". A rectangular preamp/tuner in the side of the upper bass bout = ES-B. Three small knobs on the upper bass bout (Volume, Treble, Bass) and no side unit = ES2.',
+      'ES-B 2022+: Volume slider, Low 100 Hz / Mid 800 Hz / High 3 kHz sliders (±10 dB), tuner (mutes the output, no auto-off), 9 V battery (open the unit from the bottom; 500+ h preamp only, 50+ h with the tuner). Pre-2022 ES-B: Volume + Tone knobs, 2× CR2032.',
+      'ES2: 9 V in a holder inside, 40–50 h plugged in; centre detents = flat.',
+      'Into the rig (if -e): RC-505 INST 2 with GAIN = INST, or a DI into a MIC input. Use a plain TS cable (ES2 does not work into a balanced TRS input).',
+    ],
+    quick: {
+      setup: [
+        'Plug in (ES-B): guitar volume to min and amp/RC-505 input down, plug in, EQ flat, then bring the guitar volume up.',
+        'Battery light at plug-in: one flash = OK; stays on = about 4.5 V, replace.',
+        'Plugging in switches the preamp on: unplug when done.',
+      ],
+    },
+    questions: ['Which GS Mini is it? Check the soundhole label: plain GS Mini / Mahogany / Koa / Rosewood (no electronics), GS Mini-e (ES-B), or a "Plus" (ES2).'],
+    manual: { label: 'Taylor ES-B guide (2022+)', url: 'https://www.taylorguitars.com/support/electronics/taylor-es-b-acoustic-electronics' },
+    sources: [
+      { label: 'Taylor GS Mini series', url: 'https://www.taylorguitars.com/guitars/acoustic/features/series/gs-mini' },
+      { label: 'ES-B pre-2022 guide', url: 'https://taylorguitars.zendesk.com/hc/en-us/articles/360057003012-ES-B-Pre-2022' },
+    ],
+    unverified: ['Early GS Mini-e units (about 2010–2015) may have the older ES-T (two knobs on the upper bass bout). Only the label/serial dates it.'],
+  },
+
+  // ───────────────────────────── Basses ─────────────────────────────
+  {
+    id: 'schecter-stiletto-extreme-4',
+    name: 'Stiletto Extreme-4',
+    maker: 'Schecter',
+    category: 'basses',
+    role: 'Main bass (Black Cherry, model 2500): 34" active 4-string. Skips the board: RC-505 INST 2 (see /bass).',
+    io: '1/4" mono out (active)',
+    stereo: 'mono',
+    power: '9 V battery (clip-in compartment); the jack switches it on',
+    midi: null,
+    settings: [
+      'Specs (Schecter): 34" (863 mm) scale, bolt-on maple neck (Thin C), rosewood board with Vector inlays, 16" radius, 24 X-jumbo frets, Graph Tech XL Black Tusq nut (38 mm), mahogany body with quilted/flamed maple top, Diamond Bass bridge, black chrome hardware.',
+      'Electronics: 2× Schecter Diamond Bass humbuckers, active 2-band EQ. Controls: Master Volume / Blend / Bass / Treble.',
+      'Strings: Ernie Ball Super Long 2849, .045–.105.',
+      'Truss rod: 2-way, 4 mm Allen.',
+      'Active output: if the RC-505 INST 2 input clips on GAIN = INST, switch it to LINE.',
+    ],
+    gotchas: ['Unplug when not playing (the jack turns the preamp on). Carry a spare 9 V: active basses usually go quiet or distorted on a dying battery.'],
+    unverified: [
+      'Schecter EU\u2019s series blurb says EMG pickups with an EMG 2-band EQ; its spec table says Diamond Bass. Older years may differ: check the pickup covers/cavity.',
+      'EQ centre frequencies and boost/cut range are not published.',
+    ],
+    sources: [
+      { label: 'Schecter Stiletto Extreme-4', url: 'https://www.schecterguitars.com/Stiletto-Extreme-4' },
+    ],
+  },
+  {
+    id: 'ibanez-gsrm20',
+    name: 'miKro GSRM20B-WNF',
+    maker: 'Ibanez',
+    category: 'basses',
+    role: 'Short-scale (28.6") passive bass, Walnut Flat. Easy on the hands, good for writing and the fuzz-bass sound.',
+    io: '1/4" mono out (passive, no battery)',
+    stereo: 'mono',
+    midi: null,
+    settings: [
+      'Specs (Ibanez): 726 mm / 28.6" scale, GSRM4 maple neck (38 mm nut), okoume body, bound purpleheart board, 22 medium frets, 350 mm radius, B10 bridge (19 mm spacing), black hardware.',
+      'Pickups: Dynamix P (neck) + Dynamix J (bridge), passive. Controls from the tail: Tone, Bridge Volume, Neck Volume.',
+      'Strings: G-D-A-E .045/.065/.085/.105. Buy extra-short / miKro-length sets: 30" short-scale sets can put the windings on the tuner posts.',
+      'Model code: GSRM20B, colour WNF = Walnut Flat (written GSRM20B-WNF; "GSRM20BWNF" is the dealer SKU). Older GSRM20 units have a poplar body and jatoba/rosewood board.',
+    ],
+    gotchas: ['Factory setups are often rough (truss rod, action, intonation): see the Ibanez maintenance manual.'],
+    sources: [{ label: 'Ibanez GSRM20B', url: 'https://www.ibanez.com/usa/products/detail/gsrm20b_2y_07.html' }],
+  },
+  {
+    id: 'fig-fumb',
+    name: 'Fig Fumb',
+    maker: 'Stone Deaf FX',
+    category: 'pedals',
+    role: 'Big Muff-style fuzz with a parametric mid EQ and a footswitchable noise gate, kept permanently hooked up to a bass.',
+    io: '1/4" mono in/out, true bypass; TRS expression input (Stone Deaf EP-1 only)',
+    stereo: 'mono',
+    power: '9 V center-negative, 2.1 mm Boss-style, 55 mA draw (manual; product page says 9 V 100 mA). Isolated supply recommended.',
+    midi: null,
+    settings: [
+      'Controls: Balance (output with volume compensation; unity at noon), Fuzz, Freq 35 Hz–6 kHz, Cut/Boost ±20 dB (unity at noon), 5-position Bandwidth (Q, thin → fat), Gate knob + Noise Gate footswitch, On/Off.',
+      'Starting point on bass (not from the manual): Freq around 500–800 Hz with a boost fills the Muff mid-scoop and keeps the bass audible in a mix; Freq low (35–100 Hz) with a cut tightens it. Keep the clean bass blended elsewhere if the lows disappear.',
+      'Volume matching: when boosting turn Balance down, when cutting turn it up.',
+    ],
+    quick: {
+      save: ['No presets: knobs only.'],
+      exp: 'TRS, works only with the Stone Deaf EP-1 (custom components): wah (boost + thin Q), phaser (cut + thin Q) or tone sweep (medium/fat Q).',
+    },
+    gotchas: ['The gate does not work in bypass.', 'A normal expression pedal will not work: EP-1 only.'],
+    unverified: [
+      'The manual\u2019s feature list mentions "foot-switchable channel selection of overdrive and fuzz", described nowhere else: probably copy from another pedal. Check the unit.',
+      'Original or Black Edition (revised voicing).',
+    ],
+    questions: [
+      'Which bass is it on? Best guess: the Ibanez miKro (the cheap second bass makes a natural dedicated fuzz bass, passive pickups clean up with the volume knob, and the mid boost fills out the short scale). The Stiletto is just as plausible for Slipknot-style metal fuzz bass. Muff circuits do not care about active vs passive, so specs do not decide it.',
+      'How is it powered: battery, its own supply, or should it take CS11 output 4 (if the tuner is battery-powered)?',
+    ],
+    sources: [{ label: 'Stone Deaf Fig Fumb', url: 'https://www.stonedeaffx.com/products/fig-fumb' }],
   },
   {
     id: 'tuner',
     name: 'Tuner',
     maker: '(on the board)',
-    category: 'guitar-chain',
+    category: 'pedals',
     role: 'First in line so tuning is clean and it can mute the chain.',
     chainOrder: 1,
     io: 'mono in / mono out',
     stereo: 'mono',
     midi: null,
-    unverified: ['Which tuner? The old board used an On-Stage inline tuner. Fill in.'],
+    unverified: ['Which tuner? The old board used an On-Stage inline tuner. The power plan reserves CS11 output 4 (100 mA) for it.'],
+    questions: ['Which tuner model is on the board, and does it take a 9 V DC plug?'],
   },
   {
     id: 'hm300',
     name: 'HM300 Heavy Metal',
     maker: 'Behringer',
-    category: 'guitar-chain',
+    category: 'pedals',
     status: 'incoming',
     role: 'Boss HM-2 clone: the Swedish death metal "chainsaw" distortion (also crust punk / d-beat). It is the distortion, so it runs into a clean or barely-crunchy amp. Manual footswitch only, no MIDI.',
     chainOrder: 2,
     io: '1/4" TS in (500 kΩ) / 1/4" TS out (1 kΩ); electronic (buffered) bypass, not true bypass',
     stereo: 'mono',
-    power: '9 V center-negative (2.1 mm barrel), 30 mA; or a 9 V battery',
+    power: '9 V center-negative, 30 mA consumption (Behringer recommends a 9 V 100 mA regulated supply); or a 9 V battery (6LR61)',
     midi: null,
     settings: [
       'Controls: LEVEL, LOW, MID, DIST. Behringer labels the second EQ knob MID; the HM-2 calls it HIGH (the "Color Mix" pair).',
@@ -159,9 +347,10 @@ export const GEAR: Gear[] = [
       'Knob label: Behringer\u2019s manual and site say MID; some retailers (e.g. Guitar Center) say HIGH. Check the pedal when it arrives.',
       'Behringer lists the jack as "2 mm"; Thomann says 5.5 × 2.1 mm. A standard Boss-style 2.1 mm plug should fit.',
     ],
-    manual: { label: 'Behringer HM300 page (manual PDF linked)', url: 'https://www.behringer.com/de/products/0709-ACB' },
+    quick: { save: ['No presets: knobs only.'], setup: ['No power switch: plugging into IN turns it on (also the battery LED).'] },
+    manual: { label: 'Behringer HM300 manual V3.0 (PDF)', url: 'https://cdn-media.empowertribe.com/2fd3b92b9f9f43e98ecd629748060880/M_BE_0709-ACB_HM300_WW.pdf' },
     sources: [
-      { label: 'HM300 quick start (specs: 30 mA, center negative)', url: 'https://imagescdn.juno.co.uk/manual/493734-01U.pdf' },
+      { label: 'Behringer HM300 page', url: 'https://www.behringer.com/de/products/0709-ACB' },
       { label: 'Thomann HM300 (5.5 × 2.1 mm, 30 mA)', url: 'https://www.thomannmusic.com/behringer_hm300.htm' },
     ],
   },
@@ -169,22 +358,22 @@ export const GEAR: Gear[] = [
     id: 'ridge',
     name: 'Ridge',
     maker: 'Kernom',
-    category: 'guitar-chain',
+    category: 'pedals',
     role: 'Analog multi-overdrive; MOOD morphs the clipping style.',
     chainOrder: 3,
-    io: '1/4" mono in/out, relay true bypass',
+    io: '1/4" mono in/out, relay true bypass; input 1 MΩ (instrument) / 32 kΩ (line), output 100 Ω; ~1.2 ms latency',
     stereo: 'mono',
-    power: '9 V center-negative, 300 mA recommended',
+    power: '9 V center-negative, 250 mA minimum / 300 mA+ recommended (supply rating, no published draw); reverse-polarity protected, no battery, do not exceed 9 V',
     midi: {
       connector: '3.5 mm TRS MIDI In + Out (Out defaults to Thru)',
       trs: 'Type A only',
       defaultChannel: '1',
       plannedChannel: 1,
       setChannel:
-        'Hold PRESET while powering up (both LEDs blink blue) → DRIVE knob picks ch 1/2/3; 4th zone = learn (send any message on the wanted channel) → hold both switches to confirm.',
+        'Unplug. Hold PRESET while plugging in DC (both LEDs blink blue), release. DRIVE picks ch 1/2/3 or learn (send any message on the wanted channel). VOLUME in the same menu: green = THRU, red = OUT. Hold both footswitches to confirm.',
       thru: 'Thru by default. Out mode instead sends knob/exp positions as CC (VOLUME knob in the same power-up menu).',
-      bypass: 'CC28 = 127 engage / 0 bypass (works per Morningstar; not in Kernom docs)',
-      pc: '128 presets. PC0 = internal favorite, PC1–127 = MIDI slots. A PC also turns the pedal ON.',
+      bypass: 'CC28 "FS on/off" (manual p.25, range 0–127). The rig sends 127 = on / 0 = off (value meaning per Morningstar).',
+      pc: '128 presets. Raw PC0 = internal favorite, PC1–127 = MIDI slots (the manual labels them "PC 1 to 128", favorite = 1). A PC also turns the pedal ON.',
       clock: 'n/a',
       ccs: [
         { cc: 20, param: 'MID', values: '0–127' },
@@ -193,20 +382,42 @@ export const GEAR: Gear[] = [
         { cc: 23, param: 'POST TONE', values: '0–127' },
         { cc: 24, param: 'PRE TONE', values: '0–127' },
         { cc: 25, param: 'DRIVE', values: '0–127' },
-        { cc: 28, param: 'Engage / bypass (undocumented)', values: '127 on / 0 off' },
+        { cc: 26, param: 'EXP (expression position)', values: '0–127' },
+        { cc: 27, param: 'FS preset (footswitch)', values: '0–127' },
+        { cc: 28, param: 'FS on/off (engage / bypass)', values: '127 on / 0 off' },
       ],
     },
     expression:
-      'Own EXP jack (TRS, separate from MIDI). Morphs ALL knobs heel→toe (heel = knobs, toe = favorite or the current MIDI preset; custom heel/toe per preset). Dead while the internal favorite is active. Not reachable over MIDI — no expression CC.',
+      'Own EXP jack (TRS, "use a stereo cable"; separate from MIDI). Morphs ALL knobs heel→toe (heel = knobs, toe = favorite or the current MIDI preset; custom heel/toe per preset). Dead while the internal favorite is active. Over MIDI: CC26 = EXP position.',
     presets:
       'Save favorite: hold PRESET until white blink. Save MIDI slot: (preset LED off) hold ON/OFF until slow blue blink, then send the PC for the slot.',
+    quick: {
+      save: [
+        'Tweak a MIDI preset: recall it by PC, turn each knob past its stored value (LED goes solid purple = knob live), then hold ON/OFF: saves into the same slot. Holding PRESET instead saves it to the favorite (PC 0).',
+        'New MIDI slot: PRESET LED off, hold ON/OFF until the LED blinks slow blue, then send the PC for the slot (fast blue blink = saved). Hold ON/OFF again to cancel.',
+        'Favorite: dial it in, hold PRESET until the LED blinks white.',
+        'MC8 helper: bank 30 SETUP Q–S send only the Ridge slot PC, for the "send the PC" step.',
+      ],
+      select: ['Only by MIDI PC (PC 1–127). PRESET toggles favorite ↔ live knobs.', 'Copy a slot: recall it, hold ON/OFF (slow blue), send the target PC.'],
+      reset: [
+        'Hold both footswitches while plugging in DC; both LEDs blink slow red. Release.',
+        'Turn VOLUME and DRIVE to minimum (LEDs blink fast red).',
+        'Hold both footswitches to confirm. Erases all presets and resets channel, Thru/Out and input level. Abort: knobs not at minimum, or unplug.',
+      ],
+      setup: [
+        'Second power-up menu: hold ON/OFF while plugging in (LEDs blink yellow). DRIVE = input level (green instrument, default / red line); VOLUME = normal / "punishing voltage" (±15 V swing). Hold both to confirm.',
+        'Heel/toe per MIDI preset: recall it, hold both (orange), hold PRESET = heel, set knobs, hold both; hold ON/OFF = toe, set, hold both; hold both to exit.',
+      ],
+      exp: 'TRS ("stereo cable"). Tip/wiper and pot value not published; Kernom says "any traditional guitar or keyboard expression pedal".',
+    },
     gotchas: [
       'A PC turns the pedal on — add CC28=0 in MC8 presets where the Ridge should be off.',
-      'User report: ignores CC27 and can ignore PCs while the internal favorite is lit.',
+      'User report: can ignore PCs while the internal favorite is lit.',
+      'Factory reset also resets the MIDI channel to 1 and Thru/Out to Thru.',
     ],
     unverified: [
-      'CC28 bypass is from Morningstar/forum, not Kernom.',
-      'EXP jack size / tip-wiper / pot value not published.',
+      'CC28 value meaning (127 on / 0 off rather than a toggle) is from Morningstar; Kernom only documents the 0–127 range.',
+      'EXP tip/wiper and pot value not published.',
     ],
     manual: {
       label: 'Ridge manual v2.0 (PDF)',
@@ -225,21 +436,21 @@ export const GEAR: Gear[] = [
     id: 'moho',
     name: 'Moho',
     maker: 'Kernom',
-    category: 'guitar-chain',
+    category: 'pedals',
     role: 'Analog fuzz (same platform as Ridge) with octave up/down and a ring-mod MOOD zone.',
     chainOrder: 4,
-    io: '1/4" mono in/out, relay true bypass',
+    io: '1/4" mono in/out, relay true bypass; input 1 MΩ, output 100 Ω; ~1.2 ms latency',
     stereo: 'mono',
-    power: '9 V center-negative, 300 mA recommended',
+    power: '9 V center-negative, 250 mA minimum / 300 mA+ recommended (supply rating, no published draw)',
     midi: {
       connector: '3.5 mm TRS MIDI In + Out (Thru default)',
       trs: 'Type A only',
       defaultChannel: '1',
       plannedChannel: 2,
-      setChannel: 'Hold PRESET at power-up → FUZZ knob picks ch 1/2/3 (or learn zone) → hold both switches.',
-      thru: 'Thru by default (VOLUME knob in the power-up menu switches Thru/Out).',
-      bypass: 'CC28 = 127 / 0 (presumed same as Ridge)',
-      pc: 'PC0 = favorite, PC1–127 = MIDI slots. A PC turns it on.',
+      setChannel: 'Unplug. Hold PRESET while plugging in (LEDs blink blue) → FUZZ picks ch 1/2/3 or learn → hold both footswitches.',
+      thru: 'Thru by default (VOLUME knob in the same power-up menu: green Thru / red Out).',
+      bypass: 'CC28 "FS on/off" (manual p.23, 0–127); the rig sends 127 / 0.',
+      pc: 'Raw PC0 = favorite, PC1–127 = MIDI slots (manual labels "PC 1 to 128"). A PC turns it on.',
       clock: 'n/a',
       ccs: [
         { cc: 20, param: 'ELECTRICITY (octave / ring-mod freq)', values: '0–127' },
@@ -248,12 +459,33 @@ export const GEAR: Gear[] = [
         { cc: 23, param: 'POST TONE', values: '0–127' },
         { cc: 24, param: 'PRE TONE', values: '0–127' },
         { cc: 25, param: 'FUZZ', values: '0–127' },
-        { cc: 28, param: 'Engage / bypass (presumed)', values: '127 on / 0 off' },
+        { cc: 26, param: 'EXP (expression position)', values: '0–127' },
+        { cc: 27, param: 'FS preset (footswitch)', values: '0–127' },
+        { cc: 28, param: 'FS on/off (engage / bypass)', values: '127 on / 0 off' },
       ],
     },
-    expression: 'Same as Ridge: own TRS EXP jack, full-knob heel/toe morph, not reachable over MIDI.',
-    gotchas: ['Ships on ch 1 like the Ridge and Elipse — change it before chaining or all three answer the same PCs.'],
-    unverified: ['CC28 bypass on the Moho.', 'EXP wiring / pot value.'],
+    expression: 'Same as Ridge: own TRS EXP jack, full-knob heel/toe morph. Over MIDI: CC26 = EXP position.',
+    quick: {
+      save: [
+        'Tweak a MIDI preset: recall by PC, turn each knob past its stored value (solid purple = live), hold ON/OFF = same slot (hold PRESET = favorite instead).',
+        'New MIDI slot: PRESET LED off, hold ON/OFF until slow blue blink, send the PC (bank 30 SETUP T sends Moho PC 2).',
+        'Favorite: hold PRESET until white blink.',
+      ],
+      select: ['Only by MIDI PC 1–127; PRESET toggles favorite ↔ live.'],
+      reset: [
+        'Hold both footswitches while plugging in; LEDs blink slow red. Release.',
+        'VOLUME and FUZZ to minimum (fast red).',
+        'Hold both footswitches. Erases presets, channel and Thru/Out.',
+      ],
+      exp: 'TRS ("stereo cable"); wiring and pot value not published.',
+    },
+    gotchas: [
+      'Ships on ch 1 like the Ridge and Elipse — change it before chaining or all three answer the same PCs.',
+      'ELECTRICITY: left = octave down, centre = none, right = octave up; in the last MOOD zone it becomes the ring-mod frequency.',
+      'MOOD zone 1 is under-biased / gated up to about 9 o\u2019clock.',
+      'No input-level / punishing-voltage power-up menu on the Moho (the Ridge has one).',
+    ],
+    unverified: ['CC28 value meaning (Kernom documents only the 0–127 range).', 'EXP wiring / pot value.'],
     manual: {
       label: 'Moho manual (PDF)',
       url: 'https://cdn.shopify.com/s/files/1/0486/4720/9116/files/KERNOM_MOHO_MANUAL.pdf?v=1746510071',
@@ -264,20 +496,21 @@ export const GEAR: Gear[] = [
     id: 'elipse',
     name: 'Elipse',
     maker: 'Kernom',
-    category: 'guitar-chain',
+    category: 'pedals',
     role: 'Multi-modulation: MOOD morphs harmonic/full trem → rotary → chorus/vibrato → flanger → phaser → vibe. SWIRL adds phaser or drive.',
     chainOrder: 5,
-    io: '1/4" mono in/out, relay true bypass (~1.2 ms DSP latency)',
+    io: '1/4" mono in/out, relay true bypass (~1.2 ms DSP latency); universal instrument/line input 1 MΩ, output 100 Ω',
     stereo: 'mono',
-    power: '9 V center-negative, 200 mA recommended',
+    power: '9 V center-negative, 150 mA minimum / 200 mA+ recommended (manual; Kernom FAQ says 250 mA for all three)',
     midi: {
       connector: '3.5 mm TRS MIDI In + MIDI Out',
       trs: 'Type A only',
       defaultChannel: '1',
       plannedChannel: 3,
-      setChannel: 'Hold PRESET at power-up → SWIRL knob picks ch 1/2/3 (or learn zone) → hold both switches.',
-      thru: 'Thru by default. In Out mode incoming MIDI is NOT passed on — keep Thru if chaining past it.',
-      bypass: 'CC28 = 127 / 0 (presumed)',
+      setChannel:
+        'Unplug. Hold PRESET while plugging in (LEDs blink blue). SWIRL picks ch 1/2/3; for 4–16 put SWIRL in the fourth quadrant and send any message on the wanted channel. Hold both footswitches to confirm.',
+      thru: 'Thru by default (SPEED knob in the same PRESET power-up menu: green Thru / red Out). In Out mode incoming MIDI is NOT passed on — keep Thru if chaining past it.',
+      bypass: 'CC28 "FS ON/OFF" (in the manual\u2019s CC table, values not given); the rig sends 127 / 0.',
       pc: 'PC0 = favorite, PC1–127 MIDI slots; PC1–10 hold factory presets (1 Harm Trem … 10 Full Vibrato).',
       clock: 'Tap mode (CC85) by default; clock mode is a power-up setting (hold ON/OFF, SWIRL max = clock). Mutually exclusive.',
       ccs: [
@@ -287,18 +520,42 @@ export const GEAR: Gear[] = [
         { cc: 23, param: 'DEPTH', values: '1–127' },
         { cc: 24, param: 'MIX', values: '1–127' },
         { cc: 25, param: 'SWIRL', values: '1–127' },
-        { cc: 28, param: 'Engage / bypass (presumed)', values: '127 on / 0 off' },
+        { cc: 26, param: 'EXP (expression position)', values: '1–127' },
+        { cc: 27, param: 'FS preset (footswitch)' },
+        { cc: 28, param: 'FS ON/OFF (engage / bypass)', values: '127 on / 0 off' },
         { cc: 85, param: 'Tap tempo (send ≥2×)', values: '127' },
         { cc: 86, param: 'Subdivision', values: '10 = 1:4 · 20 = 1:2 · 30 = 2:3 · 50 = 1:1 · 60 = 4:3 · 70 = 3:2 · 90 = 2:1 · 100 = 3:1 · 110 = 4:1 · 120 = 6:1' },
       ],
     },
-    expression: 'Own TRS EXP jack; full-knob heel/toe morph (Kernom tip: save fast rotary as favorite, morph slow→fast). Not reachable over MIDI.',
+    expression: 'Own TRS EXP jack; full-knob heel/toe morph (Kernom tip: save fast rotary as favorite, morph slow→fast). Over MIDI: CC26 = EXP position.',
+    quick: {
+      save: [
+        'Tweak the current MIDI preset: recall by PC, re-activate the knobs you change, hold ON/OFF = same slot (hold PRESET = favorite).',
+        'You cannot save a tweak straight into a different slot: copy first (recall, hold ON/OFF, send target PC), then edit.',
+        'New MIDI slot: PRESET LED off, hold ON/OFF (slow blue), send PC 0–127 (fast blue = saved).',
+        'Favorite: hold PRESET until the LEDs blink white (about 2 s).',
+      ],
+      select: [
+        'Only by MIDI PC. Factory presets on PC 1–10: 1 Harmonic Trem · 2 Full Trem · 3 Fast Rotary · 4 Classic Analog Chorus · 5 Wide Tri Chorus · 6 Jet Flanger · 7 90° Phaser · 8 60\u2019s Vibe · 9 Phaser Madness · 10 Full Vibrato. Saving to 1–10 overwrites them (the rig uses 4 and 8).',
+      ],
+      reset: [
+        'Unplug, hold both footswitches while re-plugging (slow red). Release.',
+        'SPEED and SWIRL to minimum (fast red).',
+        'Hold both until the LEDs go off.',
+      ],
+      setup: [
+        'Footswitch mode: both footswitches at power-up, SWIRL max (ON/OFF blinks white), then SPEED min = standard (acts on release, default) / max = reactive (acts on press but disables ALL preset saving). Hold both.',
+        'Tap vs clock: hold ON/OFF while plugging in (red), SWIRL max = MIDI clock / min = tap (default). Hold both.',
+      ],
+      exp: 'TRS ("stereo cable"); wiring and pot value not published.',
+    },
     gotchas: [
       'CC range is 1–127 (not 0).',
       'CC86 subdivision is not stored in presets but survives power cycles — send CC86=50 to reset.',
       'If the knobs seem dead, check the EXP pedal is not parked at toe.',
+      'Reactive footswitch mode disables preset saving.',
     ],
-    unverified: ['CC28 bypass.', 'CC85 value (127 is safe).'],
+    unverified: ['CC28 values (Kernom lists CC28 without a range).', 'CC85 value (manual: send it 2+ times in rhythm; 127 is safe).'],
     manual: {
       label: 'Elipse manual v1 (PDF)',
       url: 'https://cdn.shopify.com/s/files/1/0486/4720/9116/files/KERNOM_ELIPSE_MANUAL_84d16342-3e31-49ca-8254-f3a1957d1c66.pdf?v=1745311392',
@@ -309,20 +566,20 @@ export const GEAR: Gear[] = [
     id: 'pog3',
     name: 'POG3',
     maker: 'Electro-Harmonix',
-    category: 'guitar-chain',
+    category: 'pedals',
     role: 'Polyphonic pitch generator, not just octaves: five voices (−2 oct, −1 oct, a fifth above, +1 oct, +2 oct) plus dry, each with its own level and pan, with filter, attack, detune, 100 presets.',
     chainOrder: 6,
     io: '1/4" mono in; stereo L/R outs (per-voice pan) + buffered DIRECT out',
     stereo: 'mono in → stereo capable out',
-    power: '9 V, 300 mA',
+    power: '9 V center-negative, 300 mA draw (manual); max 10.5 V; ships with an EHX 9.6 V / 500 mA supply',
     midi: {
       connector: '5-pin DIN MIDI In + MIDI Out (Out = thru only). USB-C is for the EHXport editor.',
       defaultChannel: 'OMNI (all channels!)',
       plannedChannel: 4,
       setChannel: 'NavCoder up → Global Settings → MIDI → MIDI Channel. Also turn MIDI Thru ON.',
       thru: 'MIDI Thru is OFF by default — turn it on or the NightSky behind it gets nothing.',
-      bypass: 'CC79 = 0 bypass / 1–127 on (or raw PC124 off / PC125 on)',
-      pc: 'Manual is 1-based: preset 1–100 = raw PC0–99. Safer: CC81 value 0–99 = load preset (value+1) and turn ON; CC82 = load and bypass.',
+      bypass: 'CC79 = 0 bypass / 1–127 on. Manual PCs: 125 = EFFECT OFF, 126 = EFFECT ON (raw 124/125 if raw = manual − 1).',
+      pc: 'Manual numbering: PC 1–100 load presets; 122 EFFECT toggle, 123/124 PRESET down/up, 125 off, 126 on, 127 Preset↔Live toggle, 128 Live. Raw = manual − 1 (inferred). Safer: CC81 value 0–99 = load preset (value+1) and turn ON; CC82 = load and bypass.',
       clock: 'n/a',
       ccs: [
         { cc: 1, param: 'DETUNE slider (mod wheel)' },
@@ -361,20 +618,50 @@ export const GEAR: Gear[] = [
         { cc: 117, param: 'ATTACK slider' },
         { cc: 118, param: 'FILTER slider' },
         { cc: 119, param: 'DETUNE slider' },
-        { cc: '122 (ch16)', param: 'Local control', values: '0 off / 1 on' },
-        { cc: '124 (ch16)', param: 'Omni off' },
-        { cc: '125 (ch16)', param: 'Omni on' },
+        { cc: '122 (ch16)', param: 'Local control', values: '0 off / 1 on (default on)' },
+        { cc: '124 (ch16)', param: 'Omni off', values: '0–127' },
+        { cc: '125 (ch16)', param: 'Omni on', values: '0–127' },
       ],
     },
     expression:
-      '1/4" TRS EXP/CV in, 10k–100k pot, wiper on TIP. EHX lists the M-Audio EX-P as compatible. Modes: Volume, Crossfade (heel/toe preset morph), Warp (whammy bend), Filter, Freeze+Gliss, Freeze+Volume. Calibrate in the menu. Over MIDI the MC8 can drive it with CC4.',
+      '1/4" TRS EXP in, 10k–100k pot, wiper on TIP; or CV 0–5 V on a TS plug (never above 5 V). EHX lists EHX Expression / Dual Expression / Next Step, Boss FV-500L, Moog EP-3 and M-Audio EX-P. Modes (hold EXP 2 s): Volume (default), Crossfade (heel/toe preset morph), Warp (whammy bend), Filter, Freeze+Gliss, Freeze+Volume; plus Reverse, No-Pedal Value and Calibration. Over MIDI the MC8 drives it with CC4.',
     presets: '100 user presets (1–10 factory). Save: hold NavCoder ~1 s. Recall: PRESET footswitches, PC, or CC81/82.',
+    quick: {
+      save: [
+        'Hold the NavCoder centre just over 1 s. Empty slot: "Preset Saved". Occupied slot: choose Save (same number) or Save As (pick another), or Cancel.',
+        'Shortcut from a home screen: NavCoder up, right, right (Global → Presets → Save Preset) saves immediately.',
+        'Over MIDI: CC80 value n saves to preset n+1.',
+      ],
+      select: [
+        'Footswitches: in LIVE, press PRESET ▲/▼ once to load the current number, then each press steps and loads (hold to scroll).',
+        'NavCoder: rotate to the number, press the centre.',
+        'Both PRESET footswitches (or a centre press while loaded) unload the preset and go back to LIVE.',
+        'PRESET LED: solid = loaded, blinking = edited, off = LIVE.',
+      ],
+      reset: [
+        'NavCoder up (Global) → Factory Settings → Restore.',
+        'Pick Presets 1–10 (default: only rewrites 1–10), Expression, Display, or All Settings (erases all 100 presets and every global, then restarts).',
+        'Back up with EHXport first.',
+      ],
+      setup: [
+        'Global → MIDI: MIDI Channel 4 (default Omni), MIDI Thru ON (default Off), MIDI Keyboard Off (default; On makes notes on its channel play the voices).',
+      ],
+      exp: 'TRS, tip = wiper, 10k–100k (EX-P works). CV 0–5 V on TS.',
+    },
     gotchas: [
       'Ships in OMNI — it will react to every other pedal\u2019s PCs until you give it a channel.',
-      'Never send anything on ch 16 down this chain: POG3 treats CC122/124/125 on ch 16 as system commands.',
-      'Raw PC numbering is one lower than the manual\u2019s table (inferred). CC81/82 avoid the off-by-one.',
+      'Never send anything on ch 16 down this chain: POG3 treats CC122/124/125 on ch 16 as system commands (CC122 = 0 = Local Off freezes the panel).',
+      'Raw PC numbering is one lower than the manual\u2019s table (inferred). CC81/82 avoid the off-by-one (manual: "send data value 00 to load Preset 1").',
+      '"Last source wins": after a preset load, touching a slider takes over from the stored value (LED blinks). Same for MIDI, EXP and EHXport.',
+      'FOCUS must be on for Warp/Freeze to move the +1/+2 voices; −2, −1 and the fifth always warp.',
+      'SPREAD skips the two sub-octave voices. DETUNE only moves +1/+2 (and DRY with DRY DETUNE on); CC1 and CC119 both drive it.',
     ],
-    unverified: ['Raw PC = manual PC − 1 (inferred from the manual listing "PC 128").', 'Whether USB-C works as class-compliant MIDI.'],
+    unverified: [
+      'Raw PC = manual PC − 1 (inferred from the manual listing "PC 128").',
+      'Whether a preset PC also turns the effect on (CC81 does).',
+      'Whether USB-C works as class-compliant MIDI.',
+      'Plug size (standard 2.1 mm assumed).',
+    ],
     manual: { label: 'POG3 manual (PDF)', url: 'https://www.ehx.com/wp-content/uploads/2024/07/POG3_manual_web_v1.pdf' },
     sources: [{ label: 'EHX POG3 page', url: 'https://www.ehx.com/products/pog3/' }],
   },
@@ -382,11 +669,12 @@ export const GEAR: Gear[] = [
     id: 'tensor',
     name: 'Tensor',
     maker: 'Red Panda',
-    category: 'guitar-chain',
+    category: 'pedals',
     role: 'Tape stop / reverse / time-stretch / pitch shift / live sampler-looper.',
     chainOrder: 7,
-    io: 'Default mono in → stereo out on a TRS output jack (L = tip, R = ring). Stereo-in on serial ≥ 067000.',
+    io: 'Default mono in → stereo out on a TRS output jack (L = tip, R = ring). Serial ≥ 067000 only: units below 67000 are mono in / mono out.',
     stereo: 'mono in → stereo out (TRS)',
+    power: '9 V center-negative, 2.1 mm, 220 mA draw (manual spec); panel and product page say 250 mA supply',
     midi: {
       connector: 'USB Mini-B (class-compliant) or the 1/4" CTRL jack set to TRS MIDI In',
       trs: 'Tip active (tip = data, ring unused). MC8 Omniport mode "MIDI Out – Tip Active".',
@@ -395,7 +683,7 @@ export const GEAR: Gear[] = [
       setChannel: 'Web editor → Config tab over USB (Chrome), or SysEx F0 00 02 23 08 12 <ch-1> F7.',
       thru: 'None. No TRS MIDI out — nothing can be chained after it.',
       bypass: 'CC88 < 64 bypass / ≥ 64 on',
-      pc: '31 presets = PC0–30. A PC for an unsaved slot is ignored.',
+      pc: '31 presets, recalled by PC (the rig assumes PC0–30).',
       clock: 'No MIDI clock ("planned for firmware 1.3"; 1.2.7 is current). Tap via HOLD or a tap switch on CTRL.',
       ccs: [
         { cc: 4, param: 'Expression (CTRL morph)', values: '0–127' },
@@ -408,10 +696,10 @@ export const GEAR: Gear[] = [
         { cc: 28, param: 'Hold mode', values: '0–42 Next · 43–85 Replace · 86–127 Overdub' },
         { cc: 29, param: 'Loop direction', values: '0–42 rev · 43–85 alt · 86–127 fwd' },
         { cc: 30, param: 'Transpose (semitones)', values: '40 = −2 oct · 64 = unison · 88 = +2 oct' },
-        { cc: 31, param: 'Pitch glide rate' },
+        { cc: 31, param: 'Pitch glide rate (time per octave)', values: '0 min … 127 max' },
         { cc: 62, param: 'Play once', values: '≥64' },
-        { cc: 65, param: 'Toggle Speed fwd ↔ knob' },
-        { cc: 66, param: 'Toggle full speed ↔ Time/Pitch knobs' },
+        { cc: 65, param: 'Forward ↔ SPEED knob', values: '0–63 forward / 64–127 knob' },
+        { cc: 66, param: 'Full speed ↔ TIME & PITCH knobs', values: '0–63 full speed / 64–127 knobs' },
         { cc: 76, param: 'Toggle Speed', values: '<64 neutral / ≥64 knob' },
         { cc: 77, param: 'Toggle Time', values: '<64 neutral / ≥64 knob' },
         { cc: 78, param: 'Toggle Pitch', values: '<64 neutral / ≥64 knob' },
@@ -420,8 +708,9 @@ export const GEAR: Gear[] = [
         { cc: 81, param: 'ON footswitch (gated)', values: '≥64 press / <64 release' },
         { cc: 85, param: 'HOLD momentary/latching', values: '<64 mom / ≥64 latch' },
         { cc: 86, param: 'ON momentary/latching', values: '<64 mom / ≥64 latch' },
-        { cc: 88, param: 'Bypass', values: '<64 bypass / ≥64 on' },
-        { cc: 90, param: 'Drift', values: '<64 off / ≥64 on' },
+        { cc: 87, param: 'Hold/Sample (deprecated, use 112–117)', values: '127 rec · 96 dub · 64 play · 48 one-shot · 24 stop · 0 live' },
+        { cc: 88, param: 'Bypass (receive only)', values: '<64 bypass / ≥64 on' },
+        { cc: 90, param: 'Drift (receive only)', values: '<64 off / ≥64 on' },
         { cc: 112, param: 'Loop record', values: '≥64' },
         { cc: 113, param: 'Loop overdub', values: '≥64' },
         { cc: 114, param: 'Loop play / retrigger', values: '≥64' },
@@ -431,8 +720,22 @@ export const GEAR: Gear[] = [
       ],
     },
     expression:
-      'Shares the single CTRL jack with TRS MIDI (one function at a time). Tip = wiper, 5–25k linear. Because the MC8 uses CTRL for MIDI, expression has to come from the MC8 as CC4. Custom heel/toe (up to 6 params) is stored per preset.',
+      'Shares the single CTRL jack with TRS MIDI (one function at a time). Tip = wiper (0–3.3 V), ring = 3.3 V reference, sleeve = ground; 5–25k linear. Because the MC8 uses CTRL for MIDI, expression has to come from the MC8 as CC4. Custom heel/toe (up to 6 params) is stored per preset.',
     presets: '31 presets. Save: hold HOLD+ON a few seconds, then send the PC; or SysEx / web editor. Presets store knobs, toggles, exp assignment, decay, glide.',
+    quick: {
+      save: [
+        'Hold HOLD + ON together for several seconds, then send a PC: the current sound saves to that slot. The MC8 sends PC 0 (AMBIENT) and PC 1 (GLITCH) for slots 1–2.',
+        'Or web editor → Preset tab (Chrome, https, firmware ≥ 1.2.0), or SysEx F0 00 02 23 08 13 <slot> F7.',
+      ],
+      select: ['Only by MIDI PC (31 slots), a remote switch on CTRL, or the web editor. No front-panel preset selection. Right LED blinks green on load.'],
+      reset: [
+        'Configuration only (presets survive). Unplug; set HOLD and DIR toggles down.',
+        'Hold ON while plugging in (right LED solid white).',
+        'Flip HOLD and DIR up (left blinks green, right solid blue). When both LEDs cycle through all colours, power-cycle.',
+        'After a reset, re-do Ctrl Port = "MIDI In (TRS)" + Save in the web editor, and the MIDI channel.',
+      ],
+      exp: 'CTRL jack: tip = wiper 0–3.3 V, ring = 3.3 V out, sleeve = ground, 5–25k linear. Configure heel/toe: hold ON while plugging in the pedal (yellow ×3), rock heel/toe setting knobs, hold ON 3 s to save.',
+    },
     settings: [
       'One-time: web editor → Ctrl Port → "MIDI In (TRS)" → click Save (LED blinks green). Unsaved = lost at power-off.',
       'EX-P straight in (if ever used without MIDI): polarity "M-Audio", range knob fully counter-clockwise.',
@@ -441,8 +744,16 @@ export const GEAR: Gear[] = [
       'Plain DIN→TRS cables can pick up ground-loop noise (CTRL jack has no optocoupler).',
       'Lehle MIDI Junction / Type B adapters do not work.',
       'Use gated (press 127 / release 0) MC8 messages for CC80/81.',
+      'Stereo halves the hold time (9.4 s mono → 4.7 s stereo).',
+      'Bypass mode defaults to Auto: DSP bypass when ON is momentary, analog when latching. Kill Dry mutes the dry signal even in bypass.',
+      'Over TRS MIDI the web editor can send but cannot read the pedal state (use USB to read).',
+      'TIME compression only works on loop playback, not live.',
     ],
-    unverified: ['Serial number of this unit (decides stereo-in support).'],
+    unverified: [
+      'Serial number of this unit (below 67000 = mono in and mono out).',
+      'PC numbering 0–30 vs 1–31, and what a PC to an empty slot does (manual only says "31 presets").',
+      'Ring unused for TRS MIDI (manual only says "tip active").',
+    ],
     manual: { label: 'Tensor owner\u2019s manual (PDF)', url: 'https://www.redpandalab.com/content/docs/Tensor%20Owners%20Manual.pdf' },
     sources: [
       { label: 'Red Panda: MC8 setup', url: 'https://support.redpandalab.com/support/solutions/articles/43000652059-morningstar-engineering-mc8-setup' },
@@ -456,20 +767,21 @@ export const GEAR: Gear[] = [
     id: 'nightsky',
     name: 'NightSky',
     maker: 'Strymon',
-    category: 'guitar-chain',
+    category: 'pedals',
     role: 'Time-warped reverb synthesizer: shimmer/glimmer, drive, filter, freeze, morph, 8-step sequencer.',
     chainOrder: 8,
     io: '1/4" stereo in/out (LEFT IN for mono), INST/LINE switch',
     stereo: 'stereo in / stereo out',
+    power: '9 V center-negative, 2.1 mm, 300 mA minimum supply (Strymon publishes no measured draw); maximum 9 V',
     midi: {
       connector: '5-pin DIN MIDI In + Out, USB, and the EXP jack can be set to TRS MIDI',
       trs: 'Type A (tip = receive) if using the EXP jack — but the DIN In is simpler.',
       defaultChannel: '1',
       plannedChannel: 6,
       setChannel: 'Hold INFINITE at power-up → SPEED knob: green 1, amber 2, red 3, blue = learn from the next PC (use blue for ch 6).',
-      thru: '5-pin "MIDI Through" (PRESET 6 in globals): default On = own messages only; set RED = Through to pass MIDI downstream.',
+      thru: '5-pin "MIDI Through" (PRESET 6 in globals): default On = own messages only; set RED = Through to pass MIDI downstream. Send CC (PRESET 4) and Send PC (PRESET 5) default Off; leave them off.',
       bypass: 'CC102 = 0 bypass / 1–127 on',
-      pc: '16 onboard (PC0–15) + 300 over MIDI via CC0 bank (0: 0–127, 1: 128–255, 2: 256–299). Bank-0 PC127 = Manual.',
+      pc: '300 locations 0–299 via CC0 bank (0: PC 0–127, 1: 128–255, 2: PC 0–43 = 256–299); the 16 onboard presets ARE bank-0 PC 0–15 (green 1–8, amber 9–16). Always powers up in bank 0. Bank-0 PC127 = Manual (live knobs, cannot store).',
       clock: 'Clock only drives the sequencer tempo, and only if "Respond to MIDI Clock" (CC63) is ON — saved per preset, OFF in all factory presets.',
       ccs: [
         { cc: 0, param: 'Bank select', values: '0–2' },
@@ -517,12 +829,37 @@ export const GEAR: Gear[] = [
     expression:
       '1/4" TRS EXP jack (factory mode = Expression). Strymon wants ≥ 25k → the Hotone 25K is the matched pedal. Heel/toe morph across any knobs: hold PRESET 1+8, set heel knobs, set toe knobs, press any preset to save (per preset). MIDI CC100 does the same morph only if MIDI Expression (CC60) is ON in that preset.',
     presets: 'Sequencer: hold INFINITE to enter; 8 steps of Size/Pitch with glide; FAVORITE taps tempo (or runs it on clock). Loading a preset stops the sequence.',
+    quick: {
+      save: [
+        'Hold FAVORITE until its LED flashes blue, release.',
+        'Then: press FAVORITE again = save to the current location (also a MIDI-selected one); or press a PRESET button 1–8 then FAVORITE (press the same PRESET twice first for the amber bank 9–16); or send a PC to save there.',
+        'INFINITE exits without saving. A save stores knobs, switches, Live Edit functions (incl. MIDI clock + MIDI expression), expression heel/toe, morph and the sequence.',
+      ],
+      select: ['PRESET 1–8 recalls an onboard preset (press the lit button again to switch green 1–8 ↔ amber 9–16). FAVORITE toggles preset ↔ live knobs. MIDI: PC 0–15 = onboard 1–16.'],
+      reset: [
+        'Hold ON while powering up; release when the ON LED flashes.',
+        'Turn LENGTH 0 → 100% and back, twice. FAVORITE goes amber, red, amber; all LEDs flash red; it restarts.',
+        'The Quick Start says this replaces all presets with factory defaults: assume presets are wiped.',
+      ],
+      setup: [
+        'Globals: hold INFINITE while powering up, release when all three LEDs light. SPEED = MIDI channel (blue = learn from next PC → use for ch 6). LENGTH = TRS MIDI out (On / Through / Off). PRESET 6 = DIN Through (red). PRESET 1 = True/Buffered bypass. Press any footswitch to exit.',
+        'Live Edit (saved per preset): hold PRESET 1 + 4. Turn SPEED = Respond to MIDI clock (green On); LOW CUT = MIDI expression (On). Equivalent CC63 / CC60.',
+        'EXP jack mode (REVERB knob in globals): green Expression (default), blue MIDI, red Preset up/down, white section bypass.',
+      ],
+      exp: '1/4" TRS, ≥ 25 kΩ pot (Hotone 25K, Moog EP-3, Mission EP-25K). Heel/toe: hold PRESET 1 + 8 for 1 s, heel → set knobs, toe → set knobs, press any PRESET to store (per preset).',
+    },
     gotchas: [
+      'Enabling Persist (spillover) forces Buffered Bypass.',
+      'A sequence needs at least 2 active steps; unlit steps are skipped, not rests. Max step 2000 ms.',
       'CC60 (MIDI exp) and CC63 (clock) are OFF by default and saved per preset — send them in the MC8 bank-enter messages or save them into each preset.',
       'Manual contradicts itself on the TRS MIDI Output default — if the EXP jack is ever used for MIDI-in only, set it Off.',
       'EXP/TRS jack has no opto-isolator; possible ground-loop tick if used for MIDI.',
     ],
-    unverified: ['How clock maps to step length.'],
+    unverified: [
+      'How clock maps to step length.',
+      'Whether a PC engages a bypassed NightSky (the plan sends CC102 = 127 after every PC anyway).',
+      'TRS-MIDI Type A and EXP tip = wiper are not stated by Strymon.',
+    ],
     manual: { label: 'NightSky manual Rev F (PDF)', url: 'https://www.strymon.net/manuals/Nightsky_UserManual_RevF.pdf' },
     sources: [
       { label: 'Strymon: NightSky sequencer + clock', url: 'https://www.strymon.net/faq/how-to-sync-the-nightsky-sequencer-to-midi-clock/' },
@@ -534,12 +871,12 @@ export const GEAR: Gear[] = [
     id: 'acs1',
     name: 'ACS1 MkII (Mako)',
     maker: 'Walrus Audio',
-    category: 'guitar-chain',
+    category: 'pedals',
     role: 'Amp + cab/IR simulator; the board\u2019s "amp". Stereo, with separate L/R amps and cabs if wanted.',
     chainOrder: 9,
-    io: '2× 1/4" TS in, 2× 1/4" TS out (mono/mono, mono/stereo, stereo/stereo) + headphone out, USB-C',
+    io: '2× 1/4" TS in (1.1 MΩ), 2× 1/4" TS out (220 Ω) (mono/mono, mono/stereo, stereo/stereo) + headphone out, USB-C',
     stereo: 'stereo in / stereo out',
-    power: '9 V center-negative, ≥ 300 mA',
+    power: 'Isolated 9 V center-negative, 300 mA minimum (supply rating, no published draw); no daisy chains',
     midi: {
       connector: '3.5 mm TRS MIDI In + MIDI Thru',
       trs: 'Type A (inferred from Walrus selling Type A cables)',
@@ -573,6 +910,27 @@ export const GEAR: Gear[] = [
     expression: 'No expression input. Use MC8 expression → CC22 + CC23 (volume L/R) or CC24 + CC25 (gain L/R) — send both so stereo stays balanced.',
     presets:
       '128 slots; the pedal reaches 3 per bank (Red/Green/Blue, cycled with Bypass + Boost), MIDI reaches all. Save: hold Bypass + Boost until the LED blinks. IRs: walrusaudio.io in Chrome over USB → IR Manager; 24-bit / 48 kHz WAV.',
+    quick: {
+      save: [
+        'Hold Bypass + Boost until the preset LED blinks (the LED turns purple while a preset is modified). Boost settings save the same way.',
+        'Menu route: Global Sound (Left + Middle encoders) → Preset, hold the Right encoder 3 s → Overwrite (also Copy / Paste / Swap).',
+        'The MC8 re-sends boost (CC31) and gate threshold (CC89) on every scene, so saving those has no effect; amp, cab, EQ, gain and room save normally.',
+      ],
+      select: [
+        'Press and release Bypass + Boost together: Red → Green → Blue in the current bank.',
+        'Bank: Global Sound (Left + Middle) → Preset → Middle encoder picks the bank (press) → Right encoder picks the preset (press) → Left + Middle to exit.',
+        'MIDI PC 0–127 reaches every slot (A Red = 0, A Green = 1 … ). Boots into the last-used preset.',
+      ],
+      reset: [
+        'Hold both stomps while applying power; keep holding ~10 s ("Factory reset, hold both stomps 10 seconds"). Release when told.',
+        'Wait ~45 s ("Updating preset storage"). Custom presets are erased; back up IRs too (the manual does not say whether IRs survive).',
+      ],
+      setup: [
+        'MIDI channel: Global Preferences (Middle + Right encoders) → MIDI → Chnl 7; Middle + Right again to exit.',
+        'Gate: Global Sound (Left + Middle) → Gate → Threshold / Release.',
+        'Out EQ (HPF 20–200 Hz, LPF 20 kHz–1 kHz) and Amp EQ (Presence = 5 kHz shelf up to +10 dB, Resonance = 90 Hz peak up to +12 dB) are stored per preset.',
+      ],
+    },
     settings: [
       'Noise gate: Global Sound menu (press Left + Middle encoders) → Gate → Threshold / Release. Steven tested threshold 7.3 with the C-7 Pro: clean.',
       'The ACS1 sits after the NightSky and Tensor, so its gate also cuts reverb tails, freezes and holds. Rule: gate ON in heavy presets, OFF in clean/ambient ones. Every MC8 scene sends CC89 right after the ACS1 PC (93 = on, 0 = off), so it works whether or not the gate is stored per preset.',
@@ -580,12 +938,14 @@ export const GEAR: Gear[] = [
     ],
     gotchas: [
       'Level, gain and EQ are split into L and R CCs. A single CC only moves one side, so MC8 messages and expression targets send the pair.',
-      'Room level has no CC; only room type (102) and decay (103).',
-      'Factory reset wipes custom IRs and presets — back up IRs first.',
+      'Room level has no CC; only room type (102) and decay (103). Out EQ HPF/LPF have no CC either.',
+      'Factory reset wipes custom presets (manual); back up IRs first in case it takes them too.',
       'No gate on/off CC: only threshold (CC89) and release (CC90). The plan turns the gate "off" with threshold 0.',
     ],
     unverified: [
-      'TRS Type A.',
+      'TRS Type A, and even the 3.5 mm connector: the manual only says MIDI "IN" and "THRU".',
+      'CC30 bypass values/polarity (manual prints "0–5"); 0 = bypass / 127 = on is the working assumption.',
+      'Room type CC102 0/1/2 = Room/Hall/Spring (manual order 1/2/3).',
       'Amp index order for CC28/29 (assumed manual order: Fullerton, London, Dartford, Red, Citrus, Tread = 0–5).',
       'Gate per preset: the manual says Out EQ and Amp EQ are "stored per preset" but says nothing about the gate. Save it in each preset anyway; the MC8 sends CC89 regardless.',
       'Gate CC scale: 93 assumes the screen shows threshold 0.0–10.0 (7.3/10 × 127). After a heavy scene, open the Gate menu and check it reads 7.3; each 0.1 is about 1.3 CC steps.',
@@ -600,24 +960,26 @@ export const GEAR: Gear[] = [
     id: 'rc505',
     name: 'RC-505mkII',
     maker: 'Boss',
-    category: 'guitar-chain',
+    category: 'pedals',
     role: 'Tabletop 5-track loop station + mixer hub: guitar, vocal mic and synth all land here; drives the FRFR and headphones.',
     chainOrder: 10,
     io: '2× XLR mic (48 V phantom), INST 1 L/R + INST 2 L/R (1/4"), MAIN L/R, SUB 1 L/R, SUB 2 L/R, PHONES, 2× CTL/EXP (TRS)',
     stereo: 'stereo',
+    power: 'Own Boss PSB-1U adapter only (DC 9 V, 2.0 A, center-negative). Draw 1.0 A with phantom on, 0.9 A without. Never on the pedalboard supply.',
     midi: {
       connector: '5-pin DIN MIDI In + Out, USB-B (MIDI + audio)',
-      defaultChannel: 'RX CH CTL — check (factory default unverified)',
+      defaultChannel: 'RX CH CTL 1 (RHYTHM 10, VOICE 1, TX CH = RX CTL)',
       plannedChannel: 8,
       setChannel: 'MENU → MIDI → RX CH CTL = 8, TX CH = RX CTL. Leave RX CH RHYTHM at 10.',
-      thru: 'THRU MIDI IN → MIDI OUT (the DIN chain continues to the KeyStep). THRU USB IN = OFF.',
+      thru: 'THRU MIDI IN → MIDI OUT (the DIN chain continues to the KeyStep); factory default is OFF, so this must be changed. THRU USB IN = OFF.',
       bypass: 'n/a',
-      pc: 'PC selects memory 01–99 (manual: PC 1–99). Raw PC0 is probably memory 01 — test.',
+      pc: 'PC 0–98 = memories 01–99 (current manual eng04; the older eng02 said 1–99). Bank select is ignored. Set PC OUT = OFF (factory ON).',
       clock:
-        'Follows the MC8 (the rig clock master): SYNC CLOCK = MIDI, SYNC CLOCK OUT = OFF, SYNC START = OFF. Options: SYNC CLOCK AUTO / INTERNAL / MIDI / USB; SYNC START OFF / ALL / RHYTHM.',
+        'Follows the MC8 (the rig clock master): SYNC CLOCK = MIDI, SYNC → OUT = OFF, SYNC START = OFF. Factory defaults are AUTO / OUT ON / START ALL, so all three are real changes. Options: SYNC CLOCK AUTO (MIDI > USB > internal) / INTERNAL / MIDI / USB; SYNC START OFF / ALL / RHYTHM.',
       ccs: [
         { cc: '1–31, 64–95', param: 'Receivable CCs — only via ASSIGN 1–16 (per memory). No fixed CC map.' },
-        { cc: 'ASSIGN', param: 'SOURCE = MIDI CC#nn, MODE = MOMENT, TARGET = e.g. TRK1 REC/PLY, CUR.TRK STOP, ALL ST/STP, TAP TEMPO, UN/RED, CLEAR…' },
+        { cc: 'ASSIGN', param: 'SOURCE = MIDI CC#nn, SOURCE MODE = MOMENT or TOGGLE, ACT LO/HI 0–127, TARGET (+ MIN/MAX) = e.g. TRK1 REC/PLY, CUR.TRK STOP, ALL ST/STP, TAP TEMPO, UN/RED, CLEAR…' },
+        { cc: '1–31, 64–127 (out)', param: 'ASSIGN can also transmit these CCs as a TARGET' },
       ],
     },
     expression:
@@ -635,9 +997,31 @@ export const GEAR: Gear[] = [
       'ASSIGNs live in the memory — WRITE the memory or they are lost.',
       'With SYNC CLOCK = AUTO any incoming clock (e.g. echoed back through the MC8) takes over the tempo.',
       'Tempo cannot change while recording/overdubbing.',
+      'Factory CLOCK OUT = ON and PC OUT = ON plus THRU MIDI IN = OFF means the KeyStep downstream would get the RC-505\u2019s clock and PCs, not the MC8\u2019s. Change all three.',
+      'The owner\u2019s manual also says clock "is output at all times", contradicting the SYNC OUT setting: check the KeyStep follows the MC8 tempo after setting OUT = OFF.',
+      'With SYNC START = ALL (default) an incoming MIDI Start plays every track.',
+      'Tracks with 1SHOT = ON or LOOP SYNC = OFF do not send Start/Stop.',
+      'Per-memory CTL/EXP settings and ASSIGNs need WRITE.',
     ],
-    unverified: ['Factory MIDI defaults.', 'PC0 vs PC1 = memory 01.'],
-    manual: { label: 'Owner\u2019s manual (PDF)', url: 'https://static.roland.com/assets/media/pdf/RC-505mk2_eng02_W.pdf' },
+    quick: {
+      save: [
+        'Press [EXIT] + [ENTER] together (WRITE screen).',
+        'Press knob [1] or [2] (WRITE); turn [1]–[4] to pick the destination memory (skip to keep the current one).',
+        'Press [ENTER]. Do not power off while "EXECUTING…" shows. Unwritten recordings and edits are lost on memory change or power-off.',
+      ],
+      select: ['Knob [1] on the play screen (KNOB FUNC 1 = MEMORY), MEMORY INC/DEC on a CTL, or MIDI PC 0–98 (= 01–99).'],
+      reset: [
+        '[MENU] → page to FACTORY RESET → press knob [4].',
+        'Choose MEMORY (01–99), SYSTEM, or MEMORY+SYSTEM, then [ENTER]. SYSTEM resets the MIDI settings: redo RX CH CTL 8, THRU, SYNC, PC OUT.',
+      ],
+      setup: [
+        'MENU → MIDI: RX CH CTL 8 · TX CH RX CTL · SYNC CLOCK MIDI · SYNC OUT OFF · SYNC START OFF · PC OUT OFF · THRU MIDI IN = MIDI OUT · THRU USB IN = OFF.',
+        'CLEAR a memory: [EXIT] + [ENTER] → knob [3]/[4] (CLEAR) → pick memory → [ENTER].',
+      ],
+      exp: 'Two 1/4" TRS CTL/EXP jacks (CTL 1,2/EXP 1 and CTL 3,4/EXP 2), one expression pedal or one or two footswitches (FS-5U/6/7) each. Boss specifies only FV-500H/L, EV-30, EV-5. MIN/MAX 0–255. Polarity not documented.',
+    },
+    unverified: ['Plug size of the PSB-1U lead (proprietary Boss adapter; just use it).'],
+    manual: { label: 'Owner\u2019s manual eng04 (PDF)', url: 'https://static.roland.com/assets/media/pdf/RC-505mk2_eng04_W.pdf' },
     midiChart: { label: 'Parameter guide v04 (PDF, Ver. 1.3)', url: 'https://static.roland.com/assets/media/pdf/RC-505mk2_Parameter_eng04_W.pdf' },
     sources: [
       { label: 'Boss: RC-505mkII specs', url: 'https://www.boss.info/us/products/rc-505mk2/specifications/' },
@@ -653,12 +1037,22 @@ export const GEAR: Gear[] = [
     chainOrder: 11,
     io: '1× 1/4" MONO line in (not for a bare guitar), 1/8" stereo aux in, Bluetooth 5.0 in, 1/8" headphone out (mutes speakers)',
     stereo: 'mono 1/4" input; stereo only via 1/8" aux (narrow image)',
-    power: 'Battery up to 13 h; 30 W peak on AC / 24 W battery',
+    power: 'Mains via a C7 (figure-8) cable, 100–240 V, 45 W; internal Li-ion up to 13 h, recharge up to 3 h. 30 W peak on AC / 24 W battery. No DC input: not on the pedal supply.',
     midi: null,
     settings: [
       'Simplest: RC-505 MAIN L/MONO → 1/4" input.',
       'Stereo-ish: RC-505 MAIN L/R → 2× TS-to-1/8" TRS Y-cable → aux in.',
+      'Keep the RC-505 MAIN level at or under unity: the input is set up for modelers at 0 dB max.',
     ],
+    quick: {
+      setup: [
+        'Power off, connect, set the source near unity. Power the sources first, then the FRFR-GO; raise Input Volume, then Main Volume.',
+        'Bluetooth: hold BT 1.5 s (LED flashes) → pair "FRFR-GO" (code 0000). Hold 1.5 s again to unpair.',
+        'Phones (1/8") mutes the speakers; level = MAIN VOLUME.',
+        'Battery LED: green 15–100%, red 5–15%, off below 5%. Store at about 50%, charge every 6 months, not below 0 °C / above 32 °C.',
+      ],
+    },
+    gotchas: ['Do not plug a guitar straight in: line-level modeler input.'],
     unverified: ['Whether the 1/4" input feeds both drivers equally.'],
     manual: {
       label: 'FRFR-GO user guide (PDF)',
@@ -675,22 +1069,144 @@ export const GEAR: Gear[] = [
     io: 'RC-505 PHONES (1/4" stereo)',
     stereo: 'stereo',
     midi: null,
-    settings: ['Use the RC-505 PHONES jack, not the FRFR-GO headphone out (that one is fed by the mono 1/4" path).'],
+    settings: ['Use the RC-505 PHONES jack for the full stereo image. The FRFR-GO phones out mutes its speakers and follows MAIN VOLUME; with the mono 1/4" input feeding it, it is mono.'],
   },
   {
     id: 'tribit',
-    name: 'Tribit speakers (×2)',
+    name: 'StormBox Blast 2 (×2)',
     maker: 'Tribit',
-    category: 'monitoring',
-    role: 'Room playback / a wide stereo pair fed from the RC-505 SUB outs.',
-    io: '3.5 mm aux in (StormBox Blast has one under the rear cover)',
-    stereo: 'each speaker is itself stereo',
+    category: 'speakers',
+    role: 'Room playback / a wide stereo pair fed from the RC-505 SUB outs. 200 W Bluetooth party speakers.',
+    io: 'Under the rubber rear cover: 3.5 mm AUX in, 2× 1/4" (6.35 mm) mic inputs with their own volume + reverb knobs, USB-C (charging), USB-A out (power bank), AC in. No XLR and no instrument input. Bluetooth 5.4.',
+    stereo: 'each speaker is internally 2.1 (stereo tweeters/mids + sub)',
+    power: 'Built-in AC supply (cable included) or 79.92 Wh battery (up to 30 h at 50% volume); charges in about 5 h on AC, about 12 h on USB-C',
     midi: null,
     settings: [
-      'RC-505 SUB 1 L → speaker A, SUB 1 R → speaker B. Use 1/4" TS → 3.5 mm TRS cables with tip+ring bridged (mono to both drivers) or each speaker only plays one side.',
+      'RC-505 SUB 1 L → speaker A AUX, SUB 1 R → speaker B AUX. Use 1/4" TS → 3.5 mm TRS cables with tip+ring bridged (mono to both drivers) or each speaker only plays one side.',
+      'Output 200 W on AC / 180 W on battery; 40 Hz–20 kHz. XBass, X-3D and EQ in the Tribit app.',
+      'The 1/4" mic inputs take a Pyle PDMIC58 with its included XLR→1/4" cable (karaoke reverb path). Not meant for a guitar.',
+      'Keep the rear cover sealed when not in use (IP67 only when closed).',
     ],
-    unverified: ['Exact model (StormBox Blast assumed).'],
-    sources: [{ label: 'Tribit manuals', url: 'https://tribit.com/pages/user-manual' }],
+    quick: {
+      setup: [
+        'Bluetooth: press BT once = pairing; hold 2 s = disconnect. Connect to "Tribit StormBox Blast 2", not "LE-Tribit…". Up to two phones at once.',
+        'With BT and an AUX cable both connected, double-press BT to switch source.',
+        'TWS stereo (Bluetooth only): connect A to the phone, press A\u2019s TWS, then B\u2019s TWS (B not connected to anything). A = left, B = right. Press TWS again for Party mode (both play the same). Hold TWS 2 s to unpair.',
+        'Power: hold 8 s = force off. Hold + and − together 5 s = reset. Auto-off after 30 min with no audio.',
+      ],
+    },
+    gotchas: [
+      'Do not TWS-pair them while feeding each one from the RC-505 over AUX: TWS is for Bluetooth and could collapse the L/R split.',
+      'Auto-off after 30 min of silence also applies on AUX.',
+    ],
+    unverified: ['USB-C input wattage (not published).', 'Whether AUX audio is relayed over TWS.'],
+    sources: [{ label: 'Tribit StormBox Blast 2', url: 'https://tribit.com/products/tribit-stormbox-blast-2-portable-bluetooth-speaker' }],
+  },
+
+  // ───────────────────────────── Power ─────────────────────────────
+  {
+    id: 'truetone-cs11',
+    name: '1 SPOT Pro CS11',
+    maker: 'Truetone',
+    category: 'power',
+    role: 'The board\u2019s power supply: 11 isolated, regulated outputs. See /power for what goes on each.',
+    io: '11 isolated front outputs (5.5 × 2.1 mm, center-negative) + rear 12 V expansion output (center-POSITIVE, for XP5/XP8 only); IEC mains inlet 100–240 V',
+    power: 'Outputs 1, 2, 10, 11: 9 V 500 mA · 3, 4: 9 or 18 V 100 mA · 5, 6: 9 or 12 V 250 mA · 7, 8, 9: 9 V 250 mA. Total of the labels 3450 mA.',
+    midi: null,
+    settings: [
+      'Voltage switches: four mini DIP switches on the bottom, in output order. Switch 1 → output 3 (off 9 V / on 18 V), 2 → output 4 (9/18 V), 3 → output 5 (9/12 V), 4 → output 6 (9/12 V). Every pedal on this board is 9 V: all OFF.',
+      'Output numbers are not printed on the unit; the manual numbers them 1–11 left to right. Label the cables.',
+      'Over 400 mA → outputs 1, 2, 10 or 11. Each output delivers more than its label; keep the total under 3450 mA. Too little current just means the pedal will not start (no damage).',
+      'Included: DC cables 2× 26" (purple), 2× 22" (blue), 4× 18" (white), 3× 12" (yellow), MC2 (split/combine), and converter plugs CYR (red, reverse polarity 2.1 mm), CL6 (green, reverse 2.5 mm), C2.5 (gray, 2.5 mm), C35 (black, 3.5 mm), CBAT (battery clip). Pedaltrain brackets + screws.',
+      'Size 205 × 86 × 50 mm, 971 g. 5-year warranty.',
+    ],
+    gotchas: [
+      'Rear 12 V output is center-positive and meant for XP5/XP8 boxes (the manual says pedals on it will add noise). Do not use it for pedals.',
+      'Never set a DIP switch on for a 9 V pedal: 12/18 V can damage it.',
+    ],
+    unverified: ['Current rating of the rear 12 V output (Truetone only says it can run a Quad Cortex).'],
+    manual: { label: 'CS11 owner\u2019s manual v1.3 (Truetone)', url: 'https://www.truetone.com/MANUALS/CS11-User-Manual-v1.3-2024-0515.pdf' },
+    sources: [{ label: 'Truetone CS11 page', url: 'https://www.truetone.com/CS11/' }],
+  },
+
+  // ───────────────────────────── Wireless ─────────────────────────────
+  {
+    id: 'spark-link',
+    name: 'Spark LINK (×2 sets)',
+    maker: 'Positive Grid',
+    category: 'wireless',
+    role: 'Two 2.4 GHz wireless guitar systems: cable-free into the board or the Spark GO.',
+    io: 'TX: 1/4" plug with hinge (guitar). RX: 1/4" plug (amp/pedal input). USB-C charging on each.',
+    power: '500 mAh Li-ion in each TX and RX: up to 6 h, about 2 h to charge from a 5 V / 1 A USB supply',
+    midi: null,
+    settings: ['2.4 GHz, 24-bit / 48 kHz, 20 Hz–20 kHz, latency < 3 ms, 70 ft (21 m) line of sight. Up to 4 systems in one room.'],
+    quick: {
+      setup: [
+        'Plug the TX into the guitar, the RX into the input. Hold each button to power on: they pair automatically (blue = pairing).',
+        'Re-pair: both on, double-press the TX button.',
+        'Mute: quick-press the TX button (flashes yellow/green); press again to unmute.',
+        'Battery LED: green 60–100%, yellow 6–60%, red under 5%. Charging: flashing colour, solid green = full.',
+        'Two sets: label them A and B. If they cross-link, power everything off, then power and re-pair one pair at a time.',
+      ],
+      reset: ['Pinhole reset button on the side.'],
+    },
+    gotchas: ['TX turns off after 15 min without signal; RX turns off 15 s after losing the TX.'],
+    unverified: ['Whether the supplied cable charges TX and RX together.'],
+    sources: [{ label: 'Spark LINK user manual (help center)', url: 'https://help.positivegrid.com/hc/en-us/articles/21271916873485-Spark-LINK-Quick-Start-Guide-User-Manual' }],
+  },
+  {
+    id: 'joyo-jw06',
+    name: 'JW-06',
+    maker: 'JOYO',
+    category: 'wireless',
+    role: '5.8 GHz wireless guitar system with a charging case. Less crowded band than 2.4 GHz (Wi-Fi/Bluetooth), but more line-of-sight.',
+    io: 'TX and RX: 1/4" mono plugs. Charging case with USB input.',
+    power: '3.7 V 500 mAh Li-ion in TX and RX: over 5 h each; the case refills both about twice. Charge the case from 5 V / 2 A USB.',
+    midi: null,
+    settings: ['48 kHz / 24-bit, latency < 6 ms, 10 Hz–22 kHz, range > 20 m (60 ft). 4 channel banks; up to 4 systems in one place. FCC ID 2AIN7-JW-06.'],
+    quick: {
+      setup: [
+        'Power: long-press the button.',
+        'Pair: double-click the RX button (flashes red/blue), then double-click the TX. After about 2 s both go solid blue.',
+        'Channel bank: tap the button once to step to the next bank; the number of red flashes = bank.',
+        'RX flashing blue = no link (out of range, interference, TX off). Flashing red = low battery. Red while charging, off when full.',
+      ],
+    },
+    gotchas: [
+      'Not for 18 V active systems or extremely hot pickups; lower the instrument volume with active pickups (the Stiletto).',
+      'Charge at least every 2 months (lithium self-discharge).',
+    ],
+    unverified: ['Manual PDF not stored (JOYO serves it only through a JavaScript download; FCC mirrors block scripts). Facts are from the FCC-filed manual text.'],
+    sources: [
+      { label: 'JOYO JW-06 page (manual download button)', url: 'https://www.joyoaudio.com/product/284.html' },
+      { label: 'JW-06 manual (FCC filing)', url: 'https://fccid.io/2AIN7-JW-06/User-Manual/User-Manual-7319932' },
+    ],
+  },
+  {
+    id: 'spark-go',
+    name: 'Spark GO (Pearl)',
+    maker: 'Positive Grid',
+    category: 'monitoring',
+    role: 'Pocket 5 W smart amp + Bluetooth speaker for practice away from the board.',
+    io: '1/4" guitar in; 1/8" stereo headphone/line out (mutes the speaker; mode set in the app); Bluetooth 5.0 ("Spark GO Audio"); USB-C charging + USB audio interface (1 in × 2 out, 16-bit / 44.1 kHz)',
+    stereo: 'mono speaker; stereo on the headphone out',
+    power: 'Built-in 2500 mAh Li-ion: 8 h at half volume, 4 h full; about 2 h to charge on USB-C (input 5 V 1.2 A; a 5 V 2 A charger is fine). Playable while charging.',
+    midi: null,
+    settings: ['5 W class D, 2" speaker + passive radiator, 110 Hz–20 kHz. Pearl is just the finish.', 'App settings: EQ Scenario, HP/Line out, standby timer, Hi-Z (on for hot pickups).'],
+    quick: {
+      save: ['In the Spark app (Bluetooth): edit the tone → save menu → "Save to Hardware" → pick CH1–4. There is no save button combo on the amp.'],
+      select: ['Press Preset to cycle the 4 onboard presets (red LED shows which).'],
+      reset: [
+        'Power off. Hold Power/Pair + Preset until the power LED turns white, release.',
+        'Hold Power/Pair or Preset until all 4 preset LEDs blink once. It powers off; turn it back on. Clears presets, pairings, HP/Line mode, EQ Scenario and power saving.',
+      ],
+      setup: ['Tuner: hold Preset (guitar muted; preset LEDs show tuning). Press Preset to exit.', 'Bluetooth music has priority over USB audio; one at a time.'],
+    },
+    unverified: ['Manual PDF not stored: the Positive Grid help center is behind a Cloudflare challenge. Facts are from the official spec pages and manual text.'],
+    sources: [
+      { label: 'Spark GO user manual (help center)', url: 'https://help.positivegrid.com/hc/en-us/articles/18424610022541-Spark-GO-User-Manual' },
+      { label: 'Spark GO tech specs', url: 'https://help.positivegrid.com/hc/en-us/articles/13744400601229-Technical-Specification-for-Spark-GO' },
+    ],
   },
 
   // ───────────────────────────── Control ─────────────────────────────
@@ -700,32 +1216,65 @@ export const GEAR: Gear[] = [
     maker: 'Morningstar',
     category: 'control',
     role: 'MIDI brain. Steven\u2019s unit is an MC8 Pro: 128 banks, 24 presets and 32 messages per preset, 4 expression presets per bank (checked against his All Banks backup). The plan uses A–H / I–P (page 2) and a few Q–T helpers, ≤ 16 messages each, so it also reads on a plain MC8 (banks 1–30).',
-    io: '5-pin DIN MIDI In + Out, 4× 1/4" TRS Omniports (TRS MIDI out / expression in / aux switches), USB-B (device only)',
-    power: '9–12 V center-negative, budget 250 mA',
+    io: 'MC8 Pro: 5-pin DIN MIDI In + Out, 3.5 mm TRS MIDI In + Out, 4× 1/4" TRS Omniports (TRS MIDI out / expression in / aux switches), 2 relay ports (A/B), USB-C Device + USB-C Host, Bluetooth MIDI',
+    power: 'MC8 Pro: 9–12 V center-negative, at least 500 mA at 9 V (600 mA with the relay ports; more at higher brightness or powering a USB Host device). Never above 12 V. (Plain MC8: 120 mA.)',
     midi: {
-      connector: 'DIN In/Out + 4 Omniports + USB (4 virtual ports)',
-      trs: 'Per Omniport: Standard (Type A) / Tip Active / Ring Active / Type B',
+      connector: 'DIN In/Out + 3.5 mm TRS In/Out + 4 Omniports + USB-C (4 virtual ports) + BLE',
+      trs: 'Per Omniport: Standard (Type A: tip data, ring powered) / Tip Active (ring floating) / Ring Active (tip floating) / Type B. Omniports cannot send SysEx.',
       defaultChannel: 'Receive channel in Controller Settings',
       plannedChannel: 15,
-      thru: 'MIDI Thru (all types) + Cross MIDI Thru (USB↔DIN; PC/CC/Note/Clock/PB/AT).',
+      thru: 'MC8 Pro: "MIDI Thru Settings Matrix" (which pathways relay MIDI). The plain MC8 has MIDI Thru + Cross MIDI Thru instead.',
+      pc: 'Incoming PC = bank select: PC 0 → bank 1 … PC 127 → bank 128 (plain MC8: PC 0–29).',
       clock:
         'The rig clock master: BPM per song bank, tap on bank 1 → H, Clock Persist ON, clock out on DIN only, Ignore MIDI Clock ON.',
       ccs: [
-        { cc: '5 / 6', param: 'Incoming: set BPM (MSB/LSB)' },
-        { cc: 8, param: 'Incoming: tap tempo' },
-        { cc: '10–31', param: 'Incoming: engage preset A–V' },
+        { cc: 0, param: 'Incoming: bank up', values: 'any' },
+        { cc: 1, param: 'Incoming: bank down', values: 'any' },
+        { cc: 2, param: 'Incoming: engage toggle', values: '127 all / 0–23 preset A–X' },
+        { cc: 3, param: 'Incoming: disengage toggle', values: '127 all / 0–23 preset A–X' },
+        { cc: 4, param: 'Incoming: page', values: '0 toggle · 1 up · 2 down · 3/4/5 page 1/2/3' },
+        { cc: '5 / 6', param: 'Incoming: set BPM (MSB 2 bits / LSB 7 bits)' },
+        { cc: 7, param: 'Incoming: looper mode' },
+        { cc: 8, param: 'Incoming: MIDI clock tap', values: '0–127' },
+        { cc: 9, param: 'Incoming: jump to last bank/page' },
+        { cc: '10–33', param: 'Incoming: engage preset A–X (plain MC8: 10–31 = A–V)', values: '1 press · 2 release · 3 long · 4 long release · 5 double tap …' },
+        { cc: '40–43', param: 'Incoming: relay A tip / A ring / B tip / B ring (Pro)', values: '1 tap NO · 2 tap NC · 3 close · 4 open · 5 toggle' },
         { cc: '51–54', param: 'Incoming: engage expression preset 1–4' },
       ],
+    },
+    quick: {
+      save: [
+        'Edit in the Morningstar Editor (Chrome/Opera/Brave; Allow MIDI → Connect); changes are written to the controller as you go.',
+        'This hub: Download for MC8 on /mc8 → Editor → Controller Backup → Restore (with the matching bank selected).',
+      ],
+      select: ['Banks: A+B down / C+D up. Pages: E+F down, G+H up (Pro). Menu: E+H.'],
+      reset: [
+        'Back up first: Editor → Controller Backup → All Banks.',
+        'MC8 Pro: E+H → Factory Reset → "Reset Current Profile" (per profile, 8 profiles). Plain MC8: E+H → Factory Reset → hold the switch.',
+        'Stuck in a message loop: hold B while powering up (Safe Mode, no messages run).',
+      ],
+      setup: [
+        'Omniport modes: Controller Settings → Configure Omniports (1 = MIDI Standard, 2 = Tip Active, 3 = Expression, 4 = spare). Restart after changing, then calibrate.',
+        'Calibrate expression: E+H → Edit Expression Preset → Calibrate (or Editor). TRS pedal = "Voltage Divider", TS = "Rheostat". Heel → Next, toe → Next.',
+        'Clock: Controller Settings → MIDI Clock Persist ON, Ignore MIDI Clock ON, clock port = 5-pin DIN only.',
+        'Profiles (Pro): E+H → Select Profile; each profile has its own 128 banks.',
+      ],
+      exp: '1/4" TRS on an Omniport. 10k linear is ideal; 10–25k works (set Expression Sensitivity to Medium/Low if it jitters).',
     },
     settings: [
       'Editor: https://editor.morningstar.io (Chrome/Opera/Brave, desktop). Android: editor-mobile.morningstar.io. iOS: Morningstar app.',
       'Backup: Controller Backup tab → "All Banks" (includes controller settings) → .json. Import it on the MC8 → History page.',
-      'Current firmware v3.13.6 (2025-08-29).',
+      'Firmware: v3.13.6 is the latest stable for the MC8 Pro; v3.14.0 is a pre-release (Sept 2026). Back up before updating.',
+      'USB-C Host port: WIDI uHost goes here, not on the Device port.',
     ],
     gotchas: [
       'Omniports do not send SysEx, and clock on Omniports can jitter under heavy CC — keep clock on DIN.',
       'Long Press also fires Press → put "short press" messages on Release.',
       'Restart after changing an Omniport mode, then calibrate the expression pedal.',
+    ],
+    unverified: [
+      'Gotchas above (clock jitter on Omniports, Long Press also firing Press, restart after an Omniport change) come from Morningstar\u2019s articles/forum, not the user manual.',
+      'Plug size (standard 2.1 mm assumed).',
     ],
     manual: { label: 'MC8 user manual', url: 'https://help.morningstar.io/en/article/mc8-user-manual-1fzlzjx/' },
     midiChart: { label: 'Message types', url: 'https://help.morningstar.io/en/article/message-types-1du3iiv/' },
@@ -733,7 +1282,7 @@ export const GEAR: Gear[] = [
       { label: 'Editor manual', url: 'https://help.morningstar.io/en/article/morningstar-editor-user-manual-81kpjn/' },
       { label: 'Expression message types', url: 'https://help.morningstar.io/en/article/expression-message-types-ypcxpn/' },
       { label: 'Action types', url: 'https://help.morningstar.io/en/article/action-types-6h5mav/' },
-      { label: 'Firmware', url: 'https://firmware.morningstar.io/mc8' },
+      { label: 'Firmware (MC8 Pro)', url: 'https://firmware.morningstar.io/mc8-pro' },
       { label: 'Community backup-JSON types (GriffinSauce)', url: 'https://github.com/GriffinSauce/morningstar-config' },
     ],
   },
@@ -743,11 +1292,12 @@ export const GEAR: Gear[] = [
     maker: 'M-Audio',
     category: 'control',
     role: 'Expression pedal #1 → MC8 Omniport 3.',
-    io: '1/4" TRS out; polarity switch (M-Audio / Other); range knob',
+    io: 'Hardwired 1/4" TRS cable (about 1.8 m / 6 ft; no jack); polarity switch on the bottom (M-Audio / Other); range knob on the side. Passive.',
+    quick: { setup: ['Reversed sweep? Flip the pedal over and toggle the polarity switch; if that does not help, reconnect with the host powered off.', 'Range knob fully counter-clockwise for the full sweep.'] },
     midi: null,
     expression:
       '~10k linear pot + 1k series resistor. "M-Audio" position = tip is wiper (standard). Range knob fully counter-clockwise for full sweep. Ideal for the MC8 (10k is Morningstar\u2019s sweet spot); weak match for Strymon (wants ≥ 25k).',
-    unverified: ['10k pot value and pin mapping are from teardowns/user measurements.'],
+    unverified: ['10k pot value and pin mapping are from teardowns/user measurements (the 1k series resistor is confirmed by Red Panda).'],
     manual: { label: 'M-Audio EX-P page', url: 'https://www.m-audio.com/accessories/ex-p' },
     sources: [
       { label: 'M-Audio support: polarity', url: 'https://support.m-audio.com/en/support/solutions/articles/69000861879' },
@@ -765,7 +1315,11 @@ export const GEAR: Gear[] = [
     midi: null,
     expression:
       'The "25 ohm Ampero" is the Hotone Ampero Press 25kΩ Edition (model SP-30H, ~$80). 25k expression pot was made to match Strymon/Line 6. No power needed. No polarity switch, no toe switch documented.',
-    unverified: ['Tip = wiper (likely; schematic image only).', 'Retailer claims of a toe switch — probably wrong.'],
+    unverified: [
+      'Tip = wiper (likely; schematic image only).',
+      'Model number SP-30H and price are from the Hotone shop, not the manual.',
+      'Retailer claims of a toe switch: the manual lists only INPUT / EXP OUT / OUTPUT, so probably wrong.',
+    ],
     manual: {
       label: 'Ampero Press 25k manual (PDF)',
       url: 'https://hotoneaudio.oss-cn-shenzhen.aliyuncs.com/prod/support/Ampero%C2%A0Press%20(25k%CE%A9%20Edition)_Manual_EN_V01_220802.1659578958506.pdf',
@@ -784,6 +1338,7 @@ export const GEAR: Gear[] = [
     category: 'synth',
     role: 'Keyboard / sequencer / arp driving the Volca Keys; follows the rig clock.',
     io: '5-pin DIN MIDI In + Out, USB-B, CV pitch/gate/mod outs, 3.5 mm Sync In/Out, sustain in',
+    power: 'USB (computer or phone charger), or a 12 V DC 1.5 A center-POSITIVE adapter (not included). Not for the CS11.',
     midi: {
       connector: 'DIN In/Out + USB',
       defaultChannel: '1 (Shift + key 1–16)',
@@ -793,7 +1348,23 @@ export const GEAR: Gear[] = [
       clock: 'Rear DIP switches: Internal / USB / MIDI / Sync In (reboot after change). Following external clock, it re-sends it on MIDI Out, USB and Sync Out.',
     },
     settings: ['Clock source DIP = MIDI (follows the MC8 clock).', 'MIDI channel 11 → Volca Keys on 11.'],
-    gotchas: ['Notes arriving on ch 16 transpose its sequence — another reason nothing in the rig uses ch 16.'],
+    quick: {
+      save: [
+        '8 sequences (up to 64 steps). Pick one with the Seq/Arp Mode encoder (switch on Seq). Length: hold Record and tap channel keys (16 + 16 + 8 + 2 = 42).',
+        'More storage: MIDI Control Center → Recall From (pulls sequences, not chords) → Save / Save As. Sending a Template overwrites the unit.',
+      ],
+      reset: ['Power off, hold Oct− and Oct+, power on: the display shows "rST".'],
+      setup: [
+        'Clock: rear recessed switches (pen tip) = MIDI. Reboot after any clock-source change.',
+        'MIDI Control Center: MIDI Thru On/Off (On means incoming notes no longer transpose), Transpose channel (default 16), Sync In/Out type.',
+        'Sustain pedal polarity is sensed at power-up: plug it in before powering on, foot off.',
+      ],
+    },
+    gotchas: [
+      'Notes arriving on ch 16 transpose its sequence — another reason nothing in the rig uses ch 16.',
+      'The sequencer will not run if the clock switches are not on Internal and no external clock is arriving.',
+    ],
+    unverified: ['Original KeyStep 37 assumed (rear clock DIP switches). Arturia now sells a KeyStep 37 mk2 with a different manual: check the unit.'],
     manual: { label: 'KeyStep 37 manual v1.1 (PDF)', url: 'https://dl.arturia.net/products/keystep-37/manual/keystep-37_Manual_1_1_EN.pdf' },
     sources: [{ label: 'Arturia KeyStep 37 FAQ', url: 'https://support.arturia.com/hc/en-us/articles/4405748057618-KeyStep-37-General-Questions' }],
   },
@@ -803,8 +1374,9 @@ export const GEAR: Gear[] = [
     maker: 'Korg',
     category: 'synth',
     role: '3-voice analog poly synth with delay.',
-    io: '5-pin MIDI In (no Out), 3.5 mm Sync In/Out, 3.5 mm headphone/line out, 9 V or 6× AA',
+    io: '5-pin MIDI In (no Out), 3.5 mm Sync In/Out, 3.5 mm headphone/line out',
     stereo: 'mono',
+    power: '6× AA (about 10 h alkaline) or the Korg KA-350 (9 V, center-POSITIVE). Not for a straight CS11 cable.',
     midi: {
       connector: '5-pin DIN In only',
       defaultChannel: '1',
@@ -812,10 +1384,11 @@ export const GEAR: Gear[] = [
       setChannel: 'Hold MEMORY while powering on → press key 1–16.',
       clock: 'MIDI Clock Src (FUNC power-up setting 6): Auto (default) follows clock/Start/Stop. Sync In overrides the internal step clock.',
       ccs: [
+        { cc: 'PB', param: 'Pitch bend (received)' },
         { cc: 5, param: 'Portamento' },
         { cc: 11, param: 'Expression' },
-        { cc: 40, param: 'Voice' },
-        { cc: 41, param: 'Octave' },
+        { cc: 40, param: 'Voice', values: '0–12 poly · 13–37 unison · 38–62 octave · 63–87 fifth · 88–112 unison ring · 113–127 poly ring' },
+        { cc: 41, param: 'Octave', values: '0–21 32′ · 22–43 16′ · 44–65 8′ · 66–87 4′ · 88–109 2′ · 110–127 1′' },
         { cc: 42, param: 'Detune' },
         { cc: 43, param: 'VCO EG int' },
         { cc: 44, param: 'Cutoff' },
@@ -830,7 +1403,19 @@ export const GEAR: Gear[] = [
         { cc: 53, param: 'Delay feedback' },
       ],
     },
-    gotchas: ['Feed it MIDI clock OR a Sync In pulse, not both.'],
+    quick: {
+      save: ['8 sequence memories. Save: hold FUNC + MEMORY, press M1–M8. Load: MEMORY, then M1–M8.'],
+      reset: ['Sequences to factory: hold FUNC + MEMORY while powering on → REC and PLAY blink → REC (PLAY cancels).', 'Clear: FUNC + ALL (all sequence data), FUNC + CLEAR (motion).'],
+      setup: [
+        'Globals: hold FUNC while powering on, keys 1–7, REC saves and restarts. 1 auto power-off (on; about 4 h) · 2 battery type · 3/4 sync out/in polarity · 5 tempo range · 6 MIDI Clock Src (Auto) · 7 MIDI RX ShortMessage (On).',
+      ],
+    },
+    gotchas: [
+      'Feed it MIDI clock OR a Sync In pulse, not both (inferred: a connected Sync In makes it ignore the internal step clock).',
+      'If global 7 "MIDI RX ShortMessage" is Off it ignores notes AND CCs.',
+      'Center-positive power: a CS11 output needs the CYR (red) reverse-polarity plug.',
+    ],
+    unverified: ['KA-350 polarity (center-positive) is from Korg-shop/retailer listings; plug size and draw not published.'],
     manual: { label: 'Volca Keys owner\u2019s manual (PDF)', url: 'https://cdn.korg.com/us/support/download/files/93f9f953416733d196f8d817bb3bc668.pdf' },
     midiChart: { label: 'MIDI implementation (TXT)', url: 'https://cdn.korg.com/us/support/download/files/348ad7bac64b8a64d3d72d2092a7f989.txt' },
   },
@@ -842,10 +1427,20 @@ export const GEAR: Gear[] = [
     maker: 'Roland',
     category: 'vocal',
     role: 'Standalone practice tool: pitch meter, reference tones, metronome, exercises, 10 user tracks.',
-    io: 'Internal mic only; 3.5 mm REC IN; 3.5 mm OUTPUT/PHONES',
+    io: 'Internal mic only; 3.5 mm stereo REC IN (0 dBu, 9.5 kΩ); 3.5 mm OUTPUT/PHONES; DC IN',
+    power: '2× AA (about 6 h), Roland PSB-6U (3 V DC, sold separately) or UDC-25 USB cable; 380 mA. 3 V device: never on a pedal supply.',
     midi: null,
-    gotchas: ['No external mic input and no live mic → output path, so it is not part of the vocal chain.'],
-    manual: { label: 'VT-12 owner\u2019s manuals', url: 'https://www.roland.com/global/support/by_product/vt-12/owners_manuals/31c22d5a-65e2-4978-9e8e-85b52a2f997e/' },
+    quick: {
+      save: ['10 user tracks U01–U10 recorded through REC IN (recording over a slot overwrites it; under 3 s records nothing). Unplug REC IN when done: nothing else works while it is plugged in.'],
+      reset: ['Hold the three buttons shown in the manual\u2019s "Returning to the Factory Settings" while powering on → "Factory reset" → confirm. Erases recordings and user tracks; will not run on a low battery.'],
+      setup: ['Reference pitch 415–465 Hz (default 440). Metronome 30–250 BPM with tap. Auto power-off after 30 min.'],
+    },
+    gotchas: [
+      'No external mic input and no live mic → output path, so it is not part of the vocal chain.',
+      'Plugging/unplugging the adapter while on switches it off, even with batteries in.',
+    ],
+    unverified: ['Which three buttons start the factory reset (icons did not survive text extraction: see the manual).'],
+    manual: { label: 'VT-12 owner\u2019s manual (PDF)', url: 'https://static.roland.com/assets/media/pdf/VT-12_egfispd02_W.pdf' },
   },
   {
     id: 'echomaster',
@@ -853,23 +1448,34 @@ export const GEAR: Gear[] = [
     maker: 'Death By Audio',
     category: 'vocal',
     role: 'Vocal fuzz-ish lo-fi delay with XLR in/out; always on.',
-    io: 'XLR mic in, XLR out, send/return loop (pre-echo); output is near mic level',
-    power: '9 V center-negative, 25 mA (connect power before XLRs)',
+    io: 'XLR mic in (transformer-balanced preamp), XLR out, SEND/RECEIVE loop before the echo (always 100% in the path, not affected by MIX); output is near mic level',
+    power: '9 V center-negative, 2.1 mm, 25 mA draw (supply included). Connect power BEFORE the XLRs.',
     midi: null,
-    settings: ['Pyle mic → Echo Master → RC-505 MIC 1, phantom power OFF.', 'Time 30–620 ms; past ~290 ms is the deliberately lo-fi "Red Zone".'],
-    gotchas: ['No phantom power and does not pass +48 V — dynamic mics only.'],
-    unverified: ['Phantom-pass and output-level statements come from a dealer FAQ.'],
-    manual: { label: 'DBA Echo Master page', url: 'https://deathbyaudio.com/products/echo-master-1' },
+    settings: [
+      'Pyle PDMIC58 (dynamic) → Echo Master → RC-505 MIC 1, phantom power OFF.',
+      'Time 30–620 ms; past ~290 ms is the deliberately lo-fi "Red Zone".',
+      'MIX: fully down = dry, max = 50/50. F-BACK runs from one repeat to self-oscillation; the red part of the scale is a large volume boost.',
+    ],
+    quick: { save: ['No presets, no bypass switch: it is always on.'], setup: ['Power first, then XLRs (DBA warning). Keep F-BACK out of the red zone unless you want the volume jump.'] },
+    gotchas: ['Provides no phantom power — dynamic mics only (the Pyle PDMIC58s are dynamic).', 'Capable of very loud feedback (manual warning).', 'No bypass footswitch.'],
+    unverified: ['"Does not pass +48 V" and the near-mic-level output come from a dealer FAQ, not DBA.'],
+    manual: { label: 'DBA Echo Master manual (PDF)', url: 'https://cdn.shopify.com/s/files/1/2261/8655/files/Death-By-Audio-Echo-master-Digital-Manual-compressed.pdf' },
+    sources: [{ label: 'DBA Echo Master page', url: 'https://deathbyaudio.com/products/echo-master-1' }],
   },
   {
     id: 'pyle-mics',
-    name: 'Mics (×2)',
+    name: 'PDMIC58 (×2)',
     maker: 'Pyle',
     category: 'vocal',
-    role: 'Cheap dynamic vocal mics.',
-    io: 'XLR',
+    role: 'Dynamic vocal mics. Dynamic (moving coil) is what the Echo Master needs: it provides no phantom power.',
+    io: 'XLR 3-pin male. Comes with a 15 ft XLR (F) → 1/4" unbalanced cable; no XLR–XLR cable included.',
     midi: null,
-    unverified: ['Model numbers — fill in. Must be dynamic to work through the Echo Master.'],
+    settings: [
+      'Specs (Pyle): dynamic, uni-directional (cardioid per dealers), 50 Hz–15 kHz, 600 Ω ±30%, sensitivity −54 dB ±3 dB (1 V/Pa), zinc body, steel grille with pop filter, no on/off switch. Sing 5–10 cm away.',
+      'Mic → Echo Master → RC-505 MIC 1 needs two XLR (F) → XLR (M) mic cables. RC-505 phantom OFF.',
+      'The included XLR → 1/4" cable is for a Tribit mic input or an amp.',
+    ],
+    sources: [{ label: 'Pyle PDMIC58', url: 'https://pyleusa.com/products/pdmic58' }],
   },
 
   // ───────────────────────────── Drums ─────────────────────────────
@@ -880,23 +1486,24 @@ export const GEAR: Gear[] = [
     category: 'drums',
     role: 'Practice kit (~$500).',
     status: 'placeholder',
+    power: 'Own included adapter: 9 V DC 500 mA center-POSITIVE (all three candidate modules)',
     midi: null,
     settings: [
-      'Model unknown. Around $500: Nitro Max ($450, USB-MIDI only) or Nitro Pro / Surge Mesh SE (~$600; Surge Mesh SE also has 5-pin MIDI In/Out).',
+      'Model unknown. Candidates: Nitro Max (USB-MIDI only, Bluetooth audio in, one 1/4" TRS stereo out + phones), Nitro Pro (USB-MIDI, 2× 1/4" main out), Surge Mesh SE (5-pin MIDI In/Out + USB, 1/4" L/MONO + R).',
+      'Nitro Max into the RC-505: its single stereo out needs a TRS → 2× TS insert cable into INST 2 L/R.',
       'Check the module name on the brain and fill in.',
     ],
-    sources: [{ label: 'Nitro Max module guide (PDF)', url: 'https://www.alesis.com/rscdn/2102/documents/Nitro%20Max%20Drum%20Module%20-%20User%20Guide%20-%20v1.1.pdf' }],
-  },
-
-  // ───────────────────────────── Guitars & basses ─────────────────────────────
-  {
-    id: 'other-instruments',
-    name: 'Other guitars & basses',
-    maker: '—',
-    category: 'instruments',
-    status: 'placeholder',
-    role: 'Placeholder — add each instrument (make, model, tuning, strings, notes).',
-    midi: null,
+    quick: {
+      save: ['Nitro Max: edit with Kit or Voice lit → Save → −/+ to pick user slot 33–48 → Save. Kit / Voice / Song cancels.', 'Utility settings (SEN, THR, CRO, CUR, R-S, S-S, LOC, GM) need Save too, or they reset at power-off.'],
+      setup: ['MIDI: Utility → LOC (Off = pads only play a USB computer), GM (On = General MIDI drums on ch 10). DAW track on channel 10. Auto-off: Utility → POW.'],
+    },
+    questions: ['Which Alesis module is it (name on the drum brain)?'],
+    unverified: ['Factory reset is not documented in the Nitro Max guide.'],
+    sources: [
+      { label: 'Nitro Max module guide (PDF)', url: 'https://www.alesis.com/rscdn/2102/documents/Nitro%20Max%20Drum%20Module%20-%20User%20Guide%20-%20v1.1.pdf' },
+      { label: 'Nitro Pro module guide (PDF)', url: 'https://cdn.inmusicbrands.com/alesis/DoC/nitro/nitrop/Nitro%20Pro%20Drum%20Module%20-%20User%20Guide%20-%20v1.2.pdf' },
+      { label: 'Surge module guide (PDF)', url: 'https://www.alesis.com/rscdn/2087/downloads/Surge%20Drum%20Module%20-%20User%20Guide%20-%20v1.2.pdf' },
+    ],
   },
 ];
 

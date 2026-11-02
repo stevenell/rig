@@ -13,7 +13,8 @@
     "db:local": "wrangler d1 execute dustandstars --local --file db/schema.sql",
     "db:remote": "wrangler d1 execute dustandstars --remote --file db/schema.sql",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "mc8:export": "node --experimental-strip-types scripts/mc8-export.ts"
+    "mc8:export": "node --experimental-strip-types scripts/mc8-export.ts",
+    "manuals:sync": "node --experimental-strip-types scripts/manuals-sync.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^13.7.0",

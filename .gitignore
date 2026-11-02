@@ -18,6 +18,11 @@ node_modules/
 # generated MC8 files (npm run mc8:export)
 exports/
 
+# Manuals library (~210 MB): files live in R2 under manuals/ (npm run manuals:sync -- --upload).
+# Git keeps docs/manuals/manifest.json and the research notes only.
+docs/manuals/*/
+!docs/manuals/research/
+
 # D1 exports and other recovery dumps (contain books data)
 recovery/
 *.sqlite

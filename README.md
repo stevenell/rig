@@ -5,7 +5,7 @@ MC8 backup history with diffs, expression/clock plan, notes, songs, rough idea r
 **Lab** — the songwriting sandbox and old notes that used to be the separate guitar-lab site.
 
 Astro 6 SSR on Cloudflare Workers. D1 (`dustandstars`, `rig_*` tables only), private R2 bucket
-`dustandstars-rig` (MC8 raw JSON + recordings), Cloudflare Access in front of the whole hostname.
+`dustandstars-rig` (MC8 raw JSON + recordings + the manuals library), Cloudflare Access in front of the whole hostname.
 Steven and Emily can log in (`STEVEN_EMAIL`, `EMILY_EMAIL`, optional `RIG_EXTRA_EMAILS`).
 
 Rig decisions baked into the data: the **MC8 is the clock master**; the amp sim is the **Walrus ACS1 MkII**
@@ -17,9 +17,18 @@ Rig decisions baked into the data: the **MC8 is the clock master**; the amp sim 
 npm install
 npm run db:local   # creates rig_* tables in the local D1 copy
 npm run dev        # http://localhost:4321 — you are "local dev", no Access needed
-npm test           # MC8 parser/diff/export tests
+npm test           # MC8 parser/diff/export tests + gear/power/override consistency
 npm run mc8:export # MC8 bank files from the plan → exports/mc8/
 ```
+
+### Manuals library
+
+`/manuals` lists every stored manual, MIDI chart, quick start and spec sheet, plus what could not be found and
+why. The files (~210 MB) are not in git: they live in R2 under `manuals/<device-id>/…` and are served by
+`/api/manuals/<device-id>/<file>` (manifest-listed files only, behind Access). `docs/manuals/manifest.json`
+is the index (title, source URL, retrieved date, version, size); `docs/manuals/research/` holds the notes the
+quick references were written from. To add one: put the file in `docs/manuals/<device-id>/`, add its entry to
+the manifest, then `npm run manuals:sync -- --upload` (re-measures sizes and uploads every listed file).
 
 ### MC8 bank files
 
@@ -44,7 +53,10 @@ header (form posts also need a same-origin `Origin` header). Requests without it
 
 | What | File |
 | --- | --- |
-| Gear, MIDI charts, CCs, sources | `src/data/gear.ts` |
+| Gear, MIDI charts, CCs, quick references, sources | `src/data/gear.ts` |
+| CS11 outputs, power draws and the output plan (`/power`) | `src/data/power.ts` |
+| What the MC8 re-sends on scene load (derived from the plan) | `src/data/overrides.ts` |
+| Manuals index and route | `docs/manuals/manifest.json`, `src/data/manuals.ts`, `src/pages/api/manuals/[...file].ts` |
 | MC8 channel plan, ports, bank plan | `src/data/mc8.ts` |
 | Pedal presets the banks recall (ACS1, Kernom, POG3, gate) | `src/data/pedal-presets.ts` |
 | Genre setups, bass routes | `src/data/genres.ts`, `src/data/bass.ts` |

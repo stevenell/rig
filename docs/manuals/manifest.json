@@ -1,0 +1,1195 @@
+{
+  "generated": "2026-11-02",
+  "storage": "r2://dustandstars-rig/manuals/",
+  "totalBytes": 217726697,
+  "entries": [
+    {
+      "device": "acs1",
+      "title": "Walrus Audio ACS1 MkII Digital Manual",
+      "kind": "manual",
+      "file": "acs1/manual.pdf",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0906/8480/files/ACS1_MKII_Digital_Manual.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 9135521
+    },
+    {
+      "device": "acs1",
+      "title": "Walrus Mako Series MkII ACS1 product page (preset/boot behaviour, bypass, power)",
+      "kind": "html",
+      "file": "acs1/product-page.html",
+      "sourceUrl": "https://www.walrusaudio.com/products/mako-series-mkii-acs1-amp-cab-simulator",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 367664
+    },
+    {
+      "device": "acs1",
+      "kind": "missing",
+      "title": "MIDI jack type / TRS standard (Type A vs B)",
+      "reason": "Neither the manual nor the product page states the MIDI connector type or TRS wiring.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "acs1",
+      "kind": "missing",
+      "title": "Noise gate: per-preset storage, on/off parameter, threshold display range",
+      "reason": "Manual (PDF p.9) only says 'Activate the noise gate'; it gives Threshold/Release with no display range and does not say whether the gate is stored per preset (it says this only for Out EQ and Amp EQ).",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "acs1",
+      "kind": "missing",
+      "title": "Firmware release notes / version of the manual",
+      "reason": "The manual carries no revision or firmware number; walrusaudio.io (the firmware updater) needs the pedal connected.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "alesis-kit",
+      "title": "Alesis Nitro Max Drum Module User Guide (candidate; model unknown)",
+      "kind": "manual",
+      "file": "alesis-kit/nitro-max-module-user-guide.pdf",
+      "sourceUrl": "https://www.alesis.com/rscdn/2102/documents/Nitro%20Max%20Drum%20Module%20-%20User%20Guide%20-%20v1.1.pdf",
+      "retrieved": "2026-11-01",
+      "version": "v1.1",
+      "bytes": 12588528
+    },
+    {
+      "device": "alesis-kit",
+      "title": "Alesis Nitro Pro Drum Module User Guide (candidate; not downloaded)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://cdn.inmusicbrands.com/alesis/DoC/nitro/nitrop/Nitro%20Pro%20Drum%20Module%20-%20User%20Guide%20-%20v1.2.pdf",
+      "retrieved": "2026-11-01",
+      "version": "v1.2",
+      "bytes": null
+    },
+    {
+      "device": "alesis-kit",
+      "title": "Alesis Nitro Pro downloads page",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.alesis.com/nitropro/downloads/index.html",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "alesis-kit",
+      "title": "Alesis Surge Drum Module User Guide (Surge Mesh SE module; candidate; not downloaded)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.alesis.com/rscdn/2087/downloads/Surge%20Drum%20Module%20-%20User%20Guide%20-%20v1.2.pdf",
+      "retrieved": "2026-11-01",
+      "version": "v1.2",
+      "bytes": null
+    },
+    {
+      "device": "alesis-kit",
+      "kind": "missing",
+      "title": "Confirmed kit model",
+      "reason": "Model unknown; read the module name on the drum brain. Docs above are candidates only.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "ampero-press-25k",
+      "title": "Hotone Ampero Press (25kΩ Edition) Manual EN",
+      "kind": "manual",
+      "file": "ampero-press-25k/manual.pdf",
+      "sourceUrl": "https://hotoneaudio.oss-cn-shenzhen.aliyuncs.com/prod/support/Ampero%C2%A0Press%20(25k%CE%A9%20Edition)_Manual_EN_V01_220802.1659578958506.pdf",
+      "retrieved": "2026-11-01",
+      "version": "V01 2022-08-02",
+      "bytes": 727731
+    },
+    {
+      "device": "ampero-press-25k",
+      "kind": "missing",
+      "title": "EXP OUT pin mapping (which TRS contact is the wiper)",
+      "reason": "The manual's 'EXP OUT Schematic' is a drawing (labels Tip/Ring/Sleeve/POT) with no text stating the wiper pin.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "echomaster",
+      "title": "Death By Audio Echo Master Operation Manual (official, text converted to outlines)",
+      "kind": "manual",
+      "file": "echomaster/manual.pdf",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/2261/8655/files/Death-By-Audio-Echo-master-Digital-Manual-compressed.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 9516819
+    },
+    {
+      "device": "echomaster",
+      "title": "Death By Audio Echo Master product page (power details: 9 VDC, 2.1 mm negative centre, 25 mA)",
+      "kind": "html",
+      "file": "echomaster/product-page.html",
+      "sourceUrl": "https://deathbyaudio.com/products/echo-master-1",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 194066
+    },
+    {
+      "device": "echomaster",
+      "title": "Dealer-hosted text version of the same manual (Sound Creation), used to read the manual text",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.soundcreation.eu/admin/uploads/files/additional_downloads/DBA_Echo_Master_Manual_EN_d517a0266cfced05017ed10a0e63daa3.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "echomaster",
+      "kind": "missing",
+      "title": "Official statement on phantom power (provide / pass +48 V) and output level",
+      "reason": "Not in the manual, the product page or deathbyaudio.com/pages/faqs. Only a dealer (pedalzoo.com) states 'does not pass +48 V' and 'output closer to mic level', attributing it to a DBA FAQ that could not be found.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "elipse",
+      "title": "Kernom ELIPSE User Manual (EN)",
+      "kind": "manual",
+      "file": "elipse/manual.pdf",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0486/4720/9116/files/KERNOM_ELIPSE_MANUAL_84d16342-3e31-49ca-8254-f3a1957d1c66.pdf?v=1745311392",
+      "retrieved": "2026-11-01",
+      "version": "V1 - 13.02.2025",
+      "bytes": 7588051
+    },
+    {
+      "device": "elipse",
+      "title": "Kernom support / FAQ",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://kernom.com/pages/support",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "elipse",
+      "kind": "missing",
+      "title": "Separate MIDI implementation chart",
+      "reason": "Kernom publishes none; the CC table is in the manual (PDF p.35).",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "elipse",
+      "kind": "missing",
+      "title": "CC85 (tap) value, CC27/CC28 value semantics, expression wiring / pot value",
+      "reason": "The manual's CC table leaves the value columns for CC27, CC28, CC85 and CC86 blank (CC86 values are on PDF p.38). Expression wiring is not stated.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "ex-p",
+      "title": "M-Audio EX-P product page (polarity switch, hardwired 1/4\" cable)",
+      "kind": "html",
+      "file": "ex-p/product-page.html",
+      "sourceUrl": "https://www.m-audio.com/accessories/ex-p",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 31913
+    },
+    {
+      "device": "ex-p",
+      "title": "M-Audio support: EX-P reversed / polarity switch on the bottom",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://support.m-audio.com/en/support/solutions/articles/69000861879",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "ex-p",
+      "title": "Red Panda: M-Audio EX-P setup + 1 kΩ series-resistor mod",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://support.redpandalab.com/support/solutions/articles/43000774406",
+      "retrieved": "2026-11-01",
+      "version": "modified 2025-12-18",
+      "bytes": null
+    },
+    {
+      "device": "ex-p",
+      "kind": "missing",
+      "title": "Official EX-P user guide / spec sheet (pot value, TRS pin mapping per polarity setting)",
+      "reason": "M-Audio's product page has no downloads and no published pot value or wiring. Only third-party manual mirrors (manuals.plus, pdf-manuals.com) exist, and those are not official.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "fig-fumb",
+      "title": "Stone Deaf FX Fig Fumb Instruction Manual (2 pages)",
+      "kind": "manual",
+      "file": "fig-fumb/manual.pdf",
+      "sourceUrl": "https://drive.google.com/file/d/16_86BVMhSJV_HEk24-aJSp09i4Xv7oea/view?usp=sharing",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 1049940
+    },
+    {
+      "device": "fig-fumb",
+      "title": "Stone Deaf Fig Fumb product page (power '9v 100mA', dimensions, weight)",
+      "kind": "html",
+      "file": "fig-fumb/product-page.html",
+      "sourceUrl": "https://www.stonedeaffx.com/products/fig-fumb",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 269304
+    },
+    {
+      "device": "fig-fumb",
+      "title": "Stone Deaf Italian product page (power '9V centre negative, 55mA minimum', TRS expression input)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://it.stonedeaffx.com/figfumb",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "fig-fumb",
+      "kind": "missing",
+      "title": "Detailed spec sheet (impedances, bypass type beyond 'true bypass', EP-1 pot spec)",
+      "reason": "Stone Deaf publishes only the 2-page manual and product pages. The Italian page could not be curled (TLS handshake error), so its content was read via web search only.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "frfr-go",
+      "title": "HeadRush FRFR-GO User Guide",
+      "kind": "manual",
+      "file": "frfr-go/user-guide.pdf",
+      "sourceUrl": "https://cdn.inmusicbrands.com/HeadRush/frfr-go/FRFR-GO%20-%20User%20Guide%20-%20v1.0.pdf",
+      "retrieved": "2026-11-01",
+      "version": "v1.0",
+      "bytes": 4178298
+    },
+    {
+      "device": "frfr-go",
+      "title": "HeadRush FRFR-GO Quickstart Guide",
+      "kind": "quickstart",
+      "file": "frfr-go/quick-start.pdf",
+      "sourceUrl": "https://cdn.inmusicbrands.com/HeadRush/frfr-go/FRFR-GO%20-%20Quickstart%20Guide%20-%20v1.1.pdf",
+      "retrieved": "2026-11-01",
+      "version": "v1.1",
+      "bytes": 8105162
+    },
+    {
+      "device": "frfr-go",
+      "title": "HeadRush FRFR-GO product page (specs)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.headrushfx.com/products/frfr-go/index.html",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "gretsch-g5191",
+      "title": "Gretsch 2013 guitar catalog (G5191BK / G5191TMS / G5191MS page)",
+      "kind": "specs",
+      "file": "gretsch-g5191/catalog-2013.pdf",
+      "sourceUrl": "https://downloads.ctfassets.net/3xaxfhpie9jb/2ELrckmJTCSUa4aIYSSyyq/d9651da435cd44b9664eae02dcdb484a/2013-Gretsch-Catalog.pdf",
+      "retrieved": "2026-11-01",
+      "version": "2013",
+      "bytes": 27918623
+    },
+    {
+      "device": "gretsch-g5191",
+      "title": "G5191BK spec page (gretschguitars.com, 403 to curl)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://gretschguitars.com/gear/build/hollow-body/g5191bk-tim-armstrong-signature-electromatic-hollow-body-with-gold-hardware/2516000506",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "gretsch-g5191",
+      "title": "Gretsch Owners Manual (web page, 403 to curl)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.gretschguitars.com/support/owners-manual",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "hm300",
+      "title": "Behringer HEAVY METAL HM300 User Manual (multilingual, incl. specifications)",
+      "kind": "manual",
+      "file": "hm300/manual.pdf",
+      "sourceUrl": "https://cdn-media.empowertribe.com/2fd3b92b9f9f43e98ecd629748060880/M_BE_0709-ACB_HM300_WW.pdf",
+      "retrieved": "2026-11-01",
+      "version": "V 3.0",
+      "bytes": 2341707
+    },
+    {
+      "device": "hm300",
+      "title": "Behringer HM300 product page (lists 'electronic On/Off switch')",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.behringer.com/de/products/0709-ACB",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "ibanez-gsrm20",
+      "title": "GSRM20B spec page (Ibanez USA)",
+      "kind": "html",
+      "file": "ibanez-gsrm20/specs.html",
+      "sourceUrl": "https://www.ibanez.com/usa/products/detail/gsrm20b_2y_07.html",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 59495
+    },
+    {
+      "device": "ibanez-gsrm20",
+      "title": "Ibanez Electric Basses owner's manual 2016",
+      "kind": "manual",
+      "file": "ibanez-gsrm20/owners-manual-electric-basses-2016.pdf",
+      "sourceUrl": "https://www.hoshinogakki.co.jp/pdf/ibanez/manual/en/eb/eb2016.pdf",
+      "retrieved": "2026-11-01",
+      "version": "2016",
+      "bytes": 6591727
+    },
+    {
+      "device": "ibanez-gsrm20",
+      "title": "Ibanez bass maintenance manual",
+      "kind": "manual",
+      "file": "ibanez-gsrm20/maintenance-manual.pdf",
+      "sourceUrl": "https://www.hoshinogakki.co.jp/pdf/ibanez/manual/en/eb/maintenance_en.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 1238258
+    },
+    {
+      "device": "ibanez-gsrm20",
+      "title": "Ibanez GSR-series bass manual (bridge/adjustment sheet)",
+      "kind": "manual",
+      "file": "ibanez-gsrm20/gsr-series-manual.pdf",
+      "sourceUrl": "https://www.hoshinogakki.co.jp/pdf/ibanez/manual/en/eb/GSR_en.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 478856
+    },
+    {
+      "device": "ibanez-gsrm20",
+      "title": "Ibanez passive bass electronics sheet",
+      "kind": "manual",
+      "file": "ibanez-gsrm20/passive-electronics.pdf",
+      "sourceUrl": "https://www.hoshinogakki.co.jp/pdf/ibanez/manual/en/eb/passive.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 75577
+    },
+    {
+      "device": "joyo-jw06",
+      "title": "JW-06 product page (official; 'JW-06 Manual.pdf', 12.6 MB, behind a JavaScript download button)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.joyoaudio.com/product/284.html",
+      "retrieved": "2026-11-01",
+      "version": "2024-01-18 upload",
+      "bytes": null
+    },
+    {
+      "device": "joyo-jw06",
+      "title": "JW-06 user manual as filed with the FCC (FCC ID 2AIN7-JW-06, doc 7319932)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://fccid.io/2AIN7-JW-06/User-Manual/User-Manual-7319932",
+      "retrieved": "2026-11-01",
+      "version": "266-0JW06-0010",
+      "bytes": null
+    },
+    {
+      "device": "joyo-jw06",
+      "kind": "missing",
+      "title": "JW-06 manual PDF",
+      "reason": "joyoaudio.com serves it only through a JavaScript download call (file id 217); FCC mirrors (fccid.io, fcc.report, apps.fcc.gov) return 403 to curl; JOYO UK has no JW-06 file. Download by hand in a browser from the JOYO product page.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "keystep37",
+      "title": "Arturia KeyStep 37 User Manual",
+      "kind": "manual",
+      "file": "keystep37/manual.pdf",
+      "sourceUrl": "https://dl.arturia.net/products/keystep-37/manual/keystep-37_Manual_1_1_EN.pdf",
+      "retrieved": "2026-11-01",
+      "version": "manual 1.1 (product version 1.0)",
+      "bytes": 12995636
+    },
+    {
+      "device": "keystep37",
+      "title": "Arturia FAQ: KeyStep 37 general questions (clock DIP switches, reboot after change)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://support.arturia.com/hc/en-us/articles/4405748057618-KeyStep-37-General-Questions",
+      "retrieved": "2026-11-01",
+      "version": "updated 2026-02-26",
+      "bytes": null
+    },
+    {
+      "device": "keystep37",
+      "title": "Arturia KeyStep 37 resources page (now shows KeyStep 37 mk2: manual 1.1.0, firmware 1.0.4; MIDI Control Center 1.23.0.134)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.arturia.com/products/hybrid-synths/keystep-37/resources",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "keystep37",
+      "kind": "missing",
+      "title": "Current draw (mA)",
+      "reason": "The manual gives only the adapter spec (12 V DC 1.5 A centre-positive, not included) or 'a standard USB mobile phone charger'; no draw figure.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "mc8",
+      "title": "Morningstar MC8 User Manual (plain MC8; help-centre HTML)",
+      "kind": "html",
+      "file": "mc8/mc8-user-manual.html",
+      "sourceUrl": "https://help.morningstar.io/en/article/mc8-user-manual-1fzlzjx/",
+      "retrieved": "2026-11-01",
+      "version": "page updated 18/08/2026",
+      "bytes": 96073
+    },
+    {
+      "device": "mc8",
+      "title": "Morningstar MC8 PRO User Manual (help-centre HTML)",
+      "kind": "html",
+      "file": "mc8/mc8-pro-user-manual.html",
+      "sourceUrl": "https://help.morningstar.io/en/article/mc8-pro-user-manual-1yqqr1r/",
+      "retrieved": "2026-11-01",
+      "version": "page updated 26/10/2026",
+      "bytes": 124827
+    },
+    {
+      "device": "mc8",
+      "title": "MC8 PRO product page (power min 500 mA / 600 mA with relays, 2× USB-C, memory counts)",
+      "kind": "html",
+      "file": "mc8/mc8-pro-product-page.html",
+      "sourceUrl": "https://www.morningstar.io/mc8-pro",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 320952
+    },
+    {
+      "device": "mc8",
+      "title": "MC8 PRO firmware page",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://firmware.morningstar.io/mc8-pro",
+      "retrieved": "2026-11-01",
+      "version": "v3.13.6 stable; v3.14.0 pre-release (latest build 2026-09-14)",
+      "bytes": null
+    },
+    {
+      "device": "mc8",
+      "title": "Legacy MC8 PRO manual page (not kept up to date; says 'print this page and Save as PDF')",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://manuals.morningstar.io/mc-midi-controller/mc8-pro",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "mc8",
+      "kind": "missing",
+      "title": "MC8 / MC8 PRO PDF manual",
+      "reason": "Morningstar publishes HTML only. The legacy page tells users to print to PDF; no official PDF file exists.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "moho",
+      "title": "Kernom MOHO User Manual (EN)",
+      "kind": "manual",
+      "file": "moho/manual.pdf",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0486/4720/9116/files/KERNOM_MOHO_MANUAL.pdf?v=1746510071",
+      "retrieved": "2026-11-01",
+      "version": "v1.0 - 5/11/23",
+      "bytes": 1762867
+    },
+    {
+      "device": "moho",
+      "title": "Kernom support / FAQ",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://kernom.com/pages/support",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "moho",
+      "kind": "missing",
+      "title": "Separate MIDI implementation chart",
+      "reason": "Kernom publishes none; the CC table is in the manual (PDF p.23, section 17).",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "moho",
+      "kind": "missing",
+      "title": "Expression jack wiring / pot value; CC27/CC28 value semantics",
+      "reason": "Not stated in the manual or the Kernom FAQ.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "nightsky",
+      "title": "NightSky User Manual (includes MIDI Specifications pp.36-39)",
+      "kind": "manual",
+      "file": "nightsky/manual.pdf",
+      "sourceUrl": "https://www.strymon.net/manuals/Nightsky_UserManual_RevF.pdf",
+      "retrieved": "2026-11-01",
+      "version": "Rev F, 10.22.2020 (latest on strymon.net/support/nightsky; current firmware v1.07, Mar 2021)",
+      "bytes": 8822326
+    },
+    {
+      "device": "nightsky",
+      "title": "NightSky Quick Start Guide",
+      "kind": "quickstart",
+      "file": "nightsky/quick-start.pdf",
+      "sourceUrl": "https://www.strymon.net/manuals/Nightsky_QuickStart_web_RevA.pdf",
+      "retrieved": "2026-11-01",
+      "version": "Rev A",
+      "bytes": 1784857
+    },
+    {
+      "device": "nightsky",
+      "title": "Strymon Secondary Functions sheet (multi-product; includes NightSky power-up and live-edit functions)",
+      "kind": "quickstart",
+      "file": "nightsky/secondary-functions.pdf",
+      "sourceUrl": "https://www.strymon.net/manuals/Strymon_Secondary_Functions_RevC.pdf",
+      "retrieved": "2026-11-01",
+      "version": "Rev C",
+      "bytes": 13414442
+    },
+    {
+      "device": "nightsky",
+      "title": "Strymon FAQ: NightSky power supply requirements (9 VDC center-negative, 300 mA minimum)",
+      "kind": "specs",
+      "file": null,
+      "sourceUrl": "https://www.strymon.net/faq/what-are-the-power-supply-requirements-for-nightsky/",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "nightsky",
+      "title": "Strymon FAQ: NightSky vs StarLab (states 2.1 mm barrel connector)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.strymon.net/faq/what-are-the-differences-between-nightsky-and-starlab/",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "nightsky",
+      "kind": "missing",
+      "title": "Separate NightSky MIDI implementation chart",
+      "reason": "Strymon does not publish one; MIDI Specifications are in the user manual pp.36-39.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "pog3",
+      "title": "POG3 Polyphonic Octave Generator User Reference Manual (includes Quick Start, MIDI CC/PC maps, specs)",
+      "kind": "manual",
+      "file": "pog3/manual.pdf",
+      "sourceUrl": "https://www.ehx.com/wp-content/uploads/2024/07/POG3_manual_web_v1.pdf",
+      "retrieved": "2026-11-01",
+      "version": "Ver. 1.0 (c) 2024",
+      "bytes": 1216842
+    },
+    {
+      "device": "pog3",
+      "title": "EHX POG3 product page (power: 9.6 VDC/500 mA adapter included; 300 mA requirement)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.ehx.com/products/pog3/",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "pog3",
+      "kind": "missing",
+      "title": "Separate POG3 MIDI implementation chart / quick-start PDF",
+      "reason": "EHX does not publish one; MIDI CC map and PC map are manual pp.19-21 and the Quick Start Guide is manual pp.2-3.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "pyle-mics",
+      "title": "Pyle PDMIC58 / PDMIC59 user manual",
+      "kind": "manual",
+      "file": "pyle-mics/manual.pdf",
+      "sourceUrl": "http://manuals.pyleusa.com/PDF/PDMIC58.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 5239716
+    },
+    {
+      "device": "pyle-mics",
+      "title": "Pyle PDMIC58 product page (specs)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://pyleusa.com/products/pdmic58",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "rc505",
+      "title": "RC-505mkII Owner's Manual",
+      "kind": "manual",
+      "file": "rc505/manual.pdf",
+      "sourceUrl": "https://static.roland.com/assets/media/pdf/RC-505mk2_eng04_W.pdf",
+      "retrieved": "2026-11-01",
+      "version": "eng04 (c) 2021 (newest revision found; eng05/eng06 return 403). gear.ts links the older eng02.",
+      "bytes": 5536775
+    },
+    {
+      "device": "rc505",
+      "title": "RC-505mkII Parameter Guide (MIDI menu p.29, ASSIGN pp.24-28, CTL/EXP pp.17-23, factory reset p.33)",
+      "kind": "manual",
+      "file": "rc505/parameter-guide.pdf",
+      "sourceUrl": "https://static.roland.com/assets/media/pdf/RC-505mk2_Parameter_eng04_W.pdf",
+      "retrieved": "2026-11-01",
+      "version": "eng04, Version 1.3 and later (current system program Ver.1.50)",
+      "bytes": 1254997
+    },
+    {
+      "device": "rc505",
+      "title": "Roland/BOSS AC Adaptor Information (PSB-1U: DC 9.0 V, 2.0 A)",
+      "kind": "specs",
+      "file": "rc505/ac-adaptor-specs.pdf",
+      "sourceUrl": "https://static.roland.com/assets/media/pdf/roland_ac_adaptor_information.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 257125
+    },
+    {
+      "device": "rc505",
+      "title": "BOSS RC-505mkII specifications page (current draw 1.0 A / 0.9 A)",
+      "kind": "specs",
+      "file": null,
+      "sourceUrl": "https://www.boss.info/us/products/rc-505mk2/specifications/",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "rc505",
+      "kind": "missing",
+      "title": "RC-505mkII MIDI Implementation chart",
+      "reason": "Not listed on the BOSS support/owner's-manuals pages; guessed static.roland.com URLs return 403. MIDI behaviour is documented in the owner's manual pp.20-21 and Parameter Guide p.29 instead.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "ridge",
+      "title": "Kernom RIDGE User Manual (EN)",
+      "kind": "manual",
+      "file": "ridge/manual.pdf",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0486/4720/9116/files/KERNOM_RIDGE_MANUAL_aa2d2e0a-83ee-4869-b406-4fe750da2eed.pdf?v=1745311391",
+      "retrieved": "2026-11-01",
+      "version": "v2.0 - 28/09/23",
+      "bytes": 1936028
+    },
+    {
+      "device": "ridge",
+      "title": "Kernom support / FAQ (power 250 mA min, TRS Type A, expression pedal type)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://kernom.com/pages/support",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "ridge",
+      "kind": "missing",
+      "title": "Separate MIDI implementation chart",
+      "reason": "Kernom publishes none; the CC table is in the manual (PDF p.25, section 19).",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "ridge",
+      "kind": "missing",
+      "title": "Expression jack wiring (tip = wiper?) and pot value; CC27/CC28 value semantics",
+      "reason": "Not stated in the manual or the Kernom FAQ. The manual only says 'use a stereo cable' and lists CC26-28 as min=0 max=127.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "schecter-avenger",
+      "title": "Avenger FR S Special Edition spec page (Schecter Europe)",
+      "kind": "html",
+      "file": "schecter-avenger/specs-special-edition-schecter-eu.html",
+      "sourceUrl": "https://www.schecter-guitars.de/en/guitars/special-edition/avenger-fr-s-special-edition",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 65901
+    },
+    {
+      "device": "schecter-avenger",
+      "title": "Avenger FR-S spec page (Schecter USA; JavaScript-only, not saveable with curl)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.schecterguitars.com/Avenger-FR-S",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "schecter-avenger",
+      "title": "Schecter Hellraiser C-1 FR S Sustainiac owner's manual (Schecter document, third-party host: dallashodgson.info; same Stealth PRO system)",
+      "kind": "manual",
+      "file": "schecter-avenger/sustainiac-owners-manual-hellraiser.pdf",
+      "sourceUrl": "http://dallashodgson.info/files/Schecter_HellraiserC-1_FR_S_Manual.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 1722887
+    },
+    {
+      "device": "schecter-avenger",
+      "title": "Sustainiac: Performing (Fundamental / Mix / Harmonic modes)",
+      "kind": "html",
+      "file": "schecter-avenger/sustainiac-performing.html",
+      "sourceUrl": "https://www.sustainiac.com/perform.htm",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 4584
+    },
+    {
+      "device": "schecter-avenger",
+      "title": "Sustainiac FAQ (9 V only, battery current, Fishman battery warning)",
+      "kind": "html",
+      "file": "schecter-avenger/sustainiac-faq.html",
+      "sourceUrl": "https://www.sustainiac.com/faq.htm",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 45566
+    },
+    {
+      "device": "schecter-avenger",
+      "title": "Sustainiac: Schecter models with Stealth PRO",
+      "kind": "html",
+      "file": "schecter-avenger/sustainiac-schecter-models.html",
+      "sourceUrl": "https://www.sustainiac.com/schecter.htm",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 10056
+    },
+    {
+      "device": "schecter-c7-pro",
+      "title": "C-7 Pro spec page (Schecter Europe)",
+      "kind": "html",
+      "file": "schecter-c7-pro/specs-schecter-eu.html",
+      "sourceUrl": "https://www.schecter-guitars.de/en/guitars/pro-series/c-7-pro",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 62011
+    },
+    {
+      "device": "schecter-c7-pro",
+      "title": "C-7 Pro spec page (Schecter USA, 'International Only'; JavaScript-only)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.schecterguitars.com/C-7-Pro",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "schecter-c7-pro",
+      "kind": "missing",
+      "title": "Schecter owner's manual / setup guide",
+      "reason": "Schecter USA publishes no owner's manual PDF; its Resources page only has general articles and points to info@schecterguitars.com. (schecter.co.jp/assets/pdf/owners_manual.pdf is Schecter Japan, a separate Japanese product line, in Japanese; not saved.)",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "schecter-stiletto-extreme-4",
+      "title": "Stiletto Extreme-4 spec page (Schecter USA, prerendered)",
+      "kind": "html",
+      "file": "schecter-stiletto-extreme-4/specs.html",
+      "sourceUrl": "https://www.schecterguitars.com/Stiletto-Extreme-4",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 110825
+    },
+    {
+      "device": "schecter-stiletto-extreme-4",
+      "title": "Stiletto Extreme-4 spec page (Schecter Europe, Black Cherry, model 2500)",
+      "kind": "html",
+      "file": "schecter-stiletto-extreme-4/specs-schecter-eu.html",
+      "sourceUrl": "https://www.schecter-guitars.de/en/basses/stiletto-bass-series/stiletto-extreme-4",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 57049
+    },
+    {
+      "device": "schecter-stiletto-extreme-4",
+      "kind": "missing",
+      "title": "Owner's manual / preamp guide",
+      "reason": "Schecter does not publish a manual for this bass or its 2-band preamp.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "spark-go",
+      "title": "Spark GO product page with full specs (Positive Grid)",
+      "kind": "html",
+      "file": "spark-go/product-specs.html",
+      "sourceUrl": "https://www.positivegrid.com/products/spark-go",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 669677
+    },
+    {
+      "device": "spark-go",
+      "title": "Spark GO User Manual (Positive Grid help center)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://help.positivegrid.com/hc/en-us/articles/18424610022541-Spark-GO-User-Manual",
+      "retrieved": "2026-11-01",
+      "version": "page updated 2026-10-24",
+      "bytes": null
+    },
+    {
+      "device": "spark-go",
+      "title": "Spark GO technical specification",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://help.positivegrid.com/hc/en-us/articles/13744400601229-Technical-Specification-for-Spark-GO",
+      "retrieved": "2026-11-01",
+      "version": "page updated 2026-04-23",
+      "bytes": null
+    },
+    {
+      "device": "spark-go",
+      "kind": "missing",
+      "title": "Spark GO user manual PDF",
+      "reason": "help.positivegrid.com sits behind a Cloudflare challenge (not bypassed). Fallback mirrors also blocked: sparkamplovers.com v0.3 returned HTML, manuals.plus v0.5 returned a bot check. Download by hand from the help-center link.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "spark-link",
+      "title": "Spark LINK user manual ver. 2 (Positive Grid PDF, hosted on Amazon's CDN, third-party host)",
+      "kind": "manual",
+      "file": "spark-link/manual.pdf",
+      "sourceUrl": "https://m.media-amazon.com/images/I/91NSTLjeNkL.pdf",
+      "retrieved": "2026-11-01",
+      "version": "ver. 2",
+      "bytes": 747629
+    },
+    {
+      "device": "spark-link",
+      "title": "Spark LINK product page with specs (Positive Grid)",
+      "kind": "html",
+      "file": "spark-link/product-specs.html",
+      "sourceUrl": "https://www.positivegrid.com/products/spark-link",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 445842
+    },
+    {
+      "device": "spark-link",
+      "title": "Spark LINK Quick Start Guide & User Manual (official help center, Cloudflare)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://help.positivegrid.com/hc/en-us/articles/21271916873485-Spark-LINK-Quick-Start-Guide-User-Manual",
+      "retrieved": "2026-11-01",
+      "version": "page updated 2026-05-06",
+      "bytes": null
+    },
+    {
+      "device": "spark-link",
+      "title": "Spark LINK technical specification",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://help.positivegrid.com/hc/en-us/articles/22702916596621-Spark-LINK-Technical-Specification",
+      "retrieved": "2026-11-01",
+      "version": "page updated 2026-09-24",
+      "bytes": null
+    },
+    {
+      "device": "taylor-gs-mini",
+      "title": "Taylor Owner's Essentials booklet",
+      "kind": "manual",
+      "file": "taylor-gs-mini/owners-essentials.pdf",
+      "sourceUrl": "https://taylorguitars.zendesk.com/hc/en-us/article_attachments/26540081431181",
+      "retrieved": "2026-11-01",
+      "version": "2024",
+      "bytes": 341132
+    },
+    {
+      "device": "taylor-gs-mini",
+      "title": "Taylor ES-B acoustic electronics guide (2022-current: 9 V, Volume + 3-band EQ sliders)",
+      "kind": "html",
+      "file": "taylor-gs-mini/es-b-guide-2022.html",
+      "sourceUrl": "https://www.taylorguitars.com/support/electronics/taylor-es-b-acoustic-electronics",
+      "retrieved": "2026-11-01",
+      "version": "2022-current",
+      "bytes": 242289
+    },
+    {
+      "device": "taylor-gs-mini",
+      "title": "Taylor ES-B (Pre-2022) user guide (2x CR2032, Volume + Tone knobs)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://taylorguitars.zendesk.com/hc/en-us/articles/360057003012-ES-B-Pre-2022",
+      "retrieved": "2026-11-01",
+      "version": "pre-2022",
+      "bytes": null
+    },
+    {
+      "device": "taylor-gs-mini",
+      "title": "Taylor Expression System 2 (ES2) tech sheet (GS Mini 'Plus' models)",
+      "kind": "manual",
+      "file": "taylor-gs-mini/es2-tech-sheet.pdf",
+      "sourceUrl": "https://www.taylorguitars.com/sites/default/files/2449-ES2-Tech-Sheet-2014.pdf",
+      "retrieved": "2026-11-01",
+      "version": "2449-6.2.14",
+      "bytes": 298573
+    },
+    {
+      "device": "taylor-gs-mini",
+      "title": "Taylor GS Mini series page (variants, ES-B vs ES2)",
+      "kind": "html",
+      "file": "taylor-gs-mini/gs-mini-series.html",
+      "sourceUrl": "https://www.taylorguitars.com/guitars/acoustic/features/series/gs-mini",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 427494
+    },
+    {
+      "device": "tensor",
+      "title": "Tensor Owner's Manual (includes MIDI CC, PC and SysEx implementation)",
+      "kind": "manual",
+      "file": "tensor/manual.pdf",
+      "sourceUrl": "https://www.redpandalab.com/content/docs/Tensor%20Owners%20Manual.pdf",
+      "retrieved": "2026-11-01",
+      "version": "Firmware 1.2.3+, March 2023",
+      "bytes": 438852
+    },
+    {
+      "device": "tensor",
+      "title": "Tensor Quick Start (image-only PDF, no text layer)",
+      "kind": "quickstart",
+      "file": "tensor/quick-start.pdf",
+      "sourceUrl": "https://www.redpandalab.com/content/docs/Tensor%20QuickStart.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 3132655
+    },
+    {
+      "device": "tensor",
+      "title": "Red Panda downloads page (current firmware 1.2.7 build 2307, 10/26/2026)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.redpandalab.com/downloads",
+      "retrieved": "2026-11-01",
+      "version": "firmware 1.2.7",
+      "bytes": null
+    },
+    {
+      "device": "tensor",
+      "title": "Tensor product page (\"Requires a 9V DC 250 mA power supply\")",
+      "kind": "specs",
+      "file": null,
+      "sourceUrl": "https://www.redpandalab.com/products/tensor",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "tensor",
+      "title": "Tensor web editor (Chrome, Web MIDI)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.redpandalab.com/content/apps/tensor-editor/index.html",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "tensor",
+      "kind": "missing",
+      "title": "Separate Tensor MIDI implementation document",
+      "reason": "Red Panda does not publish one; the full MIDI CC/PC/SysEx implementation is in the owner's manual pp.19-28.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "tribit",
+      "title": "Tribit StormBox Blast 2 user manual",
+      "kind": "manual",
+      "file": "tribit/manual.pdf",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0616/1838/9239/files/TRIBIT_StormBox_Blast_2_User_Manual.pdf?v=1728980022",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 1395986
+    },
+    {
+      "device": "tribit",
+      "title": "Tribit StormBox Blast 2 product page (specs, TWS/Party FAQ)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://tribit.com/products/tribit-stormbox-blast-2-portable-bluetooth-speaker",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "truetone-cs11",
+      "title": "Truetone 1 SPOT Pro CS11 Owner's Manual",
+      "kind": "manual",
+      "file": "truetone-cs11/manual.pdf",
+      "sourceUrl": "https://www.truetone.com/MANUALS/CS11-User-Manual-v1.3-2024-0515.pdf",
+      "retrieved": "2026-11-01",
+      "version": "v1.3 2024-05-15",
+      "bytes": 692168
+    },
+    {
+      "device": "truetone-cs11",
+      "title": "Truetone CS11 product page (per-output voltage + mA table, total outputs, included cables)",
+      "kind": "html",
+      "file": "truetone-cs11/product-page.html",
+      "sourceUrl": "https://www.truetone.com/CS11/",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 105587
+    },
+    {
+      "device": "truetone-cs11",
+      "title": "Truetone FAQ (Quad Cortex on the rear 12 V output, HX Stomp via MC2 on outputs 1/2/10/11)",
+      "kind": "html",
+      "file": "truetone-cs11/faq.html",
+      "sourceUrl": "https://www.truetone.com/FAQ/",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 107030
+    },
+    {
+      "device": "truetone-cs11",
+      "title": "Truetone 1 SPOT Pro comparison (CS11 = 3450 mA total, 2× 9/12 V, 2× 9/18 V, no variable/sag, no 9 Vac)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.truetone.com/1SPOT-Pro-Compare/",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "truetone-cs11",
+      "kind": "missing",
+      "title": "Current rating of the rear 12 V expansion output",
+      "reason": "Not stated in the manual, product page or FAQ. The FAQ only says it is 'high-current' and can run a Quad Cortex (~2 A draw, 3 A rated); a search summary claimed 2.5 A but no Truetone page shows that figure.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "volca-keys",
+      "title": "Korg volca keys Owner's Manual (multilingual)",
+      "kind": "manual",
+      "file": "volca-keys/manual.pdf",
+      "sourceUrl": "https://cdn.korg.com/us/support/download/files/93f9f953416733d196f8d817bb3bc668.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 1372025
+    },
+    {
+      "device": "volca-keys",
+      "title": "Korg volca keys MIDI Implementation (TXT)",
+      "kind": "midi",
+      "file": "volca-keys/midi-implementation.txt",
+      "sourceUrl": "https://cdn.korg.com/us/support/download/files/348ad7bac64b8a64d3d72d2092a7f989.txt",
+      "retrieved": "2026-11-01",
+      "version": "Revision 0.01 (2013.06.23)",
+      "bytes": 3948
+    },
+    {
+      "device": "volca-keys",
+      "title": "Korg KA-350 AC adapter page (9 V / 1700 mA; lists volca keys)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.korg.com/de/products/accessories/ka_350/",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "volca-keys",
+      "kind": "missing",
+      "title": "Current draw (mA) and DC plug size",
+      "reason": "The owner's manual shows only a polarity symbol and 'DC 9V'; Korg publishes no draw figure or plug dimensions. Centre-positive comes from Korg's KA-350 adapter listings via retailers.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "vt12",
+      "title": "Roland VT-12 Owner's Manual (7 languages)",
+      "kind": "manual",
+      "file": "vt12/manual.pdf",
+      "sourceUrl": "https://static.roland.com/assets/media/pdf/VT-12_egfispd02_W.pdf",
+      "retrieved": "2026-11-01",
+      "version": "egfispd02",
+      "bytes": 57399990
+    },
+    {
+      "device": "vt12",
+      "title": "Roland 'Regarding USB Bus Power Support' (R-05 / VT-12, UDC-25 cable)",
+      "kind": "specs",
+      "file": "vt12/usb-bus-power.pdf",
+      "sourceUrl": "https://static.roland.com/assets/media/pdf/R-05_VT-12_l_UDC-25_egfispd01_W.pdf",
+      "retrieved": "2026-11-01",
+      "version": "egfispd01 (2013)",
+      "bytes": 606238
+    },
+    {
+      "device": "vt12",
+      "title": "Roland VT-12 Track List (PDF, not downloaded)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://static.roland.com/assets/media/pdf/VT-12_Track_List_je02_W.pdf",
+      "retrieved": "2026-11-01",
+      "version": "je02",
+      "bytes": null
+    },
+    {
+      "device": "vt12",
+      "title": "Roland Japan PSB6U-100 adapter page (output DC 3 V 0.8 A)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.roland.com/jp/products/psb6u-100/",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    }
+  ]
+}

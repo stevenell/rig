@@ -147,7 +147,7 @@ export const CLOCK_PLAN = {
     settings: [
       'MC8: MIDI Clock Persist ON; MIDI Clock port = 5-pin DIN only (Omniport clock can jitter under expression traffic).',
       'MC8: Ignore MIDI Clock ON (nothing should clock it).',
-      'RC-505: SYNC CLOCK = MIDI, SYNC CLOCK OUT = OFF, SYNC START = OFF (or RHYTHM if you want MIDI Start to kick the rhythm), THRU MIDI IN → MIDI OUT.',
+      'RC-505: SYNC CLOCK = MIDI, SYNC → OUT = OFF, SYNC START = OFF (or RHYTHM if you want MIDI Start to kick the rhythm), PC OUT = OFF, THRU MIDI IN → MIDI OUT. Factory defaults are AUTO / OUT ON / START ALL / PC OUT ON / THRU OFF, so every one of these is a change.',
       'NightSky: "Respond to MIDI clock" (CC63) ON in each preset that uses the sequencer.',
       'Elipse: optional clock mode (power-up: hold ON/OFF, SWIRL max). Default tap mode ignores clock. Its MIDI comes from Omniport 1, so set Omniport clock ON only if you want this — or leave the Elipse on tap (CC85).',
       'KeyStep 37: rear DIP clock source = MIDI. Volca Keys: MIDI Clock Src = Auto (default).',

@@ -4,6 +4,9 @@ import RigLayout from '../../layouts/RigLayout.astro';
 import CCTable from '../../components/CCTable.astro';
 import Notes from '../../components/Notes.astro';
 import { CATEGORY_LABEL, gearById } from '../../data/gear';
+import { KIND_LABEL, fmtBytes, manualHref, manualsFor } from '../../data/manuals';
+import { overridesFor } from '../../data/overrides';
+import { loadFor, outputLabel } from '../../data/power';
 import { listNotes } from '../../lib/db';
 
 const g = gearById(Astro.params.id!);
@@ -13,6 +16,12 @@ const ref = `gear:${g.id}`;
 const notes = await listNotes(env.DB, ref).catch(() => []);
 const m = g.midi;
 const title = `${g.maker.startsWith('(') || g.maker === '—' ? '' : g.maker + ' '}${g.name}`;
+const docs = manualsFor(g.id);
+const stored = docs.filter((d) => d.kind !== 'missing');
+const missing = docs.filter((d) => d.kind === 'missing');
+const q = g.quick;
+const load = loadFor(g.id);
+const over = overridesFor(g.id);
 ---
 
 <RigLayout title={g.name}>
@@ -24,18 +33,56 @@ const title = `${g.maker.startsWith('(') || g.maker === '—' ? '' : g.maker + '
     <dl class="kv">
       {g.io && (<><dt>I/O</dt><dd>{g.io}</dd></>)}
       {g.stereo && (<><dt>Stereo</dt><dd>{g.stereo}</dd></>)}
-      {g.power && (<><dt>Power</dt><dd>{g.power}</dd></>)}
+      {g.power && (<><dt>Power</dt><dd>{g.power}{load?.output && <> · <a href="/power">CS11 {outputLabel(load.output)}</a></>}</dd></>)}
       {g.status === 'incoming' && (<><dt>Status</dt><dd><span class="badge warn">on the way</span></dd></>)}
     </dl>
-    {
-      (g.manual || g.midiChart) && (
-        <div class="row" style="margin-top:10px">
-          {g.manual && <a class="btn ghost" style="flex:none" href={g.manual.url} target="_blank" rel="noopener">{g.manual.label} ↗</a>}
-          {g.midiChart && <a class="btn ghost" style="flex:none" href={g.midiChart.url} target="_blank" rel="noopener">{g.midiChart.label} ↗</a>}
-        </div>
-      )
-    }
+    <div class="row" style="margin-top:10px">
+      {stored.length > 0 && <a class="btn" style="flex:none" href="#manuals">Manuals ({stored.length})</a>}
+      {g.manual && <a class="btn ghost" style="flex:none" href={g.manual.url} target="_blank" rel="noopener">{g.manual.label} ↗</a>}
+      {g.midiChart && <a class="btn ghost" style="flex:none" href={g.midiChart.url} target="_blank" rel="noopener">{g.midiChart.label} ↗</a>}
+    </div>
   </div>
+
+  {
+    g.questions && (
+      <div class="flag tip">
+        <strong>Questions for Steven</strong>
+        <ul>{g.questions.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    )
+  }
+
+  {
+    q && (
+      <>
+        <h2>Quick reference</h2>
+        <div class="card">
+          {q.save && (<><h3 style="margin-top:0">Save a tweak</h3><ol class="tight">{q.save.map((s) => <li>{s}</li>)}</ol></>)}
+          {q.select && (<><h3>Select a preset</h3><ul class="tight">{q.select.map((s) => <li>{s}</li>)}</ul></>)}
+          {q.reset && (<><h3>Factory reset</h3><ol class="tight">{q.reset.map((s) => <li>{s}</li>)}</ol></>)}
+          {q.setup && (<><h3>Setup</h3><ul class="tight">{q.setup.map((s) => <li>{s}</li>)}</ul></>)}
+          {q.exp && (<><h3>Expression jack</h3><p>{q.exp}</p></>)}
+        </div>
+      </>
+    )
+  }
+
+  {
+    load && (
+      <>
+        <h2>Power</h2>
+        <div class="card">
+          <dl class="kv">
+            <dt>Needs</dt><dd>{load.volts} · {load.polarity} · {load.plug}</dd>
+            <dt>Draw</dt><dd>{load.mA != null ? `${load.mA} mA` : 'unknown'} <small>({load.basis})</small>{load.uncertain && <> <span class="badge warn">uncertain</span></>}</dd>
+            <dt>Supply</dt><dd>{load.output ? <>CS11 {outputLabel(load.output)}</> : load.supply}</dd>
+          </dl>
+          {load.note && <p style="margin-top:8px"><small>{load.note}</small></p>}
+          <a href="/power">Power plan →</a>
+        </div>
+      </>
+    )
+  }
 
   {
     m && (
@@ -59,6 +106,29 @@ const title = `${g.maker.startsWith('(') || g.maker === '—' ? '' : g.maker + '
     )
   }
 
+  {
+    over.length > 0 && (
+      <>
+        <h2>The MC8 overrides these</h2>
+        <p class="muted">Sent by MC8 scenes or on bank enter, so a value saved on the pedal is replaced on the next scene press.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Message</th><th>Values</th><th>What it means</th></tr></thead>
+            <tbody>
+              {over.map((o) => (
+                <tr>
+                  <td class="num">{o.what}<br /><small>{o.param}</small></td>
+                  <td>{o.values.join(', ')}</td>
+                  <td>{o.why ?? ''}<br /><small>{o.where.slice(0, 6).join(' · ')}{o.where.length > 6 ? ` +${o.where.length - 6} more` : ''}</small></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )
+  }
+
   {g.expression && (<><h2>Expression</h2><div class="card"><p>{g.expression}</p><a href="/expression">Expression plan →</a></div></>)}
   {g.presets && (<><h2>Presets</h2><div class="card"><p>{g.presets}</p></div></>)}
   {g.settings && (<><h2>Settings</h2><div class="card"><ul class="tight">{g.settings.map((s) => <li>{s}</li>)}</ul></div></>)}
@@ -77,6 +147,32 @@ const title = `${g.maker.startsWith('(') || g.maker === '—' ? '' : g.maker + '
         <strong>Unverified / to confirm</strong>
         <ul>{g.unverified.map((s) => <li>{s}</li>)}</ul>
       </div>
+    )
+  }
+
+  {
+    docs.length > 0 && (
+      <>
+        <h2 id="manuals">Manuals</h2>
+        <div class="card">
+          <ul class="tight">
+            {stored.map((d) => (
+              <li>
+                <a href={manualHref(d)} target="_blank" rel="noopener">{d.title}</a>{' '}
+                <span class="badge">{KIND_LABEL[d.kind]}</span>{' '}
+                <small>
+                  {[d.version, fmtBytes(d.bytes)].filter(Boolean).join(' · ')}
+                  {d.sourceUrl && <> · <a href={d.sourceUrl} target="_blank" rel="noopener">source ↗</a></>}
+                </small>
+              </li>
+            ))}
+          </ul>
+          {missing.length > 0 && (
+            <p style="margin-top:8px"><small>Not found: {missing.map((d) => `${d.title} (${d.reason})`).join('; ')}</small></p>
+          )}
+          <a href="/manuals">All manuals →</a>
+        </div>
+      </>
     )
   }
 
