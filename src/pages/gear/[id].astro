@@ -41,6 +41,8 @@ const over = overridesFor(g.id);
       {stored.length > 0 && <a class="btn" style="flex:none" href="#manuals">Manuals ({stored.length})</a>}
       {g.manual && <a class="btn ghost" style="flex:none" href={g.manual.url} target="_blank" rel="noopener">{g.manual.label} ↗</a>}
       {g.midiChart && <a class="btn ghost" style="flex:none" href={g.midiChart.url} target="_blank" rel="noopener">{g.midiChart.label} ↗</a>}
+      {g.id === 'keystep37' && <a class="btn" style="flex:none" href="/learn/synth/keystep">KeyStep how-to</a>}
+      {g.id === 'volca-keys' && <a class="btn" style="flex:none" href="/learn/synth/recipes">Volca sound recipes</a>}
     </div>
   </div>
 

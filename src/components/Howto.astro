@@ -1,0 +1,16 @@
+---
+import type { Howto } from '../data/synth';
+
+interface Props {
+  h: Howto;
+}
+const { h } = Astro.props;
+---
+
+<section class="card recipe" id={h.id}>
+  <h2 style="margin-top:0">{h.title}</h2>
+  {h.lede && <p class="muted" style="margin:0 0 4px">{h.lede}</p>}
+  <ol class="steps">{h.steps.map((s) => <li>{s}</li>)}</ol>
+  {h.notes && h.notes.map((n) => <p class="tip" style="margin:6px 0 0">{n}</p>)}
+  <slot />
+</section>

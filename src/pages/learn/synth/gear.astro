@@ -1,0 +1,63 @@
+---
+import RigLayout from '../../../layouts/RigLayout.astro';
+import LearnNav from '../../../components/LearnNav.astro';
+import SynthNav from '../../../components/SynthNav.astro';
+import { BUDGET_LABEL, GEAR_GROUPS, GEAR_IDEAS, GEAR_NOTES, PRICE_DATE, budgetOf, type Budget } from '../../../data/synth';
+
+const budgets = Object.keys(BUDGET_LABEL) as Budget[];
+const b = Astro.url.searchParams.get('budget');
+const budget = budgets.includes(b as Budget) ? (b as Budget) : null;
+const shown = GEAR_IDEAS.filter((g) => !budget || budgetOf(g) === budget);
+const picks = GEAR_IDEAS.filter((g) => g.pick);
+const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
+const price = (p: [number, number]) => (p[0] === p[1] ? `≈ ${usd(p[0])}` : `${usd(p[0])}–${usd(p[1])}`);
+---
+
+<RigLayout title="Synth gear ideas">
+  <LearnNav />
+  <SynthNav />
+  <h1>Gear ideas for the KeyStep</h1>
+  <p class="lede">Things that would plug into the KeyStep 37 and fit the rig. Ideas only: nothing here is on the gear list. Prices: new, USD, {PRICE_DATE}.</p>
+
+  <section class="card">
+    <h2 style="margin-top:0">Shortlist</h2>
+    <ul class="steps">
+      {picks.map((g) => <li><a href={`#${g.id}`}><strong>{g.maker} {g.name}</strong></a> ({price(g.price)}): {g.why}</li>)}
+    </ul>
+  </section>
+
+  <nav class="filters" aria-label="Budget">
+    <a href="/learn/synth/gear" aria-current={!budget ? 'true' : undefined}>Any price</a>
+    {budgets.map((x) => <a href={`/learn/synth/gear?budget=${x}`} aria-current={budget === x ? 'true' : undefined}>{BUDGET_LABEL[x]}</a>)}
+  </nav>
+
+  {
+    GEAR_GROUPS.map((grp) => {
+      const items = shown.filter((g) => g.group === grp.id);
+      if (!items.length) return null;
+      return (
+        <section class="card" id={`g-${grp.id}`}>
+          <h2 style="margin-top:0">{grp.label}</h2>
+          <p class="muted" style="margin:0 0 4px">{grp.blurb}</p>
+          {items.map((g) => (
+            <div class="gear-idea recipe" id={g.id}>
+              <h3>
+                {g.maker} {g.name} {g.pick && <span class="badge ch">pick</span>}
+              </h3>
+              <p><span class="price">{price(g.price)}</span> <span class="badge">{BUDGET_LABEL[budgetOf(g)]}</span></p>
+              <p><strong>Connects:</strong> {g.connects}</p>
+              <p><strong>Why:</strong> {g.why}</p>
+              {g.watch && <p class="muted"><strong>Watch:</strong> {g.watch}</p>}
+              <p><a href={g.url} target="_blank" rel="noopener">Listing ↗</a></p>
+            </div>
+          ))}
+        </section>
+      );
+    })
+  }
+
+  <section class="card">
+    <h2 style="margin-top:0">Good to know</h2>
+    <ul class="steps">{GEAR_NOTES.map((n) => <li>{n}</li>)}</ul>
+  </section>
+</RigLayout>

@@ -1,0 +1,108 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../../layouts/RigLayout.astro';
+import LearnNav from '../../../components/LearnNav.astro';
+import SynthNav from '../../../components/SynthNav.astro';
+import { listRecordings } from '../../../lib/db';
+import { listPatches, type Patch } from '../../../lib/synth-db';
+import { RECIPES, ROLES_FOR_PATCH } from '../../../data/synth';
+import { PATCH_ROLES, ROLE_LABEL, patchRecordingRef, recipeToNotes, type PatchRole } from '../../../lib/synth';
+
+const q = Astro.url.searchParams;
+const from = RECIPES.find((r) => r.id === q.get('from'));
+const filter = PATCH_ROLES.includes(q.get('role') as PatchRole) ? (q.get('role') as PatchRole) : null;
+
+const [all, recs] = await Promise.all([listPatches(env.DB).catch(() => [] as Patch[]), listRecordings(env.DB).catch(() => [])]);
+const patches = filter ? all.filter((p) => p.role === filter) : all;
+const recsFor = (id: string) => recs.filter((r) => r.ref === patchRecordingRef(id));
+
+const label = (r: PatchRole) => (r === 'other' ? 'Other' : ROLE_LABEL[r]);
+const hint = (r: PatchRole) => ROLES_FOR_PATCH.find((x) => x.role === r)?.hint ?? '';
+const draft = {
+  name: from ? `${from.name} (mine)` : '',
+  role: (from?.roles[0] ?? 'pad') as PatchRole,
+  notes: from ? recipeToNotes(from) : '',
+};
+---
+
+<RigLayout title="My synth patches">
+  <LearnNav />
+  <SynthNav />
+  <h1>My patches</h1>
+  <p class="lede">
+    The Volca has 8 memories; this is the notebook for the rest. Write the knobs down (clock positions), add a photo of the panel, link a
+    recording. Patches also show up in <a href="/notes">Notes</a>.
+  </p>
+
+  <nav class="filters" aria-label="Role">
+    <a href="/learn/synth/patches" aria-current={!filter ? 'true' : undefined}>All ({all.length})</a>
+    {PATCH_ROLES.map((r) => <a href={`/learn/synth/patches?role=${r}`} aria-current={filter === r ? 'true' : undefined}>{label(r)}</a>)}
+  </nav>
+
+  {patches.length === 0 && <p class="muted">No patches {filter ? `tagged ${label(filter)} ` : ''}yet. Start from a <a href="/learn/synth/recipes">recipe</a> or the form below.</p>}
+
+  {
+    patches.map((p) => {
+      const rs = recsFor(p.id);
+      return (
+        <section class="card patch" id={`p-${p.id}`}>
+          <h2 style="margin:0">{p.title || 'Untitled'} <span class="badge ch">{label(p.role)}</span></h2>
+          <p class="muted" style="font-size:0.78rem;margin:2px 0">Updated {p.updated_at.slice(0, 10)}</p>
+          {p.photo && <a href={`/api/synth/photo/${p.photo}`}><img src={`/api/synth/photo/${p.photo}`} alt={`Panel photo: ${p.title}`} loading="lazy" /></a>}
+          {p.notes && <p class="note-body" style="white-space:pre-wrap">{p.notes}</p>}
+          {p.links.length > 0 && (
+            <ul class="steps">
+              {p.links.map((l) => <li><a href={l} target={l.startsWith('/') ? undefined : '_blank'} rel="noopener">{l}</a></li>)}
+            </ul>
+          )}
+          {rs.map((r) => (
+            <div>
+              <strong style="font-size:0.88rem">{r.title || 'Recording'}</strong>
+              <audio controls preload="none" src={`/api/recordings/${r.id}/audio`} />
+            </div>
+          ))}
+          <div class="row" style="margin-top:6px">
+            <a class="btn ghost" style="flex:none" href={`/ideas?ref=${encodeURIComponent(patchRecordingRef(p.id))}`}>Record this patch</a>
+          </div>
+          <details style="margin-top:8px">
+            <summary>Edit</summary>
+            <form method="post" action="/api/synth/patches" enctype="multipart/form-data" class="grid" style="margin-top:6px">
+              <input type="hidden" name="id" value={p.id} />
+              <input type="hidden" name="return" value={`/learn/synth/patches#p-${p.id}`} />
+              <label>Name<input type="text" name="name" value={p.title} maxlength="200" /></label>
+              <label>Role
+                <select name="role">{PATCH_ROLES.map((r) => <option value={r} selected={r === p.role}>{label(r)}</option>)}</select>
+              </label>
+              <label>Knob notes<textarea name="notes" rows="8">{p.notes}</textarea></label>
+              <label>Links (one per line)<textarea name="links" rows="2">{p.links.join('\n')}</textarea></label>
+              <label>{p.photo ? 'Replace photo' : 'Photo'}<input type="file" name="photo" accept="image/*" /></label>
+              {p.photo && <label class="row"><input type="checkbox" name="remove_photo" value="1" /> Remove photo</label>}
+              <div class="row">
+                <button class="btn" type="submit" name="_action" value="save">Save</button>
+                <button class="btn ghost" type="submit" name="_action" value="delete" onclick="return confirm('Delete this patch?')">Delete</button>
+              </div>
+            </form>
+          </details>
+        </section>
+      );
+    })
+  }
+
+  <section class="card" id="new">
+    <h2 style="margin-top:0">{from ? `New patch from “${from.name}”` : 'New patch'}</h2>
+    <form method="post" action="/api/synth/patches" enctype="multipart/form-data" class="grid">
+      <input type="hidden" name="return" value="/learn/synth/patches" />
+      <label>Name<input type="text" name="name" value={draft.name} maxlength="200" placeholder="e.g. Glass pad for Halo" required /></label>
+      <label>Role
+        <select name="role">{PATCH_ROLES.map((r) => <option value={r} selected={r === draft.role}>{label(r)}{hint(r) && ` (${hint(r)})`}</option>)}</select>
+      </label>
+      <label>Knob notes
+        <textarea name="notes" rows="10" placeholder={'VOICE: UNISON\nOCTAVE: 16′\nCUTOFF: 11:00\nATTACK: 2:00\nVolca memory M3'}>{draft.notes}</textarea>
+      </label>
+      <label>Links (one per line: video, song, page on this site)<textarea name="links" rows="2" placeholder="https://…"></textarea></label>
+      <label>Photo of the panel (optional, up to 10 MB)<input type="file" name="photo" accept="image/*" /></label>
+      <button class="btn" type="submit" name="_action" value="save">Save patch</button>
+    </form>
+    <p class="muted" style="font-size:0.82rem;margin-top:6px">After saving, "Record this patch" opens Ideas with the patch already linked.</p>
+  </section>
+</RigLayout>

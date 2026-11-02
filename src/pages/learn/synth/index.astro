@@ -1,0 +1,89 @@
+---
+import RigLayout from '../../../layouts/RigLayout.astro';
+import LearnNav from '../../../components/LearnNav.astro';
+import SynthNav from '../../../components/SynthNav.astro';
+import { CONCEPTS, GLOSSARY, RECIPES } from '../../../data/synth';
+import { INIT, fullPatch } from '../../../lib/synth';
+
+const yt = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+const init = fullPatch(INIT);
+---
+
+<RigLayout title="Keys & synth">
+  <LearnNav />
+  <SynthNav />
+  <h1>Keys &amp; synth</h1>
+  <p class="lede">
+    The KeyStep 37 and Volca Keys in plain English, with the gear in front of you: what each knob does, sounds to build, how to
+    play them with the guitar, and what to search for.
+  </p>
+
+  <section class="card" id="start">
+    <h2 style="margin-top:0">Start here (5 minutes)</h2>
+    <ol class="steps">
+      <li>Volca on batteries or its adapter, KeyStep on USB, KeyStep MIDI Out → Volca MIDI In. Both on channel 11 (<a href="/learn/synth/keystep#channel">how</a>).</li>
+      <li>
+        No MC8 running? The KeyStep keys still play the Volca, but the arp and sequencer wait for a clock: press <strong>SYNTH GO</strong> on the
+        MC8 (bank 36 BASS, C) or see <a href="/learn/synth/keystep#sync">Sync</a>.
+      </li>
+      <li>Set the Volca to the init sound below, play a few keys, then turn one knob at a time while you play. That is how everyone learns synths.</li>
+      <li>Then pick a sound from <a href="/learn/synth/recipes">Recipes</a>.</li>
+    </ol>
+    <details>
+      <summary>Init sound: the neutral starting point</summary>
+      <table class="knobs">
+        <tbody>
+          {init.map((r) => (
+            <tr>
+              <td class="sec">{r.section}</td>
+              <td>{r.label}</td>
+              <td>{r.value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="muted" style="font-size:0.82rem;margin-top:6px">
+        Knob positions are clock-face: min = fully left (7 o'clock), noon = straight up, max = fully right (5 o'clock). Volca FUNC settings: motion
+        sequence off (FUNC + ON/OFF), TEMPO DELAY off.
+      </p>
+    </details>
+  </section>
+
+  <div class="tiles">
+    <a class="tile" href="/learn/synth/recipes"><strong>Recipes</strong><small>{RECIPES.length} Volca sounds, by role + genre</small></a>
+    <a class="tile" href="/learn/synth/keystep"><strong>KeyStep how-to</strong><small>Arp, sequencer, chords, sync</small></a>
+    <a class="tile" href="/learn/synth/rig"><strong>With the rig</strong><small>Routing, levels, looping, ideas</small></a>
+    <a class="tile" href="/learn/synth/gear"><strong>Gear ideas</strong><small>What pairs with the KeyStep</small></a>
+    <a class="tile" href="/learn/synth/patches"><strong>My patches</strong><small>Save your own sounds</small></a>
+    <a class="tile" href="/gear/volca-keys"><strong>Volca Keys</strong><small>Gear page, MIDI CCs, manual</small></a>
+  </div>
+
+  <h2 id="basics">Synth basics, on the Volca</h2>
+  <section class="card">
+    {
+      CONCEPTS.map((c) => (
+        <div class="concept" id={c.id}>
+          <h3>{c.name}</h3>
+          <p>{c.plain}</p>
+          <p><strong>Sounds like:</strong> {c.hear}</p>
+          <p class="on-volca"><strong>On the Volca:</strong> {c.volca}</p>
+          {c.try && <p class="muted"><strong>Try:</strong> {c.try}</p>}
+        </div>
+      ))
+    }
+  </section>
+
+  <h2 id="search">Search terms</h2>
+  <p class="muted">Words to put into YouTube or Google. Each one opens a YouTube search.</p>
+  <div class="gloss">
+    {
+      GLOSSARY.map((g) => (
+        <div>
+          <a href={yt(g.term)} target="_blank" rel="noopener">{g.term} ↗</a>
+          <br />
+          {g.means}
+        </div>
+      ))
+    }
+  </div>
+</RigLayout>

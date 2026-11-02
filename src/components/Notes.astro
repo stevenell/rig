@@ -19,6 +19,7 @@ const refHref = (r: string) => {
   if (kind === 'backup') return `/mc8/backups/${rest}`;
   if (kind === 'mc8') return `/mc8#p-${rest}`;
   if (kind === 'book') return `/learn/books#${rest}`;
+  if (kind === 'synth-patch') return `/learn/synth/patches?role=${rest}`;
   return null;
 };
 ---

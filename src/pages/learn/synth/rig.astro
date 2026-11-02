@@ -1,0 +1,60 @@
+---
+import RigLayout from '../../../layouts/RigLayout.astro';
+import LearnNav from '../../../components/LearnNav.astro';
+import SynthNav from '../../../components/SynthNav.astro';
+import { IDEAS, LEVEL_CAUTIONS, LOOPING, ROUTES, TEMPO_DELAY } from '../../../data/synth';
+import { GENRE_LABEL, recipesHref } from '../../../lib/synth';
+
+const linkify = (s: string) => s.replace('(see /chain)', '');
+---
+
+<RigLayout title="Synth with the rig">
+  <LearnNav />
+  <SynthNav />
+  <h1>Synth with the rig</h1>
+  <p class="lede">
+    MIDI: MC8 → POG3 → NightSky → RC-505 → KeyStep → Volca, KeyStep and Volca on channel 11, MC8 is the clock. Audio: three ways to get the
+    Volca into the sound.
+  </p>
+
+  <h2 id="routing">Routing</h2>
+  {
+    ROUTES.map((r) => (
+      <section class="card" id={r.id}>
+        <h3 style="margin-top:0">{r.title}</h3>
+        <p class="kv" style="font-size:0.88rem">{r.path.join(' → ')}</p>
+        <p>{r.good}</p>
+        <ul class="steps">{r.watch.map((w) => <li>{w}</li>)}</ul>
+      </section>
+    ))
+  }
+
+  <h2 id="levels">Levels and impedance</h2>
+  <section class="card">
+    <ul class="steps">{LEVEL_CAUTIONS.map((c) => <li>{c}</li>)}</ul>
+  </section>
+
+  <h2 id="looping">Looping synth parts on the RC-505</h2>
+  <section class="card">
+    <ul class="steps">{LOOPING.map((c) => <li>{c}</li>)}</ul>
+  </section>
+
+  <h2 id="tempo">Tempo-locked delays</h2>
+  <section class="card">
+    <ul class="steps">
+      {TEMPO_DELAY.map((c) => <li>{linkify(c)}{c.includes('/chain') && <> (see <a href="/chain">chain</a>)</>}</li>)}
+    </ul>
+  </section>
+
+  <h2 id="ideas">Ideas to try</h2>
+  {
+    IDEAS.map((i) => (
+      <section class="card">
+        <h3 style="margin:0">
+          {i.title} <a class="badge" href={recipesHref(null, i.genre)}>{GENRE_LABEL[i.genre]}</a>
+        </h3>
+        <p style="margin:4px 0 0">{i.idea}</p>
+      </section>
+    ))
+  }
+</RigLayout>

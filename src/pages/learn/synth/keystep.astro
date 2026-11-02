@@ -1,0 +1,71 @@
+---
+import RigLayout from '../../../layouts/RigLayout.astro';
+import LearnNav from '../../../components/LearnNav.astro';
+import SynthNav from '../../../components/SynthNav.astro';
+import Howto from '../../../components/Howto.astro';
+import { ARP_MODES, KEYSTEP_HOWTOS, KEYSTEP_RECIPES, MCC_SETTINGS } from '../../../data/synth';
+---
+
+<RigLayout title="KeyStep 37 how-to">
+  <LearnNav />
+  <SynthNav />
+  <h1>KeyStep 37 how-to</h1>
+  <p class="lede">
+    Button combos for the arp, sequencer, chords and sync, in the order you will need them. Based on the KeyStep 37 manual v1.1; firmware updates
+    can move things, so the <a href="/gear/keystep37">manual</a> wins if they disagree.
+  </p>
+
+  <nav class="link-list card" aria-label="On this page">
+    <strong>Jump to:</strong>
+    {KEYSTEP_HOWTOS.map((h, i) => <>{i > 0 && ' · '}<a href={`#${h.id}`}>{h.title}</a></>)}
+    {' · '}<a href="#mcc">MIDI Control Center</a> · <a href="#recipes">Recipes</a>
+  </nav>
+
+  {
+    KEYSTEP_HOWTOS.map((h) => (
+      <Howto h={h}>
+        {h.id === 'arp' && (
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Mode</th><th>What it does</th><th>Use it for</th></tr>
+              </thead>
+              <tbody>
+                {ARP_MODES.map((m) => (
+                  <tr>
+                    <td><strong>{m.name}</strong><br /><span class="muted">{m.display}</span></td>
+                    <td>{m.does}</td>
+                    <td>{m.use}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Howto>
+    ))
+  }
+
+  <h2 id="mcc">MIDI Control Center settings</h2>
+  <p class="muted">Arturia's free app, KeyStep on USB. Worth doing once; then Device Settings → Export a backup.</p>
+  <div class="table-wrap card">
+    <table>
+      <thead>
+        <tr><th>Setting</th><th>Set to</th><th>Why</th></tr>
+      </thead>
+      <tbody>
+        {MCC_SETTINGS.map((s) => (
+          <tr>
+            <td><strong>{s.setting}</strong></td>
+            <td>{s.set}</td>
+            <td>{s.why}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="recipes">KeyStep recipes</h2>
+  {KEYSTEP_RECIPES.map((h) => <Howto h={h} />)}
+  <p class="muted">Sounds for these: <a href="/learn/synth/recipes">Volca recipes</a>. Looping and levels: <a href="/learn/synth/rig">With the rig</a>.</p>
+</RigLayout>

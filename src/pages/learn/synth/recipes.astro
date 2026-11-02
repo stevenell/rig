@@ -1,0 +1,110 @@
+---
+import RigLayout from '../../../layouts/RigLayout.astro';
+import LearnNav from '../../../components/LearnNav.astro';
+import SynthNav from '../../../components/SynthNav.astro';
+import { RECIPES } from '../../../data/synth';
+import { GENRES } from '../../../data/genres';
+import { GENRE_LABEL, GENRE_TAGS, ROLES, ROLE_LABEL, filterRecipes, fullPatch, isGenreTag, isRole, recipesHref } from '../../../lib/synth';
+
+const q = Astro.url.searchParams;
+const role = isRole(q.get('role')) ? q.get('role')! : null;
+const genre = isGenreTag(q.get('genre')) ? q.get('genre')! : null;
+const list = filterRecipes(RECIPES, role, genre);
+const yt = (s: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(s)}`;
+const rigGenre = new Set(GENRES.map((g) => g.id));
+---
+
+<RigLayout title="Synth recipes">
+  <LearnNav />
+  <SynthNav />
+  <h1>Volca Keys recipes</h1>
+  <p class="lede">
+    Start from the <a href="/learn/synth#start">init sound</a>, set the highlighted knobs, play what it says. Positions are clock-face (min = fully
+    left, noon = up, max = fully right) and approximate: tweak by ear.
+  </p>
+
+  <nav class="filters" aria-label="Role">
+    <a href={recipesHref(null, genre)} aria-current={!role ? 'true' : undefined}>All roles</a>
+    {ROLES.map((r) => <a href={recipesHref(r, genre)} aria-current={role === r ? 'true' : undefined}>{ROLE_LABEL[r]}</a>)}
+  </nav>
+  <nav class="filters" aria-label="Genre">
+    <a href={recipesHref(role, null)} aria-current={!genre ? 'true' : undefined}>All genres</a>
+    {GENRE_TAGS.map((g) => <a href={recipesHref(role, g)} aria-current={genre === g ? 'true' : undefined}>{GENRE_LABEL[g]}</a>)}
+  </nav>
+
+  <p class="muted" id="list" style="font-size:0.85rem">
+    {list.length} of {RECIPES.length}
+    {list.length > 0 && <>: {list.map((r, i) => <>{i > 0 && ' · '}<a href={`#${r.id}`}>{r.name}</a></>)}</>}
+  </p>
+  {list.length === 0 && <div class="flag">Nothing matches both filters. <a href={recipesHref(role, null)}>Clear the genre</a>.</div>}
+
+  {
+    list.map((r) => {
+      const rows = fullPatch(r);
+      const shown = rows.filter((x) => x.changed || x.id === 'voice' || x.id === 'octave');
+      return (
+        <section class="card recipe" id={r.id}>
+          <h2>{r.name}</h2>
+          <div class="tags">
+            {r.roles.map((x) => <a class="badge ch" href={recipesHref(x, null)}>{ROLE_LABEL[x]}</a>)}
+            {r.genres.map((g) => <a class="badge" href={recipesHref(null, g)}>{GENRE_LABEL[g]}</a>)}
+          </div>
+
+          <table class="knobs">
+            <tbody>
+              {shown.map((x) => (
+                <tr class="changed">
+                  <td class="sec">{x.section}</td>
+                  <td>{x.label}</td>
+                  <td>{x.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="muted" style="font-size:0.8rem;margin:4px 0 0">Everything else as init.</p>
+          {r.func && <ul class="steps">{r.func.map((f) => <li><strong>FUNC:</strong> {f}</li>)}</ul>}
+
+          <details style="margin:6px 0">
+            <summary>Every knob + MIDI CC values</summary>
+            <table class="knobs">
+              <tbody>
+                {rows.map((x) => (
+                  <tr class={x.changed ? 'changed' : 'same'}>
+                    <td class="sec">{x.section}</td>
+                    <td>{x.label}</td>
+                    <td>{x.value}</td>
+                    <td class="cc">{x.cc ?? 'no CC'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="muted" style="font-size:0.78rem;margin-top:4px">
+              CC values are on channel 11, for the KeyStep CC knobs (see <a href="/learn/synth/keystep#cc-knobs">KeyStep</a>). Clock positions map
+              linearly to 0–127, so they are approximate.
+            </p>
+          </details>
+
+          {r.route && (
+            <>
+              <h3>Route</h3>
+              <ol class="steps">{r.route.map((s) => <li>{s}</li>)}</ol>
+            </>
+          )}
+          <h3>Play</h3>
+          <ul class="steps">{r.play.map((s) => <li>{s}</li>)}</ul>
+          <p><strong>Why it works:</strong> {r.why}</p>
+          {r.tips && <ul class="steps">{r.tips.map((s) => <li class="muted">{s}</li>)}</ul>}
+          <div class="row" style="margin-top:8px">
+            <a class="btn" style="flex:none" href={`/learn/synth/patches?from=${r.id}#new`}>Save as my patch</a>
+            {r.search.map((s) => <a class="btn ghost" style="flex:none" href={yt(s)} target="_blank" rel="noopener">“{s}” ↗</a>)}
+          </div>
+          {r.genres.some((g) => rigGenre.has(g)) && (
+            <p class="muted" style="font-size:0.8rem;margin-top:6px">
+              Guitar side: {r.genres.filter((g) => rigGenre.has(g)).map((g, i) => <>{i > 0 && ' · '}<a href={`/genres#${g}`}>{GENRE_LABEL[g as keyof typeof GENRE_LABEL]} setup</a></>)}
+            </p>
+          )}
+        </section>
+      );
+    })
+  }
+</RigLayout>

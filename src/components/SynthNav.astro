@@ -1,0 +1,17 @@
+---
+import '../styles/synth.css';
+
+const path = Astro.url.pathname.replace(/\/$/, '');
+const links = [
+  { href: '/learn/synth', label: 'Basics' },
+  { href: '/learn/synth/recipes', label: 'Recipes' },
+  { href: '/learn/synth/keystep', label: 'KeyStep' },
+  { href: '/learn/synth/rig', label: 'Rig' },
+  { href: '/learn/synth/gear', label: 'Gear ideas' },
+  { href: '/learn/synth/patches', label: 'My patches' },
+];
+---
+
+<nav class="filters synth-nav" aria-label="Keys & synth">
+  {links.map((l) => <a href={l.href} aria-current={path === l.href ? 'true' : undefined}>{l.label}</a>)}
+</nav>
