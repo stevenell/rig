@@ -7,6 +7,7 @@ import {
   LIMITS,
   MC8_MODEL,
   MC8_PRO_MODEL,
+  PRO_LAYOUT,
   PRO_LIMITS,
   bankFile,
   bankJson,
@@ -27,11 +28,11 @@ import { gearById } from '../src/data/gear.ts';
 
 const DATE = new Date('2026-11-01T00:00:00.000Z');
 const MC8_FITS = EXPORT_BANKS.filter((b) => b.index < 30);
-const GENRES = EXPORT_BANKS.filter((b) => b.index >= 30);
+const GENRES = EXPORT_BANKS.filter((b) => b.index >= 30 && b.index <= 35);
 
 /** The plan bank decoded through the plain MC8 layout: the reference the Pro output must match. */
 const mc8Ref = (b: (typeof EXPORT_BANKS)[number]) =>
-  parseBackup({ schemaVersion: 1, dumpType: 'singleBank', deviceModel: MC8_MODEL, hash: 0, data: { bank: bankJson(b) } }).banks[0];
+  parseBackup({ schemaVersion: 1, dumpType: 'singleBank', deviceModel: MC8_MODEL, hash: 0, data: { bank: bankJson(b, PRO_LAYOUT) } }).banks[0];
 
 /** What the plan says a message should decode to, written independently of the encoder. */
 function expected(m: PlanMsg, bank: boolean): string {
@@ -167,10 +168,10 @@ function template() {
   return { schemaVersion: 1, dumpType: 'allBanks', deviceModel: 4, downloadDate: '2026-10-01T00:00:00.000Z', hash: mc8Hash(JSON.stringify(data)), data };
 }
 
-test('a 30-bank MC8 backup is refused: the genre banks 31–36 need an MC8 Pro', () => {
+test('a 30-bank MC8 backup is refused: the genre and BUILD banks 31–38 need an MC8 Pro', () => {
   const t = template();
   const before = JSON.stringify(t);
-  assert.throws(() => mergeIntoBackup(t, DATE), /31, 32, 33, 34, 35, 36 need an MC8 Pro/);
+  assert.throws(() => mergeIntoBackup(t, DATE), /31, 32, 33, 34, 35, 36, 37, 38 need an MC8 Pro/);
   assert.equal(JSON.stringify(t), before, 'template must not be mutated');
 });
 
@@ -243,7 +244,7 @@ test('Pro full backup replaces banks 1-4, 30 and 31-36 and keeps everything else
     const mc8 = mc8Ref(b);
     const pro = snap.banks[b.index];
     assert.deepEqual(pro.bankMsgs, mc8.bankMsgs, `bank ${b.index + 1} enter`);
-    assert.deepEqual(pro.presets.slice(0, LIMITS.presets).map((p) => p.messages), mc8.presets.map((p) => p.messages), `bank ${b.index + 1} presets`);
+    assert.deepEqual(pro.presets.map((p) => p.messages), mc8.presets.map((p) => p.messages), `bank ${b.index + 1} presets`);
     assert.deepEqual(pro.expPresets.map((p) => p.messages), mc8.expPresets.map((p) => p.messages), `bank ${b.index + 1} exp`);
   }
 });
@@ -258,7 +259,7 @@ test('Pro single-bank files use the Pro layout and decode to the same messages',
     assert.equal(bank.presetArray.length, PRO_LIMITS.presets);
     const pro = parseBackup(f).banks[0];
     const mc8 = mc8Ref(b);
-    assert.deepEqual(pro.presets.slice(0, LIMITS.presets).map((p) => p.messages), mc8.presets.map((p) => p.messages));
+    assert.deepEqual(pro.presets.map((p) => p.messages), mc8.presets.map((p) => p.messages));
   }
 });
 

@@ -10,7 +10,7 @@
  * Preset names are what the MC8 displays: ASCII only, 10 characters max.
  */
 import { gearById } from './gear.ts';
-import { ACS1, ELIPSE, GATE, MOHO, NIGHTSKY, PITCH_FORK, POG3, RIDGE, acs1Slot, pog3Load } from './pedal-presets.ts';
+import { ACS1, ELIPSE, GATE, MOHO, NIGHTSKY, PITCH_FORK, POG3, RIDGE, TENSOR, acs1Slot, pog3Load } from './pedal-presets.ts';
 
 export type Action =
   | 'Press'
@@ -35,6 +35,8 @@ export interface PlanMsg {
 export interface PlanPreset {
   key: string;
   name: string;
+  /** Long name (24 chars max); defaults to name. */
+  longName?: string;
   toggle?: boolean;
   purpose: string;
   msgs: PlanMsg[];
@@ -67,7 +69,7 @@ export function msgText(m: PlanMsg): string {
   return `${m.type}${m.v != null ? ` ${m.v}` : ''}${target}`;
 }
 
-const cc = (action: Action, device: string, n: number, v: number | string, note?: string): PlanMsg => ({
+export const cc = (action: Action, device: string, n: number, v: number | string, note?: string): PlanMsg => ({
   action,
   type: 'CC',
   device,
@@ -75,7 +77,7 @@ const cc = (action: Action, device: string, n: number, v: number | string, note?
   v,
   note,
 });
-const pc = (action: Action, device: string, n: number, note?: string): PlanMsg => ({
+export const pc = (action: Action, device: string, n: number, note?: string): PlanMsg => ({
   action,
   type: 'PC',
   device,
@@ -84,7 +86,7 @@ const pc = (action: Action, device: string, n: number, note?: string): PlanMsg =
 });
 
 /** Turn every on/off pedal off; scenes add back what they need. */
-const allOff = (a: Action = 'Press'): PlanMsg[] =>
+export const allOff = (a: Action = 'Press'): PlanMsg[] =>
   [cc(a, 'ridge', 28, 0), cc(a, 'moho', 28, 0), cc(a, 'elipse', 28, 0), cc(a, 'pog3', 79, 0), cc(a, 'tensor', 88, 0)].map(
     (m) => ({ ...m, group: 'all off' }),
   );
@@ -104,14 +106,14 @@ const gated = (key: string, device: string, n: number, name: string, purpose: st
   msgs: [cc('Press', device, n, 127), cc('Release', device, n, 0)],
 });
 
-const jumpHome = (key: string): PlanPreset => ({
+export const jumpHome = (key: string): PlanPreset => ({
   key,
   name: 'HOME<',
   purpose: 'Jump back to bank 1.',
   msgs: [{ action: 'Press', type: 'Bank Jump', v: 'Bank 1' }],
 });
 
-const jump = (key: string, name: string, bank: number): PlanPreset => ({
+export const jump = (key: string, name: string, bank: number): PlanPreset => ({
   key,
   name,
   purpose: `Jump to bank ${bank}.`,
@@ -246,6 +248,12 @@ export const PORTS: { port: string; mode: string; feeds: string; cable: string }
 
 // ───────────────────────────── Banks ─────────────────────────────
 
+/**
+ * Banks for the BUILD presets (src/data/mc8-build.ts), past everything the
+ * plan uses or reserves (1–4, 5–28 songs, 30–36). SETUP O/P jump to them.
+ */
+export const BUILD_BANK_NUMBERS = [37, 38] as const;
+
 const homeScene: PlanMsg[] = [
   ...allOff(),
   ...amp(ACS1.clean, false, false, 'Bank A Red = clean amp'),
@@ -311,7 +319,7 @@ export const BANKS: PlanBank[] = [
         msgs: [
           ...allOff(),
           pc('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'),
-          pc('Press', 'tensor', 0, 'preset 1 = gentle stretch'),
+          pc('Press', 'tensor', TENSOR.stretch, 'preset 1 = gentle stretch'),
           cc('Press', 'tensor', 88, 127),
           ...amp(ACS1.clean, false),
           pc('Press', 'nightsky', 3, 'onboard 4 = huge pad'),
@@ -321,7 +329,7 @@ export const BANKS: PlanBank[] = [
         key: 'G',
         name: 'GLITCH',
         purpose: 'Tensor random/reverse preset into a dark NightSky.',
-        msgs: [...allOff(), pc('Press', 'tensor', 1, 'preset 2 = random'), cc('Press', 'tensor', 88, 127), ...amp(ACS1.clean, false), pc('Press', 'nightsky', 4)],
+        msgs: [...allOff(), pc('Press', 'tensor', TENSOR.random, 'preset 2 = random'), cc('Press', 'tensor', 88, 127), ...amp(ACS1.clean, false), pc('Press', 'nightsky', 4)],
       },
       {
         key: 'H',
@@ -472,7 +480,7 @@ export const BANKS: PlanBank[] = [
     n: 30,
     name: 'SETUP',
     purpose:
-      'One-off utility presets for getting pedals into a known state. No TUNE STD / TUNE -1/2 buttons: the Pitch Fork+ has no MIDI, so the MC8 cannot bypass it or load a preset. Tune STD = Pitch Fork+ LED off; -1/2 = its preset 11 on (by hand).',
+      'One-off utility presets for getting pedals into a known state. Page 2: I–N jump to the genre banks, O/P to the BUILD banks (37/38: one button per pedal preset to create, checklist on /mc8/build). No TUNE STD / TUNE -1/2 buttons: the Pitch Fork+ has no MIDI, so the MC8 cannot bypass it or load a preset. Tune STD = Pitch Fork+ LED off; -1/2 = its preset 11 on (by hand).',
     presets: [
       {
         key: 'A',
@@ -517,6 +525,8 @@ export const BANKS: PlanBank[] = [
       jump('L', 'DOOM', 34),
       jump('M', 'PUNK', 35),
       jump('N', 'BASS', 36),
+      jump('O', 'BUILD 1', BUILD_BANK_NUMBERS[0]),
+      jump('P', 'BUILD 2', BUILD_BANK_NUMBERS[1]),
       ...(
         [
           ['Q', 'ridge', RIDGE.tight, 'Ridge tight boost'],
@@ -851,7 +861,8 @@ export const BANK_LAYOUT: { banks: string; use: string }[] = [
   { banks: '30', use: 'SETUP: utilities; page 2 jumps to the genre banks' },
   { banks: '31–35', use: 'Genres: METAL, HARDCORE, GRUNGE, DOOM, PUNK' },
   { banks: '36', use: 'BASS: fake bass, real bass through the board, synth clock, track controls' },
-  { banks: '37–128', use: 'Free' },
+  { banks: '37–38', use: 'BUILD: one button per pedal preset slot the plan recalls (checklist on /mc8/build)' },
+  { banks: '39–128', use: 'Free' },
 ];
 
 /** RC-505mkII ASSIGN table matching bank 2. MODE = MOMENT, ACT LO 64 / HI 127. */

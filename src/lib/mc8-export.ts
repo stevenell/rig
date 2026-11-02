@@ -21,12 +21,24 @@
  * real All Banks backup can supply. See MANUAL_SETTINGS.
  */
 import { BANKS, chOf, type PlanBank, type PlanExp, type PlanMsg, type PlanPreset } from '../data/mc8.ts';
+import { BUILD_BANKS } from '../data/mc8-build.ts';
+import { asciiText } from './ascii.ts';
+
+export { asciiText };
 
 export const MC8_MODEL = 4;
 export const MC8_PRO_MODEL = 8;
 export const LIMITS = { presets: 22, expPresets: 4, msgs: 16, shortName: 10, toggleName: 10, longName: 24, bankName: 24 } as const;
 /** MC8 Pro layout, checked against a factory All Banks backup (firmware 3.13.6, tests/fixtures). */
 export const PRO_LIMITS = { banks: 128, presets: 24, expPresets: 4, msgs: 32, dataBytes: 18 } as const;
+
+/** Presets per bank and messages per preset for the layout being encoded. */
+export interface Layout {
+  presets: number;
+  msgs: number;
+}
+export const MC8_LAYOUT: Layout = LIMITS;
+export const PRO_LAYOUT: Layout = PRO_LIMITS;
 
 /** Preset message types (editor enum `xr`). */
 const PRESET_TYPE: Record<string, number> = { PC: 1, CC: 2, 'Real Time': 5, 'MIDI Clock': 7, 'Bank Jump': 13, 'MIDI Clock Tap': 24 };
@@ -151,14 +163,14 @@ export interface ExportBank {
 }
 
 const planBank = (n: number | string) => {
-  const b = BANKS.find((x) => x.n === n);
+  const b = [...BANKS, ...BUILD_BANKS].find((x) => x.n === n);
   if (!b) throw new Error(`plan has no bank ${n}`);
   return b;
 };
 
 /**
  * The banks this export writes. Bank 4 is the song template (copy it to 5–28 in the editor).
- * Banks 31–36 only exist on the MC8 Pro.
+ * Banks 31–38 only exist on the MC8 Pro.
  */
 export const EXPORT_BANKS: ExportBank[] = [
   { index: 0, name: 'HOME', slug: 'home', plan: planBank(1) },
@@ -172,6 +184,7 @@ export const EXPORT_BANKS: ExportBank[] = [
   { index: 33, name: 'DOOM', slug: 'doom', plan: planBank(34) },
   { index: 34, name: 'PUNK', slug: 'punk', plan: planBank(35) },
   { index: 35, name: 'BASS', slug: 'bass', plan: planBank(36) },
+  ...BUILD_BANKS.map((b, i) => ({ index: Number(b.n) - 1, name: b.name, slug: `build-${i + 1}`, plan: b })),
 ];
 
 const MC8_BANKS = 30;
@@ -198,32 +211,6 @@ export function mc8Hash(s: string): number {
 
 export const hashMatches = (file: { hash?: unknown; data?: unknown }) => file.hash === mc8Hash(JSON.stringify(file.data));
 
-const SUBS: Record<string, string> = {
-  '−': '-',
-  '–': '-',
-  '—': '-',
-  '÷': '/',
-  '×': 'x',
-  '→': '>',
-  '◂': '<',
-  '▶': '>',
-  '’': "'",
-  '‘': "'",
-  '“': '"',
-  '”': '"',
-  '…': '...',
-};
-
-/** Free text (message info) → printable ASCII, cut to `max`. */
-export function asciiText(s: string, max: number): string {
-  return [...s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')]
-    .map((ch) => SUBS[ch] ?? ch)
-    .join('')
-    .replace(/[^\x20-\x7e]/g, '')
-    .trim()
-    .slice(0, max);
-}
-
 /** Names must already be MC8-safe: anything else is a plan bug, not something to truncate silently. */
 function mc8Name(s: string, max: number, what: string): string {
   if (!/^[\x20-\x7e]*$/.test(s)) throw new Error(`${what} "${s}" has non-ASCII characters`);
@@ -233,9 +220,9 @@ function mc8Name(s: string, max: number, what: string): string {
 
 const emptyMsg = (m: number): RawMsg => ({ d1: 0, d2: 0, d3: 0, d4: 0, m, c: 1, t: 0, a: 0, tg: TOGGLE_BOTH, mi: '' });
 
-function pad(msgs: Omit<RawMsg, 'm'>[], where: string): RawMsg[] {
-  if (msgs.length > LIMITS.msgs) throw new Error(`${where}: ${msgs.length} messages (MC8 max ${LIMITS.msgs})`);
-  return Array.from({ length: LIMITS.msgs }, (_, i) => (msgs[i] ? { ...msgs[i], m: i } : emptyMsg(i)));
+function pad(msgs: Omit<RawMsg, 'm'>[], where: string, max: number = LIMITS.msgs): RawMsg[] {
+  if (msgs.length > max) throw new Error(`${where}: ${msgs.length} messages (max ${max})`);
+  return Array.from({ length: max }, (_, i) => (msgs[i] ? { ...msgs[i], m: i } : emptyMsg(i)));
 }
 
 /** Rebuild with the editor's key order (d1..d4, m, c, t, a, tg, mi). */
@@ -314,13 +301,13 @@ export function encodeMsg(p: PlanMsg, ctx: 'preset' | 'bank', where: string): Om
   return { d1: d[0], d2: d[1], d3: d[2], d4: d[3], c, t, a, tg, mi };
 }
 
-const keyIndex = (key: string) => {
+const keyIndex = (key: string, presets: number = LIMITS.presets) => {
   const i = key.charCodeAt(0) - 65;
-  if (key.length !== 1 || i < 0 || i >= LIMITS.presets) throw new Error(`preset key "${key}" is not A–V`);
+  if (key.length !== 1 || i < 0 || i >= presets) throw new Error(`preset key "${key}" is not A–${String.fromCharCode(64 + presets)}`);
   return i;
 };
 
-function presetJson(bank: number, i: number, p?: PlanPreset): RawPreset {
+function presetJson(bank: number, i: number, p: PlanPreset | undefined, layout: Layout): RawPreset {
   const where = `bank ${bank + 1} preset ${String.fromCharCode(65 + i)}`;
   if (!p) {
     return {
@@ -346,12 +333,12 @@ function presetJson(bank: number, i: number, p?: PlanPreset): RawPreset {
     isExp: false,
     shortName: name,
     toggleName: p.toggle && on.length <= LIMITS.toggleName ? on : name,
-    longName: name,
+    longName: p.longName ? mc8Name(p.longName, LIMITS.longName, `${where} long name`) : name,
     toToggle: !!p.toggle,
     toBlink: false,
     toMsgScroll: false,
     toggleGroup: 0,
-    msgArray: pad(msgs, where).map(ordered),
+    msgArray: pad(msgs, where, layout.msgs).map(ordered),
   };
 }
 
@@ -393,11 +380,12 @@ function expJson(bank: number, slot: number, e?: PlanExp): RawPreset {
   };
 }
 
-export function bankJson(b: ExportBank): RawBank {
+/** The plan bank in the plain MC8 layout; `layout` = PRO_LAYOUT allows A–X and 32 messages (the Pro encoder builds on this). */
+export function bankJson(b: ExportBank, layout: Layout = MC8_LAYOUT): RawBank {
   const { plan, index } = b;
   const byIndex = new Map<number, PlanPreset>();
   for (const p of plan.presets) {
-    const i = keyIndex(p.key);
+    const i = keyIndex(p.key, layout.presets);
     if (byIndex.has(i)) throw new Error(`bank ${index + 1}: preset ${p.key} defined twice`);
     byIndex.set(i, p);
   }
@@ -413,7 +401,7 @@ export function bankJson(b: ExportBank): RawBank {
     bankName: mc8Name(b.name, LIMITS.bankName, `bank ${index + 1} name`),
     bankClearToggle: false,
     bankMsgArray: pad(enter, where).map(ordered),
-    presetArray: Array.from({ length: LIMITS.presets }, (_, i) => presetJson(index, i, byIndex.get(i))),
+    presetArray: Array.from({ length: layout.presets }, (_, i) => presetJson(index, i, byIndex.get(i), layout)),
     expPresetArray: Array.from({ length: LIMITS.expPresets }, (_, i) => expJson(index, i, exps.get(i))),
   };
 }
@@ -496,8 +484,8 @@ const content = (p: RawPreset | ProPreset) => ({
  * are reset to factory content.
  */
 export function proBankJson(b: ExportBank, base: ProBank = proFactoryBank(b.index)): ProBank {
-  const mc8 = bankJson(b);
-  const planned = new Set(b.plan.presets.map((p) => keyIndex(p.key)));
+  const mc8 = bankJson(b, PRO_LAYOUT);
+  const planned = new Set(b.plan.presets.map((p) => keyIndex(p.key, PRO_LAYOUT.presets)));
   const plannedExp = new Set((b.plan.exp ?? []).map((e) => e.slot - 1));
   const preset = (tp: ProPreset, i: number, isExp: boolean): ProPreset => {
     const used = isExp ? plannedExp.has(i) : planned.has(i);

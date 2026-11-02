@@ -1,0 +1,174 @@
+---
+import RigLayout from '../../layouts/RigLayout.astro';
+import MsgList from '../../components/MsgList.astro';
+import { gearById } from '../../data/gear';
+import { BUILD_BANKS, BUILD_LAYOUT, BUILD_TARGETS, MANUAL_BUILDS } from '../../data/mc8-build';
+import { nameOf } from '../../data/mc8';
+import { GATE } from '../../data/pedal-presets';
+
+const page = (key: string) => Math.floor((key.charCodeAt(0) - 65) / 8) + 1;
+const STATUS = { new: 'badge ch', existing: 'badge', factory: 'badge exp' } as const;
+const STATUS_LABEL = { new: 'create', existing: 'existing: check / re-save', factory: 'factory' } as const;
+const gateText = (v: number) => (v === GATE.off ? 'gate off' : `gate ${v === GATE.hm2 ? GATE.hm2Display : GATE.display}`);
+const quickSave = (id: string) => gearById(id)?.quick?.save ?? [];
+const total = BUILD_TARGETS.length + MANUAL_BUILDS.length;
+const pf = gearById('pitch-fork-plus');
+---
+
+<RigLayout title="Build presets">
+  <p style="margin:0"><a href="/mc8">← MC8 plan</a></p>
+  <h1>Build presets</h1>
+  <p class="lede">
+    Every pedal preset the MC8 plan recalls, one MC8 button each. Press the button, dial the sound in with the pedal's knobs, save it on the
+    pedal, tick it off, next button.
+  </p>
+
+  <div class="card" style="position:sticky;top:52px;z-index:2;padding:10px 14px">
+    <div class="row" style="justify-content:space-between">
+      <strong style="flex:none"><span id="done-count">0</span> / {total} done</strong>
+      <label style="flex:none;display:flex;gap:6px;align-items:center"><input type="checkbox" id="hide-done" /> Hide done</label>
+    </div>
+  </div>
+
+  <div class="flag tip">
+    <strong>How the BUILD banks work.</strong>
+    <ul>
+      <li>
+        Banks {BUILD_BANKS.map((b) => b.n).join(' and ')} ({BUILD_TARGETS.length} buttons). Get there from bank 30 SETUP page 2: O = BUILD 1, P = BUILD 2.
+        On each BUILD bank, page 3 W jumps to the other one and X goes HOME.
+      </li>
+      <li>
+        Each button turns the other MIDI pedals off and the NightSky off (so you hear the pedal alone), keeps the ACS1 on, and loads the amp the
+        slot is played with: ACS1 preset, boost and gate CC{GATE.cc} copied from the first scene that uses it. Then it loads the target slot
+        (and turns that pedal on).
+      </li>
+      <li>
+        The gate is <strong>sent by the scenes</strong> (CC{GATE.cc}: {GATE.on} = on at {GATE.display}, {GATE.hm2} = {GATE.hm2Display} in SWEDEATH,
+        0 = off), not trusted to the saved preset. The buttons send the same values, so what you hear while building is what the scene plays.
+      </li>
+      <li>Pitch Fork+ and HM300 have no MIDI: keep them off while building (Pitch Fork+ LED off = standard pitch). The Pitch Fork+ presets are at the end of this page.</li>
+      <li>Ticks are saved in this browser only.</li>
+    </ul>
+  </div>
+
+  {
+    BUILD_LAYOUT.map((list, i) => (
+      <section>
+        <h2 id={`bank-${BUILD_BANKS[i].n}`}>Bank {BUILD_BANKS[i].n} · {BUILD_BANKS[i].name}</h2>
+        <p class="muted">{[...new Set(list.map((t) => nameOf(t.device)))].join(' · ')}</p>
+        {list.map((t) => (
+          <article class="card build-item" data-id={`build:${t.id}`} id={t.id}>
+            <div class="preset-head">
+              <input type="checkbox" class="done" aria-label={`Done: ${t.button}`} style="width:22px;height:22px;flex:none" />
+              <span class={page(t.key) === 2 ? 'key p2' : 'key'}>{t.bank} {t.key}</span>
+              <span class="preset-name">{t.button}</span>
+              <small>page {page(t.key)}</small>
+              <span class={STATUS[t.status]}>{STATUS_LABEL[t.status]}</span>
+              <span class={t.gate === GATE.off ? 'badge' : 'badge warn'}>{gateText(t.gate)}</span>
+            </div>
+            <dl class="kv" style="margin-top:8px">
+              <dt>Pedal</dt><dd><a href={`/gear/${t.device}`}>{nameOf(t.device)}</a> · {t.slotLabel}</dd>
+              <dt>Save as</dt><dd><strong>{t.name}</strong> <small class="muted">(MC8 long name: {t.longName})</small></dd>
+              <dt>Target</dt><dd>{t.settings} <a href={t.settingsHref}>Full settings →</a></dd>
+              <dt>Amp from</dt><dd>bank {t.context}{t.usedIn.length > 1 && <small class="muted"> · also used in {t.usedIn.filter((u) => u !== t.context).join(', ')}</small>}</dd>
+            </dl>
+            <ol class="tight" style="padding-left:18px">{t.how.map((s) => <li>{s}</li>)}</ol>
+            <details>
+              <summary class="muted">What the button sends ({t.msgs.length})</summary>
+              <MsgList msgs={t.msgs} />
+            </details>
+            <details>
+              <summary class="muted">Save on the {nameOf(t.device)} (quick reference)</summary>
+              <ul class="tight">{quickSave(t.device).map((s) => <li>{s}</li>)}</ul>
+            </details>
+          </article>
+        ))}
+      </section>
+    ))
+  }
+
+  <h2 id="pitch-fork">Pitch Fork+ presets (by hand, no button)</h2>
+  <p class="muted">
+    No MIDI, so the MC8 cannot load these. Build them on the pedal. The rest of the board can sit on any BUILD button (e.g. 37 A ACS CLEAN), or
+    the scene that uses the preset.
+  </p>
+  {
+    MANUAL_BUILDS.map((p) => (
+      <article class="card build-item" data-id={`build:${p.gear}-${p.n}`} id={`${p.gear}-${p.n}`}>
+        <div class="preset-head">
+          <input type="checkbox" class="done" aria-label={`Done: Pitch Fork+ preset ${p.n}`} style="width:22px;height:22px;flex:none" />
+          <span class="key p2">PF {p.n}</span>
+          <span class="preset-name">{p.name}</span>
+          <span class={STATUS[p.status]}>{STATUS_LABEL[p.status]}</span>
+        </div>
+        <dl class="kv" style="margin-top:8px">
+          <dt>Pedal</dt><dd><a href={`/gear/${p.gear}`}>{pf?.name ?? p.gear}</a> · {p.slot}</dd>
+          <dt>Used in</dt><dd>{p.used}</dd>
+          <dt>Target</dt><dd>{p.settings} <a href={`/genres#preset-${p.gear}-${p.n}`}>Table →</a></dd>
+        </dl>
+        <details>
+          <summary class="muted">Save on the Pitch Fork+</summary>
+          <ul class="tight">{quickSave(p.gear).map((s) => <li>{s}</li>)}</ul>
+        </details>
+      </article>
+    ))
+  }
+
+  <div class="flag">
+    <strong>Unverified / to confirm</strong>
+    <ul>
+      <li>Kernom (Ridge, Moho): what a PC to an empty slot does. Build new slots from live knobs, then hold ON/OFF (slow blue) and press the button: the PC is the save trigger, which is why it is the last message.</li>
+      <li>Kernom numbering: the plan sends raw PC n for slot n (raw PC 0 = favorite). Kernom's manual labels slots "PC 1 to 128" with the favorite as 1, so its "slot 4" may be our PC 3. Nothing to change: the save and the recall both use the same raw PC.</li>
+      <li>Tensor: PC 0–1 = presets 1–2 assumes 0-based PCs (manual only says "31 presets"). Saving by PC uses the same number either way.</li>
+      <li>POG3: CC81 value n loads preset n + 1 (manual). Loading an empty preset number may show the last sound; build it in LIVE and Save As if so. The POG3 can also save over MIDI (CC80), but no button does that so nothing can be overwritten by accident.</li>
+      <li>Elipse 4 and 8 are factory presets: saving over them changes the factory sound (restorable only by factory reset).</li>
+      <li>ACS1 gate: the quick reference says the MC8 resends CC{GATE.cc}, so a stored gate does not matter when playing from the MC8. HOME PCs 0/1 are re-saved with threshold 0 so the pedal is also ungated on its own. CC {GATE.on} = {GATE.display} assumes the 0.0–10.0 scale.</li>
+      <li>NightSky: the buttons send CC60/CC63 on, so a save stores MIDI expression and clock follow in the preset (the banks send them on enter anyway).</li>
+    </ul>
+  </div>
+
+  <style>
+    .build-item { scroll-margin-top: 120px; }
+  </style>
+
+  <script>
+    const KEY = 'rig:build-done';
+    const load = (): Record<string, boolean> => {
+      try {
+        return JSON.parse(localStorage.getItem(KEY) || '{}');
+      } catch {
+        return {};
+      }
+    };
+    const state = load();
+    const items = [...document.querySelectorAll<HTMLElement>('.build-item')];
+    const hide = document.getElementById('hide-done') as HTMLInputElement;
+    const count = document.getElementById('done-count')!;
+    const render = () => {
+      let n = 0;
+      for (const el of items) {
+        const done = !!state[el.dataset.id!];
+        if (done) n++;
+        (el.querySelector('input.done') as HTMLInputElement).checked = done;
+        el.style.opacity = done ? '0.55' : '';
+        el.hidden = done && hide.checked;
+      }
+      count.textContent = String(n);
+    };
+    for (const el of items) {
+      el.querySelector('input.done')!.addEventListener('change', () => {
+        const id = el.dataset.id!;
+        if (state[id]) delete state[id];
+        else state[id] = true;
+        localStorage.setItem(KEY, JSON.stringify(state));
+        render();
+      });
+    }
+    hide.checked = localStorage.getItem(`${KEY}:hide`) === '1';
+    hide.addEventListener('change', () => {
+      localStorage.setItem(`${KEY}:hide`, hide.checked ? '1' : '0');
+      render();
+    });
+    render();
+  </script>
+</RigLayout>

@@ -90,7 +90,8 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
   <h2 id="presets">Presets to store</h2>
   <p class="muted">
     The MC8 banks recall these by number. Existing HOME slots (ACS1 Bank A Red/Green = PC 0/1, Ridge 1–2, Moho 1, NightSky onboard 1–5, POG3 1)
-    stay as they are; everything new uses free slots.
+    stay as they are; everything new uses free slots. To create them at the board, use the MC8 BUILD banks 37–38 and the
+    <a href="/mc8/build">build checklist</a>: one button per slot.
   </p>
 
   <h3>ACS1 MkII</h3>
@@ -140,7 +141,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
       <tbody>
         {
           PEDAL_PRESETS.map((p) => (
-            <tr>
+            <tr id={`preset-${p.gear}-${p.n}`}>
               <td><a href={`/gear/${p.gear}`}>{short(p.gear)}</a></td>
               <td class="num">{p.slot}</td>
               <td>{p.name}</td>

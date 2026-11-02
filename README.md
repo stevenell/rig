@@ -33,11 +33,12 @@ the manifest, then `npm run manuals:sync -- --upload` (re-measures sizes and upl
 ### MC8 bank files
 
 `npm run mc8:export` (or **Download for MC8** on `/mc8`) writes one Morningstar bank file per planned bank
-(1 HOME, 2 LOOPER, 3 TEXTURE, 4 SONG TEMPLATE, 30 SETUP, 31–36 METAL / HARDCORE / GRUNGE / DOOM / PUNK / BASS;
-5–28 stay reserved for songs). Files are MC8 Pro format; banks 31–36 do not exist on a 30-bank MC8. Restore each with
+(1 HOME, 2 LOOPER, 3 TEXTURE, 4 SONG TEMPLATE, 30 SETUP, 31–36 METAL / HARDCORE / GRUNGE / DOOM / PUNK / BASS,
+37–38 BUILD; 5–28 stay reserved for songs). Files are MC8 Pro format; banks 31–38 do not exist on a 30-bank MC8. Restore each with
 the matching bank selected on the MC8 (Controller Backup → Restore); a bank file only replaces the selected bank.
 The pedal presets those banks recall (ACS1 slots, Ridge/Moho slots, POG3 presets) are in `src/data/pedal-presets.ts`
-and on `/genres`.
+and on `/genres`. The BUILD banks (`src/data/mc8-build.ts`) are derived from the plan: one button per recalled slot,
+checklist on `/mc8/build`; `tests/mc8-build.test.ts` fails if a scene recalls a slot that has no build button.
 `npm run mc8:export -- --template <All Banks backup.json>` also writes a full controller file built from that
 real backup with only those banks replaced. Omniport modes, clock ports and the MIDI channel are not in the
 files; set them by hand (the list is printed by the script and shown on `/mc8`).

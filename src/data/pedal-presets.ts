@@ -225,6 +225,8 @@ export const MOHO = { fuzz: 1, doom: 2 } as const;
 export const ELIPSE = { chorus: 4, vibe: 8 } as const;
 /** NightSky onboard presets (PC 0–4 = onboard 1–5). */
 export const NIGHTSKY = { room: 0, plate: 1, shimmer: 2, pad: 3, dark: 4 } as const;
+/** Tensor presets (PC 0–1 = presets 1–2, assuming 0-based PCs). */
+export const TENSOR = { stretch: 0, random: 1 } as const;
 
 /** POG3 presets in the manual's 1-based numbering. CC81 value = preset − 1. */
 export const POG3 = { organ: 1, octUp: 90, sub: 91, warp: 92, fakeBass: 93 } as const;
@@ -238,6 +240,8 @@ export const PITCH_FORK = { halfDown: 11, wholeDown: 12, harmony: 13, double: 14
 
 export interface PedalPreset {
   gear: string;
+  /** Kernom: PC number. POG3 and Pitch Fork+: the pedal's preset number. */
+  n: number;
   slot: string;
   name: string;
   status: 'existing' | 'new';
@@ -248,6 +252,7 @@ export interface PedalPreset {
 export const PEDAL_PRESETS: PedalPreset[] = [
   {
     gear: 'ridge',
+    n: RIDGE.tight,
     slot: `MIDI slot ${RIDGE.tight} (PC ${RIDGE.tight})`,
     name: 'TIGHT BOOST',
     status: 'new',
@@ -257,6 +262,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
   },
   {
     gear: 'ridge',
+    n: RIDGE.grunge,
     slot: `MIDI slot ${RIDGE.grunge} (PC ${RIDGE.grunge})`,
     name: 'GRUNGE',
     status: 'new',
@@ -265,6 +271,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
   },
   {
     gear: 'ridge',
+    n: RIDGE.punk,
     slot: `MIDI slot ${RIDGE.punk} (PC ${RIDGE.punk})`,
     name: 'PUNK',
     status: 'new',
@@ -273,6 +280,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
   },
   {
     gear: 'moho',
+    n: MOHO.doom,
     slot: `MIDI slot ${MOHO.doom} (PC ${MOHO.doom})`,
     name: 'DOOM FUZZ',
     status: 'new',
@@ -282,6 +290,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
   },
   {
     gear: 'pog3',
+    n: POG3.octUp,
     slot: `Preset ${POG3.octUp} (CC81 = ${pog3Load(POG3.octUp)})`,
     name: 'OCT UP',
     status: 'new',
@@ -290,6 +299,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
   },
   {
     gear: 'pog3',
+    n: POG3.sub,
     slot: `Preset ${POG3.sub} (CC81 = ${pog3Load(POG3.sub)})`,
     name: 'SUB',
     status: 'new',
@@ -298,6 +308,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
   },
   {
     gear: 'pog3',
+    n: POG3.warp,
     slot: `Preset ${POG3.warp} (CC81 = ${pog3Load(POG3.warp)})`,
     name: 'WARP',
     status: 'new',
@@ -307,6 +318,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
   },
   {
     gear: 'pog3',
+    n: POG3.fakeBass,
     slot: `Preset ${POG3.fakeBass} (CC81 = ${pog3Load(POG3.fakeBass)})`,
     name: 'FAKE BASS',
     status: 'new',
@@ -315,6 +327,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
   },
   {
     gear: 'pitch-fork-plus',
+    n: PITCH_FORK.halfDown,
     slot: `Preset ${PITCH_FORK.halfDown}`,
     name: '−1/2 (Eb)',
     status: 'new',
@@ -324,6 +337,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
   },
   {
     gear: 'pitch-fork-plus',
+    n: PITCH_FORK.wholeDown,
     slot: `Preset ${PITCH_FORK.wholeDown}`,
     name: '−1 (D std)',
     status: 'new',
@@ -332,6 +346,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
   },
   {
     gear: 'pitch-fork-plus',
+    n: PITCH_FORK.harmony,
     slot: `Preset ${PITCH_FORK.harmony}`,
     name: 'HARM 5th',
     status: 'new',
@@ -341,6 +356,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
   },
   {
     gear: 'pitch-fork-plus',
+    n: PITCH_FORK.double,
     slot: `Preset ${PITCH_FORK.double}`,
     name: 'DOUBLE',
     status: 'new',
@@ -350,6 +366,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
   },
   {
     gear: 'pitch-fork-plus',
+    n: PITCH_FORK.bend,
     slot: `Preset ${PITCH_FORK.bend}`,
     name: 'BEND',
     status: 'new',
@@ -359,6 +376,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
   },
   {
     gear: 'pitch-fork-plus',
+    n: PITCH_FORK.dive,
     slot: `Preset ${PITCH_FORK.dive}`,
     name: 'DIVE',
     status: 'new',
