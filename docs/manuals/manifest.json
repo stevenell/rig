@@ -1,7 +1,7 @@
 {
   "generated": "2026-11-02",
   "storage": "r2://dustandstars-rig/manuals/",
-  "totalBytes": 214134740,
+  "totalBytes": 214975603,
   "entries": [
     {
       "device": "acs1",
@@ -598,6 +598,42 @@
       "kind": "missing",
       "title": "Separate NightSky MIDI implementation chart",
       "reason": "Strymon does not publish one; MIDI Specifications are in the user manual pp.36-39.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "pitch-fork-plus",
+      "title": "EHX Pitch Fork+ manual (connections, modes, presets, EXP/EXT, factory presets, power)",
+      "kind": "manual",
+      "file": "pitch-fork-plus/manual.pdf",
+      "sourceUrl": "https://www.ehx.com/wp-content/uploads/2022/11/pitch-fork-plus-manual.pdf",
+      "retrieved": "2026-11-01",
+      "version": "2022/11 upload (supersedes the 2021/01 PDF)",
+      "bytes": 352754
+    },
+    {
+      "device": "pitch-fork-plus",
+      "title": "EHX Pitch Fork+ product page (feature list: 100 presets, latch/momentary bypass, USER footswitch, EXP/EXT)",
+      "kind": "html",
+      "file": "pitch-fork-plus/product-page.html",
+      "sourceUrl": "https://www.ehx.com/products/pitch-fork-plus/",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 488109
+    },
+    {
+      "device": "pitch-fork-plus",
+      "kind": "missing",
+      "title": "MIDI implementation",
+      "reason": "None exists: the manual and product page list no MIDI jack, channel, PC or CC. Remote control is only the TRS EXP (expression/CV) and EXT (3-button switch) jacks.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "pitch-fork-plus",
+      "kind": "missing",
+      "title": "Latency, power-up state, and whether level knobs are stored per preset",
+      "reason": "Not stated in the manual or on the product page. Per-preset levels are inferred from the 'altered preset' description; power-up state and latency must be checked on the unit.",
       "file": null,
       "bytes": null
     },

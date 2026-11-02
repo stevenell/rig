@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GEAR } from '../src/data/gear.ts';
-import { BOARD, CABLES, LAYOUT, OUTLETS, OUTLET_RATING, RECOMMENDATION, SUPPLIES, cableTotals, powerBudget } from '../src/data/board.ts';
+import { BOARD, CABLES, LAYOUT, OUTLETS, OUTLET_RATING, RECOMMENDATION, SUPPLIES, XPND_VERDICT, cableTotals, powerBudget } from '../src/data/board.ts';
 
 const ids = new Set(GEAR.map((g) => g.id));
 
@@ -58,4 +58,12 @@ test('board recommendation and cable totals are consistent', () => {
   const t = cableTotals();
   assert.ok(t.lo > 0 && t.lo <= t.hi && t.maybeLo <= t.lo && t.maybeHi <= t.hi);
   assert.ok(CABLES.every((c) => c.each[0] <= c.each[1]));
+});
+
+test('Pitch Fork+ on CIOKS 8 #6 and in the layout; no bass-corner or vocal device on board outlets', () => {
+  const pf = OUTLETS.find((o) => o.gear === 'pitch-fork-plus')!;
+  assert.deepEqual([pf.unit, pf.n, pf.mA], ['CIOKS 8', 6, 120]);
+  assert.ok(LAYOUT.some((i) => i.gear === 'pitch-fork-plus'));
+  for (const g of ['echomaster', 'fig-fumb', 'tuner-bass', 'fender-rumble-25']) assert.ok(!OUTLETS.some((o) => o.gear === g), g);
+  assert.equal(XPND_VERDICT.have, 'xpnd2');
 });

@@ -207,7 +207,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     pc: ACS1.bass,
     name: 'BASS',
     status: 'new',
-    use: 'BASS bank FAKE BASS scene: clean and dark.',
+    use: 'BASS bank FAKE BASS and REAL BASS scenes: clean and dark. For a real bass with a pick, an LPF nearer 5 kHz keeps the attack; save that in this slot only if the fake bass still sounds right.',
     amp: 'Fullerton (Deluxe)',
     gain: 'Gain 8–9 o\u2019clock (~15–20%, clean)',
     eq: 'Bass 60% · Mid 55% · Treble 25%',
@@ -229,6 +229,12 @@ export const NIGHTSKY = { room: 0, plate: 1, shimmer: 2, pad: 3, dark: 4 } as co
 /** POG3 presets in the manual's 1-based numbering. CC81 value = preset − 1. */
 export const POG3 = { organ: 1, octUp: 90, sub: 91, warp: 92, fakeBass: 93 } as const;
 export const pog3Load = (preset: number) => preset - 1;
+
+/**
+ * Pitch Fork+ user slots (1–10 are the factory presets). The pedal has no MIDI:
+ * these are selected by hand (PRESET + VALUE) or stepped with the USER footswitch.
+ */
+export const PITCH_FORK = { halfDown: 11, wholeDown: 12, harmony: 13, double: 14, bend: 15, dive: 16 } as const;
 
 export interface PedalPreset {
   gear: string;
@@ -306,5 +312,58 @@ export const PEDAL_PRESETS: PedalPreset[] = [
     status: 'new',
     used: 'BASS → FAKE BASS',
     settings: 'DRY 0, −1 OCT 100%, −2 OCT 0, +5th/+1/+2 0, FOCUS off, ATTACK 0, FILTER ~30% with Q low, DETUNE 0. LEFT out on.',
+  },
+  {
+    gear: 'pitch-fork-plus',
+    slot: `Preset ${PITCH_FORK.halfDown}`,
+    name: '−1/2 (Eb)',
+    status: 'new',
+    used: 'Half-step-down songs (SONG banks), grunge',
+    settings:
+      'Start from LIVE. SHIFT 1 = −m2 (one semitone down), SHIFT 1 knob at unity (about 2–3 o\u2019clock: match the bypassed level), DRY knob 0, SHIFT 2 knob 0. AUX = ALL, EXP FREQ = OFF (so a pedal cannot bend the tuning), USER = OFF/SHF2, LATCH = LATC.',
+  },
+  {
+    gear: 'pitch-fork-plus',
+    slot: `Preset ${PITCH_FORK.wholeDown}`,
+    name: '−1 (D std)',
+    status: 'new',
+    used: 'D standard on the Avenger; drop C = Avenger in drop D + this',
+    settings: 'As preset 11 but SHIFT 1 = −M2 (two semitones down). DRY 0, SHIFT 2 knob 0, EXP FREQ OFF.',
+  },
+  {
+    gear: 'pitch-fork-plus',
+    slot: `Preset ${PITCH_FORK.harmony}`,
+    name: 'HARM 5th',
+    status: 'new',
+    used: 'METAL N / HARDCORE M HARMONY leads',
+    settings:
+      'DRY knob full, SHIFT 1 = P5 (a fifth up) with its knob about 60% of the dry, SHIFT 2 = −1OC with its knob 0 (raise it for an octave-down double). Fixed interval, not key-aware: a fifth (or P4) fits almost every riff; a third is wrong on half the scale.',
+  },
+  {
+    gear: 'pitch-fork-plus',
+    slot: `Preset ${PITCH_FORK.double}`,
+    name: 'DOUBLE',
+    status: 'new',
+    used: 'GRUNGE M DOUBLE, shoegaze walls',
+    settings:
+      'Tight double-track: DRY full, SHIFT 1 = D. −8 cents, SHIFT 2 = D. +8 cents, both knobs about 60%. X-MOD 0. More cents (12–15) = wider and more chorus-like; factory preset 3 (−23c / +12c) is a ready-made wide version.',
+  },
+  {
+    gear: 'pitch-fork-plus',
+    slot: `Preset ${PITCH_FORK.bend}`,
+    name: 'BEND',
+    status: 'new',
+    used: 'Metal whammy bends with an expression pedal in the Pitch Fork+ EXP jack',
+    settings:
+      'DRY 0, SHIFT 1 = 1OCT (an octave up) knob at unity, SHIFT 2 knob 0. EXP → FREQ = SHF1. Needs an expression pedal plugged straight into the Pitch Fork+ (the MC8 cannot reach it).',
+  },
+  {
+    gear: 'pitch-fork-plus',
+    slot: `Preset ${PITCH_FORK.dive}`,
+    name: 'DIVE',
+    status: 'new',
+    used: 'Metal dive bombs without an expression pedal',
+    settings:
+      'DRY 0, SHIFT 1 = −1OC knob at unity, SHIFT 2 knob 0. LATCH = MOME (momentary): RISE ~25, FALL ~15, LINK OFF, DEST SHF1. Hold BYPASS to glide down an octave, release to come back (bypass).',
   },
 ];

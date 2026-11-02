@@ -22,7 +22,8 @@ import {
 } from '../src/lib/mc8-export.ts';
 import { TOGGLE_NAMES, actionName, describe, parseBackup, type Msg } from '../src/lib/mc8.ts';
 import { BANKS, BANK_LAYOUT } from '../src/data/mc8.ts';
-import { ACS1, ACS1_PRESETS, GATE, POG3, pog3Load } from '../src/data/pedal-presets.ts';
+import { ACS1, ACS1_PRESETS, GATE, PITCH_FORK, POG3, pog3Load } from '../src/data/pedal-presets.ts';
+import { gearById } from '../src/data/gear.ts';
 
 const DATE = new Date('2026-11-01T00:00:00.000Z');
 const MC8_FITS = EXPORT_BANKS.filter((b) => b.index < 30);
@@ -292,6 +293,7 @@ test('genre banks follow the HOME pattern: A–D scenes, H = HOME<, an expressio
 
 test('every ACS1 preset change is followed by explicit boost and gate; gate on only in heavy scenes', () => {
   const heavy = new Set([31, 32, 35]);
+  const heavyLeads = new Set(['31N', '32M']);
   for (const bank of BANKS) {
     for (const p of bank.presets) {
       const msgs = p.msgs;
@@ -300,7 +302,7 @@ test('every ACS1 preset change is followed by explicit boost and gate; gate on o
         assert.deepEqual([msgs[i + 1]?.n, msgs[i + 2]?.n], [31, GATE.cc], `bank ${bank.n} ${p.key}`);
         const gate = msgs[i + 2].v;
         if (bank.n === 31 && p.key === 'M') return assert.equal(gate, GATE.hm2, 'SWEDEATH gate');
-        const shouldGate = typeof bank.n === 'number' && heavy.has(bank.n) && 'ABC'.includes(p.key);
+        const shouldGate = typeof bank.n === 'number' && heavy.has(bank.n) && ('ABC'.includes(p.key) || heavyLeads.has(`${bank.n}${p.key}`));
         assert.equal(gate, shouldGate ? GATE.on : GATE.off, `bank ${bank.n} ${p.key} gate`);
       });
     }
@@ -373,4 +375,58 @@ test('SETUP page 2 jumps to the genre banks (Bank Jump past 30 is allowed on the
   const jumps = setup.presetArray.slice(8, 14).map((p) => [p.shortName, p.msgArray[0].t, p.msgArray[0].d1]);
   assert.deepEqual(jumps, [['METAL', 13, 30], ['HARDCORE', 13, 31], ['GRUNGE', 13, 32], ['DOOM', 13, 33], ['PUNK', 13, 34], ['BASS', 13, 35]]);
   assert.throws(() => encodeMsg({ action: 'Press', type: 'Bank Jump', v: 'Bank 129' }, 'preset', 'x'), /Bank Jump target/);
+});
+
+test('Pitch Fork+: no MIDI, so no plan message or expression targets it and ch 9 stays free', () => {
+  const pf = gearById('pitch-fork-plus')!;
+  assert.equal(pf.midi, null);
+  assert.equal(chOf('pitch-fork-plus'), undefined);
+  for (const b of BANKS) {
+    const msgs = [...(b.onEnter ?? []), ...b.presets.flatMap((p) => p.msgs)];
+    assert.ok(!msgs.some((m) => m.device === 'pitch-fork-plus'), `bank ${b.n}`);
+    for (const e of b.exp ?? []) assert.ok(!e.targets.some((t) => t.device === 'pitch-fork-plus'), `bank ${b.n} exp`);
+  }
+  assert.ok(!BANKS.flatMap((b) => [...(b.onEnter ?? []), ...b.presets.flatMap((p) => p.msgs)]).some((m) => m.device && chOf(m.device) === 9));
+  assert.ok(!planOf(30).presets.some((p) => /TUNE/.test(p.name)), 'no TUNE buttons that could not do anything');
+  assert.match(planOf(30).purpose, /no MIDI/);
+});
+
+test('Pitch Fork+ scenes: METAL N / HARDCORE M HARMONY and GRUNGE M DOUBLE name the preset to pick by hand', () => {
+  const cases: [number, string, string, number][] = [
+    [31, 'N', 'HARMONY', PITCH_FORK.harmony],
+    [32, 'M', 'HARMONY', PITCH_FORK.harmony],
+    [33, 'M', 'DOUBLE', PITCH_FORK.double],
+  ];
+  for (const [n, key, name, preset] of cases) {
+    const p = planOf(n).presets.find((x) => x.key === key)!;
+    assert.equal(p.name, name);
+    assert.ok(p.name.length <= LIMITS.shortName);
+    assert.ok(!p.toggle, 'a scene');
+    assert.match(p.purpose, new RegExp(`preset ${preset}\\b.*by hand`));
+  }
+  assert.deepEqual(planOf(31).exp![0].targets.map((t) => t.device), ['pog3'], 'METAL EX-P stays on the POG3 (the Pitch Fork+ cannot take MIDI expression)');
+  assert.match(planOf(31).purpose, new RegExp(`EXP jack \\(preset ${PITCH_FORK.bend}\\)`));
+});
+
+test('SONG template: tuning rule is a note on enter (default standard) and is not exported as a message', () => {
+  const song = EXPORT_BANKS.find((b) => b.index === 3)!;
+  const tuning = song.plan.onEnter!.find((m) => m.type.length === 1 && m.type.charCodeAt(0) === 0x2026)!;
+  assert.match(tuning.note!, /STD = Pitch Fork\+ off \(default\)/);
+  assert.equal(mc8Ref(song).bankMsgs.length, song.plan.onEnter!.length - 1, 'placeholder skipped');
+  assert.match(song.plan.purpose, /default is STANDARD/);
+});
+
+test('BASS M REAL BASS: an actual bass through the board, ACS1 on with BASS (PC 18), no POG3 voice, gate and reverb off', () => {
+  const bass = mc8Ref(EXPORT_BANKS.find((b) => b.name === 'BASS')!);
+  const real = bass.presets[12];
+  assert.equal(real.shortName, 'REAL BASS');
+  const lines = real.messages.map(decoded);
+  assert.deepEqual(lines.slice(0, 5), ['Press | CC 28 = 0 | ch 1', 'Press | CC 28 = 0 | ch 2', 'Press | CC 28 = 0 | ch 3', 'Press | CC 79 = 0 | ch 4', 'Press | CC 88 = 0 | ch 5']);
+  assert.ok(lines.includes('Press | CC 30 = 127 | ch 7'), 'ACS1 on');
+  assert.equal(ACS1.bass, 18);
+  assert.ok(lines.includes('Press | PC 18 | ch 7'));
+  assert.ok(lines.includes(`Press | CC ${GATE.cc} = 0 | ch 7`), 'gate off');
+  assert.ok(lines.includes('Press | CC 102 = 0 | ch 6'), 'NightSky off');
+  assert.ok(!lines.some((l) => l.includes('CC 81 =')), 'no POG3 preset load');
+  assert.equal(bass.presets[0].shortName, 'FAKE BASS', 'fake bass kept');
 });

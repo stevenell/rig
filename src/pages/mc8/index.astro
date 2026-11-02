@@ -16,7 +16,8 @@ const setup = [
   'Tensor: web editor → Ctrl Port = MIDI In (TRS) → Save; Config → channel 5.',
   'NightSky: channel 6 (blue/learn), 5-pin MIDI Through = red (Through).',
   'ACS1 MkII: Global Preferences → MIDI → Chnl 7. Save the clean amp on Bank A Red (PC 0) and the driven amp on Bank A Green (PC 1), both with the gate off. For the genre banks create PC 3, 4, 5, 6, 7, 9, 12, 15 and 18 (Genres → Presets to store); gate on at 7.3 in 3, 4, 6, 7 and 15, and at 7.6 in 5 (SWEDEATH).',
-  'Behringer HM300 (no MIDI): first after the tuner. METAL page 2 M SWEDEATH sets up the rest of the board; step on the HM300 (manual) yourself.',
+  'EHX Pitch Fork+ (no MIDI, no channel: ch 9 stays free): right after the tuner. Store its presets 11–16 on the pedal (Genres → Presets to store). No MC8 message reaches it, so step on it yourself; HOME does not turn it off.',
+  'Behringer HM300 (no MIDI): after the Pitch Fork+. METAL page 2 M SWEDEATH sets up the rest of the board; step on the HM300 (manual) yourself.',
   'Genre banks also need Ridge slots 3–5, Moho slot 2 and POG3 presets 90–93 (Genres → Presets to store).',
   'RC-505: RX CH CTL 8, SYNC CLOCK = MIDI (it follows the MC8), SYNC START = OFF, THRU MIDI IN → MIDI OUT; build the ASSIGN template below.',
   'KeyStep: clock DIP = MIDI, channel 11. Volca Keys: channel 11.',
@@ -56,14 +57,19 @@ const setup = [
     </p>
     <h3>Primary: one All Banks file ({ALL_BANKS_FILE})</h3>
     <div class="flag tip">
-      Ready-made: <code>MC8_All_Banks_Plan_v3.json</code> in Downloads was built from your Nov 1 11:37 backup with banks
-      {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced. It adds METAL M SWEDEATH (step on the HM300, manual) and
-      supersedes v2: use v3 whether or not v2 was ever restored. The Nov 1 backup still showed factory banks 1–4 and 30, so the
-      earlier restore may not have taken. Restore v3 and check bank 1 says HOME and bank 31 page 2 shows SWEDEATH.
+      Ready-made: <code>MC8_All_Banks_Plan_v4.json</code> in Downloads was built from your Nov 1 11:37 backup with banks
+      {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced. <strong>v4 supersedes v1, v2 and v3</strong>: use v4 whether or not an
+      earlier one was ever restored. New in v4: METAL N HARMONY, HARDCORE M HARMONY, GRUNGE M DOUBLE (Pitch Fork+ by hand) and BASS M
+      REAL BASS (an actual bass through the board). Still in it from v3: METAL M SWEDEATH. Restore v4 and check bank 1 says HOME, bank 31
+      page 2 shows SWEDEATH and HARMONY, and bank 36 page 2 shows REAL BASS.
     </div>
+    <p class="muted">
+      The Pitch Fork+ has no MIDI, so nothing in these files controls it: no tuning message on song banks, no TUNE buttons on SETUP, and no
+      scene can bypass it. The SONG template shows the tuning rule (standard = Pitch Fork+ off) as a note only.
+    </p>
     <ol class="tight">
       <li>Controller Backup → Backup your controller → <strong>All Banks</strong>: save your own full backup (and import it under <a href="/mc8/history">History</a>). Restoring it is the undo.</li>
-      <li>Upload that backup below (or use the ready-made v3 file). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
+      <li>Upload that backup below (or use the ready-made v4 file). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
       <li>Desktop editor → <strong>Controller Backup</strong> tab → <strong>Restore your data</strong> → <strong>Choose backup file</strong> → pick the file → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
       <li>Check the banks on the controller (1 HOME, 30 SETUP, 31–36 genres), then back up All Banks again and import it under History.</li>
     </ol>

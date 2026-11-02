@@ -1,7 +1,7 @@
 ---
 import RigLayout from '../layouts/RigLayout.astro';
 import Flow from '../components/Flow.astro';
-import { AUDIO_LANES, BASS_LANES, CLOCK_PLAN, CONTROL_LANES, MIDI_LANES, SHOPPING, STEREO_NOTES } from '../data/chain';
+import { AUDIO_LANES, BASS_LANES, CLOCK_PLAN, CONTROL_LANES, MIDI_LANES, SHOPPING, STEREO_NOTES, VOCAL_LANES } from '../data/chain';
 ---
 
 <RigLayout title="Signal chain">
@@ -22,9 +22,16 @@ import { AUDIO_LANES, BASS_LANES, CLOCK_PLAN, CONTROL_LANES, MIDI_LANES, SHOPPIN
     <ul class="tight">{STEREO_NOTES.map((n) => <li>{n}</li>)}</ul>
   </div>
 
-  <h2 id="bass-rig">Bass rig</h2>
+  <h2 id="vocal">Vocal setup (mic stand)</h2>
+  <div class="lanes">{VOCAL_LANES.map((l) => <Flow lane={l} />)}</div>
+  <p class="muted">
+    Keep RC-505 phantom power OFF on MIC 1: the PDMIC58 is dynamic and sits behind the Echo Master, so +48 V would only reach the Echo Master
+    output. <a href="/power#vocal">Vocal power (own supply) →</a>
+  </p>
+
+  <h2 id="bass-rig">Bass corner</h2>
   <div class="lanes">{BASS_LANES.map((l) => <Flow lane={l} />)}</div>
-  <p><a href="/bass#amp">Bass routes →</a> · <a href="/power#bass-rig">Bass rig power (not decided) →</a></p>
+  <p><a href="/bass#main">Steven on bass: through the main rig →</a> · <a href="/bass#amp">Bass corner route →</a> · <a href="/power#bass-rig">Bass corner power (its own, not decided) →</a></p>
 
   <h2 id="midi">MIDI</h2>
   <div class="lanes">{MIDI_LANES.map((l) => <Flow lane={l} />)}</div>

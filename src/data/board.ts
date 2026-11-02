@@ -96,13 +96,12 @@ export const XPND: XpndVariant[] = [
 ];
 
 export const XPND_VERDICT = {
-  likely: 'xpnd2' as const,
+  have: 'xpnd2' as const,
   why: [
-    'The brief has the names swapped: D\u2019Addario sells the XPND 1 as the one-row board (2 rails) and the XPND 2 as the two-row board (4 rails). There is no four-row XPND.',
-    'The old board had a top row and a bottom row with 10+ pedals, the supply and the MC8 (see the archived pedalboard notes). That is two-row territory.',
-    'This rig needs about 1.45 m of row length (plus the expression pedals). An XPND 1 tops out at 24" (610 mm) of one row; an XPND 2 gives 2 × 31" (787 mm).',
+    'Steven has the large one: the XPND 2, two rows (four rails), 17–31" long, 12.8" (325 mm) deep.',
+    'D\u2019Addario\u2019s naming: XPND 1 is the one-row board (2 rails), XPND 2 the two-row board. There is no four-row XPND.',
+    'This rig needs about 1.45 m of row length with the Pitch Fork+ (plus the expression pedals); the XPND 2 gives 2 × 31" (787 mm).',
   ],
-  check: 'Measure the depth front to back: 12.8" (325 mm) = XPND 2; 5.85" (149 mm) = XPND 1.',
   sources: [SRC.xpnd, SRC.xpndMount, SRC.xpndReview],
 };
 
@@ -154,7 +153,7 @@ export const LAYOUT: LayoutItem[] = [
   { id: 'acs1', label: 'ACS1', gear: 'acs1', kind: 'pedal', chain: 10, x: 194, y: 194, w: 74, d: 124, h: 63, row: 'front', note: 'MKII: 74 mm wide including jacks.', source: SRC.acs1 },
   { id: 'mc8', label: 'MC8 Pro', gear: 'mc8', kind: 'control', x: 278, y: 195, w: 260, d: 123, h: 52, row: 'front', note: 'Centre front: eight switches under your feet.', source: SRC.mc8 },
   { id: 'hm300', label: 'HM300', gear: 'hm300', kind: 'manual', chain: 3, x: 550, y: 195, w: 70, d: 123, h: 54, row: 'front', note: 'No MIDI, so it lives in the front row. Side jacks: in on the right, out on the left.', source: SRC.hm300 },
-  { id: 'pitchfork', label: 'Pitch Fork+ (spare)', kind: 'spare', chain: 2, x: 632, y: 197, w: 105, d: 121, h: 57, row: 'front', note: 'Reserved slot. No MIDI, so it is a stomp pedal; pitch shifters track best early, before the HM300.', source: SRC.pitchfork },
+  { id: 'pitchfork', label: 'Pitch Fork+', gear: 'pitch-fork-plus', kind: 'manual', chain: 2, x: 632, y: 197, w: 105, d: 121, h: 57, row: 'front', note: 'No MIDI, so it lives in the front row with the stomps. After the tuner, before the HM300: pitch shifters track best on a clean signal. Only MAIN out is wired.', uncertain: 'Case size not checked against EHX: measure before fixing the layout.', source: SRC.pitchfork },
   { id: 'tuner', label: 'GTP7000', gear: 'tuner', kind: 'manual', chain: 1, x: 745, y: 227, w: 38, d: 91, h: 33, row: 'front', note: 'Right-front corner: first in line, easy to stomp and read.', uncertain: 'On-Stage gives 3.6 × 1.5 × 1.3"; placed portrait (38 wide).', source: SRC.gtp7000 },
   // Floor, just in front of the board.
   { id: 'exp-p', label: 'EX-P', gear: 'ex-p', kind: 'floor', x: 440, y: 345, w: 90, d: 210, h: 54, row: 'floor', note: 'Hard-wired 2.1 m TRS cable to MC8 Omniport 3: no cable to buy.', source: SRC.exp },
@@ -166,12 +165,12 @@ export const LAYOUT: LayoutItem[] = [
 ];
 
 export const LAYOUT_NOTES = [
-  'Two rows on an XPND 2 at 31". Back row: the five MIDI pedals the MC8 switches, so you never reach over the front row to stomp them. Front row: the MC8 in the middle and the pedals you stomp yourself (tuner, HM300, the future Pitch Fork+).',
-  'Signal path: patch bay (rear right) → tuner → [Pitch Fork+] → HM300 → up to the back row → Ridge → Moho → Elipse → POG3 → Tensor → down to NightSky → ACS1 → patch bay → RC-505.',
-  'It is full. Back row: 750 mm of pedals on 787 mm. Front row: 725 mm with the spare slot. The two expression pedals (210 and 162 mm deep) do not fit as well, so they sit on the floor along the front edge. That is the natural place for them anyway.',
+  'Two rows on an XPND 2 at 31". Back row: the five MIDI pedals the MC8 switches, so you never reach over the front row to stomp them. Front row: the MC8 in the middle and the pedals you stomp yourself (tuner, Pitch Fork+, HM300).',
+  'Signal path: patch bay (rear right) → tuner → Pitch Fork+ → HM300 → up to the back row → Ridge → Moho → Elipse → POG3 → Tensor → down to NightSky → ACS1 → patch bay → RC-505.',
+  'It is full. Back row: 750 mm of pedals on 787 mm. Front row: 725 mm. The two expression pedals (210 and 162 mm deep) do not fit as well, so they sit on the floor along the front edge. That is the natural place for them anyway. An optional third (for Pitch Fork+ bends) would go on the floor in front of the Pitch Fork+.',
   'Rows are spaced so there is at least a 40 mm gap mid-board for the cable channel, and the deepest back pedal (POG3, 146) plus the deepest front pedal (ACS1, 124) still clears 325 mm.',
   'Do not set a pedal across the step where the telescoping section joins the fixed one. Check where that step falls at 31" on your board and nudge the layout so it lands in a gap between pedals.',
-  'If the Pitch Fork+ never comes, slide the HM300 and tuner apart and use the room for plug clearance: the HM300 and tuner have side jacks.',
+  'Tuner, Pitch Fork+ and HM300 sit close together; the HM300 and tuner have side jacks, so leave plug clearance between them and check where the Pitch Fork+ jacks are before packing it tight.',
 ];
 
 // ───────────────────────────── Supplies ─────────────────────────────
@@ -462,7 +461,7 @@ export const RECOMMENDATION = {
   why: [
     'The CIOKS DC7 v2 + 8 bundle is the only option that does all three things asked for. It has 15 isolated outputs. Its USB-C port (5 V / 3 A) runs the KeyStep 37 and charges the wireless receivers. And it handles centre-positive gear, with red centre-positive Flex cables in the box and a CIOKS cable made for the Volca.',
     'Every outlet gives 660 mA at 9 V. The Kernoms\u2019 300 mA recommendation, the MC8 Pro\u2019s 500–600 mA and the 300 mA digital pedals all fit any outlet, so the CS11\u2019s "Ridge/Moho on 250 mA" warning goes away.',
-    'At 1" (25.4 mm) tall it fits under either XPND. D\u2019Addario confirms the DC7 fits even under the XPND 1, so it works whichever board you turn out to have.',
+    'At 1" (25.4 mm) tall it fits under the XPND 2 (D\u2019Addario even confirms the DC7 under the lower XPND 1).',
     'Planned load is about 2.6 A at 9 V on the board, using supply ratings (real draw is lower). That is roughly 62% of the bundle\u2019s 48 W budget with the KeyStep on USB.',
     'Best value: keep the CS11 and add an XP5 ($110). It gives 16 outputs and moves the Kernoms to 500 mA. You give up USB (the KeyStep stays on a phone charger) and need a 1.7 mm centre-positive adapter for the Volca.',
   ],
@@ -498,13 +497,13 @@ export const OUTLETS: OutletPlan[] = [
   { unit: 'DC7 v2', n: 4, device: 'EHX POG3', gear: 'pog3', volts: '9 V', mA: 300, cable: 'Flex type 1, 30 cm', basis: '300 mA draw (EHX)' },
   { unit: 'DC7 v2', n: 5, device: 'Red Panda Tensor', gear: 'tensor', volts: '9 V', mA: 250, cable: 'Flex type 1, 50 cm', basis: '220 mA draw; 250 mA on the panel' },
   { unit: 'DC7 v2', n: 6, device: 'Korg Volca Keys (off board, optional)', gear: 'volca-keys', volts: '9 V', mA: 100, cable: 'Flex type 8 (purple, 4.75/1.7 centre +, 50 cm)', basis: 'No published draw; ~100 mA reported by users', optional: true, uncertain: true },
-  { unit: 'DC7 v2', n: 7, device: 'spare', volts: '9 V', mA: 0, cable: '—', basis: 'e.g. the DBA Echo Master (25 mA) if it stays near the board' },
+  { unit: 'DC7 v2', n: 7, device: 'spare', volts: '9 V', mA: 0, cable: '—', basis: 'Room for one more pedal. Not the Echo Master: it lives on the mic stand with its own supply.' },
   { unit: 'CIOKS 8', n: 1, device: 'Kernom Ridge', gear: 'ridge', volts: '9 V', mA: 300, cable: 'Flex type 1, 30 cm', basis: '250 mA min / 300 mA recommended; 9 V max' },
   { unit: 'CIOKS 8', n: 2, device: 'Kernom Moho', gear: 'moho', volts: '9 V', mA: 300, cable: 'Flex type 1, 30 cm', basis: '250 mA min / 300 mA recommended' },
   { unit: 'CIOKS 8', n: 3, device: 'Kernom Elipse', gear: 'elipse', volts: '9 V', mA: 200, cable: 'Flex type 1, 30 cm', basis: '150 mA min / 200 mA recommended' },
   { unit: 'CIOKS 8', n: 4, device: 'Behringer HM300', gear: 'hm300', volts: '9 V', mA: 30, cable: 'Flex type 1, 30 cm', basis: '30 mA (Behringer). Take the battery out.' },
   { unit: 'CIOKS 8', n: 5, device: 'On-Stage GTP7000', gear: 'tuner', volts: '9 V', mA: 20, cable: 'Flex type 1, 50 cm', basis: '20 mA (On-Stage)' },
-  { unit: 'CIOKS 8', n: 6, device: 'EHX Pitch Fork+ (future)', volts: '9 V', mA: 120, cable: 'Flex type 1, 50 cm', basis: '120 mA at 9 V (EHX)', optional: true },
+  { unit: 'CIOKS 8', n: 6, device: 'EHX Pitch Fork+', gear: 'pitch-fork-plus', volts: '9 V', mA: 120, cable: 'Flex type 1, 30 cm', basis: 'Needs at least 120 mA at 9 V (EHX manual): 540 mA spare on a 660 mA outlet. The outlet reserved for it.' },
   { unit: 'CIOKS 8', n: 7, device: 'Arturia KeyStep 37 DC option (off board)', gear: 'keystep37', volts: '12 V', mA: 0, cable: 'Flex type 2 (red, 5.5/2.1 centre +) + extension', basis: 'Only if USB is not used. Arturia asks for a 12 V 1.5 A adapter; a 12 V outlet gives 500 mA. Untested: use USB.', optional: true, uncertain: true },
   { unit: 'CIOKS 8', n: 8, device: 'spare', volts: '9 V', mA: 0, cable: '—', basis: 'Room for one more pedal' },
   { unit: 'USB-C', n: null, device: 'Arturia KeyStep 37 (off board)', gear: 'keystep37', volts: '5 V', mA: 500, cable: 'USB-C → USB-B, 2 m', basis: 'Runs on USB bus power (Arturia); 500 mA is the USB 2.0 port maximum, real draw is likely lower', uncertain: true },
@@ -535,9 +534,10 @@ export const VALUE_PLAN = [
   { out: 'CS11 7 (250)', device: 'Elipse' },
   { out: 'CS11 3 (100, DIP off)', device: 'HM300' },
   { out: 'CS11 4 (100, DIP off)', device: 'GTP7000' },
-  { out: 'CS11 6, 8, 9', device: 'Echo Master / spare / spare' },
+  { out: 'CS11 6 (250, DIP off)', device: 'Pitch Fork+ (120 mA)' },
+  { out: 'CS11 8, 9', device: 'spare / spare' },
   { out: 'XP5 1–2 (500)', device: 'Ridge, Moho (finally on 500 mA outputs)' },
-  { out: 'XP5 3 (500)', device: 'Pitch Fork+ (future)' },
+  { out: 'XP5 3 (500)', device: 'spare' },
   { out: 'XP5 4 (500)', device: 'Volca Keys: needs a 2.1 mm → 1.7 mm centre-positive adapter (the CYR is 2.1 mm only)' },
   { out: 'XP5 5', device: 'spare' },
   { out: 'USB', device: 'None: the KeyStep stays on a phone charger' },
@@ -562,8 +562,7 @@ export interface CableItem {
 export const CABLES: CableItem[] = [
   // Audio on the board: flat / pancake TS patch cables.
   { group: 'Audio (on board)', item: 'Flat TS patch, right-angle pancake', qty: 1, length: '45 cm (18")', route: 'MOD jack A (inside) → GTP7000 in, under the board', each: [10, 16] },
-  { group: 'Audio (on board)', item: 'Flat TS patch', qty: 1, length: '30 cm (12")', route: 'GTP7000 → HM300 (across the empty Pitch Fork+ slot)', each: [9, 14] },
-  { group: 'Audio (on board)', item: 'Flat TS patch', qty: 2, length: '15 cm (6")', route: 'Later: GTP7000 → Pitch Fork+ → HM300 (replaces the 30 cm)', each: [8, 12], future: true },
+  { group: 'Audio (on board)', item: 'Flat TS patch', qty: 2, length: '15 cm (6")', route: 'GTP7000 → Pitch Fork+ IN; Pitch Fork+ MAIN OUT → HM300', each: [8, 12] },
   { group: 'Audio (on board)', item: 'Flat TS patch', qty: 1, length: '45 cm (18")', route: 'HM300 out → Ridge in (front row up to the back row, under the rails)', each: [10, 16] },
   { group: 'Audio (on board)', item: 'Flat TS patch', qty: 2, length: '15 cm (6")', route: 'Ridge → Moho, Moho → Elipse (rear-panel jacks)', each: [8, 12] },
   { group: 'Audio (on board)', item: 'Flat TS patch', qty: 2, length: '20 cm (8")', route: 'Elipse → POG3 in, POG3 LEFT out → Tensor in', each: [8, 12] },
@@ -585,6 +584,7 @@ export const CABLES: CableItem[] = [
   // Expression.
   { group: 'Expression', item: '1/4" TRS–TRS', qty: 1, length: '1–1.5 m', route: 'Ampero Press EXP OUT (floor) → NightSky EXP', each: [10, 16], owned: 'maybe' },
   { group: 'Expression', item: 'none: EX-P cable is hard-wired (≈ 2.1 m)', qty: 0, length: '—', route: 'EX-P → MC8 Omniport 3', each: [0, 0], owned: 'included' },
+  { group: 'Expression', item: 'Optional: second 10k expression pedal (e.g. M-Audio EX-P, hard-wired cable)', qty: 1, length: '—', route: 'Floor → Pitch Fork+ EXP, for bends (preset 15). The MC8 cannot reach the Pitch Fork+.', each: [30, 45], future: true },
   // Power.
   { group: 'Power', item: 'CIOKS Flex type 1 (black, centre −), 30/50 cm', qty: 11, length: '30–50 cm', route: 'One per pedal (see output plan)', each: [0, 0], owned: 'included' },
   { group: 'Power', item: 'CIOKS Flex type 1, 80 cm (1080)', qty: 2, length: '80 cm', route: 'Only if the boxed lengths do not reach the tuner/NightSky corners', each: [4, 7] },
@@ -622,7 +622,7 @@ export const PATCH_BAY = {
   jacks: [
     { jack: 'TRS A', use: 'Guitar in (or the JW-06 / Spark LINK receiver plugged in directly)' },
     { jack: 'TRS B / C', use: 'ACS1 L / R out → RC-505 INST 1 L/MONO / R (the RC-505 then feeds the FRFR-GO)' },
-    { jack: 'TRS D', use: 'Spare (e.g. a second exp or a tuner out to the bass rig)' },
+    { jack: 'TRS D', use: 'Spare (e.g. a second exp)' },
     { jack: 'MIDI 1', use: 'MC8 DIN chain out to the RC-505 → KeyStep → Volca' },
     { jack: 'MIDI 2', use: 'Spare' },
     { jack: 'USB-A', use: 'MC8 Pro USB for the editor without unplugging anything (optional)' },
@@ -652,17 +652,17 @@ export const TIPS = [
 // ───────────────────────────── Questions & uncertain facts ─────────────────────────────
 
 export const QUESTIONS = [
-  'Which XPND do you have? XPND 1 (one row, 14–24", 5.85" deep) or XPND 2 (two rows, 17–31", 12.8" deep)? This plan assumes the XPND 2.',
   'How much clearance is there under your XPND 2\u2019s fixed section (floor to rail underside)? The CIOKS units need about 26 mm; the CS11 needs 50 mm.',
   'Which end of the board telescopes? The supply goes under the fixed end.',
   'Is the POG3 181 mm wide (landscape) or 146 mm wide? It decides whether the back row has spare room.',
   'Volca Keys on the board supply (Flex type 8, 50 cm reach) or keep it on batteries / a KA-350?',
-  'DBA Echo Master: back on its own included supply, or a spare board outlet?',
+  'Pitch Fork+ bends: buy a second expression pedal for its EXP jack, or use the momentary dive preset only?',
 ];
 
 export const UNCERTAIN = [
   'XPND under-board clearance and exact usable top length at 31" (D\u2019Addario only publishes overall size; the diagram is an image).',
   'POG3 orientation (181 × 146 mm, which way round).',
+  'Pitch Fork+ case size and jack positions (about 105 × 121 mm used in the layout).',
   'Kernom jack positions and all cable lengths: estimates from the layout, not measured.',
   'Volca Keys draw (no Korg figure; users report about 100 mA) and plug (CIOKS says 4.75/1.7 mm centre-positive; Thomann lists the KA-350 as 4.8/1.7).',
   'KeyStep 37 from a 12 V / 500 mA outlet: Arturia asks for a 1.5 A adapter. USB bus power is the safe route.',

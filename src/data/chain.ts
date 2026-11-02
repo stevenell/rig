@@ -28,7 +28,8 @@ export const AUDIO_LANES: Lane[] = [
     nodes: [
       { label: 'Schecter Avenger FR-S', gear: 'schecter-avenger' },
       { label: 'On-Stage GTP7000', sub: 'tuner · true bypass', gear: 'tuner', link: '1/4" TS', signal: 'mono' },
-      { label: 'Behringer HM300', sub: 'HM-2 distortion · manual footswitch, no MIDI', gear: 'hm300', link: 'TS', signal: 'mono' },
+      { label: 'EHX Pitch Fork+', sub: 'pitch / retune / harmony · manual footswitch, no MIDI · MAIN out', gear: 'pitch-fork-plus', link: 'TS', signal: 'mono' },
+      { label: 'Behringer HM300', sub: 'HM-2 distortion · manual footswitch, no MIDI', gear: 'hm300', link: 'TS (Pitch Fork+ MAIN out)', signal: 'mono' },
       { label: 'Kernom Ridge', sub: 'overdrive', gear: 'ridge', link: 'TS', signal: 'mono' },
       { label: 'Kernom Moho', sub: 'fuzz', gear: 'moho', link: 'TS', signal: 'mono' },
       { label: 'Kernom Elipse', sub: 'modulation', gear: 'elipse', link: 'TS', signal: 'mono' },
@@ -51,14 +52,6 @@ export const AUDIO_LANES: Lane[] = [
     ],
   },
   {
-    title: 'Vocal',
-    nodes: [
-      { label: 'Pyle mic', sub: 'dynamic', gear: 'pyle-mics' },
-      { label: 'DBA Echo Master', gear: 'echomaster', link: 'XLR', signal: 'mono' },
-      { label: 'RC-505 MIC 1', sub: 'phantom OFF', gear: 'rc505', link: 'XLR', signal: 'mono' },
-    ],
-  },
-  {
     title: 'Synth',
     nodes: [
       { label: 'Arturia KeyStep 37', gear: 'keystep37' },
@@ -76,11 +69,32 @@ export const AUDIO_LANES: Lane[] = [
   },
 ];
 
-/** The bass rig, separate from the guitar board. Its pedal power is not decided yet (see /power#bass-rig). */
+/** The vocal setup: on the mic stand, off the board, its own power. */
+export const VOCAL_LANES: Lane[] = [
+  {
+    title: 'Vocal (mic stand)',
+    note: 'Separate from the pedalboard: the Echo Master is mounted on the mic stand and moves with it, on its own DBA supply. Its output is near mic level, so it lands on a MIC input.',
+    nodes: [
+      { label: 'Pyle PDMIC58', sub: 'dynamic · needs no phantom', gear: 'pyle-mics' },
+      { label: 'DBA Echo Master', sub: 'on the mic stand · own 9 V supply · XLR in/out', gear: 'echomaster', link: 'XLR', signal: 'mono' },
+      { label: 'RC-505 MIC 1', sub: 'phantom power OFF · loopable, on every output', gear: 'rc505', link: 'XLR', signal: 'mono' },
+    ],
+  },
+  {
+    title: 'Vocal without the RC-505',
+    note: 'Singing alone with a speaker: the Pyle\u2019s included XLR → 1/4" cable fits the Echo Master output.',
+    nodes: [
+      { label: 'DBA Echo Master', sub: 'XLR out', gear: 'echomaster' },
+      { label: 'Tribit 1/4" mic input', sub: 'own level + reverb knobs (reverb low)', gear: 'tribit', link: 'XLR (F) → 1/4"', signal: 'mono' },
+    ],
+  },
+];
+
+/** The bass corner: across the room, mostly for other people, its own power. Nothing in it is on the pedalboard or its supply. */
 export const BASS_LANES: Lane[] = [
   {
-    title: 'Bass rig',
-    note: 'Practice/amp route. To loop or record instead, the bass goes to RC-505 INST 2 (see /bass).',
+    title: 'Bass corner',
+    note: 'Across the room, mostly for other people, with its own power. Nothing here is on the pedalboard or the board supply. When Steven plays bass himself he uses the main rig (see /bass#main).',
     nodes: [
       { label: 'Schecter Stiletto Extreme-4', sub: 'active', gear: 'schecter-stiletto-extreme-4' },
       { label: 'On-Stage GTP7000', sub: 'tuner · 9 V supply TBD', gear: 'tuner-bass', link: '1/4" TS', signal: 'mono' },
@@ -138,6 +152,14 @@ export const CONTROL_LANES: Lane[] = [
     ],
   },
   {
+    title: 'Pitch Fork+ bends (optional)',
+    note: 'The Pitch Fork+ has no MIDI, so the MC8 EX-P cannot bend it. Bends need a pedal in its own EXP jack (preset 15), or use the momentary dive (preset 16) with no pedal.',
+    nodes: [
+      { label: 'Second expression pedal', sub: '10k linear TRS, e.g. another M-Audio EX-P (not bought yet)' },
+      { label: 'Pitch Fork+ EXP', sub: 'FREQ = SHF1 in preset 15', gear: 'pitch-fork-plus', link: '1/4" TRS', signal: 'exp' },
+    ],
+  },
+  {
     title: 'Clock (MC8 is master)',
     note: 'One source, one direction. Tap on MC8 bank 1 → H.',
     nodes: [
@@ -153,8 +175,8 @@ export const STEREO_NOTES = [
   'Stereo starts at the Tensor output (mono in → stereo TRS out by default). Everything after it — NightSky, ACS1, RC-505 — is run stereo.',
   'The POG3 also has stereo outs, but the Tensor only takes stereo in on serial ≥ 067000 and after changing its I/O mode. Keep POG3 → Tensor mono until that is confirmed.',
   'The FRFR-GO 1/4" input is mono. For real stereo use headphones (RC-505 PHONES) or the two Tribits on SUB 1 L/R.',
-  'The Behringer HM300 (after the tuner) has no MIDI: the MC8 cannot switch it, so step on it by hand. It has buffered bypass, so it also acts as the first buffer in the chain.',
-  'Kernom Elipse and POG3 add digital latency (~1.2 ms Elipse). Not an issue in series; avoid parallel dry blends.',
+  'The EHX Pitch Fork+ (right after the tuner) and the Behringer HM300 have no MIDI: the MC8 cannot switch them, so step on them by hand. No MC8 scene turns them off. The Pitch Fork+ has buffered bypass, so it is the first buffer in the chain; only its MAIN output is wired (keep its AUX mode on ALL).',
+  'Kernom Elipse, POG3 and Pitch Fork+ add digital latency (~1.2 ms Elipse; the Pitch Fork+ figure is not published). Not an issue in series; avoid parallel dry blends.',
 ];
 
 export const CLOCK_PLAN = {
@@ -194,11 +216,13 @@ export const SHOPPING: { item: string; qty: number; why: string; have?: boolean 
   { item: '5-pin DIN MIDI cable', qty: 5, why: 'MC8 → POG3 → NightSky → RC-505 → KeyStep → Volca' },
   { item: '1/4" TRS (M) → 2× 1/4" TS (M) Y/insert cable', qty: 1, why: 'Tensor stereo out → NightSky L/R in' },
   { item: '1/4" TS patch cables', qty: 4, why: 'NightSky L/R → ACS1 L/R; ACS1 L/R → RC-505 INST 1 L/R' },
+  { item: '1/4" TS short patch cable', qty: 1, why: 'GTP7000 → Pitch Fork+ (the old tuner → HM300 patch becomes Pitch Fork+ MAIN → HM300)' },
   { item: '3.5 mm (M) → 1/4" TS cable', qty: 1, why: 'Volca Keys out → RC-505 INST 2' },
   { item: '1/4" TS → 3.5 mm TRS (mono-bridged) cables', qty: 2, why: 'RC-505 SUB 1 L/R → Tribits' },
-  { item: 'XLR cables', qty: 2, why: 'Mic → Echo Master → RC-505 MIC 1' },
-  { item: '1/4" TS instrument cable + 2× 1/4" TS patch', qty: 1, why: 'Bass rig: Stiletto → GTP7000 → Fig Fumb → Rumble 25' },
-  { item: '9 V center-negative supply for 2 pedals (see /power#bass-rig)', qty: 1, why: 'Bass rig: GTP7000 (20 mA) + Fig Fumb (55 mA)' },
+  { item: 'XLR cables (long enough to follow the mic stand)', qty: 2, why: 'Vocal: mic → Echo Master (on the stand) → RC-505 MIC 1' },
+  { item: 'Optional: second 10k expression pedal (e.g. M-Audio EX-P)', qty: 1, why: 'Pitch Fork+ EXP jack for bends (preset 15); the MC8 cannot reach it' },
+  { item: '1/4" TS instrument cable + 2× 1/4" TS patch', qty: 1, why: 'Bass corner (separate): Stiletto → GTP7000 → Fig Fumb → Rumble 25' },
+  { item: '9 V center-negative supply for 2 pedals (see /power#bass-rig)', qty: 1, why: 'Bass corner (separate, not the board supply): GTP7000 (20 mA) + Fig Fumb (55 mA)' },
   { item: '3.5 mm TRS–TRS stereo aux cable', qty: 1, why: 'Alesis module PHONES → Tribit AUX' },
   { item: 'Optional: isolated TRS MIDI adapter', qty: 1, why: 'Only if a tick/ground-loop shows up on the Tensor or NightSky TRS jacks' },
   { item: 'Optional: 1-in/4-out MIDI thru box', qty: 1, why: 'Only if the long DIN chain misbehaves' },

@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GEAR, gearById } from '../src/data/gear.ts';
-import { BASS_RIG_POWER, CS11, CS11_OUTPUTS, LOADS, loadFor, outputUse, powerSummary } from '../src/data/power.ts';
-import { AUDIO_LANES, BASS_LANES, CONTROL_LANES, MIDI_LANES } from '../src/data/chain.ts';
+import { BASS_RIG_POWER, CS11, CS11_OUTPUTS, LOADS, VOCAL_POWER, loadFor, outputUse, powerSummary } from '../src/data/power.ts';
+import { AUDIO_LANES, BASS_LANES, CONTROL_LANES, MIDI_LANES, VOCAL_LANES } from '../src/data/chain.ts';
 import { EXP_RANGES, SCENE_OVERRIDES } from '../src/data/overrides.ts';
 
 const manifest = JSON.parse(readFileSync(new URL('../docs/manuals/manifest.json', import.meta.url), 'utf8'));
@@ -76,4 +76,32 @@ test('MC8 scene overrides include the gate, boost, NightSky globals and fake-bas
 test('expression ranges come from the plan', () => {
   assert.ok(EXP_RANGES.some((e) => e.device === 'acs1' && e.cc === 22 && e.range === '0–105'));
   assert.ok(EXP_RANGES.some((e) => e.device === 'tensor' && e.cc === 23 && e.range === '0–90'));
+});
+
+test('Pitch Fork+ is second in the guitar chain (tuner, PF+, HM300, Ridge, ...) and on CS11 output 6', () => {
+  const guitar = AUDIO_LANES.find((l) => l.title.startsWith('Guitar'))!;
+  const order = guitar.nodes.map((n) => n.gear).filter(Boolean);
+  const start = order.indexOf('tuner');
+  assert.deepEqual(order.slice(start, start + 10), ['tuner', 'pitch-fork-plus', 'hm300', 'ridge', 'moho', 'elipse', 'pog3', 'tensor', 'nightsky', 'acs1']);
+  const orders = order.slice(start, start + 10).map((id) => gearById(id!)!.chainOrder!);
+  assert.deepEqual(orders, [...orders].sort((a, b) => a - b), 'gear chainOrder follows the lane');
+  assert.equal(new Set(orders).size, orders.length);
+  const pf = loadFor('pitch-fork-plus')!;
+  assert.equal(pf.output, 'o6');
+  assert.ok(pf.mA >= 120);
+  assert.equal(gearById('pitch-fork-plus')!.midi, null);
+});
+
+test('Echo Master and the bass corner are off the board supply, each with its own power', () => {
+  const echo = loadFor('echomaster')!;
+  assert.equal(echo.output, undefined);
+  assert.match(echo.supply, /own/i);
+  assert.deepEqual(VOCAL_POWER.devices, ['echomaster']);
+  for (const d of ['fig-fumb', 'tuner-bass']) {
+    const l = loadFor(d);
+    if (l) assert.equal(l.output, undefined, d);
+  }
+  assert.ok(!AUDIO_LANES.some((l) => l.nodes.some((n) => n.gear === 'echomaster')), 'vocal is its own section');
+  const vocal = VOCAL_LANES[0].nodes.map((n) => n.gear);
+  assert.deepEqual(vocal.slice(0, 3), ['pyle-mics', 'echomaster', 'rc505']);
 });

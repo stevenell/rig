@@ -90,7 +90,7 @@ const allSources = Object.values(BOARD_SOURCES);
 
   <div class="card">
     <dl class="kv">
-      <dt>Board</dt><dd>{BOARD.name} ({BOARD.w} × {BOARD.d} mm) <span class="badge warn">assumed: confirm below</span></dd>
+      <dt>Board</dt><dd>{BOARD.name} ({BOARD.w} × {BOARD.d} mm)</dd>
       <dt>Supply</dt><dd><strong>{overall.name}</strong> · {overall.price}</dd>
       <dt>Value pick</dt><dd>{value.name} · {value.price}</dd>
       <dt>Load</dt><dd>{core.boardMA} mA at 9 V on the board · {core.total.toFixed(1)} W of {core.limit} W ({corePct}%)</dd>
@@ -99,11 +99,7 @@ const allSources = Object.values(BOARD_SOURCES);
     <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, corePct)}%`} /></div>
   </div>
 
-  <h2 id="xpnd">Which XPND?</h2>
-  <div class="flag">
-    <strong>Open question: which XPND do you have?</strong>
-    <p>{XPND_VERDICT.check} This plan assumes the <strong>XPND 2</strong>.</p>
-  </div>
+  <h2 id="xpnd">The board: XPND 2</h2>
   <ul>{XPND_VERDICT.why.map((w) => <li>{w}</li>)}</ul>
   <div class="table-wrap">
     <table>
@@ -112,7 +108,7 @@ const allSources = Object.values(BOARD_SOURCES);
         {
           XPND.map((v) => (
             <tr>
-              <td><strong>{v.name}</strong>{v.id === XPND_VERDICT.likely && <> <span class="badge">likely</span></>}</td>
+              <td><strong>{v.name}</strong>{v.id === XPND_VERDICT.have && <> <span class="badge">Steven's board</span></>}</td>
               <td>{v.rows}</td>
               <td>{v.lengthIn}</td>
               <td>{v.depthIn}" × {v.heightIn}"</td>
@@ -263,8 +259,8 @@ const allSources = Object.values(BOARD_SOURCES);
   <div class="card">
     <dl class="kv">
       <dt>Core load</dt><dd>{core.total.toFixed(1)} W of {core.limit} W ({corePct}%): DC7 outlets {core.dc7W.toFixed(1)} W, USB {core.usbW.toFixed(1)} W, CIOKS 8 {core.c8W.toFixed(1)} W (÷ 0.85 at the AUX)</dd>
-      <dt>Everything</dt><dd>{full.total.toFixed(1)} W ({fullPct}%) with the Volca, Pitch Fork+ and the JOYO case charging at 2 A</dd>
-      <dt>Board, 9 V</dt><dd>{core.boardMA} mA now · {full.boardMA} mA with the Pitch Fork+ (the CS11 is rated 3450 mA)</dd>
+      <dt>Everything</dt><dd>{full.total.toFixed(1)} W ({fullPct}%) with the Volca and the JOYO case charging at 2 A</dd>
+      <dt>Board, 9 V</dt><dd>{core.boardMA} mA including the Pitch Fork+ (120 mA) (the CS11 is rated 3450 mA)</dd>
     </dl>
     <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, fullPct)}%`} /></div>
     <p><small class="muted">Budget rule from the DC7 v2 manual: (USB W + outlet W) × 1.14 + AUX W ≤ 48 W. The draws are supply ratings, so real load is lower.</small></p>

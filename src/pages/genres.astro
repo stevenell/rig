@@ -133,7 +133,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
     }
   </div>
 
-  <h3>Kernom slots and POG3 presets</h3>
+  <h3>Kernom slots, POG3 and Pitch Fork+ presets</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Pedal</th><th>Slot</th><th>Name</th><th>Used in</th><th>Settings</th></tr></thead>
@@ -155,6 +155,11 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
   <ul class="tight muted">
     <li>Kernom MIDI slot: preset LED off, hold ON/OFF until the slow blue blink, then send the PC. MC8 bank 30 SETUP, presets Q–T, send exactly those PCs and nothing else.</li>
     <li>POG3: set the sliders and buttons, then hold the NavCoder about 1 s and pick the preset number. The MC8 loads it with CC81 = preset − 1.</li>
+    <li>
+      Pitch Fork+ (no MIDI, so the MC8 never loads these): PRESET → turn VALUE to LIVE → press VALUE → set SHIFT 1/2 and the three level knobs →
+      PRESET → turn VALUE to the slot (11–16, empty = no dot) → hold VALUE 2 s until the PRESET LED stops blinking. Slots 1–10 are the factory
+      presets; leave them.
+    </li>
   </ul>
 
   <div class="flag">

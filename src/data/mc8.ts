@@ -10,7 +10,7 @@
  * Preset names are what the MC8 displays: ASCII only, 10 characters max.
  */
 import { gearById } from './gear.ts';
-import { ACS1, ELIPSE, GATE, MOHO, NIGHTSKY, POG3, RIDGE, acs1Slot, pog3Load } from './pedal-presets.ts';
+import { ACS1, ELIPSE, GATE, MOHO, NIGHTSKY, PITCH_FORK, POG3, RIDGE, acs1Slot, pog3Load } from './pedal-presets.ts';
 
 export type Action =
   | 'Press'
@@ -160,6 +160,10 @@ const gateOff = (key: string): PlanPreset =>
     [cc('Press', 'acs1', GATE.cc, GATE.on, `gate on (${GATE.display})`)],
   );
 
+/** The Pitch Fork+ has no MIDI: scenes that use it say which preset to pick and stomp. */
+const byHand = (preset: number, what: string) =>
+  `Pitch Fork+ (no MIDI): pick preset ${preset} (${what}) and step on it by hand; step off before the next scene, since no scene can turn it off.`;
+
 const nsEnter = [cc('On Bank Enter', 'nightsky', 60, 127, 'allow CC100 expression'), cc('On Bank Enter', 'nightsky', 63, 127, 'follow clock')];
 
 const swell: PlanExp = {
@@ -189,6 +193,7 @@ export const CHANNEL_PLAN: { ch: number; device: string; how: string }[] = [
 ];
 
 export const CHANNEL_NOTES = [
+  'Ch 9 stays free: the EHX Pitch Fork+ has no MIDI (no DIN, TRS or USB MIDI), so it gets no channel and no cable. Like the HM300 it is stomped by hand.',
   'Ch 10 is the RC-505 rhythm default; leave it alone.',
   'Ch 16 is unused on purpose: the POG3 treats CC122/124/125 on ch 16 as system commands, and the KeyStep transposes from ch 16.',
 ];
@@ -225,6 +230,13 @@ export const PORTS: { port: string; mode: string; feeds: string; cable: string }
     cable: '1/4" TRS–TRS',
   },
   {
+    port: 'Relay A / B (Pro)',
+    mode: 'Unused',
+    feeds:
+      'Could press the Pitch Fork+ EXT jack (MODE tip / UP ring / DOWN tip+ring), but EXT only steps modes and values from wherever the pedal is and cannot bypass it, so scenes could not rely on it. Left free.',
+    cable: '—',
+  },
+  {
     port: 'MIDI In (5-pin)',
     mode: '—',
     feeds: 'Unused. The MC8 is the clock master, so nothing feeds it.',
@@ -253,10 +265,10 @@ export const BANKS: PlanBank[] = [
     n: 1,
     name: 'HOME',
     purpose:
-      'Scenes + recall. A is the "reset to known-good" button that the old board never had. Page 2 (B+C) is per-pedal stomp toggles.',
+      'Scenes + recall. A is the "reset to known-good" button that the old board never had. Page 2 (B+C) is per-pedal stomp toggles. HOME resets everything MIDI; the Pitch Fork+ and HM300 have no MIDI, so check their LEDs are off (Pitch Fork+ off = standard tuning).',
     onEnter: nsEnter,
     presets: [
-      { key: 'A', name: 'HOME', purpose: 'Clean amp + room verb, everything else off. ACS1 gate off.', msgs: homeScene },
+      { key: 'A', name: 'HOME', purpose: 'Clean amp + room verb, everything MIDI off. ACS1 gate off. Step off the Pitch Fork+ and HM300 if lit.', msgs: homeScene },
       {
         key: 'B',
         name: 'CRUNCH',
@@ -438,8 +450,9 @@ export const BANKS: PlanBank[] = [
     n: '4–28',
     name: 'SONG: <title>',
     purpose:
-      'One bank per song. On enter: set tempo, recall the RC-505 memory and the song\u2019s base sounds. A–D are song sections, E–H the few stomps that song actually uses. Copy bank 4 as a template.',
+      `One bank per song. On enter: set tempo, recall the RC-505 memory and the song\u2019s base sounds. A–D are song sections, E–H the few stomps that song actually uses. Copy bank 4 as a template. Tuning: the default is STANDARD (Pitch Fork+ off). The Pitch Fork+ has no MIDI, so the MC8 cannot send a tuning: for a half-step-down song put "-1/2" in the bank name (it shows on the MC8 screen on enter) and engage Pitch Fork+ preset ${PITCH_FORK.halfDown} by hand (${PITCH_FORK.wholeDown} for a whole step).`,
     onEnter: [
+      { action: 'On Bank Enter', type: '…', note: `tuning: STD = Pitch Fork+ off (default); "-1/2" in the bank name = Pitch Fork+ preset ${PITCH_FORK.halfDown} on, by hand (not a MIDI message)` },
       { action: 'On Bank Enter', type: 'MIDI Clock', v: '<song BPM>', note: 'Persist ON in Controller Settings' },
       pc('On Bank Enter', 'rc505', 0, '<song memory − 1>'),
       ...homeScene.map((m) => ({ ...m, action: 'On Bank Enter' as Action })),
@@ -458,7 +471,8 @@ export const BANKS: PlanBank[] = [
   {
     n: 30,
     name: 'SETUP',
-    purpose: 'One-off utility presets for getting pedals into a known state.',
+    purpose:
+      'One-off utility presets for getting pedals into a known state. No TUNE STD / TUNE -1/2 buttons: the Pitch Fork+ has no MIDI, so the MC8 cannot bypass it or load a preset. Tune STD = Pitch Fork+ LED off; -1/2 = its preset 11 on (by hand).',
     presets: [
       {
         key: 'A',
@@ -524,7 +538,7 @@ export const BANKS: PlanBank[] = [
     n: 31,
     name: 'METAL',
     purpose:
-      'C-7 Pro in drop A. Ridge as a tight boost into the Red/Tread amps, ACS1 gate ON (7.3) in every heavy scene. POG3 only as the whammy (F). Expression = POG3 warp. Page 2 M = SWEDEATH: step on the HM300 (manual) for Swedish death metal.',
+      `C-7 Pro in drop A. Ridge as a tight boost into the Red/Tread amps, ACS1 gate ON (7.3) in every heavy scene. POG3 only as the whammy (F). Expression = POG3 warp: the Pitch Fork+ has no MIDI, so the MC8 EX-P cannot bend it; for Pitch Fork+ bends plug a second pedal into its own EXP jack (preset ${PITCH_FORK.bend}), or hold its BYPASS on preset ${PITCH_FORK.dive} for a momentary dive. Page 2 M = SWEDEATH: step on the HM300 (manual) for Swedish death metal. N = HARMONY: lead with a Pitch Fork+ fifth (by hand).`,
     onEnter: nsEnter,
     presets: [
       {
@@ -565,6 +579,12 @@ export const BANKS: PlanBank[] = [
         name: 'SWEDEATH',
         purpose: `Swedish death metal: step on the HM300 (manual, no MIDI). Ridge, Moho, Elipse, POG3 and Tensor off; NightSky off (dry); ACS1 SWEDEATH (PC ${ACS1.swedeath}, ${acs1Slot(ACS1.swedeath)}, London low gain) with the gate a bit above the usual: CC${GATE.cc} = ${GATE.hm2} (about ${GATE.hm2Display}). The Ridge stays off because it sits after the HM300, so it cannot tighten its input. Step off the HM300 before pressing another scene.`,
         msgs: [...allOff(), ...amp(ACS1.swedeath, { v: GATE.hm2, display: GATE.hm2Display }), ...verb(null)],
+      },
+      {
+        key: 'N',
+        name: 'HARMONY',
+        purpose: `Harmony lead: the LEAD sound (tight boost, METAL RHY, boost, gate on, lead plate). ${byHand(PITCH_FORK.harmony, 'a fifth up under the dry')}`,
+        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight), ...amp(ACS1.metal, true, true), ...verb(NIGHTSKY.plate, 'onboard 2 = lead plate')],
       },
     ],
     exp: [
@@ -617,6 +637,12 @@ export const BANKS: PlanBank[] = [
       gateOff('J'),
       stomp('K', 'nightsky', 102, 'NSKY'),
       tap('L'),
+      {
+        key: 'M',
+        name: 'HARMONY',
+        purpose: `Metalcore harmony lead: HC RHY + boost + lead plate, gate on. ${byHand(PITCH_FORK.harmony, 'a fifth up under the dry')}`,
+        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight), ...amp(ACS1.hardcore, true, true), ...verb(NIGHTSKY.plate)],
+      },
     ],
     exp: [swell],
   },
@@ -659,6 +685,12 @@ export const BANKS: PlanBank[] = [
       stomp('J', 'acs1', 31, 'BOOST'),
       stomp('K', 'nightsky', 102, 'NSKY'),
       tap('L'),
+      {
+        key: 'M',
+        name: 'DOUBLE',
+        purpose: `Tight double-tracked crunch: Ridge grunge → ACS1 GRUNGE, gate off, room verb. ${byHand(PITCH_FORK.double, 'detune double, ±8 cents')} For a half-step-down song use preset ${PITCH_FORK.halfDown} instead.`,
+        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.grunge), ...amp(ACS1.grunge, false), ...verb(NIGHTSKY.room)],
+      },
     ],
     exp: [swell],
   },
@@ -754,7 +786,7 @@ export const BANKS: PlanBank[] = [
     n: 36,
     name: 'BASS',
     purpose:
-      'Fake bass from the guitar (POG3 sub only, dry off), a GUITAR return, MC8 clock start/stop for the Volca Keys, and RC-505 track controls (same ASSIGNs as the LOOPER bank). A real bass skips the board (RC-505 INST 2).',
+      'Fake bass from the guitar (A: POG3 sub only, dry off), a real bass through the board (M: REAL BASS), a GUITAR return (B), MC8 clock start/stop for the Volca Keys, and RC-505 track controls (same ASSIGNs as the LOOPER bank). Steven\u2019s own bass goes through the main rig (see /bass#main); the bass corner never touches the MC8.',
     presets: [
       {
         key: 'A',
@@ -805,6 +837,12 @@ export const BANKS: PlanBank[] = [
         [cc('Press', 'acs1', 30, 0, 'ACS1 bypass')],
         [cc('Press', 'acs1', 30, 127, 'ACS1 on')],
       ),
+      {
+        key: 'M',
+        name: 'REAL BASS',
+        purpose: `An actual bass through the board (miKro or Stiletto into the patch bay): Ridge, Moho, Elipse, POG3 and Tensor off, ACS1 on with BASS (PC ${ACS1.bass}), boost off, gate off, NightSky off. Pitch Fork+ and HM300 off (by hand). For a fuzz-bass part, bank 1 J MOHO. B GUITAR returns.`,
+        msgs: [...allOff(), cc('Press', 'acs1', 30, 127, 'ACS1 on'), ...amp(ACS1.bass, false), ...verb(null)],
+      },
     ],
     exp: [swell],
   },
@@ -820,7 +858,7 @@ export const BANK_LAYOUT: { banks: string; use: string }[] = [
   { banks: '29', use: 'Spare' },
   { banks: '30', use: 'SETUP: utilities; page 2 jumps to the genre banks' },
   { banks: '31–35', use: 'Genres: METAL, HARDCORE, GRUNGE, DOOM, PUNK' },
-  { banks: '36', use: 'BASS: fake bass, synth clock, track controls' },
+  { banks: '36', use: 'BASS: fake bass, real bass through the board, synth clock, track controls' },
   { banks: '37–128', use: 'Free' },
 ];
 

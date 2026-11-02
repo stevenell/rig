@@ -2,7 +2,7 @@
  * Genre setups for /genres. Slot numbers come from pedal-presets.ts, the same
  * source the MC8 plan (mc8.ts) sends, so the page and the banks agree.
  */
-import { ACS1, ELIPSE, GATE, MOHO, NIGHTSKY, POG3, RIDGE, acs1Slot } from './pedal-presets.ts';
+import { ACS1, ELIPSE, GATE, MOHO, NIGHTSKY, PITCH_FORK, POG3, RIDGE, acs1Slot } from './pedal-presets.ts';
 
 export type PedalState = 'on' | 'off' | 'scene' | 'optional';
 
@@ -43,6 +43,11 @@ export const GENRES: Genre[] = [
     acs1: [ACS1.metal, ACS1.metalTight],
     gate: { on: true, note: 'ON at 7.3 in RHYTHM, TIGHT and LEAD. GATE OFF (I) opens it for a held chord.' },
     pedals: [
+      {
+        gear: 'pitch-fork-plus',
+        state: 'optional',
+        role: `Manual (no MIDI). Bends: preset ${PITCH_FORK.bend} with a second expression pedal in its own EXP jack (the MC8 EX-P cannot reach it), or preset ${PITCH_FORK.dive}: hold BYPASS for a momentary octave dive, no pedal needed. Harmony leads: preset ${PITCH_FORK.harmony} (a fifth up) with N HARMONY. Off for riffs.`,
+      },
       { gear: 'ridge', state: 'on', role: `Tight boost, MIDI slot ${RIDGE.tight}: low gain, high level.`, knobs: 'DRIVE 8–9 o\u2019clock · VOLUME 2–3 o\u2019clock · MID 1 · PRE TONE 1–2 · POST TONE noon' },
       { gear: 'moho', state: 'off', role: 'Not used.' },
       { gear: 'elipse', state: 'off', role: 'Not used.' },
@@ -59,9 +64,13 @@ export const GENRES: Genre[] = [
       'Lead = rhythm sound + ACS1 boost, not more gain. If solos get lost, raise Mid on the ACS1 before Gain.',
       'Palm-muted chugs: use TIGHT (B). If the low A flubs, raise the METAL TGT HPF toward 60–70 Hz.',
       'Width: record the riff twice on two RC-505 tracks and pan them L50 / R50 (track PAN).',
+      `Two whammy options: the POG3 (F WHAMMY, bent by the MC8 EX-P) or the Pitch Fork+ (preset ${PITCH_FORK.bend} with its own pedal, or the ${PITCH_FORK.dive} dive on its footswitch). Use one at a time.`,
       'Re-check tuning between songs: a heavy low string on a hardtail drifts with temperature.',
     ],
-    unverified: ['WARP heel/toe direction: if the bend goes the wrong way, set Reverse ON in the POG3 EXP menu.'],
+    unverified: [
+      'WARP heel/toe direction: if the bend goes the wrong way, set Reverse ON in the POG3 EXP menu.',
+      'Pitch Fork+ tracking on the C-7\u2019s low A string is not documented: the bends and harmonies are for leads on the higher strings.',
+    ],
   },
   {
     id: 'swedeath',
@@ -80,6 +89,7 @@ export const GENRES: Genre[] = [
         role: 'Manual footswitch, no MIDI: step on it after pressing SWEDEATH (M), step off before leaving. Classic setting is every knob at max, then back off LOW and MID (the HM-2\u2019s HIGH) to taste.',
         knobs: 'DIST max · LOW max on a 6-string, 1–2 o\u2019clock on the C-7 in drop A · MID max, back off if fizzy · LEVEL to match bypass',
       },
+      { gear: 'pitch-fork-plus', state: 'optional', role: `Before the HM300, so it can drop a 6-string to D or C# standard without retuning: preset ${PITCH_FORK.wholeDown} (−1 = D standard) or ${PITCH_FORK.halfDown} (−1/2), by hand. Off on the C-7 in drop A.` },
       { gear: 'ridge', state: 'off', role: 'Off. It sits after the HM300, so it cannot act as a tight boost into it; after it, it only adds gain to an already maxed distortion.' },
       { gear: 'moho', state: 'off', role: 'Not used.' },
       { gear: 'elipse', state: 'off', role: 'Not used.' },
@@ -112,6 +122,7 @@ export const GENRES: Genre[] = [
     acs1: [ACS1.hardcore, ACS1.breakdown],
     gate: { on: true, note: 'ON at 7.3. FRZ+OPEN (F) opens it while a freeze rings.' },
     pedals: [
+      { gear: 'pitch-fork-plus', state: 'optional', role: `Manual. Metalcore harmony leads: preset ${PITCH_FORK.harmony} with M HARMONY; breakdown dives: preset ${PITCH_FORK.dive} (hold BYPASS). Off for rhythm.` },
       { gear: 'ridge', state: 'on', role: `Same tight boost (slot ${RIDGE.tight}). Push DRIVE a notch if the amp feels thin.` },
       { gear: 'moho', state: 'off', role: 'Not used.' },
       { gear: 'elipse', state: 'off', role: 'Not used.' },
@@ -137,11 +148,12 @@ export const GENRES: Genre[] = [
     blurb: 'Mid-gain crunch or fuzz into a cranked British amp, chorus on the cleans, octave-up leads.',
     links: [{ label: 'MC8 bank 33 · GRUNGE', href: '/mc8#bank-33' }],
     guitar: 'schecter-avenger',
-    tuning: `${STANDARD}. Half-step down is classic but means re-balancing the Floyd; skip it unless a song needs it.`,
+    tuning: `${STANDARD} on the guitar. Half-step down (Eb) is classic: keep the Floyd in standard and engage Pitch Fork+ preset ${PITCH_FORK.halfDown} instead of re-balancing the bridge.`,
     pickup: 'Bridge for riffs, neck for chorused cleans and leads.',
     acs1: [ACS1.grunge, ACS1.clean],
     gate: { on: false, note: 'OFF: feedback, sustain and the room verb are part of the sound.' },
     pedals: [
+      { gear: 'pitch-fork-plus', state: 'optional', role: `Manual. Preset ${PITCH_FORK.halfDown} (−1/2) for Eb songs, left on for the whole song. Or preset ${PITCH_FORK.double} (detune double) with M DOUBLE for a double-tracked crunch.` },
       { gear: 'ridge', state: 'scene', role: `Mid-gain drive, slot ${RIDGE.grunge} (CRUNCH, LEAD).`, knobs: 'DRIVE 1 o\u2019clock · VOLUME noon–1 · MID 1 · tones noon' },
       { gear: 'moho', state: 'scene', role: `Fuzz, slot ${MOHO.fuzz} (FUZZ scene, or F to stack).` },
       { gear: 'elipse', state: 'scene', role: `Factory preset ${ELIPSE.chorus} Classic Chorus on CLEAN, or G any time.` },
@@ -154,7 +166,9 @@ export const GENRES: Genre[] = [
       'Quiet/loud: CLEAN (D) for verses, FUZZ (B) or CRUNCH (A) for the chorus.',
       'Fuzz into an already-driven amp gets woolly: lower the ACS1 Bass a little rather than the fuzz.',
       'The Sustainiac gives controlled "feedback" on held notes without the gate in the way.',
+      'Eb songs: put "-1/2" in the song bank name so the MC8 screen reminds you to step on the Pitch Fork+, and step off it at the end. HOME does not turn it off.',
     ],
+    unverified: ['Pitch Fork+ with DRY at 0 for virtual retuning: some warble on fast low notes is normal for polyphonic shifters; check the latency feels fine.'],
   },
   {
     id: 'doom',
@@ -162,11 +176,12 @@ export const GENRES: Genre[] = [
     blurb: 'Fuzz into a dark crunch, a sub-octave for weight, and a huge slow NightSky behind it.',
     links: [{ label: 'MC8 bank 34 · DOOM', href: '/mc8#bank-34' }],
     guitar: 'schecter-avenger',
-    tuning: `${STANDARD} with the POG3 sub for weight (low E −1 = 41 Hz, a bass E). The C-7 in drop A also works, but then keep the sub off.`,
+    tuning: `${STANDARD} with the POG3 sub for weight (low E −1 = 41 Hz, a bass E). Lower without retuning the Floyd: Pitch Fork+ preset ${PITCH_FORK.wholeDown} (−1 = D standard); drop the low E to D on the Avenger as well for drop C. The C-7 in drop A also works, but then keep the sub off.`,
     pickup: 'Bridge, tone slightly rolled back.',
     acs1: [ACS1.doom, ACS1.clean],
     gate: { on: false, note: 'OFF so the pad tails survive. GATE (K) turns it on (7.3) for tight stops.' },
     pedals: [
+      { gear: 'pitch-fork-plus', state: 'optional', role: `Manual. Preset ${PITCH_FORK.wholeDown} (D standard) or ${PITCH_FORK.halfDown} (Eb) for a lower tuning on the Avenger, on for the whole song.` },
       { gear: 'ridge', state: 'off', role: 'Not used (or as a mid boost before the Moho if the fuzz gets lost).' },
       { gear: 'moho', state: 'on', role: `Doom fuzz, slot ${MOHO.doom}.`, knobs: 'FUZZ 3 o\u2019clock · VOLUME 1–2 · POST TONE 10–11 (dark) · ELECTRICITY at no octave' },
       { gear: 'elipse', state: 'optional', role: `Factory ${ELIPSE.vibe} 60s Vibe on CLEAN, or I.` },
@@ -241,13 +256,17 @@ export const GENRES: Genre[] = [
     acs1: [ACS1.driven, ACS1.clean],
     gate: { on: false, note: 'OFF (HOME scenes).' },
     pedals: [
+      { gear: 'pitch-fork-plus', state: 'optional', role: `Manual. Preset ${PITCH_FORK.double} detune double (±8 cents), or factory preset 3 (−23c / +12c) for a wider, seasick wall. Before the fuzz, so the fuzz thickens all three voices.` },
       { gear: 'moho', state: 'on', role: 'HOME D FUZZ (slot 1).' },
       { gear: 'elipse', state: 'on', role: 'Add with HOME K (vibe or chorus preset).' },
       { gear: 'pog3', state: 'optional', role: 'HOME E OCTAVE for an organ-like wall.' },
       { gear: 'nightsky', state: 'on', role: 'HOME N on; swap to the huge pad or shimmer preset on the pedal.' },
       { gear: 'acs1', state: 'on', role: `Driven (PC ${ACS1.driven}) under the fuzz.` },
     ],
-    tips: ['Floyd dips on a held, frozen chord sound great; tune after heavy bar use.'],
+    tips: [
+      'Floyd dips on a held, frozen chord sound great; tune after heavy bar use.',
+      'Pitch Fork+ detune into the Moho and NightSky pad: the classic My Bloody Valentine wobble without a tremolo arm.',
+    ],
   },
   {
     id: 'experimental',

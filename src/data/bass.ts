@@ -3,7 +3,7 @@
  * Manual and the Parameter Guide (v04, firmware 1.3); page numbers refer to the
  * Parameter Guide.
  */
-import { ACS1, POG3, pog3Load } from './pedal-presets.ts';
+import { ACS1, PITCH_FORK, POG3, pog3Load } from './pedal-presets.ts';
 
 export interface Route {
   id: string;
@@ -27,9 +27,51 @@ export const RC505_INPUT_NOTES = [
 
 export const ROUTES: Route[] = [
   {
+    id: 'main',
+    name: 'Bass through the main rig (Steven)',
+    lede: 'When Steven plays bass himself he uses the main rig, not the bass corner: the bass goes into the board like the guitar, lands on RC-505 INST 1 and gets looped there. MC8 bank 36 BASS → M REAL BASS sets the board.',
+    path: ['Ibanez miKro (or the Stiletto)', 'patch bay → GTP7000', 'Pitch Fork+ / HM300 off', 'Ridge · Moho · Elipse · POG3 · Tensor off', 'NightSky off', 'ACS1 BASS (PC 18)', 'RC-505 INST 1 → bass track'],
+    mc8: 'Bank 36 BASS → M REAL BASS (back with B GUITAR). Use bank 36 for this: its A FAKE BASS is the guitar-only trick, M is for an actual bass.',
+    steps: [
+      {
+        title: 'Which bass',
+        items: [
+          'Ibanez miKro GSRM20: passive, short-scale, so it hits the board at guitar level and needs no battery. The default for the main rig.',
+          'Schecter Stiletto Extreme-4 works too, but it lives in the bass corner for other people and is active: start with its volume around 70% so it does not clip the ACS1 input. Bring it back to the corner afterwards.',
+          'Tune with the board GTP7000 (chromatic, reads bass notes).',
+        ],
+      },
+      {
+        title: 'Board (REAL BASS does the MIDI part)',
+        items: [
+          `Pitch Fork+: OFF by default (step off it). Only for a half-step-down song (preset ${PITCH_FORK.halfDown}, same as the guitar); low-note tracking on a bass is not documented, so test before relying on it.`,
+          'HM300: off (HM-2 lows on a bass are mud).',
+          'Ridge and Moho: off. Optional fuzz bass: bank 1 J MOHO for one part; fuzz thins the lows, so blend with a clean bass track on the RC-505 rather than playing it all fuzzed.',
+          'Elipse and Tensor: off. POG3: off (no sub on a real bass; 41 Hz is already the low E).',
+          `ACS1: on, BASS (PC ${ACS1.bass}): Fullerton clean, cab 2, LPF 3.5 kHz. If L ACS BYPASS left it bypassed, REAL BASS turns it back on.`,
+          'Gate: off. A bass rings and decays slowly, and threshold 7.3 would chop the tail.',
+          'NightSky: off (REAL BASS sends it off). A small room (bank 1 N NSKY) is fine for ambient bass lines; long tails blur the low end.',
+        ],
+      },
+      {
+        title: 'RC-505 looping',
+        items: [
+          'The bass arrives on INST 1 like the guitar. Pick a bass track (e.g. TRK1): TRACK → INPUT = INST1 L/R only, PAN center, PLAY LEVEL 100–120.',
+          'Shape that track, not the shared INST 1 input: Track FX EQ (LO +2 dB, LO-MID −3 dB at 250 Hz), INSERT = that track. The input EQ on INST 1 would also change the guitar.',
+          'Record the bass loop first, press B GUITAR, swap to the guitar and layer on top. The bank 36 TRK1/TRK2 (E/F), ALL PLAY (I), UNDO (J) and STOP (K) are the same ASSIGNs as the LOOPER bank.',
+          'INST 1 NS stays at 0, as for the guitar.',
+        ],
+      },
+    ],
+    unverified: [
+      'How the Pitch Fork+ tracks bass notes (EHX gives no low-range figure).',
+      'ACS1 BASS was voiced for the fake bass (POG3 −1 octave of a guitar); a real bass may want the LPF higher or the Out EQ HPF at 30–40 Hz. Adjust on the pedal and save the slot.',
+    ],
+  },
+  {
     id: 'amp',
-    name: 'Real bass → Fig Fumb → Rumble 25',
-    lede: 'The bass rig: its own small chain into the Fender amp, away from the guitar board. The other real-bass route is RC-505 INST 2 (next), for looping and recording.',
+    name: 'Bass corner: Stiletto → Fig Fumb → Rumble 25',
+    lede: 'Across the room and mostly for other people: its own small chain into the Fender amp, with its own power. Nothing in it is on the pedalboard, the board supply or the MC8.',
     path: ['Schecter Stiletto Extreme-4', 'GTP7000 tuner', 'Stone Deaf Fig Fumb', 'Fender Rumble 25'],
     steps: [
       { title: 'Cables', items: ['Three 1/4" TS cables: bass → tuner IN, tuner OUT → Fig Fumb IN, Fig Fumb OUT → Rumble INPUT.'] },
@@ -41,14 +83,14 @@ export const ROUTES: Route[] = [
           'Headphones in the Rumble PHONES jack mute its speaker. AUX IN takes a phone for play-along.',
         ],
       },
-      { title: 'Power', items: ['Tuner (9 V, 20 mA) and Fig Fumb (9 V, 55 mA), both center-negative: supply not decided, not on the CS11. Options on /power#bass-rig.'] },
+      { title: 'Power', items: ['Its own power, never the board supply. Tuner (9 V, 20 mA) and Fig Fumb (9 V, 55 mA), both center-negative: which adapter is not decided yet. Options on /power#bass-rig.'] },
     ],
     unverified: ['How the Stiletto\u2019s active output and the Fig Fumb settle together; the knob settings are starting points.'],
   },
   {
     id: 'real',
-    name: 'Real bass → RC-505 INST 2',
-    lede: 'Skips the pedalboard entirely; the RC-505 is the mixer, so the bass sits next to the guitar loops. The Fig Fumb can stay in line: run its OUT to INST 2 instead of the Rumble.',
+    name: 'Real bass → RC-505 INST 2 (no board)',
+    lede: 'The board-free alternative to the main-rig route: straight into the RC-505, which is the mixer, so the bass sits next to the guitar loops on its own input. Handy for bass and guitar loops in one take without re-plugging.',
     path: ['Bass', 'RC-505 INST 2 L/MONO', 'track (INPUT = INST2 only)', 'MAIN / PHONES'],
     steps: [
       { title: 'Cable', items: ['Bass → INST 2 L/MONO with a normal 1/4" TS cable. Leave INST 2 R empty (unplug the Volca for this).'] },
