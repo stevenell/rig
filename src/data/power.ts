@@ -307,13 +307,13 @@ export const LOADS: Load[] = [
   },
   {
     device: 'keystep37',
-    volts: '12 V or USB 5 V',
-    polarity: 'center-POSITIVE (12 V DC jack)',
-    plug: 'DC jack or USB-B',
-    mA: null,
-    basis: 'Arturia: 12 V DC 1.5 A adapter (not included) or USB',
-    supply: 'oraimo USB-C3 (5 V) → USB-C to USB-B cable',
-    note: 'Caution: USB from a GaN charger can add whine or ground noise. If you hear it, use the DC jack: a 12 V 1.5 A center-positive adapter on the wall (never the board supply: its 12 V outputs are center-negative and 250 mA).',
+    volts: 'USB 5 V',
+    polarity: '— (USB)',
+    plug: 'USB-C (no DC jack)',
+    mA: 500,
+    basis: 'Arturia PSU sheet: KeyStep 37 mk2 = USB-C, 5 V DC 500 mA (a rating, not a measured draw)',
+    supply: 'oraimo USB-C3 (5 V) → USB-C ↔ USB-C cable',
+    note: 'Caution: USB from a GaN charger can add whine or ground noise. The mk2 has no DC jack, so if you hear it, add a USB ground-loop isolator or run it from a separate USB power bank. Never the board supply.',
   },
   {
     device: 'vt12',
@@ -451,7 +451,7 @@ export const ORAIMO_PLAN = {
     { port: 'AC outlet 2', device: 'rc505', what: 'Boss PSB-1U adapter (RC-505mkII)', watts: 'about 10 W (1.0 A at 9 V)' },
   ],
   usb: [
-    { port: 'USB-C3 (30 W)', device: 'keystep37', what: 'KeyStep 37 bus power, USB-C → USB-B cable', mA: 500, note: 'USB 2.0 port maximum; real draw likely lower. Fallback: its DC jack.' },
+    { port: 'USB-C3 (30 W)', device: 'keystep37', what: 'KeyStep 37 mk2 bus power, USB-C ↔ USB-C cable', mA: 500, note: 'Arturia rates it 5 V 500 mA. If it will not power up from C to C, use its included USB-C → USB-A cable on the USB-A port (swap with the Spark LINK).' },
     { port: 'USB-C1 (100 W)', device: 'phone', what: 'Phone', mA: null, note: 'Plug it in before the set: a new device can make the charger reset every port for a moment.' },
     { port: 'USB-C2 (100 W)', device: 'joyo-jw06', what: 'JOYO JW-06 charging case', mA: 2000, note: '5 V / 2 A (10 W)' },
     { port: 'USB-A (30 W)', device: 'spark-link', what: 'Spark LINK TX/RX (one set at a time)', mA: 1000, note: '5 V / 1 A' },
@@ -462,7 +462,7 @@ export const ORAIMO_PLAN = {
     'USB: about 25 W while everything charges (KeyStep 2.5 W, JOYO case 10 W, Spark LINK 5 W, a phone 5–25 W) of 120 W. With all four ports in use, USB-C3 and USB-A share about 24 W (oraimo chart), so the KeyStep (2.5 W) and Spark LINK (5 W) fit.',
   ],
   cautions: [
-    'KeyStep on GaN USB: switch-mode chargers can put whine or ground noise into a synth. If the Volca/KeyStep path hums or whines, run the KeyStep from its DC jack (12 V 1.5 A center-positive adapter on the wall) or add a USB ground-loop isolator.',
+    'KeyStep on GaN USB: switch-mode chargers can put whine or ground noise into a synth. If the Volca/KeyStep path hums or whines, add a USB ground-loop isolator or run the KeyStep from a separate USB power bank (the KeyStep 37 mk2 has no DC jack).',
     'Check the oraimo AC outlets are 3-pin (grounded) before running the CS11 from them: Truetone says never remove the ground pin on IEC cables. If they are 2-pin, plug the CS11 into the wall instead.',
     'It is not a surge protector or power conditioner. For gigs on unknown mains, put a surge-protected strip before it.',
     'US 120 V only (the AC outlets pass mains straight through).',
@@ -532,7 +532,7 @@ export function powerWarnings(nameOf: (device: string) => string = (d) => d): st
     'MC8 Pro needs at least 500 mA (600 mA with the relay ports, which are unused): CS11 output 1. Never a 250 mA output.',
     'NightSky, ACS1 and POG3 publish only "300 mA minimum" supply ratings (POG3: a 300 mA draw), so they take CS11 outputs 2, 10 and 11. The Ridge and Moho (250 mA minimum, 300 recommended) are on XP5 outputs 1 and 2 at 500 mA.',
     'DIP switches for CS11 outputs 3–6 must all be OFF (9 V). The HM300, tuner, Tensor and Pitch Fork+ sit on those outputs, and the NightSky/Ridge are 9 V maximum.',
-    'RC-505mkII draws about 1 A: its own PSB-1U only (on the oraimo AC 2). FRFR-GO is mains/battery. VT-12 is a 3 V device. KeyStep 37 and the Alesis module are center-positive: none of these go on the board supply. The Volca Keys is center-positive too: only through a CYR + 1.7 mm adapter.',
+    'RC-505mkII draws about 1 A: its own PSB-1U only (on the oraimo AC 2). FRFR-GO is mains/battery. VT-12 is a 3 V device. The KeyStep 37 mk2 is USB-C only and the Alesis module is center-positive: none of these go on the board supply. The Volca Keys is center-positive too: only through a CYR + 1.7 mm adapter.',
     `${s.outputsFree} outputs are free for new pedals (${ALL_OUTPUTS.filter((o) => !outputUse(o.id).loads.length).map((o) => `${o.unit} ${o.n}`).join(', ')}); the XP5 ones are 500 mA.`,
     'Bass corner power is UNKNOWN but separate: the second GTP7000 and the Fig Fumb are not on the board supply. See "Bass corner" below.',
   );

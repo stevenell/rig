@@ -182,41 +182,46 @@ File: `ampero-press-25k/manual.pdf` (2 pages; Corel-exported, text read with a g
 
 ---
 
-## keystep37 — Arturia KeyStep 37 (manual 1.1, product version 1.0)
+## keystep37 — Arturia KeyStep 37 mk2 (manual 1.1.0, product version 1.0)
 
-File: `keystep37/manual.pdf`
+File: `keystep37/mk2-manual.pdf`. The gear id stays `keystep37` so /gear/keystep37 and saved notes keep working. The original KeyStep 37 manual 1.1 (rear clock DIP switches, 12 V DC jack, 8 sequences) was dropped from the library: it describes different hardware.
+
+Model: Steven first said "KeyStep 37", then "i have the mk2". Arturia makes both a **KeyStep 37 mk2** (37 keys, 4 knobs, released 2026-02-26, $229) and a 32-key **KeyStep mk2** ($169). 37 keys + "mk2" = KeyStep 37 mk2. Same ports, power and menus on both; the 32-key one has no 4 knobs / Control / MIDI CC buttons.
 
 ### SAVE / presets
-- 8 sequences of up to 64 steps each. Select with the Seq/Arp Mode encoder (Seq/Arp switch on Seq). Store more as Templates on the computer with MIDI Control Center: "Recall From" pulls the KeyStep sequence memory into MCC (it does not save the internal Chord memory); transferring a Template to the unit overwrites its memory. MCC edits are not auto-saved: use Save / Save As….
-- Set sequence length: hold Record and tap the channel keys (e.g. 16 + 16 + 8 + 2 = 42 steps).
-- **Factory reset** (§2.1.7): power off → hold **Oct−** and **Oct+** → power on → the display shows "rST".
-- Device settings export: MCC → Device Settings → Export (.KeyStep 37_ds).
+- 64 patterns = 4 banks × 16; up to 64 steps, 8 notes per step. Select: Shift + Bank key (lowest 4 keys) + Pattern key (next 16). Save: Shift + Seq/Save → encoder → press. Shift + Reload = back to the saved version.
+- Length: Shift + Length (metronome button) → encoder, 1–64; repeated presses add 16. Shift + Double doubles it.
+- Step record: Record, play, lift all fingers. Hold = rest; key held + Hold = tie; Hold kept down = legato. Shift + Undo = remove last step.
+- Chain: Shift + Chain, add patterns with Shift + Bank/Pattern keys. **Chains are lost at power-off.** Chord memory is lost at power-off unless used in a saved pattern.
+- Reset: encoder → Misc → Reset Settings (global only; patterns kept). Long-press Seq → All Patterns Init wipes patterns.
+- MIDI Control Center (still the editor, 1.23.0.134): Recall From / Store To, templates (.keystep), Device Settings export (.keystep_ds), firmware update (.ks2fw; current 1.0.4).
 
 ### MIDI
-- **Channel**: hold Shift and press key 1–16 ("Keyboard MIDI CH" silkscreen). This also resets the Kbd Play channel; set a separate Kbd Play channel with Shift + Oct+.
-- **Transpose input channel**: MCC, 1–16 or all; **default 16** ✔.
-- **MIDI Thru** (MCC, Off/On): "Patch MIDI In to Out". When on, incoming MIDI goes straight to the Out "instead of being used to transpose sequences".
-- MIDI Input Channel (MCC): which channel does MIDI → CV conversion while Seq/Arp are stopped.
-- Knobs send CCs per the MCC assignments (each knob has its own channel or follows the User Channel).
-- **Clock**: rear recessed switches choose Internal / USB / MIDI / Sync In (use a pen tip). Internal = master; clock goes out MIDI, USB and Sync Out. As slave it "will pass the synchronization messages it receives … to all three clock outputs, and will convert all clock types to MIDI clock for the MIDI and USB outputs". Arturia FAQ: "**Remember to always reboot your KeyStep 37 after any clock source change.**"
-- Sync In/Out types (MCC): 1 step (Gate), 1 step (Clock) (**default**), 1 pulse (Korg), 24 ppqn, 48 ppqn. Connector: 1/8" TS = clock only; 1/8" TRS = clock + start/stop (DIN-sync adapter optional). "Arm to Start" affects start behaviour only when externally clocked.
+- 5-pin DIN In + Out, USB-C class compliant. No separate Thru jack.
+- Encoder → MIDI: Output Channel 1–16; Input Channel 1–16 / All (notes there drive the sequencer/arp); Keyboard Play Channel Auto / 1–16; Send Program Change; MIDI Thru On/Off; ModWheel CC; CC Bank A–D.
+- MIDI Thru On: MIDI In is merged into MIDI Out. Either way, data on the Input Channel is consumed by the sequencer/arp and not forwarded. Whether the forwarded clock doubles the re-sent clock is not stated (**UNVERIFIED**).
+- Shortcut for the channel: Shift + Stop, then the encoder (§1.1.10).
+- Transpose: playing a key while a pattern runs transposes it; Hold keeps it playing after release. The original's "Transposition Latch" and "transpose channel 16" are not in the mk2 manual (**UNVERIFIED** whether a latch exists).
+- CC knobs: MIDI CC button (white) = 4 banks of 4 CCs; defaults A 16–19, B 74/71/76/77, C 73/75/97/72, D 80–83. Long-press MIDI CC to edit. No per-knob channel mentioned.
+
+### CLOCK
+- Encoder → Sync → Clock Receive: Internal / USB / MIDI / Clock / Auto (**default Auto**: master or slave depending on incoming clock). Menu only; no DIP switches, no reboot.
+- As slave it passes clock to MIDI Out, USB and Sync Out. Clock Send On/Off; Transport Send / Receive On/Off.
+- Sync In/Out: 3.5 mm TRS (clock tip, start/stop ring). Types 1, 4, 24, 48 PPQ, Korg.
+- Use Pattern Tempo is ignored with external clock.
+
+### CV
+- Four 3.5 mm outs: Pitch, Gate, Mod 1, Mod 2 (the original had one Mod). Pitch V/Oct (0–10 V) or Hz/V; 0 V reference C–2…C3. Gate S-trig, V-trig 5 V, V-trig 12 V. Legato Retrig Off / Retrig / Slide. Mod sources: Velocity, Aftertouch, Mod strip, Random, Pulse, LFO, Envelope, Cycling Envelope; max 1–10 V. Pitch bend range 1–24.
 
 ### EXPRESSION
-- No expression input. Sustain input takes a momentary footswitch; **polarity is sensed at power-up**, so connect the pedal before powering on and keep your foot off it. If it works backwards, power-cycle.
+- TRS sustain/expression pedal input. Controls → Pedal Input (switch or continuous), Sustain Polarity (Normal / Inverted / AutoDetect; sensed at power-up), Calibrate Pedal.
 
 ### POWER
-- "simply use a **12V DC 1.5A center positive** power supply (**not included**) or a standard USB mobile phone charger"; or USB bus power from a computer (§1.1 / connection diagrams). No current-draw figure (**UNVERIFIED**).
+- USB-C bus power only; no DC jack. Arturia PSU sheet: **5 V DC 500 mA**. Manual: a phone charger or tablet works; lower LED intensity if the supply is marginal. Power switch on the back. Box includes USB-C → USB-A.
 
-### GOTCHAS
-- "The sequencer will not run if the sync selection switches are set to something other than Internal and no external clock is present." (§2.2)
-- Arturia's KeyStep 37 resources page now shows the **KeyStep 37 mk2** (manual 1.1.0, firmware 1.0.4). gear.ts describes the original (rear sync DIP switches). Confirm which model you have; the mk2 manual is different.
-- Notes on the transpose channel (16) transpose the sequence ✔.
-
-### CORRECTIONS (gear.ts `keystep37`)
-- No `power` field → add "12 V DC 1.5 A centre-positive adapter (not included) or USB (computer / phone charger)" (manual §1.1). Centre-positive and 12 V: not for the CS11 without a CYR and a 12 V output, and outputs 5/6 are rated only 250 mA. Use USB.
-- `clock: 'Rear DIP switches … (reboot after change)'` ✔ confirmed by the Arturia FAQ. "re-sends it on MIDI Out, USB and Sync Out" ✔ (manual §6.2).
-- `setChannel`, `thru`, transpose channel 16: ✔.
-- `manual` URL points at the original-model manual 1.1 ✔ (still downloadable); flag the mk2 possibility.
+### CORRECTIONS (gear.ts `keystep37`, applied)
+- Name → KeyStep 37 mk2; I/O → USB-C, 4 CV jacks, TRS sustain/expression; power → USB-C only (no DC fallback); clock → menu, Auto; channel → menu / Shift + Stop; transpose channel 16 → MIDI Input Channel 16.
+- Board cable: USB-C → USB-B became USB-C ↔ USB-C. MIDI cables unchanged (both DIN).
 
 ---
 

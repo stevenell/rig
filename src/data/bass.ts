@@ -155,13 +155,13 @@ export const ROUTES: Route[] = [
     id: 'volca',
     name: 'Volca Keys synth bass',
     lede: 'Played or sequenced from the KeyStep, clocked by the MC8 like everything else, into INST 2.',
-    path: ['MC8 clock (DIN)', 'POG3 → NightSky → RC-505 thru', 'KeyStep 37', 'Volca Keys', 'RC-505 INST 2 L/MONO'],
+    path: ['MC8 clock (DIN)', 'POG3 → NightSky → RC-505 thru', 'KeyStep 37 mk2', 'Volca Keys', 'RC-505 INST 2 L/MONO'],
     mc8: 'Bank 36 BASS → C SYNTH GO (MIDI Start) / D SYNTH STOP. Tempo: TAP (G), a song bank, or SETUP C.',
     steps: [
       {
         title: 'Clock and notes',
         items: [
-          'Already in the plan: KeyStep rear DIP clock = MIDI, channel 11; Volca Keys on channel 11, MIDI Clock Src = Auto.',
+          'Already in the plan: KeyStep 37 mk2 Clock Receive = Auto, output channel 11; Volca Keys on channel 11, MIDI Clock Src = Auto.',
           'KeyStep sequencer or arp follows the MC8 clock and starts on SYNTH GO.',
           'Feed the Volca MIDI clock or a Sync In pulse, not both.',
         ],

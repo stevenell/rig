@@ -6,19 +6,23 @@ import Howto from '../../../components/Howto.astro';
 import { ARP_MODES, KEYSTEP_HOWTOS, KEYSTEP_RECIPES, MCC_SETTINGS } from '../../../data/synth';
 ---
 
-<RigLayout title="KeyStep 37 how-to">
+<RigLayout title="KeyStep 37 mk2 how-to">
   <LearnNav />
   <SynthNav />
-  <h1>KeyStep 37 how-to</h1>
+  <h1>KeyStep 37 mk2 how-to</h1>
   <p class="lede">
-    Button combos for the arp, sequencer, chords and sync, in the order you will need them. Based on the KeyStep 37 manual v1.1; firmware updates
-    can move things, so the <a href="/gear/keystep37">manual</a> wins if they disagree.
+    Button combos for the arp, sequencer, chords and sync, in the order you will need them. Based on the KeyStep 37 mk2 manual 1.1.0 and
+    Arturia's mk2 FAQ; firmware updates can move things, so the <a href="/gear/keystep37">manual</a> wins if they disagree.
+  </p>
+  <p class="muted">
+    The 32-key KeyStep mk2 shares the ports, sequencer, arp and menus, but has no four knobs, Control or MIDI CC buttons (it edits CCs on the
+    screen), and its Shift labels sit on different keys.
   </p>
 
   <nav class="link-list card" aria-label="On this page">
     <strong>Jump to:</strong>
     {KEYSTEP_HOWTOS.map((h, i) => <>{i > 0 && ' · '}<a href={`#${h.id}`}>{h.title}</a></>)}
-    {' · '}<a href="#mcc">MIDI Control Center</a> · <a href="#recipes">Recipes</a>
+    {' · '}<a href="#mcc">Settings</a> · <a href="#recipes">Recipes</a>
   </nav>
 
   {
@@ -46,8 +50,11 @@ import { ARP_MODES, KEYSTEP_HOWTOS, KEYSTEP_RECIPES, MCC_SETTINGS } from '../../
     ))
   }
 
-  <h2 id="mcc">MIDI Control Center settings</h2>
-  <p class="muted">Arturia's free app, KeyStep on USB. Worth doing once; then Device Settings → Export a backup.</p>
+  <h2 id="mcc">Settings to change once</h2>
+  <p class="muted">
+    On the unit: press the encoder, pick a menu, press to edit, Back to leave. Or in MIDI Control Center (Arturia's free app, still the mk2's editor; KeyStep on USB),
+    which also updates the firmware. Then Device Settings → Export a backup.
+  </p>
   <div class="table-wrap card">
     <table>
       <thead>

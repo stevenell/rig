@@ -1,7 +1,7 @@
 {
   "generated": "2026-11-02",
   "storage": "r2://dustandstars-rig/manuals/",
-  "totalBytes": 216257739,
+  "totalBytes": 211127933,
   "entries": [
     {
       "device": "acs1",
@@ -413,40 +413,52 @@
     },
     {
       "device": "keystep37",
-      "title": "Arturia KeyStep 37 User Manual",
+      "title": "Arturia KeyStep 37 mk2 User Manual",
       "kind": "manual",
-      "file": "keystep37/manual.pdf",
-      "sourceUrl": "https://dl.arturia.net/products/keystep-37/manual/keystep-37_Manual_1_1_EN.pdf",
+      "file": "keystep37/mk2-manual.pdf",
+      "sourceUrl": "https://dl.arturia.net/products/keystep-37-mk2/manual/keystep-37-mk2_Manual_1_1_0_EN.pdf",
       "retrieved": "2026-11-01",
-      "version": "manual 1.1 (product version 1.0)",
-      "bytes": 12995636
+      "version": "manual 1.1.0 (product version 1.0, revised 2026-07-27)",
+      "bytes": 7865830
     },
     {
       "device": "keystep37",
-      "title": "Arturia FAQ: KeyStep 37 general questions (clock DIP switches, reboot after change)",
+      "title": "Arturia FAQ: KeyStep 37 mk2 general questions (sync menu, scales, chord mode, CC knobs, firmware update)",
       "kind": "url",
       "file": null,
-      "sourceUrl": "https://support.arturia.com/hc/en-us/articles/4405748057618-KeyStep-37-General-Questions",
+      "sourceUrl": "https://support.arturia.com/hc/en-us/articles/24770905471004-KeyStep-37-mk2-General-Questions",
       "retrieved": "2026-11-01",
-      "version": "updated 2026-02-26",
+      "version": "2026-03-09",
       "bytes": null
     },
     {
       "device": "keystep37",
-      "title": "Arturia KeyStep 37 resources page (now shows KeyStep 37 mk2: manual 1.1.0, firmware 1.0.4; MIDI Control Center 1.23.0.134)",
+      "title": "Arturia FAQ: KeyStep 37 mk2 control modes (arp, sequencer, CV/Gate/Mod specs)",
       "kind": "url",
       "file": null,
-      "sourceUrl": "https://www.arturia.com/products/hybrid-synths/keystep-37/resources",
+      "sourceUrl": "https://support.arturia.com/hc/en-us/articles/24772934453020-KeyStep-37-mk2-Control-modes",
       "retrieved": "2026-11-01",
       "version": null,
       "bytes": null
     },
     {
       "device": "keystep37",
-      "kind": "missing",
-      "title": "Current draw (mA)",
-      "reason": "The manual gives only the adapter spec (12 V DC 1.5 A centre-positive, not included) or 'a standard USB mobile phone charger'; no draw figure.",
+      "title": "Arturia KeyStep 37 mk2 downloads (firmware 1.0.4, cheat sheet 1.0.0, MIDI Control Center 1.23.0.134)",
+      "kind": "url",
       "file": null,
+      "sourceUrl": "https://www.arturia.com/support/downloads-manuals/product/keystep-37-mk2",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "keystep37",
+      "title": "Arturia PSU specifications sheet (KeyStep 37 mk2: USB-C, 5 V DC 500 mA, no DC jack)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://support.arturia.com/hc/en-us/articles/4405740980242-Power-Supply-PSU-Specifications-sheet",
+      "retrieved": "2026-11-01",
+      "version": "updated 2026-05-04",
       "bytes": null
     },
     {

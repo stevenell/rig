@@ -54,7 +54,7 @@ export const AUDIO_LANES: Lane[] = [
   {
     title: 'Synth',
     nodes: [
-      { label: 'Arturia KeyStep 37', gear: 'keystep37' },
+      { label: 'Arturia KeyStep 37 mk2', gear: 'keystep37' },
       { label: 'Korg Volca Keys', gear: 'volca-keys', link: '5-pin MIDI (notes + clock)', signal: 'midi' },
       { label: 'RC-505 INST 2 L/MONO', gear: 'rc505', link: '3.5 mm → 1/4" TS', signal: 'mono' },
     ],
@@ -113,7 +113,7 @@ export const MIDI_LANES: Lane[] = [
       { label: 'EHX POG3', sub: 'ch 4 · MIDI Thru ON', gear: 'pog3', link: '5-pin DIN', signal: 'midi' },
       { label: 'Strymon NightSky', sub: 'ch 6 · 5-pin "Through" (red)', gear: 'nightsky', link: '5-pin DIN', signal: 'midi' },
       { label: 'Boss RC-505mkII', sub: 'ch 8 · THRU MIDI IN → MIDI OUT', gear: 'rc505', link: '5-pin DIN', signal: 'midi' },
-      { label: 'Arturia KeyStep 37', sub: 'ch 11 · clock DIP = MIDI', gear: 'keystep37', link: '5-pin DIN', signal: 'midi' },
+      { label: 'Arturia KeyStep 37 mk2', sub: 'ch 11 · Clock Receive Auto · Thru Off', gear: 'keystep37', link: '5-pin DIN', signal: 'midi' },
       { label: 'Korg Volca Keys', sub: 'ch 11 · clock src Auto', gear: 'volca-keys', link: '5-pin DIN', signal: 'midi' },
     ],
   },
@@ -167,7 +167,7 @@ export const CONTROL_LANES: Lane[] = [
       { label: 'MC8 clock', sub: 'Persist ON · BPM per song bank · tap', gear: 'mc8' },
       { label: 'NightSky sequencer', sub: 'CC63 ON per preset', gear: 'nightsky', link: 'DIN', signal: 'clock' },
       { label: 'RC-505mkII', sub: 'SYNC CLOCK = MIDI · SYNC START = OFF', gear: 'rc505', link: 'DIN', signal: 'clock' },
-      { label: 'KeyStep 37 → Volca Keys', sub: 'follow MIDI', gear: 'keystep37', link: 'DIN thru', signal: 'clock' },
+      { label: 'KeyStep 37 mk2 → Volca Keys', sub: 'follow MIDI · KeyStep re-sends it', gear: 'keystep37', link: 'DIN', signal: 'clock' },
     ],
   },
 ];
@@ -195,7 +195,7 @@ export const CLOCK_PLAN = {
       'RC-505: SYNC CLOCK = MIDI, SYNC → OUT = OFF, SYNC START = OFF (or RHYTHM if you want MIDI Start to kick the rhythm), PC OUT = OFF, THRU MIDI IN → MIDI OUT. Factory defaults are AUTO / OUT ON / START ALL / PC OUT ON / THRU OFF, so every one of these is a change.',
       'NightSky: "Respond to MIDI clock" (CC63) ON in each preset that uses the sequencer.',
       'Elipse: optional clock mode (power-up: hold ON/OFF, SWIRL max). Default tap mode ignores clock. Its MIDI comes from Omniport 1, so set Omniport clock ON only if you want this — or leave the Elipse on tap (CC85).',
-      'KeyStep 37: rear DIP clock source = MIDI. Volca Keys: MIDI Clock Src = Auto (default).',
+      'KeyStep 37 mk2: Sync → Clock Receive = Auto (default) or MIDI, Clock Send On, Transport Receive On; MIDI Thru Off. Volca Keys: MIDI Clock Src = Auto (default).',
       'Tensor: cannot sync (no clock support). Tap it with HOLD, or let loops define length.',
     ],
   },

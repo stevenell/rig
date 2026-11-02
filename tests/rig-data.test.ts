@@ -114,3 +114,20 @@ test('Echo Master and the bass corner are off the board supply, each with its ow
   const vocal = VOCAL_LANES[0].nodes.map((n) => n.gear);
   assert.deepEqual(vocal.slice(0, 3), ['pyle-mics', 'echomaster', 'rc505']);
 });
+
+test('KeyStep is the 37 mk2: USB-C only, menu clock, mk2 manual', () => {
+  const ks = gearById('keystep37')!;
+  assert.equal(ks.name, 'KeyStep 37 mk2');
+  assert.match(ks.io!, /USB-C/);
+  assert.match(ks.io!, /Mod 1, Mod 2/);
+  assert.doesNotMatch(`${ks.power} ${ks.midi!.clock}`, /USB-B|12 V|DIP/);
+  const load = loadFor('keystep37')!;
+  assert.equal(load.output, undefined);
+  assert.equal(load.mA, 500);
+  assert.match(load.plug, /USB-C/);
+  const manuals = manifest.entries.filter((e: { device: string; file: string | null }) => e.device === 'keystep37' && e.file);
+  assert.deepEqual(manuals.map((e: { file: string }) => e.file), ['keystep37/mk2-manual.pdf']);
+  const lane = MIDI_LANES[0].nodes.find((n) => n.gear === 'keystep37')!;
+  assert.match(lane.label, /mk2/);
+  assert.doesNotMatch(lane.sub ?? '', /DIP/);
+});

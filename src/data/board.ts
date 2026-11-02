@@ -469,7 +469,7 @@ export const RECOMMENDATION = {
     'The XP5 has no adapter of its own: the included 20" DCLINK runs from the CS11\u2019s rear 12 V (center-positive) expansion jack into either of the XP5\u2019s two linked input jacks. One mains lead for the whole board.',
     'The Kernoms finally get the 300 mA Kernom recommends: Ridge and Moho move to XP5 outputs 1–2 (500 mA), which retires the "Ridge/Moho on 250 mA" warning.',
     'Load: about 1990 mA on the CS11 (of 3450) and 600 mA on the XP5 (of 2500). Even counted together, 2590 mA (2690 with the optional Volca) is under the CS11\u2019s own 3450 mA, so it works whichever way Truetone counts the rear jack.',
-    'USB was the one thing the CS11 lacked; the oraimo HyperGaN S120 Steven already owns covers it (KeyStep 37, JOYO and Spark LINK receivers, phone) and feeds the CS11 and RC-505 from its two AC outlets.',
+    'USB was the one thing the CS11 lacked; the oraimo HyperGaN S120 Steven already owns covers it (KeyStep 37 mk2, JOYO and Spark LINK receivers, phone) and feeds the CS11 and RC-505 from its two AC outlets.',
   ],
   alternativeWhy:
     'Alternative: the CIOKS DC7 v2 + CIOKS 8 bundle (≈ $446). 15 outlets that all give 660 mA, only 25.4 mm tall, and a CIOKS cable made for the Volca. Choose it only if the 50 mm CS11 will not fit under the XPND (and is unwelcome on top), or if the board ever hums in a way the CS11 is to blame for. Its USB-C would be redundant with the oraimo.',
@@ -612,7 +612,7 @@ export const CABLES: CableItem[] = [
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 2, length: '30 cm', route: 'MC8 MIDI Out → POG3 In; POG3 Thru → NightSky In', each: [6, 10], owned: 'maybe' },
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '60 cm', route: 'NightSky Through → MOD MIDI 1 (inside)', each: [7, 10] },
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '3 m', route: 'MOD MIDI 1 (outside) → RC-505 MIDI IN', each: [8, 14], owned: 'maybe' },
-  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 2, length: '1 m', route: 'RC-505 MIDI OUT → KeyStep 37 IN; KeyStep OUT → Volca Keys IN', each: [6, 10], owned: 'maybe' },
+  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 2, length: '1 m', route: 'RC-505 MIDI OUT → KeyStep 37 mk2 MIDI IN; KeyStep MIDI OUT → Volca Keys MIDI IN (both full-size 5-pin on the mk2: no TRS adapters)', each: [6, 10], owned: 'maybe' },
   { group: 'MIDI', item: '1/4" TRS (M) → 3.5 mm TRS (M), straight-wired', qty: 1, length: '60 cm', route: 'MC8 Omniport 1 (Type A) → Ridge MIDI In', each: [8, 14], owned: 'maybe' },
   { group: 'MIDI', item: '3.5 mm TRS–TRS MIDI (Type A to Type A)', qty: 2, length: '20 cm', route: 'Ridge Thru → Moho In; Moho Thru → Elipse In', each: [6, 10], owned: 'maybe' },
   { group: 'MIDI', item: '3.5 mm TRS–TRS MIDI (Type A to Type A)', qty: 1, length: '45 cm', route: 'Elipse Thru → ACS1 MIDI In (back row to front row)', each: [7, 11], owned: 'maybe' },
@@ -625,7 +625,7 @@ export const CABLES: CableItem[] = [
   { group: 'Power', item: 'Truetone DC cables from the CS11 box (2× DC26, 2× DC22, 4× DC18, 3× DC12)', qty: 11, length: '12–26"', route: 'One per CS11 output (see output plan)', each: [0, 0], owned: 'included' },
   { group: 'Power', item: 'Truetone DC cables + DCLINK from the XP5 box (3× DC18, 2× DC12, DCLINK 20")', qty: 1, length: '12–20"', route: 'Ridge, Moho, spares; DCLINK: CS11 rear 12 V → XP5 input', each: [0, 0], owned: 'included' },
   { group: 'Power', item: 'Optional: 2.1 → 1.7 mm DC adapter + 2.1 mm DC extension (≈ 1–2 m)', qty: 1, length: '1–2 m', route: 'CS11 output 8 → CYR (reverse polarity) → extension → 1.7 mm adapter → Volca Keys. Or keep the Volca on its own adapter.', each: [8, 15], future: true },
-  { group: 'Power', item: 'USB-C → USB-B cable', qty: 1, length: '2 m', route: 'oraimo USB-C3 → KeyStep 37', each: [8, 12] },
+  { group: 'Power', item: 'USB-C ↔ USB-C cable (USB 2.0 is enough)', qty: 1, length: '2 m', route: 'oraimo USB-C3 → KeyStep 37 mk2 (USB-C only, no DC jack). Its box includes a USB-C → USB-A cable: fine on a USB-A port if C-to-C will not power it.', each: [8, 12] },
   { group: 'Power', item: 'Short IEC C13 lead', qty: 1, length: '30 cm', route: 'MOD IEC thru (inside) → CS11 mains inlet', each: [6, 10] },
   // Patch bay + mounting.
   { group: 'Patch bay & mounting', item: 'RockBoard MOD 2 V2 patch bay', qty: 1, length: '160 × 60 × 33 mm', route: '4× TRS thru, 2× MIDI thru, USB-A thru, DC thru, IEC thru: under the rear edge', each: [65, 75] },

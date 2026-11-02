@@ -190,21 +190,21 @@ export const CHANNEL_PLAN: { ch: number; device: string; how: string }[] = [
   { ch: 6, device: 'nightsky', how: 'Globals: SPEED knob → blue (learn), then send a PC on ch 6.' },
   { ch: 7, device: 'acs1', how: 'Global Preferences (press Middle + Right encoders) → MIDI → Chnl 7.' },
   { ch: 8, device: 'rc505', how: 'MENU → MIDI → RX CH CTL 8 (rhythm stays on 10).' },
-  { ch: 11, device: 'keystep37', how: 'Shift + key 11; Volca Keys receives on 11 (hold MEMORY at power-on, key 11).' },
+  { ch: 11, device: 'keystep37', how: 'KeyStep 37 mk2: encoder → MIDI → Output Channel 11 (Input Channel 16); Volca Keys receives on 11 (hold MEMORY at power-on, key 11).' },
   { ch: 15, device: 'mc8', how: 'MC8 receive channel (Controller Settings).' },
 ];
 
 export const CHANNEL_NOTES = [
   'Ch 9 stays free: the EHX Pitch Fork+ has no MIDI (no DIN, TRS or USB MIDI), so it gets no channel and no cable. Like the HM300 it is stomped by hand.',
   'Ch 10 is the RC-505 rhythm default; leave it alone.',
-  'Ch 16 is unused on purpose: the POG3 treats CC122/124/125 on ch 16 as system commands, and the KeyStep transposes from ch 16.',
+  'Ch 16 is unused on purpose: the POG3 treats CC122/124/125 on ch 16 as system commands, and the KeyStep\u2019s MIDI Input Channel (notes there drive its sequencer) is parked on 16.',
 ];
 
 export const PORTS: { port: string; mode: string; feeds: string; cable: string }[] = [
   {
     port: 'MIDI Out (5-pin)',
     mode: 'DIN',
-    feeds: 'POG3 → NightSky → RC-505 → KeyStep 37 → Volca Keys (daisy chain through each Thru)',
+    feeds: 'POG3 → NightSky → RC-505 → KeyStep 37 mk2 → Volca Keys (daisy chain through each Thru; the KeyStep re-sends the clock from its MIDI Out)',
     cable: '5-pin DIN cables ×5',
   },
   {

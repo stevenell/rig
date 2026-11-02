@@ -1,8 +1,8 @@
 /**
- * /learn/synth content: synth basics on the Volca Keys, patch recipes, KeyStep 37
+ * /learn/synth content: synth basics on the Volca Keys, patch recipes, KeyStep 37 mk2
  * how-tos, rig integration and gear ideas. Original writing; facts checked
- * against the KeyStep 37 manual v1.1 and the Volca Keys owner's manual + MIDI
- * implementation in the manuals library (docs/manuals/keystep37, volca-keys).
+ * against the KeyStep 37 mk2 manual 1.1.0 + Arturia's mk2 FAQ and the Volca Keys
+ * owner's manual + MIDI implementation in the manuals library (docs/manuals/keystep37, volca-keys).
  */
 import type { GenreTag, Recipe, Role } from '../lib/synth';
 
@@ -111,7 +111,7 @@ export const CONCEPTS: Concept[] = [
     name: 'Arpeggiator vs. sequencer',
     plain: 'An arpeggiator plays the notes you are holding one at a time in a pattern (like fingerpicking a held chord). A sequencer plays back a line you recorded, step by step, on a loop.',
     hear: 'Arp = changes as soon as you change the chord. Sequence = the same line every time until you transpose it.',
-    volca: 'Use the KeyStep for both: Seq/Arp switch on the left. The Volca has its own 16-step loop sequencer too (REC/PLAY, FLUX, motion), but the KeyStep\u2019s is easier and follows the MC8.',
+    volca: 'Use the KeyStep for both: the Seq and Arp buttons, top left. The Volca has its own 16-step loop sequencer too (REC/PLAY, FLUX, motion), but the KeyStep\u2019s is easier and follows the MC8.',
   },
 ];
 
@@ -129,7 +129,7 @@ export const GLOSSARY: { term: string; means: string }[] = [
   { term: 'self-oscillation', means: 'Resonance so high the filter whistles on its own. Searchable for weird sci-fi tones.' },
   { term: 'ring mod bell', means: 'Ring modulation with a fast decay: tuned-percussion and gamelan sounds.' },
   { term: 'arpeggiator patterns', means: 'Up, down, up-down, random, order played. Search "arp ideas" with your synth\u2019s name.' },
-  { term: 'step sequencer basics', means: 'How to program steps, rests, ties and length. Search "KeyStep 37 sequencer tutorial".' },
+  { term: 'step sequencer basics', means: 'How to program steps, rests, ties and length. Search "KeyStep 37 mk2 sequencer tutorial".' },
   { term: 'motion sequencing', means: 'Recording knob moves into a loop (the Volca\u2019s own sequencer can do this).' },
   { term: 'CV/Gate', means: 'Analog control: a voltage for pitch (1 V/oct) plus an on/off gate. How the KeyStep plays modular and semi-modular synths.' },
   { term: 'MIDI clock sync', means: 'Keeping every box at one tempo. Here the MC8 sends it and everything follows.' },
@@ -189,7 +189,7 @@ export const RECIPES: Recipe[] = [
     play: [
       'A 16-step KeyStep sequence at 1/16 with a few rests and octave jumps (step-record it; see KeyStep).',
       'While it loops, slowly ride CUTOFF and DECAY/RELEASE by hand. That hand movement is the actual acid technique.',
-      'Swing 54–57% (Shift + a SWING key) makes it groove.',
+      'Swing 54–57% on the KeyStep (long-press Tempo → Swing) makes it groove.',
     ],
     why: 'High PEAK makes the filter squelch, VCF EG INT gives every note a "wow", and a little PORTAMENTO adds the slide. It is "acid-ish": the Volca has a gentler 12 dB filter and no accent, so a real TD-3 or TB-03 gets closer.',
     search: ['acid bass 303', 'acid house bassline programming'],
@@ -240,7 +240,7 @@ export const RECIPES: Recipe[] = [
     voice: 'UNISON',
     octave: "8'",
     knobs: { detune: 9, portamento: 10, cutoff: 12, peak: 10, vcfEg: 10, lfoRate: 1.5, decay: 1, sustain: 3, delayTime: 12, delayFeedback: 10 },
-    func: ['LFO wave: FUNC + TRI. LFO PITCH INT stays at min: map the KeyStep Mod strip to CC 47 for vibrato on demand (see KeyStep → MIDI Control Center).'],
+    func: ['LFO wave: FUNC + TRI. LFO PITCH INT stays at min: map the KeyStep Mod strip to CC 47 for vibrato on demand (KeyStep: encoder → MIDI → ModWheel CC).'],
     play: [
       'Single-note melodies, played legato (next key down before you lift the last) so PORTAMENTO glides.',
       'Use the KeyStep pitch strip for bends, like a guitar bend.',
@@ -257,9 +257,9 @@ export const RECIPES: Recipe[] = [
     octave: "8'",
     knobs: { detune: 8, cutoff: 10, peak: 11, vcfEg: 12, decay: 9, sustain: 7, delayTime: 12, delayFeedback: 12 },
     func: ['FUNC + TEMPO DELAY on: the echoes lock to the MC8 tempo.'],
-    play: ['KeyStep Arp: Up or Walk, Time Div 1/16, Gate around 50%, Hold on. Hold a three-note chord, then let go.'],
+    play: ['KeyStep Arp: Up (Shift + Arp Mode 1), Time Division 1/16, Gate around 50%, Hold on. Hold a three-note chord, then let go.'],
     why: 'OCTAVE mode adds a voice an octave up, so each single arp note has a sparkle. The short filter envelope makes each note a distinct "pip", and the tempo-locked delay fills the gaps in time.',
-    search: ['synth arpeggio pluck', 'KeyStep 37 arpeggiator'],
+    search: ['synth arpeggio pluck', 'KeyStep 37 mk2 arpeggiator'],
   },
   {
     id: 'berlin',
@@ -272,7 +272,7 @@ export const RECIPES: Recipe[] = [
     func: ['LFO wave: FUNC + TRI.', 'FUNC + TEMPO DELAY on.'],
     play: [
       'A 16-step KeyStep sequence at 1/16: root, root, octave, fifth, root, flat seven, … mostly the same note.',
-      'Transpose it with one finger (KeyStep transpose mode) every 4 or 8 bars.',
+      'Transpose it with one finger every 4 or 8 bars (KeyStep Hold on, tap a new root; see the transpose trick).',
       'Open CUTOFF very slowly over a minute, then close it again.',
     ],
     why: 'A fast, repetitive line becomes hypnotic when its tone, not its notes, changes. The slow LFO on the filter does some of the sweeping for you.',
@@ -348,13 +348,13 @@ export const RECIPES: Recipe[] = [
     voice: 'POLY',
     octave: "8'",
     knobs: { detune: 10, cutoff: 9, peak: 9, vcfEg: 2, attack: 8, decay: 11, sustain: 1, delayTime: 11, delayFeedback: 9 },
-    play: ['Short three-note chord stabs on the off-beat, or long chords with the KeyStep Strum knob slightly right of center.'],
+    play: ['Short three-note chord stabs on the off-beat, or long chords with a light KeyStep chord strum (Strum around 60 ms, type Up).'],
     why: 'A slightly slow attack plus a strong filter envelope gives the "bwaah" of 80s brass, and DETUNE makes three voices sound like more.',
     search: ['synthwave brass', '80s synth stab'],
   },
 ];
 
-// ───────────────────────────── KeyStep 37 ─────────────────────────────
+// ───────────────────────────── KeyStep 37 mk2 ─────────────────────────────
 
 export interface Howto {
   id: string;
@@ -364,15 +364,18 @@ export interface Howto {
   notes?: string[];
 }
 
+/** Manual 1.1.0 numbering: Shift + the 16 keys labelled Arp Mode, or knob 1 with Control lit. */
 export const ARP_MODES: { name: string; display: string; does: string; use: string }[] = [
-  { name: 'Up', display: 'Up', does: 'Lowest held note to highest, then starts again.', use: 'Rising, driving arps; the classic.' },
-  { name: 'Down', display: 'Dwn', does: 'Highest to lowest.', use: 'Falling, melancholy figures.' },
-  { name: 'Inclusive', display: 'Inc', does: 'Up then down, playing the top and bottom notes twice.', use: 'Rolling figures; the doubled ends give a lilt.' },
-  { name: 'Exclusive', display: 'Exc', does: 'Up then down without repeating the ends.', use: 'Smooth back-and-forth, like fingerpicking.' },
-  { name: 'Random', display: 'Rand', does: 'Held notes in random order (MCC: Arp Random type).', use: 'Ambient sparkle; bells.' },
-  { name: 'Walk', display: 'Walk', does: 'Each step: usually the next note, sometimes the same or the previous one.', use: 'Wandering lines that still feel connected.' },
-  { name: 'Pattern', display: 'Ptrn', does: 'Makes a random pattern from your notes that repeats. Every new key press makes a new one. Pattern length: hold Rec + channel keys.', use: 'Instant riff ideas. Like one? Press Hold and stop touching the keys.' },
-  { name: 'Order', display: 'Ord', does: 'Notes in the order you pressed them.', use: 'Your own melody, looped.' },
+  { name: 'Up', display: 'Mode 1', does: 'Lowest held note to highest, then starts again.', use: 'Rising, driving arps; the classic.' },
+  { name: 'Down', display: 'Mode 2', does: 'Highest to lowest.', use: 'Falling, melancholy figures.' },
+  { name: 'UpDown', display: 'Mode 3', does: 'Up, then back down, on a loop.', use: 'Rolling back-and-forth, like fingerpicking.' },
+  { name: 'Random', display: 'Mode 4', does: 'Held notes in random order.', use: 'Ambient sparkle; bells.' },
+  { name: 'Order', display: 'Mode 5', does: 'Notes in the order you pressed them.', use: 'Your own melody, looped.' },
+  { name: 'Poly', display: 'Mode 6', does: 'Every held note at once, repeated as a chord.', use: 'Pulsing chords under guitar (three notes on the Volca).' },
+  { name: 'Short 1–2', display: 'Modes 7–8', does: 'Generative: single short notes. 7 hits every step; 8 leaves gaps.', use: 'Busy sequencer-style lines from a held chord.' },
+  { name: 'Long 1–3', display: 'Modes 9–11', does: 'Generative: 9 is sparse; 10 dense and mostly short; 11 dense with long notes.', use: 'Melodies that wander but stay in your chord.' },
+  { name: 'Poly 1–4', display: 'Modes 12–15', does: 'Generative with chords: from single notes plus short stabs (12) to long chords with tails (15).', use: 'Rhythmic chord parts; keep the Volca\u2019s three voices in mind.' },
+  { name: 'User Sequence', display: 'Mode 16', does: 'Plays the last pattern you used as an arp shape over whatever you hold.', use: 'Turn a saved bass line into an arp that follows your chords.' },
 ];
 
 export const KEYSTEP_HOWTOS: Howto[] = [
@@ -380,108 +383,115 @@ export const KEYSTEP_HOWTOS: Howto[] = [
     id: 'arp',
     title: 'Start the arpeggiator',
     steps: [
-      'Seq/Arp switch (top left) to Arp.',
-      'Turn the Seq/Arp Mode encoder to pick a mode (table below).',
-      'Time Div: 1/8 or 1/16 to start. Triplet values (T) give a rolling feel.',
-      'Press Play, then hold a chord. With the clock DIP on MIDI it runs on the MC8 tempo (see Sync).',
-      'Arp range: Shift + Oct + adds octaves above, Shift + Oct − below (the button flashes faster for each extra octave).',
+      'Press Arp (lit). Pick a mode: hold Shift and press one of the 16 keys labelled Arp Mode (table below), or turn knob 1 with Control lit.',
+      'Rate: Shift + the Time Division ◀ ▶ keys halve or double it (start at 1/8 or 1/16). Shift + the 8th-note key steps through straight, triplet and dotted. Knob 2 does the same.',
+      'Range: Shift + Arp Octave 1–4 (the four lowest keys), or knob 3.',
+      'Hold a chord and it runs. With the MC8 clock arriving it follows the MC8 tempo (see Sync).',
+      'Arp length 1–64 steps (knob 4, or long-press Arp). Retrigger On restarts the pattern at that length; Off lets it run on.',
     ],
-    notes: ['It will not run if the rear clock switches are not on Internal and no clock is arriving.'],
+    notes: [
+      'It will not run if Clock Receive is set to MIDI, USB or Clock and nothing is arriving. Auto (the default) falls back to its own tempo.',
+      'Arturia\u2019s product page also names Walk and Pattern types; manual 1.1.0 lists the 16 below. The screen shows the real names for your firmware.',
+    ],
   },
   {
     id: 'hold',
     title: 'Hold',
     steps: [
-      'Press Hold (lit): the arp keeps going after you let go.',
-      'Playing a new chord replaces it; keep at least one key down to keep adding notes (up to 32), including in other octaves with Oct −/+.',
-      'Press Hold again to clear. Stop also stops the arp.',
+      'Press Hold (lit): the arp or pattern keeps going after you let go.',
+      'A new chord replaces it. Keep at least one key down to keep adding notes (up to 64), across octaves with Oct −/+.',
+      'Stop ends it; Play/Pause pauses and carries on from the same place.',
     ],
+    notes: ['While step recording, Hold does a different job: rests and ties (see Step-record).'],
   },
   {
     id: 'step-record',
-    title: 'Step-record a sequence',
-    lede: '8 sequences, up to 64 steps, up to 8 notes per step (the Volca plays 3).',
+    title: 'Step-record a pattern',
+    lede: '64 pattern slots (4 banks × 16), up to 64 steps each, up to 8 notes per step (the Volca plays 3).',
     steps: [
-      'Seq/Arp switch to Seq. Pick a slot with the Mode encoder (1–8). Stop if anything is running.',
-      'Press Record. (This replaces the sequence in that slot.)',
-      'Play a note or chord, lift every finger: that is one step. Repeat.',
-      'Rest: press Tap (Rest/Tie). Press it again for a longer rest.',
-      'Tie (hold into the next step): keep the key down and press Tap once per extra step.',
-      'Legato (no re-pluck between notes): hold Tap down while you enter the run, release at the end.',
-      'Press Stop when done, then Play to hear it.',
+      'Press Seq (lit). Pick a slot: hold Shift, press a Bank key (the four lowest keys), then a Pattern key (the next 16).',
+      'Optional: set the length first with Shift + Length (the metronome button), turn the encoder, press. 1–64 steps.',
+      'Press Record. Unless Overdub is on (Record lit blue), your first note replaces the pattern.',
+      'Play a note or chord and lift every finger: that is one step. Repeat.',
+      'Rest: tap Hold. Tie: keep the key down and tap Hold once per extra step. Legato (no re-trigger between notes): keep Hold pressed while you enter the run.',
+      'Wrong note: Shift + Undo removes the last step.',
+      'Press Stop, then Play to hear it. Save it (see Saving): until you do, the saved slot still holds the old version.',
     ],
-    notes: ['Time Div is ignored while step recording; it only sets playback speed.'],
+    notes: ['Time Division is ignored while step recording; it only sets playback speed.', 'In Record mode the four knobs set Note Value, Velocity, Note Length and Shift.'],
   },
   {
     id: 'length',
-    title: 'Set the length',
+    title: 'Length, double and octave',
     steps: [
-      'Hold Record and tap the channel keys (labelled 1–16 above the keys): the numbers add up. Rec + 16 = 16 steps; Rec + 16 + 16 + 8 + 2 = 42.',
-      'An empty sequence of a set length: press and release Record, then hold Record and tap the lengths.',
-      'MIDI Control Center → Sequence Length Update decides whether steps beyond a shortened length are kept or cleared.',
+      'Shift + Length, turn the encoder, press: 1–64 steps. Each extra Length press while holding Shift adds 16.',
+      'Shift + Double copies the pattern onto its own end (16 → 32 steps): a quick start for a variation.',
+      'Shift + the Seq Edit Octave ◀ ▶ keys move the whole pattern an octave; Shift + Nudge ◀ ▶ shifts it one step in time.',
     ],
   },
   {
     id: 'realtime',
-    title: 'Record in real time, overdub, append',
+    title: 'Record in real time, overdub, quantize',
     steps: [
-      'Real time (stopped): hold Record and press Play; play along. Notes snap to the nearest step. Real-time recording never makes a sequence longer, so set the length first.',
-      'Real time (already playing): just press Record.',
-      'Overdub: Shift + the OVERDUB key adds notes instead of replacing them.',
-      'Append (add steps at the end): while it plays, Shift + Record, then play notes, Tap for rests, or hold Tap + key for ties.',
-      'Clear last step: Shift + Stop. Restart from step 1: Shift + Play.',
+      'Stopped: press Record, then Play, and play along. Already playing: press Record. Press Record again to stop recording but keep looping.',
+      'Real-time recording does not make a pattern longer: set the length (or step-record it) first.',
+      'Overdub: Shift + Record toggles it. Record lit blue = new notes are added and old ones kept.',
+      'Long-press Seq for the settings: Rec Quantize (snap to the Time Division, strength 50% or 100%; Off records as played), Count-In and Record Automation (bends, Mod strip, gate, Spice).',
+      'Shift + Undo removes the last loop\u2019s notes. Shift + Quantize tidies the timing afterwards.',
+      'Any arp can become a pattern: long-press Record, or Shift + To Seq.',
     ],
   },
   {
     id: 'chain',
-    title: 'Switch and "chain" sequences',
-    lede: 'The KeyStep 37 has no song mode. Instead:',
+    title: 'Switch and chain patterns',
+    lede: 'No song mode, but there is a chain.',
     steps: [
-      'While one plays, hold Shift and turn the Mode encoder to the next sequence; it starts when you release Shift.',
-      'MIDI Control Center → Next Seq = End makes every change wait for the end of the current sequence, so switches land on the bar.',
-      'For a verse-chorus line in one go, make one long sequence (up to 64 steps) or loop each part on its own RC-505 track.',
+      'Switch: Shift + a Pattern key (or Bank, then Pattern). Long-press Seq → Wait to Load = At End lands the change at the end of the current pattern (1 Bar and Instant also exist).',
+      'Chain: in Seq mode press Shift + Chain, then Shift + the Bank/Pattern keys for each pattern in order (repeats allowed). Back to finish. Shift + Chain again offers On/Off, Clear and Edit.',
+      'Chains are not stored: they are gone after power-off. Note the order with the song.',
     ],
   },
   {
     id: 'save',
-    title: 'Saving sequences',
+    title: 'Saving',
     steps: [
-      'The 8 sequences stay in the KeyStep; there is no save button on the unit.',
-      'Back up and build a library on the computer: MIDI Control Center → Recall From (pulls the sequences, not the user chord) → Save As.',
-      'Sending a template from MIDI Control Center overwrites the unit\u2019s sequences.',
+      'Save: Shift + Seq (Save), turn the encoder to a slot, press.',
+      'Shift + Reload throws away edits and goes back to the slot\u2019s saved version. It also rescues an accidental Pattern Init.',
+      'Chord memory is lost at power-off unless a saved pattern uses it; chains are always lost.',
+      'Back up on the computer: MIDI Control Center → Recall From pulls all 64 patterns, then Save As. Store To sends them back and overwrites the unit (not while anything is playing).',
     ],
   },
   {
     id: 'chord',
-    title: 'Chord mode (chord memory)',
-    lede: 'One key plays a whole chord. The Volca only sounds 3 notes, so keep chords small.',
+    title: 'Chord mode',
+    lede: 'One key plays a whole chord. The Volca only sounds 3 notes, so keep chords to three.',
     steps: [
-      'Shift + Hold turns chord mode on (Chord button bright orange). Turning the Type knob also turns it on.',
-      'Type: USr (yours), Oct, 5th, sus, min, m7, m9, m11, M, M7, M9, M11.',
-      'Notes: how many notes are stacked. Turn it down for the Volca; anything past 3 is lost.',
-      'Vel>Notes: fully left so every chord is the same size (the Volca ignores velocity anyway).',
-      'Strum: center = all at once; right = low-to-high strum; left = high-to-low. Past 3 o\u2019clock / 9 o\u2019clock the strum locks to tempo.',
-      'Your own chord: hold the Chord button and play the chord; it becomes USr.',
-      'Shift + Hold again turns it off. Pressing Chord alone only swaps the knobs between chord and CC duty.',
+      'Press Chord (lit): every key now plays a chord built on it. The default is a major triad.',
+      'Pick a chord: long-press Chord → Preset (Octave, 5th, Major or Minor Triad, Sus 2, Sus 4, Major/Minor 7, 9, 11, or User), or knob 1 with Control lit.',
+      'Your own: hold Chord, play the notes (the first one becomes the root), let go. It replaces User.',
+      'Spread (knob 2): 3 for the Volca, so bigger chords drop notes instead of stealing voices. Velocity or Aftertouch makes the chord grow the harder you play.',
+      'Strum (knob 3): 0 ms = all at once, up to 500 ms; Strum (sync) 1/64 to 1/4 locks it to tempo. Strum Type: Up, Alt Up, Down, Alt Down.',
+      'Voicing (knob 4): re-voices each chord change like a keyboard player instead of sliding the shape. Skip Bass 1–3 on the Volca: the added bass note is a fourth voice.',
     ],
-    notes: ['Chords work on the arp and on sequences too: each arp or sequence note becomes the root of a chord.'],
+    notes: ['With the arp on, one key arpeggiates the whole chord.', 'Recorded into a pattern, each chord note becomes a real note on that step (8 per step at most).'],
   },
   {
     id: 'scale',
     title: 'Scale lock (no wrong notes)',
     steps: [
-      'Shift + a SCALE key (above the keyboard): Chromatic, Major, Minor, Blues, or User.',
-      'Root: Shift, hold the Scale key, then press the root in the lowest octave.',
-      'Everything you play, the arp and the sequence are forced into that scale. Changing scale while a sequence runs re-harmonises it on the fly.',
+      'Quick: Shift + one of the top four keys picks a scale (Arturia\u2019s FAQ: Major, Minor, Blues, User). Shift + the top G♯ turns it off.',
+      'Full list and the key: Shift + Chord/Scale → Global Scale (Major, Minor, the modes, Harmonic Minor, Blues, pentatonics and more) and Global Root (the song\u2019s key).',
+      'Wrong notes are bent into the scale for the keys, the arp and the patterns. The key LEDs show white for in-scale notes and green for notes it moved.',
+      'A pattern can carry its own scale and root (Pattern Scale); a User scale is made there.',
     ],
   },
   {
     id: 'swing-gate',
-    title: 'Swing and gate',
+    title: 'Gate, swing and Spice',
     steps: [
-      'Gate (note length): Shift + a GATE key, 10% (staccato) to 90% (nearly legato).',
-      'Swing: Shift + a SWING key: Off, 52, 54, 57, 60, 63, 67, 71, 75%. 54–57% is a gentle shuffle.',
-      'Each sequence keeps its own gate and swing; the arp has its own too.',
+      'Gate (note length): hold Shift and slide along the Pitch strip, 10% (staccato) to 90% (nearly legato).',
+      'Swing: long-press Tempo, turn to Swing: 50% (straight) to 75%. 54–57% is a gentle shuffle; 67% is a full triplet swing.',
+      'Spice: hold Shift and slide up the Mod strip for random gate lengths and ratchets (and silences on the arp). Slide back down to remove it. Shift + three taps on the Mod strip = Dice, a fresh random set.',
+      'Each pattern keeps its own gate and swing; the arp has one of each for all its modes.',
     ],
   },
   {
@@ -489,18 +499,23 @@ export const KEYSTEP_HOWTOS: Howto[] = [
     title: 'The transpose trick',
     lede: 'Record a line once in C, then play it in any key with one finger.',
     steps: [
-      'Seq mode, sequence playing. Shift + Oct − = Transpose mode (Oct − lights).',
-      'Press a key: the whole sequence moves to start from that note, relative to middle C. Lit white = the current transposition.',
-      'MIDI Control Center → Transposition Latch = On keeps it there after you let go (best with guitar in your hands).',
-      'Kbd Play instead (Shift + Oct +): the keys play over the sequence. Shift + Oct + + a channel key sends your keys on a different channel.',
+      'Record the pattern starting on C (or remember which key it starts on).',
+      'Seq on, Hold on, then Play (or SYNTH GO). Press a key and the whole pattern moves: its first note plays as recorded, any other key shifts it by that interval.',
+      'With Hold lit, the new key stays after you let go, so a hand can go back to the guitar.',
+      'Whole octaves: Shift + the Seq Edit Octave ◀ ▶ keys. The Oct −/+ buttons only shift the keyboard.',
+      'Keyboard Play Channel (MIDI menu) sends your keys to a separate channel, e.g. a second synth, while the pattern stays on 11.',
     ],
-    notes: ['Notes arriving on channel 16 also transpose the sequence, which is why nothing in the rig uses channel 16.'],
+    notes: [
+      'The mk2 manual does not spell out whether a transpose snaps back without Hold. Try it once on your unit; the recipes here use Hold.',
+      'Notes arriving on the KeyStep\u2019s MIDI Input Channel also feed its sequencer and arp. The rig sets Input Channel 16, which nothing sends on.',
+    ],
   },
   {
     id: 'channel',
     title: 'KeyStep and Volca on channel 11',
     steps: [
-      'KeyStep: Shift + key 11 (the "Keyboard MIDI CH" labels). This also resets the Kbd Play channel to 11.',
+      'KeyStep: press the encoder → MIDI → Output Channel → 11, press to confirm, Back. Shortcut: Shift + Stop, then turn the encoder.',
+      'Same menu: Input Channel = 16, Keyboard Play Channel = Auto, MIDI Thru = Off.',
       'Volca: hold MEMORY while switching it on, press key 11, then switch off and on.',
       'If the Volca ignores notes and knobs over MIDI: hold FUNC while switching on, key 7 (MIDI RX ShortMessage) must be on, REC to save.',
     ],
@@ -509,53 +524,76 @@ export const KEYSTEP_HOWTOS: Howto[] = [
     id: 'sync',
     title: 'Sync to the MC8 clock',
     steps: [
-      'Rear recessed switches (pen tip) = MIDI. Switch the KeyStep off and on after any clock-source change.',
+      'KeyStep: encoder → Sync → Clock Receive = Auto (the default: follows a clock when one arrives, its own tempo when not). MIDI also works but then needs the MC8. The mk2 has no rear clock switches and needs no reboot.',
+      'Same menu: Transport Receive = On (SYNTH GO starts it), Clock Send = On (it passes the MC8 clock to the Volca), Transport Send = On.',
       'Volca: MIDI Clock Src = Auto (default; FUNC power-up setting 6).',
       'MC8: tempo from TAP, a song bank or a SETUP clock preset. Bank 36 BASS → C SYNTH GO sends MIDI Start; D SYNTH STOP stops.',
-      'While slaved, the Rate knob and Tap do nothing; the MC8 sets the tempo. Transport buttons still work.',
-      'MIDI Control Center → Arm to Start: Off (default) = the sequence starts on the MC8\u2019s Start. On = it waits for you to press Play, then joins in time at the right step.',
-      'To jam without the MC8: switches to Internal (and reboot), otherwise nothing plays.',
+      'While the MC8 clock runs, Tempo and tap do nothing; Play, Stop and Record still work, so you can start a pattern yourself and it lands in time.',
+      'Without the MC8 (Auto): it runs on its own tempo. Tap Tempo three times or more, or tap once and turn the encoder.',
     ],
     notes: [
       'MIDI Start also starts the Volca\u2019s own sequencer. Keep one Volca memory (e.g. M8) empty and load it, or clear the current sequence, so it does not play along.',
       'Feed the Volca MIDI clock or a Sync In pulse, not both.',
+      'A pattern\u2019s saved tempo (Use Pattern Tempo) is ignored while an external clock runs.',
     ],
   },
   {
     id: 'cv',
     title: 'CV / Gate out (for future gear)',
     steps: [
-      'Three 3.5 mm jacks on the back: Pitch (which note), Gate (key down/up), Mod (Mod strip, velocity or aftertouch). They play one note at a time.',
-      'Most modern gear (Eurorack, Behringer, Moog, Make Noise, Arturia): Pitch = 1 V/oct, Gate = V-trig 5 V. These are the defaults to check in MIDI Control Center → CV/Gate.',
-      'Older Korg and Yamaha: Hz/V pitch and S-trig gate.',
-      'Use plain 3.5 mm mono (TS) patch cables. Note Priority (Low/High/Last) decides which note wins when you play a chord.',
-      'Kbd Play mode sends the running sequence to CV while your keys play MIDI: e.g. a CV bass synth sequenced while you play the Volca.',
+      'Four 3.5 mm jacks on the back: Pitch, Gate, Mod 1, Mod 2. Pitch and Gate play one note at a time.',
+      'Mod 1/2 sources: Velocity, Aftertouch, Mod strip, Random (a new value per note), Pulse (2 ms per note), LFO, Envelope or Cycling Envelope; maximum 1–10 V. Shift + CV Mod 1 or Mod 2 puts them on the knobs.',
+      'Most modern gear (Eurorack, Behringer, Moog, Make Noise, Arturia): Pitch = Volt/Oct, Gate = V-trig 5 V. Older Korg and Yamaha: Hz/V and S-trig. V-trig 12 V is there for gear that needs it.',
+      'Legato Retrig: Off (one long note), Retrig (every note re-triggers) or Slide (glides between overlapping notes).',
+      'Use plain 3.5 mm mono (TS) patch cables.',
+      'With Seq and Arp off, MIDI arriving at the KeyStep comes out as CV too: it doubles as a MIDI-to-CV box.',
+    ],
+    notes: ['Playing keys while a pattern drives the CV takes the CV over until you let go.'],
+  },
+  {
+    id: 'mutate',
+    title: 'Mutate and the mode knobs',
+    lede: 'The mk2\u2019s idea machine. Try it on a pattern you have saved.',
+    steps: [
+      'Mutate: a short press changes a few notes; hold it and more change (watch the bar on the screen). Press again for another variation.',
+      'Shift + Mutate = Reset, back to the original. Like a variation? Save it to a new slot.',
+      'After a Mutate press the knobs set Probability, Randomness, Polyphony and Density. Keep Polyphony low for the 3-voice Volca.',
+      'Control button: the four knobs follow the mode. Seq = ratchet, time division, randomization; Arp = type, rate, octaves, length; Chord = type, spread, strum, voicing. Control lit white = the knobs do nothing.',
     ],
   },
   {
     id: 'cc-knobs',
     title: 'Use the KeyStep knobs on the Volca',
-    lede: 'The four Chord/CC knobs can turn Volca knobs over MIDI, in four banks.',
+    lede: 'The four knobs send MIDI CC in four banks (A–D): sixteen Volca knobs from the keyboard.',
     steps: [
-      'Press Chord so it goes white = CC mode. Shift + Chord repeatedly cycles banks (white, blue, purple, green).',
-      'To change a knob\u2019s CC on the unit: on that bank hold Shift and hold Chord for two seconds (it blinks), turn the knob to pick the CC, press Chord to finish. MIDI Control Center is easier, and sets the channel (11) and a min/max range.',
-      'Suggested white bank: 44 CUTOFF, 45 VCF EG INT, 49 ATTACK, 50 DECAY/RELEASE. Blue: 46 LFO RATE, 48 LFO CUTOFF INT, 52 DELAY TIME, 53 DELAY FEEDBACK.',
+      'Press MIDI CC (lit white): the knobs send CCs. Press it again for the next bank; the screen shows which. Control takes the knobs back to mode duty.',
+      'Change a knob\u2019s CC: go to its bank, long-press MIDI CC, turn the encoder to the knob, press, turn to the CC number, press. Or encoder → MIDI → CC Bank A–D.',
+      'Suggested bank A: 44 CUTOFF, 45 VCF EG INT, 49 ATTACK, 50 DECAY/RELEASE. Bank B: 46 LFO RATE, 48 LFO CUTOFF INT, 52 DELAY TIME, 53 DELAY FEEDBACK. Bank C: 42 DETUNE, 5 PORTAMENTO, 47 LFO PITCH INT, 11 EXPRESSION.',
     ],
-    notes: ['PEAK and VOLUME have no CC on the Volca. Its own knobs jump to the MIDI value when you send one.'],
+    notes: [
+      'They send on the KeyStep\u2019s output channel (11). The manual lists no per-knob channel or range.',
+      'PEAK and VOLUME have no CC on the Volca. Its own knobs jump to the MIDI value when you send one.',
+      'Factory banks A and B are set up for Analog Lab; replacing them only matters if you also use Analog Lab.',
+    ],
   },
 ];
 
+/** Global settings: on the unit (press the encoder) or in MIDI Control Center → Device Settings. */
 export const MCC_SETTINGS: { setting: string; set: string; why: string }[] = [
-  { setting: 'Transposition Latch', set: 'On', why: 'One tap transposes and it stays, so a hand can go back to the guitar.' },
-  { setting: 'Next Seq', set: 'End', why: 'Sequence changes land on the bar line.' },
-  { setting: 'Arm to Start', set: 'Off (or On)', why: 'Off: the MC8 starts everything. On: the KeyStep passes the clock on but waits for your Play.' },
-  { setting: 'Transpose Input channel', set: 'Leave 16', why: 'The rig keeps ch 16 empty; anything there would transpose the sequence.' },
-  { setting: 'MIDI Thru', set: 'Off (leave)', why: 'On would also forward the MC8 chain\u2019s messages to the Volca, and incoming notes would stop transposing. Untested: it may double the clock.' },
-  { setting: 'Mod strip CC', set: '47 (vibrato) or 11 (swell)', why: 'The Volca ignores CC 1. CC 47 = LFO PITCH INT gives vibrato on the strip; CC 11 = Expression gives a level swell.' },
-  { setting: 'CC banks', set: 'Volca CCs on ch 11', why: 'See "Use the KeyStep knobs on the Volca".' },
-  { setting: 'Velocity', set: 'Fixed (optional)', why: 'The Volca ignores it; fixed velocity keeps a future CV or MIDI synth consistent.' },
-  { setting: 'Sync Clock In/Out', set: '1 pulse (Korg) if you use Sync Out', why: 'Only for driving a Volca or similar from the 3.5 mm Sync Out; MIDI clock needs nothing here.' },
-  { setting: 'Device Settings → Export', set: 'Do it once', why: 'A file to restore all of the above after a factory reset.' },
+  { setting: 'MIDI → Output Channel', set: '11', why: 'The Volca listens on 11.' },
+  { setting: 'MIDI → Input Channel', set: '16', why: 'Notes on this channel feed the sequencer and arp. 16 is empty in the rig, so nothing from the MC8 chain lands there.' },
+  { setting: 'MIDI → Keyboard Play Channel', set: 'Auto', why: 'Keys and patterns both on 11. Pick a channel only for a second synth.' },
+  { setting: 'MIDI → MIDI Thru', set: 'Off (leave)', why: 'On merges everything from the MC8 chain into the KeyStep\u2019s Out, so MC8 CCs could reach the Volca. Untested: the clock may then arrive twice. If you try it, set Clock Send = Off and check the Volca tempo.' },
+  { setting: 'MIDI → ModWheel CC', set: '47 (vibrato) or 11 (swell)', why: 'The Volca ignores CC 1. CC 47 = LFO PITCH INT gives vibrato on the strip; CC 11 = Expression gives a level swell.' },
+  { setting: 'MIDI → CC Bank A–D', set: 'Volca CCs', why: 'See "Use the KeyStep knobs on the Volca".' },
+  { setting: 'Sync → Clock Receive', set: 'Auto', why: 'Follows the MC8 when its clock runs, its own tempo when not.' },
+  { setting: 'Sync → Clock Send / Transport Send / Transport Receive', set: 'On / On / On', why: 'Passes the MC8 clock and Start/Stop to the Volca; SYNTH GO starts the KeyStep.' },
+  { setting: 'Sync → Sync Out type', set: 'Korg, only if you use Sync Out', why: 'For clocking a Volca-style box from the 3.5 mm Sync Out; MIDI clock needs nothing here.' },
+  { setting: 'Seq settings (long-press Seq) → Wait to Load', set: 'At End', why: 'Pattern changes land on the bar line.' },
+  { setting: 'Controls → Velocity Curve', set: 'Fixed (optional)', why: 'The Volca ignores velocity; Fixed keeps a future CV or MIDI synth consistent.' },
+  { setting: 'Controls → Pedal Input', set: 'Sustain or Expression', why: 'Match the pedal you plug in. The Volca ignores sustain.' },
+  { setting: 'Misc → Firmware Version', set: 'Latest', why: 'MIDI Control Center offers the update when you connect over USB.' },
+  { setting: 'MIDI Control Center → Device Settings → Export', set: 'Do it once', why: 'A file that restores all of the above after a reset.' },
 ];
 
 export const KEYSTEP_RECIPES: Howto[] = [
@@ -564,11 +602,12 @@ export const KEYSTEP_RECIPES: Howto[] = [
     title: 'Arpeggiated pad under guitar',
     lede: 'Volca on the warm pad or the arp pluck recipe.',
     steps: [
-      'KeyStep: Arp, mode Walk (or Up), Time Div 1/8, Gate 90% for a smooth bed or 50% for pulses.',
-      'Scale lock to the song\u2019s key (Shift + Minor, set the root) so every key you touch fits.',
+      'KeyStep: Arp on, Shift + Arp Mode 1 (Up) or 3 (UpDown), Shift + Time Division to 1/8. Gate high (Shift + slide up the Pitch strip) for a smooth bed, middle for pulses.',
+      'Scale lock to the song\u2019s key: Shift + the Minor scale key; set the root under Shift + Chord/Scale → Global Root.',
       'Hold on. MC8 → SYNTH GO (or Play). Hold a three-note chord, add a note an octave up (Oct +) while still holding one key, then let go.',
-      'Change the chord once every two or four bars with one hand; the arp keeps the time.',
-      'Optional: record 4 bars into an RC-505 track, Stop the KeyStep, and the bed is free.',
+      'One-finger version: Chord on (Minor Triad, Spread 3) with the arp; one key per chord change.',
+      'Change the chord every two or four bars with one hand; the arp keeps the time.',
+      'Optional: record 4 bars into an RC-505 track, stop the KeyStep (SYNTH STOP), and the bed is free.',
     ],
   },
   {
@@ -576,10 +615,9 @@ export const KEYSTEP_RECIPES: Howto[] = [
     title: 'One-finger bass while looping on the RC-505',
     lede: 'Volca on the sub bass or plucky bass recipe.',
     steps: [
-      'Step-record a one-bar bass rhythm on C: e.g. 8 steps at 1/8 with a rest or two and maybe an octave jump.',
-      'MIDI Control Center: Transposition Latch = On. On the KeyStep: Shift + Oct − (Transpose).',
-      'MC8 → SYNTH GO. Record the guitar chords on RC-505 track 1 (INPUT = INST1).',
-      'At each chord change, tap the chord\u2019s root on the KeyStep with one finger; the bass line follows and stays there.',
+      'Seq on, Shift + Length → 8. Step-record a one-bar rhythm starting on C: notes, Hold taps for rests, maybe an octave jump. Shift + Time Division to 1/8. Save it.',
+      'Hold on. MC8 → SYNTH GO. Record the guitar chords on RC-505 track 1 (INPUT = INST1).',
+      'At each chord change, tap the chord\u2019s root once on the KeyStep; with Hold lit the bass line moves there and stays.',
       'When it works, record the bass onto track 2 (INPUT = INST2 only) and step away from the keys.',
     ],
   },
@@ -587,18 +625,19 @@ export const KEYSTEP_RECIPES: Howto[] = [
     id: 'seq-then-guitar',
     title: 'Sequence a bass line, then play guitar over it',
     steps: [
-      'Seq slot 1, Record, step in the line: notes, Tap for rests, hold + Tap for long notes. Stop.',
-      'Set length (Rec + channel keys), Gate 50–70%, Swing 54% for a little push.',
-      'MC8 tempo (TAP), then SYNTH GO: the sequence and the RC-505 rhythm/loops start together.',
-      'Guitar on top. For a second section, put a variation in slot 2 and switch with Shift + Mode (Next Seq = End).',
+      'Seq on, Bank 1 Pattern 1 (Shift + Bank key 1, Pattern key 1), Shift + Length → 16. Record, step in the line: notes, Hold for rests, a held key + Hold for long notes. Stop, then Shift + Seq (Save).',
+      'Gate 50–70% (Shift + Pitch strip), Swing 54% (long-press Tempo → Swing).',
+      'MC8 tempo (TAP), then SYNTH GO: the pattern and the RC-505 rhythm/loops start together.',
+      'Guitar on top. For a second section save a variation to Pattern 2 (Shift + Double and edit, or a Mutate you like) and switch with Shift + Pattern key 2; Wait to Load = At End lands it on the bar.',
     ],
   },
   {
     id: 'strum',
     title: 'Strummed chords from single keys',
     steps: [
-      'Shift + Hold (chord mode). Type min or M, Notes down to three notes, Vel>Notes fully left.',
-      'Strum knob a little right of center: low-to-high, like a slow downstroke.',
+      'Chord on. Long-press Chord: Preset = Minor Triad or Major Triad, Spread = 3 (every chord the same size).',
+      'Strum about 60–120 ms (knob 3), Strum Type = Up: low-to-high, like a slow downstroke. Or Strum (sync) 1/32 so it follows the tempo.',
+      'Voicing on keeps the changes smooth; leave Bass 1–3 off.',
       'Play the root of each chord; with the warm pad or the 80s stab it sounds like a keyboard player strumming.',
     ],
   },
@@ -610,7 +649,7 @@ export const ROUTES: { id: string; title: string; path: string[]; good: string; 
   {
     id: 'rc505',
     title: 'Dry into the RC-505 (the default)',
-    path: ['KeyStep 37', 'Volca Keys (3.5 mm out)', 'RC-505 INST 2 L/MONO', 'MAIN → FRFR-GO / PHONES'],
+    path: ['KeyStep 37 mk2', 'Volca Keys (3.5 mm out)', 'RC-505 INST 2 L/MONO', 'MAIN → FRFR-GO / PHONES'],
     good: 'Clean and separate from the guitar: its own input EQ, its own loop tracks, nothing to repatch. The Volca\u2019s delay is its only effect.',
     watch: ['MENU → INPUT → SETUP: INST2 GAIN = LINE. INST 2 NS = 0 (the noise gate shortens pads).', 'Synth tracks INPUT = INST2 only; guitar tracks INST1 only.', 'INST 2 EQ: LO CUT 30–40 Hz; HI CUT 6–8 kHz takes the edge off the saw.'],
   },
@@ -642,7 +681,7 @@ export const LEVEL_CAUTIONS: string[] = [
   'Hum or whine: the KeyStep on the oraimo GaN USB port is the usual suspect (see the KeyStep gear page). The Volca on batteries is the quietest option.',
   'Power: the Volca is center-positive. Never a straight board-supply cable; see /power.',
   'Volca delay FEEDBACK past about 1:00, plus NightSky or Tensor feedback, can run away. Keep the RC-505 master low while experimenting.',
-  'MC8 CCs do not reach the Volca: the KeyStep does not forward the chain\u2019s messages with MIDI Thru Off (the setting the rig uses). Control the Volca from the KeyStep knobs instead.',
+  'MC8 CCs do not reach the Volca: with MIDI Thru Off (the rig setting) the KeyStep does not forward the chain\u2019s messages. Control the Volca from the KeyStep CC knobs instead. MIDI Thru On would forward them but is untested with the clock (see KeyStep settings).',
 ];
 
 export const LOOPING: string[] = [
@@ -655,7 +694,7 @@ export const LOOPING: string[] = [
 
 export const TEMPO_DELAY: string[] = [
   'Volca: FUNC + TEMPO DELAY locks its delay time to the incoming MC8 clock; the TIME knob then works against the tempo. FEEDBACK under noon for clean repeats.',
-  'KeyStep arp and sequence: always on the MC8 tempo with the DIP on MIDI.',
+  'KeyStep arp and patterns: on the MC8 tempo whenever its clock runs (Clock Receive = Auto or MIDI).',
   'NightSky: its sequencer follows the clock only in presets with CC 63 ON (see /chain).',
   'Elipse: only follows clock in its optional clock mode; otherwise tap it.',
   'Tensor: no clock; its loop length comes from your HOLD timing.',
@@ -670,7 +709,7 @@ export const IDEAS: { title: string; genre: GenreTag; idea: string }[] = [
   { title: 'Clank under the riff', genre: 'industrial', idea: 'Noise-hit sequence on off-beats with Swing 57% under a palm-muted Ridge riff. Transpose the hits with the riff\u2019s roots.' },
   { title: '1/16 arp + chorused clean guitar', genre: 'synthwave', idea: 'Arp pluck at 1/16 with tempo delay, plucky bass in 8ths, clean guitar with Elipse chorus playing a simple lead.' },
   { title: 'Bell call and response', genre: 'ambient', idea: 'Loop a guitar phrase; answer each phrase with two or three ring-bell notes. Leave space.' },
-  { title: 'Pattern-mode accidents', genre: 'post-rock', idea: 'KeyStep Arp on Pattern: press keys until a pattern you like appears, Hold it, record 8 bars to the RC-505, then write guitar to it.' },
+  { title: 'Mutate accidents', genre: 'post-rock', idea: 'KeyStep Arp on a generative mode (7–15), Hold a chord, press Mutate until a pattern you like appears, record 8 bars to the RC-505, then write guitar to it.' },
   { title: 'Reverse pad', genre: 'shoegaze', idea: 'Record 4 bars of pad, reverse that RC-505 track, and play forward guitar over the reversed swell.' },
   { title: 'Slow Berlin build', genre: 'ambient', idea: 'Berlin sequence with the filter nearly closed; open it over two minutes while the guitar adds one NightSky layer at a time.' },
 ];
@@ -699,7 +738,7 @@ export interface GearIdea {
   group: GearGroup;
   /** Approximate new street price in USD, Nov 2026. */
   price: [number, number];
-  /** How it connects to the KeyStep 37 (and the rig). */
+  /** How it connects to the KeyStep 37 mk2 (and the rig). */
   connects: string;
   why: string;
   watch?: string;
@@ -717,7 +756,7 @@ export const GEAR_IDEAS: GearIdea[] = [
     maker: 'Korg',
     group: 'bass',
     price: [130, 160],
-    connects: '5-pin MIDI In (no thru) + Sync In/Out. Needs a MIDI thru box after the KeyStep, or clock-only from the Volca Keys Sync Out.',
+    connects: '5-pin MIDI In (no thru) + Sync In/Out. Needs a MIDI thru box after the KeyStep for notes, or clock-only from the KeyStep Sync Out (type Korg) or the Volca Keys Sync Out.',
     why: 'Same size, power and workflow as the Volca Keys, three oscillators and a slide function: the cheapest real acid/sub bass for the rig.',
     pick: true,
     url: 'https://www.sweetwater.com/store/detail/VolcaBass--korg-volca-bass-analog-bass-synth-module-and-sequencer',
@@ -941,7 +980,7 @@ export const GEAR_IDEAS: GearIdea[] = [
     group: 'utility',
     price: [40, 85],
     connects: 'KeyStep MIDI Out → box → Volca Keys + the new synth (each on its own channel).',
-    why: 'The Volca Keys has no MIDI out or thru, so any second 5-pin MIDI synth needs one (unless that synth has its own thru and goes first).',
+    why: 'The Volca Keys has no MIDI out or thru, and the KeyStep has a single MIDI Out (its MIDI Thru setting only merges into that same port). So any second 5-pin MIDI synth needs one, unless that synth has its own thru and goes first.',
     url: 'https://www.sweetwater.com/store/search?s=midi+splitter',
   },
 ];
@@ -949,8 +988,8 @@ export const GEAR_IDEAS: GearIdea[] = [
 export const GEAR_NOTES: string[] = [
   `Prices are approximate new US street prices seen in ${PRICE_DATE} (Sweetwater, Guitar Center, Equipboard, makers\u2019 shops). They move; check before buying.`,
   'Nothing here is owned or planned: it is a list of ideas, not the gear list.',
-  'The KeyStep\u2019s USB port is a device port. Two USB devices cannot talk to each other without a computer or a USB host box, so plan on 5-pin MIDI, TRS MIDI or CV.',
-  'Channels: give a new synth a free channel (9, 10, 12, 13 or 14 are unused; never 16). Kbd Play mode can send your keys to one channel while the sequence plays another.',
+  'The KeyStep\u2019s USB-C port is a device port. Two USB devices cannot talk to each other without a computer or a USB host box, so plan on 5-pin MIDI, TRS MIDI or CV.',
+  'Channels: give a new synth a free channel (9, 10, 12, 13 or 14 are unused; never 16). The KeyStep\u2019s Keyboard Play Channel can send your keys to one channel while the pattern plays another.',
   'Clock is already handled: anything downstream of the KeyStep or the Volca Sync Out follows the MC8.',
 ];
 

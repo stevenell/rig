@@ -174,7 +174,7 @@ test('other content is filled in and anchors are unique', () => {
   assert.ok(CONCEPTS.length >= 10 && GLOSSARY.length >= 15);
   const anchors = [...KEYSTEP_HOWTOS, ...KEYSTEP_RECIPES].map((h) => h.id);
   assert.equal(new Set(anchors).size, anchors.length);
-  for (const id of ['arp', 'hold', 'step-record', 'chain', 'save', 'chord', 'swing-gate', 'transpose', 'channel', 'sync', 'cv'])
+  for (const id of ['arp', 'hold', 'step-record', 'chain', 'save', 'chord', 'swing-gate', 'transpose', 'channel', 'sync', 'cv', 'mutate', 'cc-knobs'])
     assert.ok(anchors.includes(id), id);
   for (const i of IDEAS) assert.ok((GENRE_TAGS as readonly string[]).includes(i.genre), i.title);
 });
