@@ -1,0 +1,370 @@
+---
+import RigLayout from '../layouts/RigLayout.astro';
+import { gearById } from '../data/gear';
+import {
+  BOARD,
+  CABLES,
+  CABLE_NOTES,
+  LAYOUT,
+  LAYOUT_NOTES,
+  OUTLETS,
+  PATCH_BAY,
+  QUESTIONS,
+  RECOMMENDATION,
+  SUPPLIES,
+  TIPS,
+  UNCERTAIN,
+  VALUE_PLAN,
+  XPND,
+  XPND_FACTS,
+  XPND_VERDICT,
+  BOARD_SOURCES,
+  cableTotals,
+  powerBudget,
+  type CableGroup,
+  type LayoutItem,
+} from '../data/board';
+
+const overall = SUPPLIES.find((s) => s.id === RECOMMENDATION.overall)!;
+const value = SUPPLIES.find((s) => s.id === RECOMMENDATION.value)!;
+const core = powerBudget({ includeOptional: false });
+const full = powerBudget();
+const corePct = Math.round((core.total / core.limit) * 100);
+const fullPct = Math.round((full.total / full.limit) * 100);
+
+const cab = cableTotals();
+const SUPPLY_PRICE = 446;
+const costLo = SUPPLY_PRICE + cab.lo - cab.maybeLo;
+const costHi = SUPPLY_PRICE + cab.hi;
+
+const groups = [...new Set(CABLES.map((c) => c.group))] as CableGroup[];
+const units = ['DC7 v2', 'CIOKS 8', 'USB-C'] as const;
+
+const name = (id?: string) => {
+  const g = id ? gearById(id) : undefined;
+  return g ? g.name : undefined;
+};
+
+// SVG geometry (1 unit = 1 mm).
+const PAD = 10;
+const TOP = -72;
+const FLOOR_Y = BOARD.d + 15;
+const bottom = Math.max(...LAYOUT.map((i) => i.y + i.d)) + PAD;
+const viewBox = `${-PAD} ${TOP} ${BOARD.w + PAD * 2} ${bottom - TOP}`;
+const fill: Record<LayoutItem['kind'], string> = {
+  pedal: 'var(--surface-2)',
+  manual: 'var(--surface-2)',
+  control: 'color-mix(in srgb, var(--midi) 22%, var(--surface-2))',
+  spare: 'none',
+  floor: 'color-mix(in srgb, var(--exp) 22%, var(--surface-2))',
+  under: 'none',
+};
+const stroke: Record<LayoutItem['kind'], string> = {
+  pedal: 'var(--accent)',
+  manual: 'var(--accent-2)',
+  control: 'var(--midi)',
+  spare: 'var(--muted)',
+  floor: 'var(--exp)',
+  under: 'var(--warn)',
+};
+const drawn = [...LAYOUT].sort((a, b) => (a.kind === 'under' ? 1 : 0) - (b.kind === 'under' ? 1 : 0));
+const narrow = (i: LayoutItem) => i.w < 60;
+const fontFor = (i: LayoutItem, label: string) => {
+  const room = (narrow(i) ? i.d - 30 : i.w - 12) / (label.length * 0.62);
+  return Math.round(Math.min(i.kind === 'under' ? 15 : 21, room));
+};
+const rows = [
+  { id: 'back', label: 'Back row (MIDI-switched)' },
+  { id: 'front', label: 'Front row (stomp)' },
+  { id: 'floor', label: 'Floor' },
+  { id: 'under', label: 'Under the board' },
+] as const;
+const money = (n: number) => `$${Math.round(n)}`;
+const range = ([lo, hi]: [number, number], qty = 1) => (hi === 0 ? '—' : lo === hi ? money(lo * qty) : `${money(lo * qty)}–${money(hi * qty)}`);
+const allSources = Object.values(BOARD_SOURCES);
+---
+
+<RigLayout title="Board">
+  <h1>Pedalboard build</h1>
+  <p class="lede">The D'Addario XPND plan: layout, a new supply, every output and every cable to buy.</p>
+
+  <div class="card">
+    <dl class="kv">
+      <dt>Board</dt><dd>{BOARD.name} ({BOARD.w} × {BOARD.d} mm) <span class="badge warn">assumed: confirm below</span></dd>
+      <dt>Supply</dt><dd><strong>{overall.name}</strong> · {overall.price}</dd>
+      <dt>Value pick</dt><dd>{value.name} · {value.price}</dd>
+      <dt>Load</dt><dd>{core.boardMA} mA at 9 V on the board · {core.total.toFixed(1)} W of {core.limit} W ({corePct}%)</dd>
+      <dt>Rough cost</dt><dd><strong>{money(costLo)}–{money(costHi)}</strong> <small class="muted">supply + patch bay + cables; the low end assumes you already own the "maybe own" cables</small></dd>
+    </dl>
+    <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, corePct)}%`} /></div>
+  </div>
+
+  <h2 id="xpnd">Which XPND?</h2>
+  <div class="flag">
+    <strong>Open question: which XPND do you have?</strong>
+    <p>{XPND_VERDICT.check} This plan assumes the <strong>XPND 2</strong>.</p>
+  </div>
+  <ul>{XPND_VERDICT.why.map((w) => <li>{w}</li>)}</ul>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Model</th><th>Rows</th><th>Length</th><th>Depth × height</th><th>Under the board</th><th>For this rig</th></tr></thead>
+      <tbody>
+        {
+          XPND.map((v) => (
+            <tr>
+              <td><strong>{v.name}</strong>{v.id === XPND_VERDICT.likely && <> <span class="badge">likely</span></>}</td>
+              <td>{v.rows}</td>
+              <td>{v.lengthIn}</td>
+              <td>{v.depthIn}" × {v.heightIn}"</td>
+              <td><small>{v.underneath}</small></td>
+              <td><small>{v.fits}</small></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <details>
+    <summary>Mounting a supply on the XPND</summary>
+    <ul>{XPND_FACTS.map((f) => <li>{f}</li>)}</ul>
+  </details>
+
+  <h2 id="layout">Layout</h2>
+  <p class="muted">Top view, to scale in mm, front edge at the bottom. Numbers are signal order. Dashed orange = under the board.</p>
+  <div class="card" style="padding:8px">
+    <svg viewBox={viewBox} role="img" aria-label={`Pedalboard layout on an ${BOARD.name}`} style="width:100%;height:auto;display:block;font-family:inherit">
+      <text x={BOARD.w / 2} y={TOP + 2} fill="var(--muted)" font-size="13" text-anchor="middle" dominant-baseline="hanging">rear (cables to the RC-505 / FRFR)</text>
+      <rect x="0" y="0" width={BOARD.w} height={BOARD.d} rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="3" />
+      {[0.2, 0.4, 0.6, 0.8].map((f) => <line x1="0" x2={BOARD.w} y1={BOARD.d * f} y2={BOARD.d * f} stroke="var(--line)" stroke-width="1" stroke-dasharray="2 6" />)}
+      <line x1="0" x2={BOARD.w} y1={FLOOR_Y} y2={FLOOR_Y} stroke="var(--line)" stroke-dasharray="8 6" />
+      <text x={BOARD.w - 4} y={FLOOR_Y + 18} fill="var(--muted)" font-size="13" text-anchor="end">floor</text>
+      {
+        drawn.map((i) => {
+          const y = i.drawY ?? i.y;
+          const cx = i.x + i.w / 2;
+          const cy = y + i.d / 2;
+          const dashed = i.kind === 'under' || i.kind === 'spare';
+          const label = i.kind === 'under' ? i.label.replace(/ \(.*\)$/, '') : i.label.replace(' (spare)', '');
+          const href = i.gear ? `/gear/${i.gear}` : undefined;
+          const body = (
+            <g>
+              <title>{`${i.label}: ${i.w} × ${i.d}${i.h ? ` × ${i.h}` : ''} mm${i.note ? `. ${i.note}` : ''}`}</title>
+              <rect x={i.x} y={y} width={i.w} height={i.d} rx="5" fill={fill[i.kind]} fill-opacity={i.kind === 'under' ? 0 : 1} stroke={stroke[i.kind]} stroke-width={dashed ? 2 : 2.5} stroke-dasharray={dashed ? '7 5' : undefined} />
+              <text
+                x={cx}
+                y={i.kind === 'under' && i.id !== 'mod2' ? y + i.d - 30 : narrow(i) ? cy + 12 : cy}
+                fill={i.kind === 'under' ? 'var(--warn)' : 'currentColor'}
+                font-size={fontFor(i, label)}
+                font-weight={i.kind === 'under' ? 400 : 600}
+                text-anchor="middle"
+                dominant-baseline="middle"
+                transform={narrow(i) ? `rotate(-90 ${cx} ${cy + 12})` : undefined}
+              >
+                {label}
+              </text>
+              {i.kind === 'spare' && <text x={cx} y={cy + 22} fill="var(--muted)" font-size="14" text-anchor="middle" dominant-baseline="middle">spare</text>}
+              {i.chain != null && (
+                <g>
+                  <circle cx={i.x + 15} cy={y + 15} r="11" fill="var(--accent)" />
+                  <text x={i.x + 15} y={y + 16} fill="var(--surface)" font-size="14" font-weight="700" text-anchor="middle" dominant-baseline="middle">{i.chain}</text>
+                </g>
+              )}
+            </g>
+          );
+          return href ? <a href={href}>{body}</a> : body;
+        })
+      }
+    </svg>
+  </div>
+  <ul>{LAYOUT_NOTES.map((n) => <li>{n}</li>)}</ul>
+  <details>
+    <summary>Every item, row by row</summary>
+    {
+      rows.map((r) => (
+        <>
+          <h3>{r.label}</h3>
+          <div class="table-wrap">
+            <table class="tight">
+              <thead><tr><th>#</th><th>Item</th><th>W × D × H mm</th><th>Notes</th></tr></thead>
+              <tbody>
+                {LAYOUT.filter((i) => i.row === r.id)
+                  .sort((a, b) => (a.chain ?? 99) - (b.chain ?? 99))
+                  .map((i) => (
+                    <tr>
+                      <td class="num">{i.chain ?? ''}</td>
+                      <td>{i.gear ? <a href={`/gear/${i.gear}`}>{name(i.gear) ?? i.label}</a> : i.label}</td>
+                      <td class="num">{i.w} × {i.d}{i.h ? ` × ${i.h}` : ''}</td>
+                      <td><small>{i.note}{i.uncertain && <> <span class="badge warn">uncertain</span> {i.uncertain}</>}</small></td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ))
+    }
+  </details>
+
+  <h2 id="supply">Power supply</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="badge">best overall</span>
+      <h3 style="margin-top:6px">{overall.name}</h3>
+      <p><strong>{overall.price}</strong> · {overall.outputs} outputs · {overall.usb}</p>
+      <ul>{RECOMMENDATION.why.slice(0, 4).map((w) => <li>{w}</li>)}</ul>
+    </div>
+    <div class="card">
+      <span class="badge exp">best value</span>
+      <h3 style="margin-top:6px">{value.name}</h3>
+      <p><strong>{value.price}</strong> · {value.outputs} outputs · USB: {value.usb.toLowerCase()}</p>
+      <p>{RECOMMENDATION.why[4]}</p>
+    </div>
+  </div>
+  <div class="flag tip">
+    <strong>Before you plug in</strong>
+    <ul>{RECOMMENDATION.cautions.map((c) => <li>{c}</li>)}</ul>
+  </div>
+
+  <h3>Comparison</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Supply</th><th>Outputs</th><th>High current</th><th>Isolation</th><th>USB</th><th>Voltages</th><th>Centre +</th><th>Size mm</th><th>Under XPND</th><th>Price</th><th>Verdict</th></tr></thead>
+      <tbody>
+        {
+          SUPPLIES.map((s) => (
+            <tr style={s.ok ? '' : 'opacity:.7'}>
+              <td>
+                <strong>{s.name}</strong>
+                {s.pick && <> <span class={`badge${s.pick === 'value' ? ' exp' : s.pick === 'runner-up' ? ' midi' : ''}`}>{s.pick === 'overall' ? 'best overall' : s.pick === 'value' ? 'best value' : 'runner-up'}</span></>}
+                {!s.ok && <> <span class="badge warn">not for this rig</span></>}
+              </td>
+              <td>{s.outputs}</td>
+              <td><small>{s.highCurrent}</small></td>
+              <td><small>{s.isolation}</small></td>
+              <td><small>{s.usb}</small></td>
+              <td><small>{s.variable}</small></td>
+              <td><small>{s.polarity}</small></td>
+              <td><small>{s.size}</small></td>
+              <td><small>{s.underXpnd}</small></td>
+              <td><small>{s.price}</small></td>
+              <td>
+                <small>{s.verdict}</small>
+                <div>{s.sources.map((src) => <small><a href={src.url} rel="noopener noreferrer" target="_blank">{src.label}</a>{' '}</small>)}</div>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="outlets">Output plan</h2>
+  <p class="muted">On the recommended bundle. Every DC outlet gives {660} mA at 9 V; set each switch to 9 V unless shown.</p>
+  <div class="card">
+    <dl class="kv">
+      <dt>Core load</dt><dd>{core.total.toFixed(1)} W of {core.limit} W ({corePct}%): DC7 outlets {core.dc7W.toFixed(1)} W, USB {core.usbW.toFixed(1)} W, CIOKS 8 {core.c8W.toFixed(1)} W (÷ 0.85 at the AUX)</dd>
+      <dt>Everything</dt><dd>{full.total.toFixed(1)} W ({fullPct}%) with the Volca, Pitch Fork+ and the JOYO case charging at 2 A</dd>
+      <dt>Board, 9 V</dt><dd>{core.boardMA} mA now · {full.boardMA} mA with the Pitch Fork+ (the CS11 is rated 3450 mA)</dd>
+    </dl>
+    <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, fullPct)}%`} /></div>
+    <p><small class="muted">Budget rule from the DC7 v2 manual: (USB W + outlet W) × 1.14 + AUX W ≤ 48 W. The draws are supply ratings, so real load is lower.</small></p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Out</th><th>Device</th><th>V</th><th>mA</th><th>Cable</th><th>Basis</th></tr></thead>
+      <tbody>
+        {
+          units.map((u) => (
+            <>
+              <tr><th colspan="6">{u}</th></tr>
+              {OUTLETS.filter((o) => o.unit === u).map((o) => (
+                <tr style={o.device === 'spare' ? 'opacity:.6' : ''}>
+                  <td class="num">{o.n ?? '—'}</td>
+                  <td>
+                    {o.gear ? <a href={`/gear/${o.gear}`}>{o.device}</a> : o.device}
+                    {o.optional && <> <span class="badge exp">optional</span></>}
+                    {o.uncertain && <> <span class="badge warn">uncertain</span></>}
+                  </td>
+                  <td>{o.volts}</td>
+                  <td class="num">{o.mA || '—'}</td>
+                  <td><small>{o.cable}</small></td>
+                  <td><small>{o.basis}</small></td>
+                </tr>
+              ))}
+            </>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <details>
+    <summary>Value plan: keep the CS11, add an XP5</summary>
+    <div class="table-wrap">
+      <table class="tight">
+        <thead><tr><th>Output</th><th>Device</th></tr></thead>
+        <tbody>{VALUE_PLAN.map((v) => <tr><td>{v.out}</td><td>{v.device}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p><small>The CS11 12 V rear jack should only feed the XP5. XP5 outlets share a 2500 mA limit (XP5 manual).</small></p>
+  </details>
+
+  <h2 id="patch-bay">Patch bay: {PATCH_BAY.pick}</h2>
+  <p>{PATCH_BAY.why}</p>
+  <div class="table-wrap">
+    <table class="tight">
+      <thead><tr><th>Jack</th><th>Use</th></tr></thead>
+      <tbody>{PATCH_BAY.jacks.map((j) => <tr><td>{j.jack}</td><td>{j.use}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p><span class="badge warn">uncertain</span> <small>{PATCH_BAY.uncertain}</small></p>
+
+  <h2 id="cables">Cable shopping list</h2>
+  <div class="card">
+    <dl class="kv">
+      <dt>Buy everything</dt><dd><strong>{money(cab.lo)}–{money(cab.hi)}</strong> (cables, patch bay, mounting)</dd>
+      <dt>"Maybe own"</dt><dd>{money(cab.maybeLo)}–{money(cab.maybeHi)} of that, if your old board's cables still fit</dd>
+      <dt>With the supply</dt><dd>{money(costLo)}–{money(costHi)} on the {overall.name.split(' (')[0]}</dd>
+    </dl>
+  </div>
+  {
+    groups.map((g) => (
+      <>
+        <h3>{g}</h3>
+        <div class="table-wrap">
+          <table class="tight">
+            <thead><tr><th>Qty</th><th>Item</th><th>Length</th><th>Route</th><th>Each</th></tr></thead>
+            <tbody>
+              {CABLES.filter((c) => c.group === g).map((c) => (
+                <tr style={c.future || c.owned === 'included' ? 'opacity:.65' : ''}>
+                  <td class="num">{c.qty || '—'}</td>
+                  <td>
+                    {c.item}
+                    {c.owned === 'maybe' && <> <span class="badge midi">maybe own</span></>}
+                    {c.owned === 'included' && <> <span class="badge">included</span></>}
+                    {c.future && <> <span class="badge exp">later</span></>}
+                  </td>
+                  <td>{c.length}</td>
+                  <td><small>{c.route}</small></td>
+                  <td class="num">{range(c.each)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ))
+  }
+  <ul>{CABLE_NOTES.map((n) => <li><small>{n}</small></li>)}</ul>
+
+  <h2 id="tips">XPND cable management</h2>
+  <ol>{TIPS.map((t) => <li>{t}</li>)}</ol>
+
+  <h2 id="questions">Open questions</h2>
+  <ul>{QUESTIONS.map((q) => <li>{q}</li>)}</ul>
+
+  <h2 id="uncertain">Uncertain</h2>
+  <ul>{UNCERTAIN.map((u) => <li><small>{u}</small></li>)}</ul>
+
+  <h2 id="sources">Sources</h2>
+  <ul>{allSources.map((s) => <li><small><a href={s.url} rel="noopener noreferrer" target="_blank">{s.label}</a></small></li>)}</ul>
+</RigLayout>
