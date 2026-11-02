@@ -76,6 +76,7 @@ export interface Load {
 
 const CN = 'center-negative';
 const BARREL = '5.5 × 2.1 mm barrel';
+const VOLCA_PLUG = '1.7 mm center pin (CIOKS: 4.75 × 1.7; Thomann lists the KA-350 as 4.8 × 1.7)';
 
 export const LOADS: Load[] = [
   // ── CS11 high-current outputs (500 mA) ──
@@ -191,21 +192,6 @@ export const LOADS: Load[] = [
     cable: 'DC12 (yellow, 12")',
     supply: 'CS11',
     note: 'Even the FAQ\u2019s 250 mA fits the label. If it ever resets, swap it with a spare XP5 output.',
-  },
-  {
-    device: 'volca-keys',
-    volts: '9 V',
-    polarity: 'center-POSITIVE',
-    plug: '1.7 mm center pin (CIOKS: 4.75 × 1.7; Thomann lists the KA-350 as 4.8 × 1.7)',
-    mA: 100,
-    basis: 'no published draw; ~100 mA reported by users; the Korg KA-350 adapter is 9 V 1.7 A',
-    uncertain: true,
-    output: 'o8',
-    optional: true,
-    cable: 'CYR (red) reverse-polarity plug + 5.5 × 2.1 → 1.7 mm pin adapter + a 2–3 m 5.5 × 2.1 DC extension (it is off the board)',
-    supply: 'Optional on CS11 output 8. Otherwise 6× AA (about 10 h) or its own Korg KA-350',
-    adapter: 'CYR (red) + 2.1 → 1.7 mm adapter',
-    note: 'Center-positive: a straight CS11 cable would reverse it. Meter the plug (center = +) before the first connection. Keeping its own adapter or batteries is just as good.',
   },
   // ── CS11 100 mA outputs ──
   {
@@ -391,7 +377,110 @@ export const LOADS: Load[] = [
     supply: '9 V battery in the bass',
     note: 'The jack switches the battery on: unplug when not playing.',
   },
+  // ── Synth desk (see SYNTH_POWER) ──
+  {
+    device: 'volca-keys',
+    volts: '9 V',
+    polarity: 'center-POSITIVE',
+    plug: VOLCA_PLUG,
+    mA: 150,
+    basis: 'no published draw; users report roughly 20–150 mA, so it is budgeted at the top of that',
+    uncertain: true,
+    cable: 'Volca Mix DC cable (included)',
+    supply: 'Volca Mix DC OUT (planned). Until then 6× AA (about 10 h) or its own Korg KA-350',
+    note: 'Center-positive: never a straight CS11 or XP5 cable.',
+  },
+  {
+    device: 'volca-bass',
+    volts: '9 V',
+    polarity: 'center-POSITIVE',
+    plug: VOLCA_PLUG,
+    mA: 150,
+    basis: 'no published draw; users report roughly 20–150 mA, so it is budgeted at the top of that',
+    uncertain: true,
+    cable: 'Volca Mix DC cable (included)',
+    supply: 'Volca Mix DC OUT (planned). Until then 6× AA (about 10 h) or a Korg KA-350',
+    note: 'Center-positive: never a straight CS11 or XP5 cable.',
+  },
+  {
+    device: 'volca-drum',
+    volts: '9 V',
+    polarity: 'center-POSITIVE',
+    plug: VOLCA_PLUG,
+    mA: 344,
+    basis: 'Korg spec: current consumption 344 mA',
+    cable: 'Volca Mix DC cable (included)',
+    supply: 'Volca Mix DC OUT (planned). Until then 6× AA (about 8 h) or a Korg KA-350',
+    note: 'The hungriest Volca by far: more than the other two together.',
+  },
+  {
+    device: 'midi-thru5',
+    volts: 'USB 5 V',
+    polarity: '— (USB)',
+    plug: 'USB-C (cable included)',
+    mA: 4,
+    basis: 'CME spec: 20 mW (4 mA at 5 V)',
+    supply: 'A USB port on the synth-desk power strip, or any 5 V USB charger',
+    note: 'It cannot be powered over MIDI. A power bank may switch off at this tiny load unless it has an always-on (low-current) mode.',
+  },
+  {
+    device: 'volca-mix',
+    volts: '9 V',
+    polarity: 'own adapter',
+    plug: 'included Korg adapter',
+    mA: 300,
+    basis: 'Korg: 300 mA for the mixer itself; its three DC OUT jacks share 800 mA for the Volcas',
+    optional: true,
+    supply: 'Its own included adapter on the synth-desk power strip',
+    note: 'Planned buy. One adapter for the mixer and all three Volcas.',
+  },
 ];
+
+/** Synth desk: three Volcas, the Thru5 WC and the (planned) Volca Mix. Off the board supply, on their own mains strip. */
+export const SYNTH_POWER = {
+  devices: ['volca-keys', 'volca-bass', 'volca-drum', 'midi-thru5', 'volca-mix'],
+  volcas: ['volca-keys', 'volca-bass', 'volca-drum'],
+  /** Korg: the Volca Mix DC OUT jacks share 800 mA at 9 V. */
+  dcOutLimit: 800,
+  why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. Both oraimo AC outlets are taken, so the desk gets its own power strip.',
+  pick: 'Korg Volca Mix',
+  options: [
+    {
+      name: 'Recommended: Korg Volca Mix',
+      price: [130, 160] as [number, number],
+      detail:
+        'One adapter powers the mixer and, through its three DC OUT jacks, all three Volcas (DC cables included). It also solves the audio: Keys and Bass on the two mono channels, the Drum on the stereo channel, one stereo RCA out to the RC-505 INST 2 L/R. Three audio cables are included too.',
+      caveat: 'The three Volcas share 800 mA: Drum 344 + Keys ≈ 150 + Bass ≈ 150 ≈ 644 mA. Fine for these three; a fourth Volca needs its own supply.',
+    },
+    {
+      name: 'Power only: one Korg KA-350 + a 3-way Volca daisy chain',
+      price: [50, 65] as [number, number],
+      detail:
+        'KA-350 (9 V 1.7 A, center-positive, about $40–50) and a 3-plug daisy-chain cable with 1.7 mm center-positive plugs (about $10–15). 644 of 1700 mA.',
+      caveat: 'Powers them but does not mix them: the RC-505 has two line inputs (INST 2 L and R), so the third Volca still needs a mixer. A shared, non-isolated supply can buzz between digital (Drum) and analog (Keys, Bass) units; if it does, give the Drum its own adapter.',
+    },
+    {
+      name: 'Batteries',
+      price: [35, 60] as [number, number],
+      detail: '18× AA NiMH (Eneloop-type) and a charger. About 10 h for the Keys and Bass, about 8 h for the Drum. Set global 2 (battery type) to NiMH on each so the level shows correctly.',
+      caveat: 'Silent and hum-free, good for the couch. Not for long sessions, and the Drum empties first.',
+    },
+  ],
+  parts: [
+    { item: 'Korg Volca Mix (adapter, 3 DC cables, 3 audio cables included)', qty: 1, price: [130, 160] as [number, number] },
+    { item: 'Surge-protected power strip with USB-A ports (desk)', qty: 1, price: [15, 30] as [number, number], note: 'Volca Mix adapter in an outlet; Thru5 WC USB cable in a USB port' },
+    { item: '2× RCA → 2× 1/4" TS stereo cable, 1.5–3 m', qty: 1, price: [10, 15] as [number, number], note: 'Volca Mix main out → RC-505 INST 2 L/R' },
+  ],
+  notes: [
+    'Never a CS11 or XP5 output: those are center-negative. Every Volca, the Volca Mix and the KA-350 are center-positive.',
+    'The Thru5 WC needs only 20 mW: any USB port works. Avoid USB power banks with auto-off.',
+    'USB → 9 V boost cables exist, but each Volca would need its own (the Drum wants 344 mA), and USB chargers are a common source of whine. Not recommended here.',
+    'Draws for the Keys and Bass are budgeted, not measured. A USB-style inline meter on the DC side, or a multimeter, settles it.',
+  ],
+};
+
+export const synthDcLoad = () =>
+  SYNTH_POWER.volcas.reduce((s, d) => s + (LOADS.find((l) => l.device === d)?.mA ?? 0), 0);
 
 /** Vocal setup: the Echo Master lives on the mic stand with its own adapter. */
 export const VOCAL_POWER = {
@@ -462,7 +551,7 @@ export const ORAIMO_PLAN = {
     'USB: about 25 W while everything charges (KeyStep 2.5 W, JOYO case 10 W, Spark LINK 5 W, a phone 5–25 W) of 120 W. With all four ports in use, USB-C3 and USB-A share about 24 W (oraimo chart), so the KeyStep (2.5 W) and Spark LINK (5 W) fit.',
   ],
   cautions: [
-    'KeyStep on GaN USB: switch-mode chargers can put whine or ground noise into a synth. If the Volca/KeyStep path hums or whines, add a USB ground-loop isolator or run the KeyStep from a separate USB power bank (the KeyStep 37 mk2 has no DC jack).',
+    'KeyStep on GaN USB: switch-mode chargers can put whine or ground noise into a synth. If the Volcas/KeyStep path hums or whines, add a USB ground-loop isolator or run the KeyStep from a separate USB power bank (the KeyStep 37 mk2 has no DC jack).',
     'Check the oraimo AC outlets are 3-pin (grounded) before running the CS11 from them: Truetone says never remove the ground pin on IEC cables. If they are 2-pin, plug the CS11 into the wall instead.',
     'It is not a surge protector or power conditioner. For gigs on unknown mains, put a surge-protected strip before it.',
     'US 120 V only (the AC outlets pass mains straight through).',
@@ -494,7 +583,7 @@ export function outputUse(id: string) {
   return { output: o, loads, used, headroom: loads.length ? o.mA - used : null, over: used > o.mA };
 }
 
-/** Totals per unit. `withOptional` adds the optional loads (the Volca). */
+/** Totals per unit. `withOptional` adds the optional loads that are on a board output. */
 export function powerSummary(opts: { withOptional?: boolean } = {}) {
   const { withOptional = true } = opts;
   const on = LOADS.filter((l) => l.output && (withOptional || !l.optional));
@@ -532,7 +621,7 @@ export function powerWarnings(nameOf: (device: string) => string = (d) => d): st
     'MC8 Pro needs at least 500 mA (600 mA with the relay ports, which are unused): CS11 output 1. Never a 250 mA output.',
     'NightSky, ACS1 and POG3 publish only "300 mA minimum" supply ratings (POG3: a 300 mA draw), so they take CS11 outputs 2, 10 and 11. The Ridge and Moho (250 mA minimum, 300 recommended) are on XP5 outputs 1 and 2 at 500 mA.',
     'DIP switches for CS11 outputs 3–6 must all be OFF (9 V). The HM300, tuner, Tensor and Pitch Fork+ sit on those outputs, and the NightSky/Ridge are 9 V maximum.',
-    'RC-505mkII draws about 1 A: its own PSB-1U only (on the oraimo AC 2). FRFR-GO is mains/battery. VT-12 is a 3 V device. The KeyStep 37 mk2 is USB-C only and the Alesis module is center-positive: none of these go on the board supply. The Volca Keys is center-positive too: only through a CYR + 1.7 mm adapter.',
+    'RC-505mkII draws about 1 A: its own PSB-1U only (on the oraimo AC 2). FRFR-GO is mains/battery. VT-12 is a 3 V device. The KeyStep 37 mk2 is USB-C only and the Alesis module is center-positive: none of these go on the board supply. The Volcas are center-positive too: they live on the synth desk (see "Synth desk" below).',
     `${s.outputsFree} outputs are free for new pedals (${ALL_OUTPUTS.filter((o) => !outputUse(o.id).loads.length).map((o) => `${o.unit} ${o.n}`).join(', ')}); the XP5 ones are 500 mA.`,
     'Bass corner power is UNKNOWN but separate: the second GTP7000 and the Fig Fumb are not on the board supply. See "Bass corner" below.',
   );

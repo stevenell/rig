@@ -93,7 +93,7 @@ export const ROUTES: Route[] = [
     lede: 'The board-free alternative to the main-rig route: straight into the RC-505, which is the mixer, so the bass sits next to the guitar loops on its own input. Handy for bass and guitar loops in one take without re-plugging.',
     path: ['Bass', 'RC-505 INST 2 L/MONO', 'track (INPUT = INST2 only)', 'MAIN / PHONES'],
     steps: [
-      { title: 'Cable', items: ['Bass → INST 2 L/MONO with a normal 1/4" TS cable. Leave INST 2 R empty (unplug the Volca for this).'] },
+      { title: 'Cable', items: ['Bass → INST 2 L/MONO with a normal 1/4" TS cable. Leave INST 2 R empty: unplug the Volca Mix RCA cables for this.'] },
       {
         title: 'Input',
         items: [
@@ -153,35 +153,35 @@ export const ROUTES: Route[] = [
   },
   {
     id: 'volca',
-    name: 'Volca Keys synth bass',
-    lede: 'Played or sequenced from the KeyStep, clocked by the MC8 like everything else, into INST 2.',
-    path: ['MC8 clock (DIN)', 'POG3 → NightSky → RC-505 thru', 'KeyStep 37 mk2', 'Volca Keys', 'RC-505 INST 2 L/MONO'],
+    name: 'Volca Bass synth bass',
+    lede: 'The Volca Bass on its own sequencer or played from the KeyStep, clocked by the MC8 like everything else, through the Volca Mix into INST 2.',
+    path: ['MC8 clock (DIN)', 'POG3 → NightSky → RC-505 thru', 'KeyStep 37 mk2', 'Thru5 WC THRU 2', 'Volca Bass (ch 12)', 'Volca Mix', 'RC-505 INST 2 L/R'],
     mc8: 'Bank 36 BASS → C SYNTH GO (MIDI Start) / D SYNTH STOP. Tempo: TAP (G), a song bank, or SETUP C.',
     steps: [
       {
         title: 'Clock and notes',
         items: [
-          'Already in the plan: KeyStep 37 mk2 Clock Receive = Auto, output channel 11; Volca Keys on channel 11, MIDI Clock Src = Auto.',
-          'KeyStep sequencer or arp follows the MC8 clock and starts on SYNTH GO.',
+          'Already in the plan: KeyStep Clock Receive = Auto, Clock and Transport Send On; Volca Bass on channel 12, MIDI Clock Src = Auto.',
+          'Its own sequence starts on SYNTH GO. To play it from the KeyStep instead, set the KeyStep Output to 12 and load an empty Bass memory.',
           'Feed the Volca MIDI clock or a Sync In pulse, not both.',
         ],
       },
       {
         title: 'Volca sound (starting point)',
-        items: ['VOICE = UNISON, OCTAVE 16\u2032, CUTOFF ~10 o\u2019clock, PEAK low, EG ATTACK 0, DECAY/RELEASE short, SUSTAIN mid, DELAY off. Volume about 75% (the output is a headphone jack).'],
+        items: ['Recipes on /learn/synth/bass: "Round sub" for under a real bass part, "Plucky eighths" or "Fifth stack" to double riffs. VOLUME around noon (the output is a headphone jack).'],
       },
       {
         title: 'RC-505',
         items: [
-          'Volca out (3.5 mm) → INST 2 L/MONO (3.5 mm → 1/4" TS cable).',
-          'INST2 GAIN = LINE, INST 2 NS = 0, EQ LO CUT 30 Hz, HI CUT 5–8 kHz.',
-          'Bass track INPUT = INST2 only, as for the real bass.',
+          'Volca Bass → Volca Mix mono 2 → RCA → INST 2 L/MONO + R (2× RCA → 2× 1/4" TS).',
+          'INST2 GAIN = LINE, STEREO LINK INST2 on, INST 2 NS = 0, EQ LO CUT 30 Hz.',
+          'Bass track INPUT = INST2 only, as for the real bass. Mute the Keys and Drum on the Mix while recording it.',
         ],
       },
     ],
     unverified: [
-      'Volca settings are a starting point.',
-      'Both basses at once: STEREO LINK INST2 = OFF makes INST 2 L and R separate inputs (own EQ, own track INPUT switch), e.g. bass in L, Volca in R. A one-sided input may then sit on one side of the track; check and fix with track PAN.',
+      'Recipe settings are a starting point.',
+      'Real bass and Volca Bass at once: both want INST 2. Record them one after the other, or unplug the Mix and use STEREO LINK INST2 = OFF with the bass in L and the Mix\u2019s left RCA in R (check track PAN).',
     ],
   },
 ];

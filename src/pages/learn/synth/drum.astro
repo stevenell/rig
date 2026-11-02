@@ -1,0 +1,255 @@
+---
+import RigLayout from '../../../layouts/RigLayout.astro';
+import LearnNav from '../../../components/LearnNav.astro';
+import SynthNav from '../../../components/SynthNav.astro';
+import Howto from '../../../components/Howto.astro';
+import { BEATS, DRUM_HOWTOS, DRUM_SOUNDS } from '../../../data/volca';
+import { DRUM_ROLES, DRUM_ROLE_LABEL, GENRE_LABEL, GENRE_TAGS, clockLabel, filterHref, isDrumRole, isGenreTag } from '../../../lib/synth';
+import {
+  BEAT_GENRES,
+  BEAT_GENRE_LABEL,
+  DRUM_PARTS,
+  LAYER_INIT,
+  LAYER_KNOBS,
+  PART_LABEL,
+  PART_NOTE,
+  PART_PARAMS,
+  SINGLE_CHANNEL_CC,
+  WAVEGUIDE_CC,
+  fullDrumLayers,
+  rowPresses,
+} from '../../../lib/volca';
+
+const PATH = '/learn/synth/drum';
+const q = Astro.url.searchParams;
+const role = isDrumRole(q.get('role')) ? q.get('role')! : null;
+const genre = isGenreTag(q.get('genre')) ? q.get('genre')! : null;
+const list = DRUM_SOUNDS.filter((s) => (!role || (s.roles as string[]).includes(role)) && (!genre || s.genres.includes(genre)));
+const href = (r: string | null, g: string | null) => filterHref(PATH, r, g, isDrumRole);
+const yt = (s: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(s)}`;
+const usedRoles = DRUM_ROLES.filter((r) => DRUM_SOUNDS.some((s) => s.roles.includes(r)));
+const usedGenres = GENRE_TAGS.filter((g) => DRUM_SOUNDS.some((s) => s.genres.includes(g)));
+const STEPS = Array.from({ length: 16 }, (_, i) => i + 1);
+const cellClass = (c: string, i: number, len: number) =>
+  [i % 4 === 0 ? 'beat' : '', i >= len ? 'off' : c === 'X' ? 'acc' : c === 'o' ? 'prob' : c === '.' ? '' : 'hit'].filter(Boolean).join(' ');
+const ccLabel = { select: 'SELECT', level: 'LEVEL', modAmt: 'MOD AMOUNT', modRate: 'MOD RATE', pitch: 'PITCH', attack: 'EG ATTACK', release: 'EG RELEASE', send: 'SEND', pan: 'PAN' } as const;
+---
+
+<RigLayout title="Volca Drum">
+  <LearnNav />
+  <SynthNav />
+  <h1>Volca Drum</h1>
+  <p class="lede">
+    Six digital drum parts, each built from two layers (a source, a pitch modulator and an envelope), a shared waveguide resonator, and a
+    16-step sequencer with motion, probability, slices and accents. On this rig it listens on <strong>channel 13</strong> in single-channel
+    mode (Thru5 THRU 3) and follows the MC8 clock.
+  </p>
+  <p class="muted" style="font-size:0.85rem">
+    Jump to: <a href="#kit">Kit layout</a> · <a href="#list">Sounds</a> · <a href="#beats">Beat grids</a> · <a href="#howto">How-tos</a> ·
+    <a href="#midi">MIDI</a>
+  </p>
+
+  <section class="card" id="kit">
+    <h2 style="margin-top:0">Kit layout and init layer</h2>
+    <p class="muted" style="margin:0 0 6px">The sounds and beat grids assume this part layout. Save it as your own kit (11–16) once it sounds right.</p>
+    <ul class="steps">{DRUM_PARTS.map((p) => <li><strong>Part {p}:</strong> {PART_LABEL[p]}</li>)}</ul>
+    <p style="margin:4px 0">
+      Each layer starts from: {LAYER_KNOBS.map((k, i) => <>{i > 0 && ' · '}{k.label} {clockLabel(LAYER_INIT[k.id])}</>)}. MOD AMOUNT is
+      bipolar: noon is no pitch movement, one side sweeps down, the other up.
+    </p>
+    <ul class="steps">
+      <li>Select a part: FUNC + 1–6 (silent) or tap 1–6. LAYER 1 / LAYER 2 picks the layer; both lit edits both.</li>
+      <li>SELECT cycles through source × modulator × envelope combinations; the display shows them as icons.</li>
+      <li>Per-part extras: EDIT/STEP lit, then SELECT is PARAM ({PART_PARAMS.map((p) => p.label).join(', ')}, QPI) and LEVEL sets it.</li>
+    </ul>
+  </section>
+
+  <nav class="filters" aria-label="Role">
+    <a href={href(null, genre)} aria-current={!role ? 'true' : undefined}>All parts</a>
+    {usedRoles.map((r) => <a href={href(r, genre)} aria-current={role === r ? 'true' : undefined}>{DRUM_ROLE_LABEL[r]}</a>)}
+  </nav>
+  <nav class="filters" aria-label="Genre">
+    <a href={href(role, null)} aria-current={!genre ? 'true' : undefined}>All genres</a>
+    {usedGenres.map((g) => <a href={href(role, g)} aria-current={genre === g ? 'true' : undefined}>{GENRE_LABEL[g]}</a>)}
+  </nav>
+
+  <p class="muted" id="list" style="font-size:0.85rem">
+    {list.length} of {DRUM_SOUNDS.length}
+    {list.length > 0 && <>: {list.map((r, i) => <>{i > 0 && ' · '}<a href={`#${r.id}`}>{r.name}</a></>)}</>}
+  </p>
+  {list.length === 0 && <div class="flag">Nothing matches both filters. <a href={href(role, null)}>Clear the genre</a>.</div>}
+
+  {
+    list.map((s) => {
+      const rows = fullDrumLayers(s);
+      return (
+        <section class="card recipe" id={s.id}>
+          <h2>{s.name}</h2>
+          <div class="tags">
+            <span class="badge">Part {s.part}</span>
+            {s.roles.map((x) => <a class="badge ch" href={href(x, null)}>{DRUM_ROLE_LABEL[x]}</a>)}
+            {s.genres.map((g) => <a class="badge" href={href(null, g)}>{GENRE_LABEL[g]}</a>)}
+          </div>
+          <table class="knobs">
+            <tbody>
+              {rows.filter((r) => r.changed).map((r) => (
+                <tr class="changed">
+                  <td class="sec">L{r.layer}</td>
+                  <td>{r.label}</td>
+                  <td>{r.value}</td>
+                </tr>
+              ))}
+              {PART_PARAMS.filter((p) => s.params?.[p.id] != null).map((p) => (
+                <tr class="changed">
+                  <td class="sec">PARAM</td>
+                  <td>{p.label}</td>
+                  <td>{clockLabel(s.params![p.id]!)}</td>
+                </tr>
+              ))}
+              {s.send != null && (
+                <tr class="changed">
+                  <td class="sec">PART</td>
+                  <td>SEND</td>
+                  <td>{clockLabel(s.send)}</td>
+                </tr>
+              )}
+              {s.waveguide && (
+                <tr class="changed">
+                  <td class="sec">WG</td>
+                  <td>{s.waveguide.model}</td>
+                  <td>DECAY {clockLabel(s.waveguide.decay)} · BODY {clockLabel(s.waveguide.body)} · TUNE {clockLabel(s.waveguide.tune)}</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+          <p class="muted" style="font-size:0.8rem;margin:4px 0 0">
+            Unlisted layer knobs as init; SEND at min unless listed{s.send == null ? ' (the waveguide is shared, so this part stays dry)' : ''}.
+          </p>
+
+          <details style="margin:6px 0">
+            <summary>Every layer knob + MIDI CC values</summary>
+            <table class="knobs">
+              <tbody>
+                {rows.map((r) => (
+                  <tr class={r.changed ? 'changed' : 'same'}>
+                    <td class="sec">L{r.layer}</td>
+                    <td>{r.label}</td>
+                    <td>{r.value}</td>
+                    <td class="cc">{r.cc ?? ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="muted" style="font-size:0.78rem;margin-top:4px">
+              Single-channel CCs on channel 13 for part {s.part}. Korg lists one CC per part here, not per layer, so check on the panel which
+              layer it moves; treat the values as a starting point.
+            </p>
+          </details>
+
+          <h3>Play</h3>
+          <ul class="steps">{s.play.map((x) => <li>{x}</li>)}</ul>
+          <p><strong>Why it works:</strong> {s.why}</p>
+          {s.tips && <ul class="steps">{s.tips.map((x) => <li class="muted">{x}</li>)}</ul>}
+          <div class="row" style="margin-top:8px">
+            <a class="btn" style="flex:none" href={`/learn/synth/patches?from=${s.id}#new`}>Save as my patch</a>
+            {s.search.map((x) => <a class="btn ghost" style="flex:none" href={yt(x)} target="_blank" rel="noopener">“{x}” ↗</a>)}
+          </div>
+        </section>
+      );
+    })
+  }
+
+  <h2 id="beats">Beat grids</h2>
+  <p class="muted" style="margin:0 0 4px">
+    One row per part, 16 steps, beats marked. In EDIT/STEP select the part and press the lit steps; then add accents (ACCENT), slices (SLICE)
+    and low probability (hold the step, LEVEL down) where marked.
+  </p>
+  <div class="beat-grid-key"><span class="k-hit">hit</span><span class="k-acc">accent</span><span class="k-prob">low probability</span><span>2–4 = slice count</span><span>faded = inactive step (ACT.STEP)</span></div>
+  <nav class="filters" aria-label="Beat genre">
+    {BEAT_GENRES.filter((g) => BEATS.some((b) => b.genre === g)).map((g) => <a href={`#${BEATS.find((b) => b.genre === g)!.id}`}>{BEAT_GENRE_LABEL[g]}</a>)}
+  </nav>
+  {
+    BEATS.map((b) => (
+      <section class="card recipe" id={b.id}>
+        <h2>{b.name}</h2>
+        <div class="tags">
+          <span class="badge ch">{BEAT_GENRE_LABEL[b.genre]}</span>
+          <span class="badge">{b.bpm[0]}–{b.bpm[1]} BPM</span>
+          {b.swing && <span class="badge">SWING {b.swing}</span>}
+        </div>
+        <table class="beat-grid" aria-label={`${b.name} step grid`}>
+          <thead>
+            <tr>
+              <th></th>
+              {STEPS.map((n) => <th>{n}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {b.rows.map((r) => (
+              <tr>
+                <th>{r.part} {PART_LABEL[r.part]}{r.length ? ` (${r.length})` : ''}</th>
+                {[...r.steps].map((c, i) => <td class={cellClass(c, i, r.length ?? 16)}>{/[234]/.test(c) ? c : ''}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <details style="margin:6px 0">
+          <summary>Step buttons to press</summary>
+          <ul class="steps">
+            {b.rows.map((r) => {
+              const p = rowPresses(r);
+              return (
+                <li>
+                  <strong>Part {r.part}:</strong> {p.on.join(', ')}
+                  {p.accent.length > 0 && <> · ACCENT {p.accent.join(', ')}</>}
+                  {p.slice.length > 0 && <> · SLICE {p.slice.join(', ')}</>}
+                  {p.lowProb.length > 0 && <> · low probability {p.lowProb.join(', ')}</>}
+                  {r.length && <> · ACT.STEP: keep 1–{r.length} active</>}
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+        <ul class="steps">{b.notes.map((n) => <li>{n}</li>)}</ul>
+        <p class="muted" style="font-size:0.8rem;margin:4px 0 0">
+          Tempo comes from the MC8 (or TEMPO when the Drum runs alone). Save it: FUNC + SAVE PRG., step 11–16.
+        </p>
+      </section>
+    ))
+  }
+
+  <h2 id="howto">How-tos</h2>
+  {DRUM_HOWTOS.map((h) => <Howto h={h} />)}
+
+  <section class="card" id="midi">
+    <h2 style="margin-top:0">MIDI on channel 13 (single-channel mode)</h2>
+    <p class="muted" style="margin:0 0 6px">
+      Hold REC while switching on, press step 13. Notes and CCs below are for that mode; the split mode default (parts on channels 1–6)
+      would collide with the pedals.
+    </p>
+    <table class="knobs">
+      <thead>
+        <tr><td></td>{DRUM_PARTS.map((p) => <td class="cc">Part {p}</td>)}</tr>
+      </thead>
+      <tbody>
+        <tr class="changed">
+          <td>Note (from users, not in Korg’s chart)</td>
+          {DRUM_PARTS.map((p) => <td class="cc">{PART_NOTE[p]}</td>)}
+        </tr>
+        {(Object.keys(ccLabel) as (keyof typeof ccLabel)[]).map((k) => (
+          <tr class="same">
+            <td>{ccLabel[k]}</td>
+            {DRUM_PARTS.map((p) => <td class="cc">{SINGLE_CHANNEL_CC[p][k]}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="muted" style="font-size:0.8rem;margin:4px 0">
+      Waveguide on the same channel: MODEL CC {WAVEGUIDE_CC.model}, DECAY {WAVEGUIDE_CC.decay}, BODY {WAVEGUIDE_CC.body}, TUNE {WAVEGUIDE_CC.tune}.
+    </p>
+    <ul class="steps">
+      <li>It receives Program Change (users report it loads programs; Korg does not say), but the KeyStep’s MIDI Thru is off on this rig, so the MC8’s Program Changes never reach it. Pick programs on the panel.</li>
+      <li>Full setup: <a href="/learn/synth/rig#setup">Rig</a> · <a href="/learn/synth/keystep#drum-keys">Play it from the KeyStep</a> · <a href="/gear/volca-drum">Gear page</a> · firmware 1.14 on <a href="/editors">Editors</a>.</li>
+    </ul>
+  </section>
+</RigLayout>

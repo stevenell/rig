@@ -19,7 +19,10 @@ const refHref = (r: string) => {
   if (kind === 'backup') return `/mc8/backups/${rest}`;
   if (kind === 'mc8') return `/mc8#p-${rest}`;
   if (kind === 'book') return `/learn/books#${rest}`;
-  if (kind === 'synth-patch') return `/learn/synth/patches?role=${rest}`;
+  if (kind === 'synth-patch') {
+    const i = rest.lastIndexOf(':');
+    return i < 0 ? `/learn/synth/patches?role=${rest}` : `/learn/synth/patches?instrument=${rest.slice(0, i)}&role=${rest.slice(i + 1)}`;
+  }
   if (kind === 'pf') return `/gear/pitch-fork-plus/settings#slot-${rest}`;
   if (kind === 'pog3') return `/gear/pog3/settings#preset-${rest}`;
   return null;

@@ -2,7 +2,9 @@
 import RigLayout from '../../../layouts/RigLayout.astro';
 import LearnNav from '../../../components/LearnNav.astro';
 import SynthNav from '../../../components/SynthNav.astro';
+import Flow from '../../../components/Flow.astro';
 import { IDEAS, LEVEL_CAUTIONS, LOOPING, ROUTES, TEMPO_DELAY } from '../../../data/synth';
+import { SETUP_IDEAS, SETUP_LANES, SETUP_STEPS } from '../../../data/volca';
 import { GENRE_LABEL, recipesHref } from '../../../lib/synth';
 
 const linkify = (s: string) => s.replace('(see /chain)', '');
@@ -13,11 +15,36 @@ const linkify = (s: string) => s.replace('(see /chain)', '');
   <SynthNav />
   <h1>Synth with the rig</h1>
   <p class="lede">
-    MIDI: MC8 → POG3 → NightSky → RC-505 → KeyStep → Volca, KeyStep and Volca on channel 11, MC8 is the clock. Audio: three ways to get the
-    Volca into the sound.
+    MIDI: MC8 → POG3 → NightSky → RC-505 → KeyStep → CME Thru5 WC → Volca Keys (ch 11), Bass (12) and Drum (13); the MC8 is the clock.
+    Audio: the three Volcas into the Volca Mix, the Mix into RC-505 INST 2.
+  </p>
+  <p class="muted" style="font-size:0.85rem">
+    Jump to: <a href="#setup">Full setup</a> · <a href="#walkthrough">Walkthrough</a> · <a href="#routing">Audio routes</a> ·
+    <a href="#levels">Levels</a> · <a href="#looping">Looping</a> · <a href="#ideas">Ideas</a>
   </p>
 
-  <h2 id="routing">Routing</h2>
+  <h2 id="setup">Full setup</h2>
+  <div class="lanes">{SETUP_LANES.map((l) => <Flow lane={l} />)}</div>
+  <p class="muted" style="font-size:0.85rem">
+    Cables: three short 30–50 cm 5-pin DIN (Thru5 → Volcas), the existing 1 m DIN KeyStep → Thru5, the Volca Mix’s included 3.5 mm
+    cables, and 2× RCA → 2× 1/4" TS into the RC-505. Power and parts: <a href="/power#synth">/power</a>. Whole rig: <a href="/chain">chain</a>.
+  </p>
+
+  <h2 id="walkthrough">Walkthrough</h2>
+  {
+    SETUP_STEPS.map((s) => (
+      <section class="card">
+        <h3 style="margin-top:0">{s.title}</h3>
+        <ol class="steps">{s.steps.map((x) => <li>{x}</li>)}</ol>
+      </section>
+    ))
+  }
+  <p class="muted" style="font-size:0.85rem">
+    Playing and sequencing the three from the KeyStep: <a href="/learn/synth/keystep#three-volcas">KeyStep how-to</a>. Sounds:
+    <a href="/learn/synth/recipes">Keys</a> · <a href="/learn/synth/bass">Bass</a> · <a href="/learn/synth/drum">Drum</a>.
+  </p>
+
+  <h2 id="routing">Audio routes</h2>
   {
     ROUTES.map((r) => (
       <section class="card" id={r.id}>
@@ -47,6 +74,14 @@ const linkify = (s: string) => s.replace('(see /chain)', '');
   </section>
 
   <h2 id="ideas">Ideas to try</h2>
+  {
+    SETUP_IDEAS.map((i) => (
+      <section class="card">
+        <h3 style="margin:0">{i.title} <span class="badge">Guitar + Volcas</span></h3>
+        <p style="margin:4px 0 0">{i.idea}</p>
+      </section>
+    ))
+  }
   {
     IDEAS.map((i) => (
       <section class="card">

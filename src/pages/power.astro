@@ -8,6 +8,7 @@ import {
   LOADS,
   ORAIMO_PLAN,
   POWER_NOTES,
+  SYNTH_POWER,
   VOCAL_POWER,
   XP5,
   XP5_OUTPUTS,
@@ -15,6 +16,7 @@ import {
   outputUse,
   powerSummary,
   powerWarnings,
+  synthDcLoad,
 } from '../data/power';
 
 const name = (id: string) => {
@@ -28,7 +30,13 @@ const warnings = powerWarnings((id) => gearById(id)?.name ?? id);
 const bassLoads = BASS_RIG_POWER.devices.map((d) => loadFor(d)!);
 const bassDraw = bassLoads.reduce((s, l) => s + (l.mA ?? 0), 0);
 const vocalLoads = VOCAL_POWER.devices.map((d) => loadFor(d)!);
-const off = LOADS.filter((l) => !l.output && !BASS_RIG_POWER.devices.includes(l.device) && !VOCAL_POWER.devices.includes(l.device));
+const synthLoads = SYNTH_POWER.devices.map((d) => loadFor(d)!);
+const synthDc = synthDcLoad();
+const partsLo = SYNTH_POWER.parts.reduce((s, p) => s + p.qty * p.price[0], 0);
+const partsHi = SYNTH_POWER.parts.reduce((s, p) => s + p.qty * p.price[1], 0);
+const off = LOADS.filter(
+  (l) => !l.output && ![...BASS_RIG_POWER.devices, ...VOCAL_POWER.devices, ...SYNTH_POWER.devices].includes(l.device),
+);
 const pct = (n: number, of: number) => Math.round((n / of) * 100);
 const units = [
   { unit: 'CS11', title: `${CS11.name} (outputs 1–11)`, outputs: CS11_OUTPUTS, used: sum.cs11, limit: CS11.labelTotal },
@@ -43,7 +51,7 @@ const units = [
   <div class="card">
     <dl class="kv">
       <dt>CS11</dt>
-      <dd><strong>{sum.cs11} mA</strong> of {CS11.labelTotal} mA labelled ({pct(sum.cs11, CS11.labelTotal)}%){sum.cs11 !== core.cs11 && <> · {core.cs11} mA without the optional Volca</>}</dd>
+      <dd><strong>{sum.cs11} mA</strong> of {CS11.labelTotal} mA labelled ({pct(sum.cs11, CS11.labelTotal)}%){sum.cs11 !== core.cs11 && <> · {core.cs11} mA without the optional loads</>}</dd>
       <dt>XP5</dt>
       <dd><strong>{sum.xp5} mA</strong> of {XP5.labelTotal} mA ({pct(sum.xp5, XP5.labelTotal)}%)</dd>
       <dt>Together</dt>
@@ -139,6 +147,50 @@ const units = [
         }
       </tbody>
     </table>
+  </div>
+
+  <h2 id="synth">Synth desk: three Volcas + Thru5 WC <span class="badge">own supply</span></h2>
+  <p class="muted">{SYNTH_POWER.why}</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Device</th><th>Supply</th><th>Volts · polarity · plug</th><th>Draw</th></tr></thead>
+      <tbody>
+        {
+          synthLoads.map((l) => (
+            <tr>
+              <td><a href={`/gear/${l.device}`}>{name(l.device)}</a>{l.optional && <> <span class="badge exp">to buy</span></>}</td>
+              <td>{l.supply}<br /><small>{l.note}</small></td>
+              <td>{l.volts} · {l.polarity}<br /><small>{l.plug}</small></td>
+              <td class="num">{l.mA} mA{l.uncertain ? '*' : ''}<br /><small>{l.basis}</small></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p><small>The three Volcas: about {synthDc} mA at 9 V, of the {SYNTH_POWER.dcOutLimit} mA the Volca Mix DC outputs share ({pct(synthDc, SYNTH_POWER.dcOutLimit)}%). * budgeted, not published.</small></p>
+  <div class="card">
+    <h3 style="margin-top:0">Recommendation: {SYNTH_POWER.pick}</h3>
+    {
+      SYNTH_POWER.options.map((o) => (
+        <div class="note">
+          <strong>{o.name}</strong> <small class="muted">· about ${o.price[0]}–{o.price[1]}</small>
+          <p style="margin:4px 0">{o.detail}</p>
+          <p style="margin:0"><small>{o.caveat}</small></p>
+        </div>
+      ))
+    }
+    <h3>Parts to buy (recommended option)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Qty</th><th>Item</th><th>About</th></tr></thead>
+        <tbody>
+          {SYNTH_POWER.parts.map((p) => <tr><td class="num">{p.qty}</td><td>{p.item}{p.note && <><br /><small>{p.note}</small></>}</td><td class="num">${p.price[0]}–{p.price[1]}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p><small>About ${partsLo}–{partsHi} in total, US street prices, November 2026. The 3 short MIDI cables are on <a href="/chain#cables">the chain page</a>.</small></p>
+    <ul class="tight">{SYNTH_POWER.notes.map((n) => <li><small>{n}</small></li>)}</ul>
   </div>
 
   <h2 id="bass-rig">Bass corner <span class="badge warn">power {BASS_RIG_POWER.status}</span></h2>

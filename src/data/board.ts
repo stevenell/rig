@@ -212,7 +212,7 @@ export const SUPPLIES: SupplyOption[] = [
     size: 'CS11 205 × 86 × 50; XP5 88 × 88 × 30',
     underXpnd: 'XPND 2 likely (CS11 50 mm tall: measure). Not XPND 1.',
     price: '$109.99 (XP5 only)',
-    verdict: 'Cheapest by far and nothing is wasted. The XP5 runs off the CS11 rear 12 V jack with the included DCLINK (no second wall adapter) and puts the Kernoms on 500 mA outputs. 2590 mA in total with four outputs to spare; USB comes from the oraimo.',
+    verdict: 'Cheapest by far and nothing is wasted. The XP5 runs off the CS11 rear 12 V jack with the included DCLINK (no second wall adapter) and puts the Kernoms on 500 mA outputs. 2590 mA in total with five outputs to spare; USB comes from the oraimo.',
     ok: true,
     pick: 'overall',
     sources: [SRC.cs11, SRC.cs11Faq, SRC.xp5, SRC.xp5Manual, SRC.oraimo],
@@ -465,10 +465,10 @@ export const RECOMMENDATION = {
   overall: 'cs11-xp5',
   alternative: 'cioks-spb',
   why: [
-    'Keep the CS11 and add a Truetone XP5 ($110). Together they give 16 isolated 9 V outputs: nine at 500 mA, five at 250 and two at 100. Every board device has its own output with room to spare, and four are still free.',
+    'Keep the CS11 and add a Truetone XP5 ($110). Together they give 16 isolated 9 V outputs: nine at 500 mA, five at 250 and two at 100. Every board device has its own output with room to spare, and five are still free (the Volcas are powered on the synth desk, not from the board).',
     'The XP5 has no adapter of its own: the included 20" DCLINK runs from the CS11\u2019s rear 12 V (center-positive) expansion jack into either of the XP5\u2019s two linked input jacks. One mains lead for the whole board.',
     'The Kernoms finally get the 300 mA Kernom recommends: Ridge and Moho move to XP5 outputs 1–2 (500 mA), which retires the "Ridge/Moho on 250 mA" warning.',
-    'Load: about 1990 mA on the CS11 (of 3450) and 600 mA on the XP5 (of 2500). Even counted together, 2590 mA (2690 with the optional Volca) is under the CS11\u2019s own 3450 mA, so it works whichever way Truetone counts the rear jack.',
+    'Load: about 1990 mA on the CS11 (of 3450) and 600 mA on the XP5 (of 2500). Even counted together, 2590 mA is under the CS11\u2019s own 3450 mA, so it works whichever way Truetone counts the rear jack.',
     'USB was the one thing the CS11 lacked; the oraimo HyperGaN S120 Steven already owns covers it (KeyStep 37 mk2, JOYO and Spark LINK receivers, phone) and feeds the CS11 and RC-505 from its two AC outlets.',
   ],
   alternativeWhy:
@@ -612,7 +612,8 @@ export const CABLES: CableItem[] = [
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 2, length: '30 cm', route: 'MC8 MIDI Out → POG3 In; POG3 Thru → NightSky In', each: [6, 10], owned: 'maybe' },
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '60 cm', route: 'NightSky Through → MOD MIDI 1 (inside)', each: [7, 10] },
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '3 m', route: 'MOD MIDI 1 (outside) → RC-505 MIDI IN', each: [8, 14], owned: 'maybe' },
-  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 2, length: '1 m', route: 'RC-505 MIDI OUT → KeyStep 37 mk2 MIDI IN; KeyStep MIDI OUT → Volca Keys MIDI IN (both full-size 5-pin on the mk2: no TRS adapters)', each: [6, 10], owned: 'maybe' },
+  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 2, length: '1 m', route: 'RC-505 MIDI OUT → KeyStep 37 mk2 MIDI IN; KeyStep MIDI OUT → CME Thru5 WC IN (the old KeyStep → Volca Keys cable; full-size 5-pin on the mk2: no TRS adapters)', each: [6, 10], owned: 'maybe' },
+  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 3, length: '30–50 cm', route: 'Synth desk: Thru5 WC THRU 1/2/3 → Volca Keys / Bass / Drum MIDI IN', each: [5, 9] },
   { group: 'MIDI', item: '1/4" TRS (M) → 3.5 mm TRS (M), straight-wired', qty: 1, length: '60 cm', route: 'MC8 Omniport 1 (Type A) → Ridge MIDI In', each: [8, 14], owned: 'maybe' },
   { group: 'MIDI', item: '3.5 mm TRS–TRS MIDI (Type A to Type A)', qty: 2, length: '20 cm', route: 'Ridge Thru → Moho In; Moho Thru → Elipse In', each: [6, 10], owned: 'maybe' },
   { group: 'MIDI', item: '3.5 mm TRS–TRS MIDI (Type A to Type A)', qty: 1, length: '45 cm', route: 'Elipse Thru → ACS1 MIDI In (back row to front row)', each: [7, 11], owned: 'maybe' },
@@ -624,7 +625,6 @@ export const CABLES: CableItem[] = [
   // Power.
   { group: 'Power', item: 'Truetone DC cables from the CS11 box (2× DC26, 2× DC22, 4× DC18, 3× DC12)', qty: 11, length: '12–26"', route: 'One per CS11 output (see output plan)', each: [0, 0], owned: 'included' },
   { group: 'Power', item: 'Truetone DC cables + DCLINK from the XP5 box (3× DC18, 2× DC12, DCLINK 20")', qty: 1, length: '12–20"', route: 'Ridge, Moho, spares; DCLINK: CS11 rear 12 V → XP5 input', each: [0, 0], owned: 'included' },
-  { group: 'Power', item: 'Optional: 2.1 → 1.7 mm DC adapter + 2.1 mm DC extension (≈ 1–2 m)', qty: 1, length: '1–2 m', route: 'CS11 output 8 → CYR (reverse polarity) → extension → 1.7 mm adapter → Volca Keys. Or keep the Volca on its own adapter.', each: [8, 15], future: true },
   { group: 'Power', item: 'USB-C ↔ USB-C cable (USB 2.0 is enough)', qty: 1, length: '2 m', route: 'oraimo USB-C3 → KeyStep 37 mk2 (USB-C only, no DC jack). Its box includes a USB-C → USB-A cable: fine on a USB-A port if C-to-C will not power it.', each: [8, 12] },
   { group: 'Power', item: 'Short IEC C13 lead', qty: 1, length: '30 cm', route: 'MOD IEC thru (inside) → CS11 mains inlet', each: [6, 10] },
   // Patch bay + mounting.
@@ -659,8 +659,8 @@ export const PATCH_BAY = {
     { jack: 'TRS A', use: 'Guitar in (or the JW-06 / Spark LINK receiver plugged in directly)' },
     { jack: 'TRS B / C', use: 'ACS1 L / R out → RC-505 INST 1 L/MONO / R (the RC-505 then feeds the FRFR-GO)' },
     { jack: 'TRS D', use: 'Spare' },
-    { jack: 'MIDI 1', use: 'MC8 DIN chain out to the RC-505 → KeyStep → Volca' },
-    { jack: 'MIDI 2', use: 'Spare' },
+    { jack: 'MIDI 1', use: 'MC8 DIN chain out to the RC-505 → KeyStep → Thru5 WC → three Volcas' },
+    { jack: 'MIDI 2', use: 'Spare (the synth desk needs nothing from the board beyond MIDI 1)' },
     { jack: 'USB-A', use: 'MC8 Pro USB for the editor without unplugging anything (optional)' },
     { jack: 'IEC', use: 'Mains in (from oraimo AC outlet 1) → CS11' },
     { jack: 'DC', use: 'Spare' },
@@ -700,7 +700,6 @@ export const QUESTIONS = [
   'Which end of the board telescopes? The supplies go under the fixed end.',
   'Is the POG3 181 mm wide (landscape) or 146 mm wide? It decides whether the back row has spare room.',
   'Are the oraimo AC outlets 3-pin (grounded)? If not, the CS11 goes on a wall outlet.',
-  'Volca Keys on CS11 output 8 (CYR + 1.7 mm adapter + extension) or keep it on its own KA-350 / batteries?',
 ];
 
 export const UNCERTAIN = [
@@ -709,7 +708,7 @@ export const UNCERTAIN = [
   'POG3 orientation (181 × 146 mm, which way round).',
   'Pitch Fork+ jack positions (case size is EHX\u2019s 121 × 105 × 57 mm).',
   'Kernom jack positions and all cable lengths: estimates from the layout, not measured. Kernom draws: only supply recommendations are published.',
-  'Volca Keys draw (no Korg figure; users report about 100 mA) and plug (CIOKS says 4.75/1.7 mm centre-positive; Thomann lists the KA-350 as 4.8/1.7).',
+  'Volca Keys and Bass draws (no Korg figure; users report roughly 20–150 mA; the Volca Drum is 344 mA per Korg) and plug (CIOKS says 4.75/1.7 mm centre-positive; Thomann lists the KA-350 as 4.8/1.7). The Volcas are off the board: see /power#synth.',
   'oraimo S120 per-port sharing with all four USB ports in use: from oraimo\u2019s chart for the sister C120F model and reviews.',
   'All prices: rough US street prices, Nov 2026. The DC7 v2 bundle price is from one retailer (zZounds).',
 ];

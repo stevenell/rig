@@ -11,9 +11,10 @@ const RETURN = '/learn/synth/patches';
 const rand6 = () => crypto.randomUUID().replace(/-/g, '').slice(0, 6);
 
 /**
- * multipart: _action = save | delete; id?, name, role, notes, links (one per line),
+ * multipart: _action = save | delete; id?, name, instrument, role, notes, links (one per line),
  * photo (image file), remove_photo, return. Patches are rig_notes rows
- * (ref synth-patch:<role>); photos live in R2 under synth-patches/.
+ * (ref synth-patch:<role> for the Volca Keys, synth-patch:<instrument>:<role> otherwise);
+ * photos live in R2 under synth-patches/.
  */
 export const POST: APIRoute = async ({ request }) => {
   let form: FormData;
@@ -54,7 +55,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const body = buildPatchBody({ notes, links: cleanLinks(field(form, 'links')), photo });
-  const ref = patchRef(field(form, 'role', 20));
+  const ref = patchRef(field(form, 'role', 20), field(form, 'instrument', 20));
   if (existing) {
     await saveNote(env.DB, { id: existing.id, ref, title: name, body: body || name });
   } else {

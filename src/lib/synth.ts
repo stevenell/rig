@@ -1,7 +1,9 @@
 /**
  * /learn/synth logic: Volca Keys knob positions, recipe filters, and the patch
- * notebook (patches are rig_notes rows with ref `synth-patch:<role>`; photos in
- * R2 under `synth-patches/`). Pure functions only, so tests can import them.
+ * notebook (patches are rig_notes rows with ref `synth-patch:<role>` for the
+ * Volca Keys or `synth-patch:<instrument>:<role>` for the Bass and Drum; photos
+ * in R2 under `synth-patches/`). Pure functions only, so tests can import them.
+ * Volca Bass and Drum panels: ./volca.ts.
  */
 
 export const ROLES = ['bass', 'pad', 'lead', 'arp', 'fx'] as const;
@@ -191,29 +193,63 @@ export function filterRecipes<T extends Pick<Recipe, 'roles' | 'genres'>>(list: 
   return list.filter((r) => (!isRole(role) || r.roles.includes(role)) && (!isGenreTag(genre) || r.genres.includes(genre)));
 }
 
-/** Query string for the recipe filter links; unknown values are dropped. */
-export function recipesHref(role?: string | null, genre?: string | null, hash = 'list'): string {
+/** Filter link for any recipe page; unknown values are dropped. */
+export function filterHref(path: string, role: string | null | undefined, genre: string | null | undefined, validRole: (s: unknown) => boolean, hash = 'list'): string {
   const u = new URLSearchParams();
-  if (isRole(role)) u.set('role', role);
+  if (role && validRole(role)) u.set('role', role);
   if (isGenreTag(genre)) u.set('genre', genre);
   const q = u.toString();
-  return `/learn/synth/recipes${q ? `?${q}` : ''}#${hash}`;
+  return `${path}${q ? `?${q}` : ''}#${hash}`;
 }
+
+/** Query string for the recipe filter links; unknown values are dropped. */
+export const recipesHref = (role?: string | null, genre?: string | null, hash = 'list'): string =>
+  filterHref('/learn/synth/recipes', role, genre, isRole, hash);
 
 // ───────────────────────────── Patch notebook ─────────────────────────────
 
 export const PATCH_REF_PREFIX = 'synth-patch:';
-export const PATCH_ROLES = [...ROLES, 'other'] as const;
+
+/** Which Volca a patch is for. Volca Keys patches keep the original `synth-patch:<role>` ref. */
+export const INSTRUMENTS = ['volca-keys', 'volca-bass', 'volca-drum'] as const;
+export type Instrument = (typeof INSTRUMENTS)[number];
+export const INSTRUMENT_LABEL: Record<Instrument, string> = { 'volca-keys': 'Volca Keys', 'volca-bass': 'Volca Bass', 'volca-drum': 'Volca Drum' };
+export const isInstrument = (s: unknown): s is Instrument => typeof s === 'string' && (INSTRUMENTS as readonly string[]).includes(s);
+
+/** Drum-machine roles: one sound per part, or a whole kit. */
+export const DRUM_ROLES = ['kick', 'snare', 'hats', 'perc', 'kit'] as const;
+export type DrumRole = (typeof DRUM_ROLES)[number];
+export const DRUM_ROLE_LABEL: Record<DrumRole, string> = { kick: 'Kick', snare: 'Snare', hats: 'Hats', perc: 'Perc / metal', kit: 'Full kit' };
+export const isDrumRole = (s: unknown): s is DrumRole => typeof s === 'string' && (DRUM_ROLES as readonly string[]).includes(s);
+
+export const PATCH_ROLES = [...ROLES, ...DRUM_ROLES, 'other'] as const;
 export type PatchRole = (typeof PATCH_ROLES)[number];
+export const PATCH_ROLE_LABEL: Record<PatchRole, string> = { ...ROLE_LABEL, ...DRUM_ROLE_LABEL, other: 'Other' };
+const isPatchRole = (s: string): s is PatchRole => (PATCH_ROLES as readonly string[]).includes(s);
 
-export const patchRef = (role: string): string =>
-  PATCH_REF_PREFIX + ((PATCH_ROLES as readonly string[]).includes(role) ? role : 'other');
+/** Roles offered for each instrument (the notebook form and filters). */
+export const ROLES_BY_INSTRUMENT: Record<Instrument, readonly PatchRole[]> = {
+  'volca-keys': [...ROLES, 'other'],
+  'volca-bass': ['bass', 'lead', 'arp', 'pad', 'fx', 'other'],
+  'volca-drum': [...DRUM_ROLES, 'fx', 'other'],
+};
 
-export function roleFromRef(ref: string): PatchRole | null {
-  if (!ref.startsWith(PATCH_REF_PREFIX)) return null;
-  const r = ref.slice(PATCH_REF_PREFIX.length);
-  return (PATCH_ROLES as readonly string[]).includes(r) ? (r as PatchRole) : 'other';
+export function patchRef(role: string, instrument: string = 'volca-keys'): string {
+  const r = isPatchRole(role) ? role : 'other';
+  return isInstrument(instrument) && instrument !== 'volca-keys' ? `${PATCH_REF_PREFIX}${instrument}:${r}` : PATCH_REF_PREFIX + r;
 }
+
+function splitRef(ref: string): { instrument: Instrument; role: PatchRole } | null {
+  if (!ref.startsWith(PATCH_REF_PREFIX)) return null;
+  const rest = ref.slice(PATCH_REF_PREFIX.length);
+  const i = rest.indexOf(':');
+  const inst = i < 0 ? 'volca-keys' : rest.slice(0, i);
+  const role = i < 0 ? rest : rest.slice(i + 1);
+  return { instrument: isInstrument(inst) ? inst : 'volca-keys', role: isPatchRole(role) ? role : 'other' };
+}
+
+export const roleFromRef = (ref: string): PatchRole | null => splitRef(ref)?.role ?? null;
+export const instrumentFromRef = (ref: string): Instrument | null => splitRef(ref)?.instrument ?? null;
 
 /** Recordings made from a patch card carry this ref (see /ideas?ref=). */
 export const patchRecordingRef = (noteId: string) => `patch:${noteId}`;

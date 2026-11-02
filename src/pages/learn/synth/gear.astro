@@ -2,13 +2,15 @@
 import RigLayout from '../../../layouts/RigLayout.astro';
 import LearnNav from '../../../components/LearnNav.astro';
 import SynthNav from '../../../components/SynthNav.astro';
-import { BUDGET_LABEL, GEAR_GROUPS, GEAR_IDEAS, GEAR_NOTES, PRICE_DATE, budgetOf, type Budget } from '../../../data/synth';
+import { BUDGET_LABEL, GEAR_GROUPS, GEAR_IDEAS, GEAR_NOTES, PRICE_DATE, SYNTH_OWNED, budgetOf, type Budget } from '../../../data/synth';
+import { gearById } from '../../../data/gear';
 
 const budgets = Object.keys(BUDGET_LABEL) as Budget[];
 const b = Astro.url.searchParams.get('budget');
 const budget = budgets.includes(b as Budget) ? (b as Budget) : null;
 const shown = GEAR_IDEAS.filter((g) => !budget || budgetOf(g) === budget);
 const picks = GEAR_IDEAS.filter((g) => g.pick);
+const owned = SYNTH_OWNED.map((o) => ({ ...o, g: gearById(o.id) }));
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 const price = (p: [number, number]) => (p[0] === p[1] ? `≈ ${usd(p[0])}` : `${usd(p[0])}–${usd(p[1])}`);
 ---
@@ -17,7 +19,14 @@ const price = (p: [number, number]) => (p[0] === p[1] ? `≈ ${usd(p[0])}` : `${
   <LearnNav />
   <SynthNav />
   <h1>Gear ideas for the KeyStep</h1>
-  <p class="lede">Things that would plug into the KeyStep 37 mk2 (5-pin MIDI Out, 3.5 mm Sync Out, four CV jacks) and fit the rig. Ideas only: nothing here is on the gear list. Prices: new, USD, {PRICE_DATE}.</p>
+  <p class="lede">Things that would plug into the KeyStep 37 mk2 (5-pin MIDI Out through the Thru5 WC, 3.5 mm Sync Out, four CV jacks) and fit the rig. Ideas only: nothing in the list is on the gear list. Prices: new, USD, {PRICE_DATE}.</p>
+
+  <section class="card" id="owned">
+    <h2 style="margin-top:0">Already on the synth desk</h2>
+    <ul class="steps">
+      {owned.map((o) => <li><a href={`/gear/${o.id}`}><strong>{o.g?.name ?? o.id}</strong></a>: {o.note}</li>)}
+    </ul>
+  </section>
 
   <section class="card">
     <h2 style="margin-top:0">Shortlist</h2>

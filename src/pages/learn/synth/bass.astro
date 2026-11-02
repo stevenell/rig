@@ -1,0 +1,187 @@
+---
+import RigLayout from '../../../layouts/RigLayout.astro';
+import LearnNav from '../../../components/LearnNav.astro';
+import SynthNav from '../../../components/SynthNav.astro';
+import Howto from '../../../components/Howto.astro';
+import { BASS_HOWTOS, BASS_RECIPES } from '../../../data/volca';
+import { GENRES } from '../../../data/genres';
+import { GENRE_LABEL, GENRE_TAGS, ROLES, ROLE_LABEL, filterHref, filterRecipes, isGenreTag, isRole } from '../../../lib/synth';
+import { BASS_INIT, BASS_KNOBS, BASS_MIDI_ONLY, bassFuncSteps, fullBassPatch } from '../../../lib/volca';
+
+const PATH = '/learn/synth/bass';
+const q = Astro.url.searchParams;
+const role = isRole(q.get('role')) ? q.get('role')! : null;
+const genre = isGenreTag(q.get('genre')) ? q.get('genre')! : null;
+const list = filterRecipes(BASS_RECIPES, role, genre);
+const href = (r: string | null, g: string | null) => filterHref(PATH, r, g, isRole);
+const yt = (s: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(s)}`;
+const rigGenre = new Set(GENRES.map((g) => g.id));
+const usedRoles = ROLES.filter((r) => BASS_RECIPES.some((x) => x.roles.includes(r)));
+const init = fullBassPatch({ octave: BASS_INIT.octave, knobs: {}, pitch: BASS_INIT.pitch, wave: BASS_INIT.wave });
+---
+
+<RigLayout title="Volca Bass">
+  <LearnNav />
+  <SynthNav />
+  <h1>Volca Bass</h1>
+  <p class="lede">
+    Three analog oscillators through one resonant filter, with a 16-step sequencer that has slides. On this rig it listens on
+    <strong>channel 12</strong> (Thru5 THRU 2) and runs from the MC8 clock. Recipes start from the init sound below; knob positions are
+    clock-face and approximate.
+  </p>
+  <p class="muted" style="font-size:0.85rem">
+    Jump to: <a href="#init">Init sound</a> · <a href="#list">Recipes</a> · <a href="#sequencer">Sequencer how-tos</a> ·
+    <a href="#midi">MIDI from the KeyStep</a>
+  </p>
+
+  <section class="card" id="init">
+    <h2 style="margin-top:0">Init sound</h2>
+    <p class="muted" style="margin:0 0 6px">Plain, bright, no modulation. Set this first, then change only what a recipe lists.</p>
+    <table class="knobs">
+      <tbody>
+        {init.map((x) => (
+          <tr class="same">
+            <td class="sec">{x.section}</td>
+            <td>{x.label}</td>
+            <td>{x.value}</td>
+            <td class="cc">{x.cc ?? 'no CC'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <ul class="steps">
+      <li>FUNC + 3: all three VCOs play one sequence (grouping 3).</li>
+      <li>FUNC + 4–12 all unlit: no LFO targets, triangle LFO, all saws, no sustain, EG not on the amp (notes stay at full level until released).</li>
+      <li>No VCO muted (FUNC: all three VCO buttons lit).</li>
+    </ul>
+    <p class="tip" style="margin:6px 0 0">
+      PITCH knobs: the first part of the turn either side of centre is cents (fine detune), then whole semitones up to an octave. Watch the
+      display.
+    </p>
+  </section>
+
+  <nav class="filters" aria-label="Role">
+    <a href={href(null, genre)} aria-current={!role ? 'true' : undefined}>All roles</a>
+    {usedRoles.map((r) => <a href={href(r, genre)} aria-current={role === r ? 'true' : undefined}>{ROLE_LABEL[r]}</a>)}
+  </nav>
+  <nav class="filters" aria-label="Genre">
+    <a href={href(role, null)} aria-current={!genre ? 'true' : undefined}>All genres</a>
+    {GENRE_TAGS.map((g) => <a href={href(role, g)} aria-current={genre === g ? 'true' : undefined}>{GENRE_LABEL[g]}</a>)}
+  </nav>
+
+  <p class="muted" id="list" style="font-size:0.85rem">
+    {list.length} of {BASS_RECIPES.length}
+    {list.length > 0 && <>: {list.map((r, i) => <>{i > 0 && ' · '}<a href={`#${r.id}`}>{r.name}</a></>)}</>}
+  </p>
+  {list.length === 0 && <div class="flag">Nothing matches both filters. <a href={href(role, null)}>Clear the genre</a>.</div>}
+
+  {
+    list.map((r) => {
+      const rows = fullBassPatch(r);
+      const shown = rows.filter((x) => x.changed || x.id === 'octave');
+      const func = bassFuncSteps(r);
+      return (
+        <section class="card recipe" id={r.id}>
+          <h2>{r.name}</h2>
+          <div class="tags">
+            {r.roles.map((x) => <a class="badge ch" href={href(x, null)}>{ROLE_LABEL[x]}</a>)}
+            {r.genres.map((g) => <a class="badge" href={href(null, g)}>{GENRE_LABEL[g]}</a>)}
+          </div>
+          <table class="knobs">
+            <tbody>
+              {shown.map((x) => (
+                <tr class="changed">
+                  <td class="sec">{x.section}</td>
+                  <td>{x.label}</td>
+                  <td>{x.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="muted" style="font-size:0.8rem;margin:4px 0 0">Everything else as init.</p>
+          {func.length > 0 && <ul class="steps">{func.map((f) => <li><strong>FUNC:</strong> {f.replace(/^FUNC \+ /, '')}</li>)}</ul>}
+
+          <details style="margin:6px 0">
+            <summary>Every knob + MIDI CC values</summary>
+            <table class="knobs">
+              <tbody>
+                {rows.map((x) => (
+                  <tr class={x.changed ? 'changed' : 'same'}>
+                    <td class="sec">{x.section}</td>
+                    <td>{x.label}</td>
+                    <td>{x.value}</td>
+                    <td class="cc">{x.cc ?? 'no CC'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="muted" style="font-size:0.78rem;margin-top:4px">
+              CC values on channel 12. CUTOFF, PEAK and VOLUME have no CC: set them by hand.
+            </p>
+          </details>
+
+          {r.seq && (
+            <>
+              <h3>Sequence</h3>
+              <ol class="steps">{r.seq.map((s) => <li>{s}</li>)}</ol>
+            </>
+          )}
+          {r.route && (
+            <>
+              <h3>Route</h3>
+              <ol class="steps">{r.route.map((s) => <li>{s}</li>)}</ol>
+            </>
+          )}
+          <h3>Play</h3>
+          <ul class="steps">{r.play.map((s) => <li>{s}</li>)}</ul>
+          <p><strong>Why it works:</strong> {r.why}</p>
+          {r.tips && <ul class="steps">{r.tips.map((s) => <li class="muted">{s}</li>)}</ul>}
+          <div class="row" style="margin-top:8px">
+            <a class="btn" style="flex:none" href={`/learn/synth/patches?from=${r.id}#new`}>Save as my patch</a>
+            {r.search.map((s) => <a class="btn ghost" style="flex:none" href={yt(s)} target="_blank" rel="noopener">“{s}” ↗</a>)}
+          </div>
+          {r.genres.some((g) => rigGenre.has(g)) && (
+            <p class="muted" style="font-size:0.8rem;margin-top:6px">
+              Guitar side: {r.genres.filter((g) => rigGenre.has(g)).map((g, i) => <>{i > 0 && ' · '}<a href={`/genres#${g}`}>{GENRE_LABEL[g]} setup</a></>)}
+            </p>
+          )}
+        </section>
+      );
+    })
+  }
+
+  <h2 id="sequencer">Sequencer how-tos</h2>
+  {BASS_HOWTOS.map((h) => <Howto h={h} />)}
+
+  <section class="card" id="midi">
+    <h2 style="margin-top:0">MIDI from the KeyStep (channel 12)</h2>
+    <p class="muted" style="margin:0 0 6px">Knobs that answer a CC, for the KeyStep CC knobs. Set the KeyStep output to 12 first.</p>
+    <table class="knobs">
+      <tbody>
+        {BASS_KNOBS.filter((k) => k.cc != null).map((k) => (
+          <tr class="same">
+            <td class="sec">{k.section}</td>
+            <td>{k.label}</td>
+            <td class="cc">CC {k.cc}</td>
+          </tr>
+        ))}
+        {BASS_MIDI_ONLY.map((m) => (
+          <tr class="same">
+            <td class="sec">MIDI</td>
+            <td>{m.label} <span class="muted">· {m.note}</span></td>
+            <td class="cc">CC {m.cc}</td>
+          </tr>
+        ))}
+        <tr class="same">
+          <td class="sec">VCO</td>
+          <td>PITCH 1 / 2 / 3, OCTAVE</td>
+          <td class="cc">CC 43 / 44 / 45, 40</td>
+        </tr>
+      </tbody>
+    </table>
+    <ul class="steps">
+      <li>To play it from the KeyStep instead of its own sequencer: load an empty memory (e.g. 8). MIDI Start also starts the Volca’s sequencer.</li>
+      <li>Full setup and the other two Volcas: <a href="/learn/synth/rig#setup">Rig</a> · <a href="/learn/synth/keystep#three-volcas">KeyStep</a> · <a href="/gear/volca-bass">Gear page</a>.</li>
+    </ul>
+  </section>
+</RigLayout>

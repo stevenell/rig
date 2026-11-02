@@ -34,7 +34,8 @@ test('board outlets: one row per CS11/XP5 output, each within its rating', () =>
   for (const o of OUTLETS) assert.ok(o.mA <= o.rating, `${o.device} draws ${o.mA} of ${o.rating}`);
   const l = boardLoad();
   assert.ok(l.cs11 <= l.cs11Limit && l.xp5 <= l.xp5Limit && l.total < l.cs11Limit);
-  assert.ok(boardLoad({ includeOptional: false }).total < l.total);
+  assert.ok(boardLoad({ includeOptional: false }).total <= l.total);
+  assert.ok(!OUTLETS.some((o) => o.gear?.startsWith('volca')), 'the Volcas are powered on the synth desk');
 });
 
 test('CIOKS alternative: one device per outlet, inside the DC7 v2 48 W budget', () => {

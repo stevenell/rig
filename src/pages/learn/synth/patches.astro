@@ -6,22 +6,55 @@ import SynthNav from '../../../components/SynthNav.astro';
 import { listRecordings } from '../../../lib/db';
 import { listPatches, type Patch } from '../../../lib/synth-db';
 import { RECIPES, ROLES_FOR_PATCH } from '../../../data/synth';
-import { PATCH_ROLES, ROLE_LABEL, patchRecordingRef, recipeToNotes, type PatchRole } from '../../../lib/synth';
+import { BASS_RECIPES, DRUM_SOUNDS } from '../../../data/volca';
+import { bassRecipeToNotes, drumSoundToNotes } from '../../../lib/volca';
+import {
+  INSTRUMENTS,
+  INSTRUMENT_LABEL,
+  PATCH_ROLES,
+  PATCH_ROLE_LABEL,
+  ROLES_BY_INSTRUMENT,
+  isInstrument,
+  patchRecordingRef,
+  recipeToNotes,
+  type Instrument,
+  type PatchRole,
+} from '../../../lib/synth';
 
 const q = Astro.url.searchParams;
-const from = RECIPES.find((r) => r.id === q.get('from'));
-const filter = PATCH_ROLES.includes(q.get('role') as PatchRole) ? (q.get('role') as PatchRole) : null;
+const fromId = q.get('from');
+const from = (() => {
+  const k = RECIPES.find((r) => r.id === fromId);
+  if (k) return { name: k.name, role: k.roles[0] as PatchRole, instrument: 'volca-keys' as Instrument, notes: recipeToNotes(k) };
+  const b = BASS_RECIPES.find((r) => r.id === fromId);
+  if (b) return { name: b.name, role: b.roles[0] as PatchRole, instrument: 'volca-bass' as Instrument, notes: bassRecipeToNotes(b) };
+  const d = DRUM_SOUNDS.find((r) => r.id === fromId);
+  if (d) return { name: d.name, role: d.roles[0] as PatchRole, instrument: 'volca-drum' as Instrument, notes: drumSoundToNotes(d) };
+  return null;
+})();
+const inst = isInstrument(q.get('instrument')) ? (q.get('instrument') as Instrument) : null;
+const roleChoices: readonly PatchRole[] = inst ? ROLES_BY_INSTRUMENT[inst] : PATCH_ROLES;
+const filter = roleChoices.includes(q.get('role') as PatchRole) ? (q.get('role') as PatchRole) : null;
 
 const [all, recs] = await Promise.all([listPatches(env.DB).catch(() => [] as Patch[]), listRecordings(env.DB).catch(() => [])]);
-const patches = filter ? all.filter((p) => p.role === filter) : all;
+const ofInst = inst ? all.filter((p) => p.instrument === inst) : all;
+const patches = filter ? ofInst.filter((p) => p.role === filter) : ofInst;
 const recsFor = (id: string) => recs.filter((r) => r.ref === patchRecordingRef(id));
 
-const label = (r: PatchRole) => (r === 'other' ? 'Other' : ROLE_LABEL[r]);
+const label = (r: PatchRole) => PATCH_ROLE_LABEL[r];
 const hint = (r: PatchRole) => ROLES_FOR_PATCH.find((x) => x.role === r)?.hint ?? '';
+const href = (i: Instrument | null, r: PatchRole | null) => {
+  const u = new URLSearchParams();
+  if (i) u.set('instrument', i);
+  if (r) u.set('role', r);
+  const s = u.toString();
+  return `/learn/synth/patches${s ? `?${s}` : ''}`;
+};
 const draft = {
   name: from ? `${from.name} (mine)` : '',
-  role: (from?.roles[0] ?? 'pad') as PatchRole,
-  notes: from ? recipeToNotes(from) : '',
+  instrument: from?.instrument ?? inst ?? 'volca-keys',
+  role: from?.role ?? filter ?? 'pad',
+  notes: from?.notes ?? '',
 };
 ---
 
@@ -30,23 +63,34 @@ const draft = {
   <SynthNav />
   <h1>My patches</h1>
   <p class="lede">
-    The Volca has 8 memories; this is the notebook for the rest. Write the knobs down (clock positions), add a photo of the panel, link a
-    recording. Patches also show up in <a href="/notes">Notes</a>.
+    The Volcas keep sequences, not knob positions (the Drum keeps kits too); this is the notebook for the rest. Write the knobs down (clock
+    positions), add a photo of the panel, link a recording. Patches also show up in <a href="/notes">Notes</a>.
   </p>
 
+  <nav class="filters" aria-label="Instrument">
+    <a href={href(null, null)} aria-current={!inst ? 'true' : undefined}>All ({all.length})</a>
+    {INSTRUMENTS.map((i) => <a href={href(i, null)} aria-current={inst === i ? 'true' : undefined}>{INSTRUMENT_LABEL[i]} ({all.filter((p) => p.instrument === i).length})</a>)}
+  </nav>
   <nav class="filters" aria-label="Role">
-    <a href="/learn/synth/patches" aria-current={!filter ? 'true' : undefined}>All ({all.length})</a>
-    {PATCH_ROLES.map((r) => <a href={`/learn/synth/patches?role=${r}`} aria-current={filter === r ? 'true' : undefined}>{label(r)}</a>)}
+    <a href={href(inst, null)} aria-current={!filter ? 'true' : undefined}>All roles</a>
+    {roleChoices.map((r) => <a href={href(inst, r)} aria-current={filter === r ? 'true' : undefined}>{label(r)}</a>)}
   </nav>
 
-  {patches.length === 0 && <p class="muted">No patches {filter ? `tagged ${label(filter)} ` : ''}yet. Start from a <a href="/learn/synth/recipes">recipe</a> or the form below.</p>}
+  {
+    patches.length === 0 && (
+      <p class="muted">
+        No patches {inst ? `for the ${INSTRUMENT_LABEL[inst]} ` : ''}{filter ? `tagged ${label(filter)} ` : ''}yet. Start from a recipe (
+        <a href="/learn/synth/recipes">Keys</a>, <a href="/learn/synth/bass">Bass</a>, <a href="/learn/synth/drum">Drum</a>) or the form below.
+      </p>
+    )
+  }
 
   {
     patches.map((p) => {
       const rs = recsFor(p.id);
       return (
         <section class="card patch" id={`p-${p.id}`}>
-          <h2 style="margin:0">{p.title || 'Untitled'} <span class="badge ch">{label(p.role)}</span></h2>
+          <h2 style="margin:0">{p.title || 'Untitled'} <span class="badge">{INSTRUMENT_LABEL[p.instrument]}</span> <span class="badge ch">{label(p.role)}</span></h2>
           <p class="muted" style="font-size:0.78rem;margin:2px 0">Updated {p.updated_at.slice(0, 10)}</p>
           {p.photo && <a href={`/api/synth/photo/${p.photo}`}><img src={`/api/synth/photo/${p.photo}`} alt={`Panel photo: ${p.title}`} loading="lazy" /></a>}
           {p.notes && <p class="note-body" style="white-space:pre-wrap">{p.notes}</p>}
@@ -70,6 +114,9 @@ const draft = {
               <input type="hidden" name="id" value={p.id} />
               <input type="hidden" name="return" value={`/learn/synth/patches#p-${p.id}`} />
               <label>Name<input type="text" name="name" value={p.title} maxlength="200" /></label>
+              <label>Instrument
+                <select name="instrument">{INSTRUMENTS.map((i) => <option value={i} selected={i === p.instrument}>{INSTRUMENT_LABEL[i]}</option>)}</select>
+              </label>
               <label>Role
                 <select name="role">{PATCH_ROLES.map((r) => <option value={r} selected={r === p.role}>{label(r)}</option>)}</select>
               </label>
@@ -93,6 +140,9 @@ const draft = {
     <form method="post" action="/api/synth/patches" enctype="multipart/form-data" class="grid">
       <input type="hidden" name="return" value="/learn/synth/patches" />
       <label>Name<input type="text" name="name" value={draft.name} maxlength="200" placeholder="e.g. Glass pad for Halo" required /></label>
+      <label>Instrument
+        <select name="instrument">{INSTRUMENTS.map((i) => <option value={i} selected={i === draft.instrument}>{INSTRUMENT_LABEL[i]}</option>)}</select>
+      </label>
       <label>Role
         <select name="role">{PATCH_ROLES.map((r) => <option value={r} selected={r === draft.role}>{label(r)}{hint(r) && ` (${hint(r)})`}</option>)}</select>
       </label>

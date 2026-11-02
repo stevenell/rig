@@ -192,12 +192,19 @@ export const CHANNEL_PLAN: { ch: number; device: string; how: string }[] = [
   { ch: 7, device: 'acs1', how: 'Global Preferences (press Middle + Right encoders) → MIDI → Chnl 7.' },
   { ch: 8, device: 'rc505', how: 'MENU → MIDI → RX CH CTL 8 (rhythm stays on 10).' },
   { ch: 11, device: 'keystep37', how: 'KeyStep 37 mk2: encoder → MIDI → Output Channel 11 (Input Channel 16); Volca Keys receives on 11 (hold MEMORY at power-on, key 11).' },
+  { ch: 12, device: 'volca-bass', how: 'Hold MEMORY while powering on → step 12. The KeyStep plays it when its Output Channel is 12.' },
+  { ch: 13, device: 'volca-drum', how: 'Hold REC while powering on → step 13 (single-channel mode: all six parts on 13, notes 60/62/64/65/67/69).' },
   { ch: 15, device: 'mc8', how: 'MC8 receive channel (Controller Settings).' },
 ];
 
+/** Channels only the KeyStep sends on; no MC8 message may target them. */
+export const SYNTH_CHANNELS = [11, 12, 13] as const;
+
 export const CHANNEL_NOTES = [
   'Ch 9 stays free: the EHX Pitch Fork+ has no MIDI (no DIN, TRS or USB MIDI), so it gets no channel and no cable. Like the HM300 it is stomped by hand.',
-  'Ch 10 is the RC-505 rhythm default; leave it alone.',
+  'Ch 10 is the RC-505 rhythm default; leave it alone. That is why the Volca Drum is on 13, not the usual drum channel 10.',
+  'Ch 11–13 are the synth corner (Keys, Bass, Drum). Only the KeyStep sends on them; with its MIDI Thru Off, nothing the MC8 sends reaches the Volcas except the re-sent clock and Start/Stop.',
+  'Ch 14 stays free for a fourth synth on the Thru5 WC\u2019s spare outputs.',
   'Ch 16 is unused on purpose: the POG3 treats CC122/124/125 on ch 16 as system commands, and the KeyStep\u2019s MIDI Input Channel (notes there drive its sequencer) is parked on 16.',
 ];
 
@@ -205,8 +212,8 @@ export const PORTS: { port: string; mode: string; feeds: string; cable: string }
   {
     port: 'MIDI Out (5-pin)',
     mode: 'DIN',
-    feeds: 'POG3 → NightSky → RC-505 → KeyStep 37 mk2 → Volca Keys (daisy chain through each Thru; the KeyStep re-sends the clock from its MIDI Out)',
-    cable: '5-pin DIN cables ×5',
+    feeds: 'POG3 → NightSky → RC-505 → KeyStep 37 mk2 (daisy chain through each Thru). The KeyStep re-sends the clock from its MIDI Out into a CME Thru5 WC, which feeds the Volca Keys, Bass and Drum.',
+    cable: '5-pin DIN: 4 up to the KeyStep, 1 KeyStep → Thru5, 3 short Thru5 → Volcas',
   },
   {
     port: 'Omniport 1',
@@ -552,7 +559,7 @@ export const BANKS: PlanBank[] = [
       {
         key: 'D',
         name: 'START',
-        purpose: 'MIDI Start (KeyStep, Volca, RC-505 rhythm if SYNC START = RHYTHM/ALL).',
+        purpose: 'MIDI Start (KeyStep and, through it, all three Volcas; RC-505 rhythm if SYNC START = RHYTHM/ALL).',
         msgs: [{ action: 'Press', type: 'Real Time', v: 'Start' }],
       },
       {
@@ -860,7 +867,7 @@ export const BANKS: PlanBank[] = [
     n: 36,
     name: 'BASS',
     purpose:
-      'Fake bass from the guitar (A: POG3 sub only, dry off), a real bass through the board (M: REAL BASS), a GUITAR return (B), MC8 clock start/stop for the Volca Keys, and RC-505 track controls (same ASSIGNs as the LOOPER bank). Steven\u2019s own bass goes through the main rig (see /bass#main); the bass corner never touches the MC8.',
+      'Fake bass from the guitar (A: POG3 sub only, dry off), a real bass through the board (M: REAL BASS), a GUITAR return (B), MC8 clock start/stop for the KeyStep and the three Volcas, and RC-505 track controls (same ASSIGNs as the LOOPER bank). Steven\u2019s own bass goes through the main rig (see /bass#main); the bass corner never touches the MC8.',
     presets: [
       {
         key: 'A',
@@ -888,7 +895,7 @@ export const BANKS: PlanBank[] = [
       {
         key: 'C',
         name: 'SYNTH GO',
-        purpose: 'MIDI Start: KeyStep/Volca Keys start on the MC8 clock (set the tempo with TAP or a SETUP clock preset).',
+        purpose: 'MIDI Start: the KeyStep and the Volca Keys, Bass and Drum start together on the MC8 clock (set the tempo with TAP or a SETUP clock preset).',
         msgs: [{ action: 'Press', type: 'Real Time', v: 'Start' }],
       },
       {

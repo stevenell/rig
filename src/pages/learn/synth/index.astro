@@ -3,6 +3,7 @@ import RigLayout from '../../../layouts/RigLayout.astro';
 import LearnNav from '../../../components/LearnNav.astro';
 import SynthNav from '../../../components/SynthNav.astro';
 import { CONCEPTS, GLOSSARY, RECIPES } from '../../../data/synth';
+import { BASS_RECIPES, BEATS, DRUM_SOUNDS } from '../../../data/volca';
 import { INIT, fullPatch } from '../../../lib/synth';
 
 const yt = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
@@ -14,14 +15,14 @@ const init = fullPatch(INIT);
   <SynthNav />
   <h1>Keys &amp; synth</h1>
   <p class="lede">
-    The KeyStep 37 mk2 and Volca Keys in plain English, with the gear in front of you: what each knob does, sounds to build, how to
-    play them with the guitar, and what to search for.
+    The KeyStep 37 mk2 and the three Volcas (Keys, Bass, Drum) in plain English, with the gear in front of you: what each knob does,
+    sounds to build, how to play and sequence them with the guitar, and what to search for. The basics below use the Volca Keys.
   </p>
 
   <section class="card" id="start">
     <h2 style="margin-top:0">Start here (5 minutes)</h2>
     <ol class="steps">
-      <li>Volca on batteries or its adapter, KeyStep on USB-C (power switch on the back), KeyStep MIDI Out → Volca MIDI In. Both on channel 11 (<a href="/learn/synth/keystep#channel">how</a>).</li>
+      <li>Volcas on the Volca Mix (or batteries), KeyStep on USB-C (power switch on the back), KeyStep MIDI Out → Thru5 WC → each Volca’s MIDI In. Keys on 11, Bass 12, Drum 13; the KeyStep sends on 11 (<a href="/learn/synth/keystep#channel">how</a>, <a href="/learn/synth/rig#setup">full setup</a>).</li>
       <li>
         MC8 on? Its clock sets the tempo: press <strong>SYNTH GO</strong> (bank 36 BASS, C) to start the arp or a pattern. No MC8? With Clock
         Receive on Auto the KeyStep runs on its own tempo; press Play. See <a href="/learn/synth/keystep#sync">Sync</a>.
@@ -50,9 +51,11 @@ const init = fullPatch(INIT);
   </section>
 
   <div class="tiles">
-    <a class="tile" href="/learn/synth/recipes"><strong>Recipes</strong><small>{RECIPES.length} Volca sounds, by role + genre</small></a>
+    <a class="tile" href="/learn/synth/recipes"><strong>Keys recipes</strong><small>{RECIPES.length} Volca Keys sounds, by role + genre</small></a>
+    <a class="tile" href="/learn/synth/bass"><strong>Volca Bass</strong><small>{BASS_RECIPES.length} sounds, sequencer, slides</small></a>
+    <a class="tile" href="/learn/synth/drum"><strong>Volca Drum</strong><small>{DRUM_SOUNDS.length} sounds, {BEATS.length} beat grids, waveguide</small></a>
     <a class="tile" href="/learn/synth/keystep"><strong>KeyStep how-to</strong><small>Arp, sequencer, chords, sync</small></a>
-    <a class="tile" href="/learn/synth/rig"><strong>With the rig</strong><small>Routing, levels, looping, ideas</small></a>
+    <a class="tile" href="/learn/synth/rig"><strong>With the rig</strong><small>Full setup, recording, mixing, ideas</small></a>
     <a class="tile" href="/learn/synth/gear"><strong>Gear ideas</strong><small>What pairs with the KeyStep</small></a>
     <a class="tile" href="/learn/synth/patches"><strong>My patches</strong><small>Save your own sounds</small></a>
     <a class="tile" href="/gear/volca-keys"><strong>Volca Keys</strong><small>Gear page, MIDI CCs, manual</small></a>

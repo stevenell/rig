@@ -1,7 +1,7 @@
 {
   "generated": "2026-11-02",
   "storage": "r2://dustandstars-rig/manuals/",
-  "totalBytes": 211127933,
+  "totalBytes": 215947615,
   "entries": [
     {
       "device": "acs1",
@@ -589,6 +589,25 @@
       "kind": "missing",
       "title": "MC8 / MC8 PRO PDF manual",
       "reason": "Morningstar publishes HTML only. The legacy page tells users to print to PDF; no official PDF file exists.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "midi-thru5",
+      "title": "CME MIDI Thru5 WC user manual (English)",
+      "kind": "manual",
+      "file": "midi-thru5/manual.pdf",
+      "sourceUrl": "https://www.cme-pro.com/wp-content/uploads/2025/02/MIDI-Thru5-WC-user-manual_English_v07.pdf",
+      "retrieved": "2026-11-02",
+      "version": "v07",
+      "bytes": 580514
+    },
+    {
+      "device": "midi-thru5",
+      "title": "CME MIDI Thru5 WC product page (specs: 20 mW, USB-C 5 V, WIDI Core option)",
+      "kind": "url",
+      "sourceUrl": "https://www.cme-pro.com/midi-thru5-wc-midi-split-thru-box/",
+      "retrieved": "2026-11-02",
       "file": null,
       "bytes": null
     },
@@ -1369,6 +1388,120 @@
       "bytes": null
     },
     {
+      "device": "volca-bass",
+      "title": "Korg volca bass Owner's Manual (multilingual)",
+      "kind": "manual",
+      "file": "volca-bass/manual.pdf",
+      "sourceUrl": "https://cdn.korg.com/us/support/download/files/2f40ef4723d56c66090c59ef38ea2a1b.pdf",
+      "retrieved": "2026-11-02",
+      "version": "OM EFGSCJ4",
+      "bytes": 2299546
+    },
+    {
+      "device": "volca-bass",
+      "title": "Korg volca bass MIDI Implementation (TXT)",
+      "kind": "midi",
+      "file": "volca-bass/midi-implementation.txt",
+      "sourceUrl": "https://cdn.korg.com/us/support/download/files/4f041c47111fbe16809ec94c3bd90ca7.txt",
+      "retrieved": "2026-11-02",
+      "version": "Revision 0.01",
+      "bytes": 3397
+    },
+    {
+      "device": "volca-bass",
+      "title": "Korg volca bass MIDI Implementation Chart (PDF)",
+      "kind": "midi",
+      "file": "volca-bass/midi-chart.pdf",
+      "sourceUrl": "https://cdn.korg.com/us/support/download/files/5b722ac465bb10f1907528e571968f4e.pdf",
+      "retrieved": "2026-11-02",
+      "version": "v1.01",
+      "bytes": 209176
+    },
+    {
+      "device": "volca-bass",
+      "title": "Korg volca bass System Updater 1.02 (audio update; adds the sync-unit global, fixes Song Position)",
+      "kind": "url",
+      "sourceUrl": "https://www.korg.com/us/support/download/software/0/140/4365/",
+      "retrieved": "2026-11-02",
+      "version": "1.02",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "volca-bass",
+      "title": "Korg volca bass downloads page",
+      "kind": "url",
+      "sourceUrl": "https://www.korg.com/us/support/download/product/0/140/",
+      "retrieved": "2026-11-02",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "volca-bass",
+      "kind": "missing",
+      "title": "Current draw (mA)",
+      "reason": "The owner's manual gives only DC 9 V and the polarity symbol, and Korg publishes no draw. Users report roughly 20–150 mA; the rig budgets 150 mA.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "volca-drum",
+      "title": "Korg volca drum Owner's Manual (multilingual)",
+      "kind": "manual",
+      "file": "volca-drum/manual.pdf",
+      "sourceUrl": "https://cdn.korg.com/us/support/download/files/c65c033ee08932b5bd69303ebf7f31b0.pdf",
+      "retrieved": "2026-11-02",
+      "version": "OM EFGSCJ4 (2024-11-07)",
+      "bytes": 1601905
+    },
+    {
+      "device": "volca-drum",
+      "title": "Korg volca drum MIDI Implementation Chart, split mode (parts on channels 1–6)",
+      "kind": "midi",
+      "file": "volca-drum/midi-chart-split.pdf",
+      "sourceUrl": "https://cdn.korg.com/us/support/download/files/aa0a404eb2b0fa59873677d825cc272e.pdf",
+      "retrieved": "2026-11-02",
+      "version": "v1.00 (2019.2.20)",
+      "bytes": 61807
+    },
+    {
+      "device": "volca-drum",
+      "title": "Korg volca drum MIDI Implementation Chart, single-channel mode",
+      "kind": "midi",
+      "file": "volca-drum/midi-chart-single.pdf",
+      "sourceUrl": "https://cdn.korg.com/us/support/download/files/68ae4f439b41bcb2cdc8350874a84cec.pdf",
+      "retrieved": "2026-11-02",
+      "version": "v1.00 (2019.2.20)",
+      "bytes": 63337
+    },
+    {
+      "device": "volca-drum",
+      "title": "Korg volca drum System Updater 1.14 (audio update; fixes single-channel notes and Song Position, adds QPI and synced delay)",
+      "kind": "url",
+      "sourceUrl": "https://www.korg.com/us/support/download/software/0/809/4244/",
+      "retrieved": "2026-11-02",
+      "version": "1.14 (1.11 also listed)",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "volca-drum",
+      "title": "Korg volca drum downloads page",
+      "kind": "url",
+      "sourceUrl": "https://www.korg.com/us/support/download/product/0/809/",
+      "retrieved": "2026-11-02",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "volca-drum",
+      "kind": "missing",
+      "title": "Single-channel note numbers and what Program Change selects",
+      "reason": "The single-channel chart lists notes as received but not which note plays which part; 60/62/64/65/67/69 for parts 1–6 comes from users. The chart marks Program Change as received without saying whether it loads a program or a kit.",
+      "file": null,
+      "bytes": null
+    },
+    {
       "device": "volca-keys",
       "title": "Korg volca keys Owner's Manual (multilingual)",
       "kind": "manual",
@@ -1403,6 +1536,15 @@
       "kind": "missing",
       "title": "Current draw (mA) and DC plug size",
       "reason": "The owner's manual shows only a polarity symbol and 'DC 9V'; Korg publishes no draw figure or plug dimensions. Centre-positive comes from Korg's KA-350 adapter listings via retailers.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "volca-mix",
+      "title": "Korg UK: volca mix (power for three Volcas, 2 mono + 1 stereo channels)",
+      "kind": "url",
+      "sourceUrl": "https://www.korg.co.uk/products/volca-mix",
+      "retrieved": "2026-11-02",
       "file": null,
       "bytes": null
     },

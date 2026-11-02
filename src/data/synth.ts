@@ -3,8 +3,9 @@
  * how-tos, rig integration and gear ideas. Original writing; facts checked
  * against the KeyStep 37 mk2 manual 1.1.0 + Arturia's mk2 FAQ and the Volca Keys
  * owner's manual + MIDI implementation in the manuals library (docs/manuals/keystep37, volca-keys).
+ * Volca Bass and Drum content: ./volca.ts.
  */
-import type { GenreTag, Recipe, Role } from '../lib/synth';
+import type { GenreTag, PatchRole, Recipe, Role } from '../lib/synth';
 
 // ───────────────────────────── Basics ─────────────────────────────
 
@@ -512,28 +513,64 @@ export const KEYSTEP_HOWTOS: Howto[] = [
   },
   {
     id: 'channel',
-    title: 'KeyStep and Volca on channel 11',
+    title: 'Channels: Keys 11, Bass 12, Drum 13',
+    lede: 'One KeyStep, three Volcas. Each Volca listens on its own channel, and the KeyStep plays whichever one its Output Channel points at.',
     steps: [
-      'KeyStep: press the encoder → MIDI → Output Channel → 11, press to confirm, Back. Shortcut: Shift + Stop, then turn the encoder.',
+      'KeyStep: press the encoder → MIDI → Output Channel → 11, press to confirm, Back. Shortcut: Shift + Stop, then turn the encoder. 12 plays the Bass, 13 the Drum.',
       'Same menu: Input Channel = 16, Keyboard Play Channel = Auto, MIDI Thru = Off.',
-      'Volca: hold MEMORY while switching it on, press key 11, then switch off and on.',
-      'If the Volca ignores notes and knobs over MIDI: hold FUNC while switching on, key 7 (MIDI RX ShortMessage) must be on, REC to save.',
+      'Volca Keys: hold MEMORY while switching it on, press key 11.',
+      'Volca Bass: hold MEMORY while switching it on, press step 12.',
+      'Volca Drum: hold REC while switching it on, press step 13. That is single-channel mode: all six parts on 13. (Tapping the lit step again returns to the factory split mode, parts on 1–6: avoid it, those are pedal channels.)',
+      'If a Volca ignores notes and knobs: hold FUNC while switching on, step 7 (MIDI RX ShortMessage) must be lit, REC to save. Step 6 (Clock Src) should be lit too (Auto).',
     ],
+    notes: [
+      'Nothing on 16, and 10 stays the RC-505 rhythm\u2019s. 9 and 14 are free for the next synth.',
+      'Change the Output Channel while stopped: the manual does not say what happens to notes still sounding when you switch mid-pattern.',
+    ],
+  },
+  {
+    id: 'three-volcas',
+    title: 'Play one Volca, let the other two run',
+    lede: 'The KeyStep drives one Volca at a time; the others play their own sequences on the same clock.',
+    steps: [
+      'Record a beat on the Drum\u2019s own sequencer and a line on the Bass\u2019s (see /learn/synth/drum and /learn/synth/bass). Save them (Drum: FUNC + SAVE PRG.; Bass: FUNC + MEMORY + a step).',
+      'KeyStep Output Channel 11: the keys and the KeyStep sequencer play the Volca Keys.',
+      'MC8 bank 36 → C SYNTH GO (or bank 1, long-press H). The MC8 sends Start; the KeyStep re-sends it through the Thru5 WC and all three start on the same downbeat.',
+      'Play the Keys live, or run a KeyStep pattern on it. The Drum and Bass loop underneath.',
+      'To take over the Bass instead: Shift + Stop, encoder to 12. Load an empty Bass memory first (MEMORY + an empty step) so its own line does not play along.',
+      'Keys live, KeyStep pattern on the Bass: Output Channel 12 (the pattern) and Keyboard Play Channel 11 (your hands). Two Volcas from one keyboard, the Drum on its own.',
+      'D SYNTH STOP stops everything that follows the clock.',
+    ],
+    notes: [
+      'Every Volca restarts from step 1 on MIDI Start, so they stay aligned. Pattern lengths can still differ on purpose (Active Step): see the polyrhythm tip on the Drum page.',
+      'The Bass and Drum sequencers cannot be transposed from the KeyStep: only the KeyStep\u2019s own pattern transposes.',
+    ],
+  },
+  {
+    id: 'drum-keys',
+    title: 'Play the Volca Drum from the keys',
+    steps: [
+      'Volca Drum in single-channel mode on 13 (above). KeyStep Output Channel 13.',
+      'Middle C and up: C = part 1, D = 2, E = 3, F = 4, G = 5, A = 6 (notes 60, 62, 64, 65, 67, 69: from users, not in Korg\u2019s chart; test once). The KeyStep is velocity-sensitive, and the Drum responds to velocity.',
+      'Finger drumming over a running Drum pattern: the live hits add to it.',
+      'KeyStep sequencer as a drum sequencer: step-record with those keys, chords for two parts on one step. The Drum\u2019s own sequencer (probability, slices, accents, motion) is usually the better tool.',
+    ],
+    notes: ['Turn Send Program Change off in the pattern: on channel 13 a PC changes the Drum\u2019s program.'],
   },
   {
     id: 'sync',
     title: 'Sync to the MC8 clock',
     steps: [
       'KeyStep: encoder → Sync → Clock Receive = Auto (the default: follows a clock when one arrives, its own tempo when not). MIDI also works but then needs the MC8. The mk2 has no rear clock switches and needs no reboot.',
-      'Same menu: Transport Receive = On (SYNTH GO starts it), Clock Send = On (it passes the MC8 clock to the Volca), Transport Send = On.',
-      'Volca: MIDI Clock Src = Auto (default; FUNC power-up setting 6).',
+      'Same menu: Transport Receive = On (SYNTH GO starts it), Clock Send = On (it passes the MC8 clock on to the Volcas through the Thru5 WC), Transport Send = On.',
+      'Every Volca: MIDI Clock Src = Auto (default; FUNC power-up setting 6). No 3.5 mm sync cables between them.',
       'MC8: tempo from TAP, a song bank or a SETUP clock preset. Bank 36 BASS → C SYNTH GO sends MIDI Start; D SYNTH STOP stops.',
       'While the MC8 clock runs, Tempo and tap do nothing; Play, Stop and Record still work, so you can start a pattern yourself and it lands in time.',
       'Without the MC8 (Auto): it runs on its own tempo. Tap Tempo three times or more, or tap once and turn the encoder.',
     ],
     notes: [
-      'MIDI Start also starts the Volca\u2019s own sequencer. Keep one Volca memory (e.g. M8) empty and load it, or clear the current sequence, so it does not play along.',
-      'Feed the Volca MIDI clock or a Sync In pulse, not both.',
+      'MIDI Start also starts each Volca\u2019s own sequencer. Keep one memory empty on the Keys and Bass (e.g. 8) and an empty program on the Drum, and load it on the Volca the KeyStep is playing.',
+      'Feed each Volca MIDI clock or a Sync In pulse, not both.',
       'A pattern\u2019s saved tempo (Use Pattern Tempo) is ignored while an external clock runs.',
     ],
   },
@@ -571,7 +608,8 @@ export const KEYSTEP_HOWTOS: Howto[] = [
       'Suggested bank A: 44 CUTOFF, 45 VCF EG INT, 49 ATTACK, 50 DECAY/RELEASE. Bank B: 46 LFO RATE, 48 LFO CUTOFF INT, 52 DELAY TIME, 53 DELAY FEEDBACK. Bank C: 42 DETUNE, 5 PORTAMENTO, 47 LFO PITCH INT, 11 EXPRESSION.',
     ],
     notes: [
-      'They send on the KeyStep\u2019s output channel (11). The manual lists no per-knob channel or range.',
+      'They send on the KeyStep\u2019s Output Channel, so the same knobs reach the Bass on 12 and the Drum on 13. Suggested bank D for the Bass: 48 EG INT, 47 DECAY, 41 LFO RATE, 5 SLIDE TIME (the Bass has no CC for CUTOFF or PEAK).',
+      'The manual lists no per-knob channel or range.',
       'PEAK and VOLUME have no CC on the Volca. Its own knobs jump to the MIDI value when you send one.',
       'Factory banks A and B are set up for Analog Lab; replacing them only matters if you also use Analog Lab.',
     ],
@@ -580,17 +618,18 @@ export const KEYSTEP_HOWTOS: Howto[] = [
 
 /** Global settings: on the unit (press the encoder) or in MIDI Control Center → Device Settings. */
 export const MCC_SETTINGS: { setting: string; set: string; why: string }[] = [
-  { setting: 'MIDI → Output Channel', set: '11', why: 'The Volca listens on 11.' },
+  { setting: 'MIDI → Output Channel', set: '11 (12 Bass, 13 Drum)', why: 'Volca Keys on 11. Switch to 12 or 13 (Shift + Stop) to play or sequence the Bass or Drum.' },
   { setting: 'MIDI → Input Channel', set: '16', why: 'Notes on this channel feed the sequencer and arp. 16 is empty in the rig, so nothing from the MC8 chain lands there.' },
-  { setting: 'MIDI → Keyboard Play Channel', set: 'Auto', why: 'Keys and patterns both on 11. Pick a channel only for a second synth.' },
-  { setting: 'MIDI → MIDI Thru', set: 'Off (leave)', why: 'On merges everything from the MC8 chain into the KeyStep\u2019s Out, so MC8 CCs could reach the Volca. Untested: the clock may then arrive twice. If you try it, set Clock Send = Off and check the Volca tempo.' },
+  { setting: 'MIDI → Keyboard Play Channel', set: 'Auto', why: 'Keys follow the Output Channel. Set 11 while a pattern runs on 12 to play the Keys over a KeyStep bass line.' },
+  { setting: 'MIDI → MIDI Thru', set: 'Off (leave)', why: 'Off keeps MC8 pedal CCs and PCs (channels 1–8) off the Thru5 WC and the Volcas; the KeyStep still re-sends the clock. On would merge the whole chain in, and the clock may arrive twice (untested). If you try it, set Clock Send = Off and check the Volca tempos.' },
   { setting: 'MIDI → ModWheel CC', set: '47 (vibrato) or 11 (swell)', why: 'The Volca ignores CC 1. CC 47 = LFO PITCH INT gives vibrato on the strip; CC 11 = Expression gives a level swell.' },
-  { setting: 'MIDI → CC Bank A–D', set: 'Volca CCs', why: 'See "Use the KeyStep knobs on the Volca".' },
+  { setting: 'MIDI → CC Bank A–D', set: 'Volca CCs', why: 'See "Use the KeyStep knobs on the Volca". Banks A–C for the Keys, D for the Bass.' },
+  { setting: 'Pattern → Send Program Change', set: 'Off', why: 'A stored PC is sent on the Output Channel when the pattern loads; on 13 it would switch the Drum\u2019s program.' },
   { setting: 'Sync → Clock Receive', set: 'Auto', why: 'Follows the MC8 when its clock runs, its own tempo when not.' },
-  { setting: 'Sync → Clock Send / Transport Send / Transport Receive', set: 'On / On / On', why: 'Passes the MC8 clock and Start/Stop to the Volca; SYNTH GO starts the KeyStep.' },
+  { setting: 'Sync → Clock Send / Transport Send / Transport Receive', set: 'On / On / On', why: 'Passes the MC8 clock and Start/Stop to all three Volcas; SYNTH GO starts the KeyStep.' },
   { setting: 'Sync → Sync Out type', set: 'Korg, only if you use Sync Out', why: 'For clocking a Volca-style box from the 3.5 mm Sync Out; MIDI clock needs nothing here.' },
   { setting: 'Seq settings (long-press Seq) → Wait to Load', set: 'At End', why: 'Pattern changes land on the bar line.' },
-  { setting: 'Controls → Velocity Curve', set: 'Fixed (optional)', why: 'The Volca ignores velocity; Fixed keeps a future CV or MIDI synth consistent.' },
+  { setting: 'Controls → Velocity Curve', set: 'Linear (or Fixed)', why: 'The Keys and Bass ignore velocity; the Drum uses it. Leave it dynamic if you finger-drum.' },
   { setting: 'Controls → Pedal Input', set: 'Sustain or Expression', why: 'Match the pedal you plug in. The Volca ignores sustain.' },
   { setting: 'Misc → Firmware Version', set: 'Latest', why: 'MIDI Control Center offers the update when you connect over USB.' },
   { setting: 'MIDI Control Center → Device Settings → Export', set: 'Do it once', why: 'A file that restores all of the above after a reset.' },
@@ -648,40 +687,56 @@ export const KEYSTEP_RECIPES: Howto[] = [
 export const ROUTES: { id: string; title: string; path: string[]; good: string; watch: string[] }[] = [
   {
     id: 'rc505',
-    title: 'Dry into the RC-505 (the default)',
-    path: ['KeyStep 37 mk2', 'Volca Keys (3.5 mm out)', 'RC-505 INST 2 L/MONO', 'MAIN → FRFR-GO / PHONES'],
-    good: 'Clean and separate from the guitar: its own input EQ, its own loop tracks, nothing to repatch. The Volca\u2019s delay is its only effect.',
-    watch: ['MENU → INPUT → SETUP: INST2 GAIN = LINE. INST 2 NS = 0 (the noise gate shortens pads).', 'Synth tracks INPUT = INST2 only; guitar tracks INST1 only.', 'INST 2 EQ: LO CUT 30–40 Hz; HI CUT 6–8 kHz takes the edge off the saw.'],
+    title: 'Volca Mix into the RC-505 (the plan)',
+    path: ['Volca Keys, Bass, Drum', 'Korg Volca Mix (mono 1, mono 2, stereo 3)', 'RCA L/R → RC-505 INST 2 L/MONO + R', 'MAIN → FRFR-GO / PHONES'],
+    good: 'All three synths on one stereo input, mixed with real faders and mutes, and separate from the guitar: its own input EQ and loop tracks, nothing to repatch. The Mix also powers the Volcas.',
+    watch: [
+      'MENU → INPUT → SETUP: INST2 GAIN = LINE, STEREO LINK INST2 on. INST 2 NS = 0 (the noise gate chops pad tails and drum decays).',
+      'Synth tracks INPUT = INST2 only; guitar tracks INST1 only.',
+      'Mute two Volcas on the Mix to record the third on its own track.',
+      'INST 2 EQ: LO CUT around 30 Hz (keep the Bass); a gentle HI CUT tames saw fizz.',
+    ],
+  },
+  {
+    id: 'no-mixer',
+    title: 'Until the Mix arrives: two straight in',
+    path: ['Volca Keys → INST 2 L', 'Volca Bass → INST 2 R', 'STEREO LINK INST2 = OFF'],
+    good: 'Two separate inputs with their own EQ and track INPUT switches. Record each onto its own track.',
+    watch: [
+      'Only two line inputs: the Drum waits its turn (swap a cable), or goes through the board patch-bay input like the guitar.',
+      'A one-sided input may sit on one side of the track: check and fix with track PAN.',
+    ],
   },
   {
     id: 'pedals',
     title: 'Through the pedal chain',
-    path: ['Volca Keys', 'board patch-bay input (instead of the guitar)', 'tuner → Pitch Fork+ → HM300 → Ridge → Moho → Elipse → POG3 → Tensor → NightSky → ACS1', 'RC-505 INST 1'],
-    good: 'Every MC8 scene, the NightSky, Tensor and Elipse all work on the synth. Best for the shoegaze/ambient wash.',
+    path: ['Volca Keys (or the Mix send)', 'board patch-bay input (instead of the guitar)', 'tuner → Pitch Fork+ → HM300 → Ridge → Moho → Elipse → POG3 → Tensor → NightSky → ACS1', 'RC-505 INST 1'],
+    good: 'Every MC8 scene, the NightSky, Tensor and Elipse all work on the synth. Best for the shoegaze/ambient wash. The Volca Mix send gives a mono feed of whichever channels you turn up, so the pedals can treat one Volca while the dry mix goes to INST 2.',
     watch: [
       'You lose the guitar on INST 1 until you swap cables back. For both at once, loop one first.',
-      'Start the Volca VOLUME at 9–10:00 and raise it: it is far hotter than a pickup and will slam the drives and the HM300.',
+      'Start the Volca VOLUME (or the Mix send) at 9–10:00 and raise it: it is far hotter than a pickup and will slam the drives and the HM300.',
       'Fuzz reacts to what feeds it; the Pitch Fork+ buffer sits first, so the fuzz sees a buffered signal either way. Start with Moho gain low.',
-      'The ACS1 adds an amp and cabinet: pick a clean preset, or enjoy the darker tone.',
+      'The ACS1 adds an amp and cabinet: pick a clean preset, or enjoy the darker tone. A Volca Drum through the HM300 is very loud and very industrial.',
     ],
   },
   {
     id: 'rc505-fx',
     title: 'Dry in, then loop and process on the RC-505',
-    path: ['Volca Keys', 'RC-505 INST 2', 'track FX / reverse on the synth track'],
+    path: ['Volca Mix', 'RC-505 INST 2', 'track FX / reverse on the synth track'],
     good: 'Keeps the board for the guitar; the RC-505\u2019s own input and track effects (filters, reverse, delay-type effects) can treat the synth loop.',
     watch: ['Check which RC-505 effects are on the INPUT FX vs TRACK FX banks in its manual before relying on them live.'],
   },
 ];
 
 export const LEVEL_CAUTIONS: string[] = [
-  'The Volca\u2019s output is a headphone jack: a strong, low-impedance signal, much louder than a guitar. LINE gain on the RC-505; turned well down into pedals.',
+  'Every Volca output is a headphone jack: a strong, low-impedance signal, much louder than a guitar. Into the Volca Mix or the RC-505 at LINE gain; turned well down into pedals. Start each Volca VOLUME around noon and set the balance on the Mix faders.',
   'Use a cable with a stereo (TRS) 3.5 mm plug on the Volca end. A mono (TS) 3.5 mm plug shorts the right channel to ground; most headphone outputs tolerate it, but TRS is cleaner.',
   'Plugging into the headphone jack mutes the Volca\u2019s speaker. Turn VOLUME down before plugging or unplugging: it pops.',
   'Hum or whine: the KeyStep on the oraimo GaN USB port is the usual suspect (see the KeyStep gear page). The Volca on batteries is the quietest option.',
-  'Power: the Volca is center-positive. Never a straight board-supply cable; see /power.',
+  'Power: the Volcas are center-positive. Never a straight board-supply cable; the plan is the Volca Mix DC outputs (see /power#synth).',
+  'The Volca Drum is stereo (panned parts) and hits much harder than the Keys: start its fader lower than the others.',
   'Volca delay FEEDBACK past about 1:00, plus NightSky or Tensor feedback, can run away. Keep the RC-505 master low while experimenting.',
-  'MC8 CCs do not reach the Volca: with MIDI Thru Off (the rig setting) the KeyStep does not forward the chain\u2019s messages. Control the Volca from the KeyStep CC knobs instead. MIDI Thru On would forward them but is untested with the clock (see KeyStep settings).',
+  'MC8 CCs and PCs do not reach the Volcas: with MIDI Thru Off (the rig setting) the KeyStep forwards only its own notes, CCs and the re-sent clock. Control the Volcas from the KeyStep CC knobs instead. MIDI Thru On would forward the chain but is untested with the clock (see KeyStep settings).',
 ];
 
 export const LOOPING: string[] = [
@@ -689,7 +744,9 @@ export const LOOPING: string[] = [
   'Record the synth in whole bars (2, 4 or 8). Start recording on a downbeat, and let the KeyStep run through the loop point so the end and start join.',
   'One synth part per track: bass on one, pad on another, so each has its own level and can be muted.',
   'Record a synth loop, stop the KeyStep (SYNTH STOP), and both hands are free for guitar.',
-  'Volca on its own sequencer (REC/PLAY) is another source: with Clock Src Auto it runs from the same MC8 Start.',
+  'Each Volca\u2019s own sequencer is another source: with Clock Src Auto they all run from the same MC8 Start.',
+  'Building a loop from the three: Drum first (2 or 4 bars, INPUT = INST2, Bass and Keys muted on the Mix), then the Bass on the next track, then the Keys. Each part gets its own level and can drop out later.',
+  'Or record all three together onto one track as a "synth bed" and keep the other tracks for guitar and voice.',
 ];
 
 export const TEMPO_DELAY: string[] = [
@@ -709,6 +766,12 @@ export const IDEAS: { title: string; genre: GenreTag; idea: string }[] = [
   { title: 'Clank under the riff', genre: 'industrial', idea: 'Noise-hit sequence on off-beats with Swing 57% under a palm-muted Ridge riff. Transpose the hits with the riff\u2019s roots.' },
   { title: '1/16 arp + chorused clean guitar', genre: 'synthwave', idea: 'Arp pluck at 1/16 with tempo delay, plucky bass in 8ths, clean guitar with Elipse chorus playing a simple lead.' },
   { title: 'Bell call and response', genre: 'ambient', idea: 'Loop a guitar phrase; answer each phrase with two or three ring-bell notes. Leave space.' },
+  { title: 'Volca rhythm section under a riff', genre: 'heavy', idea: 'Drum on the metal/d-beat grid, the Bass on the fifth-stack sound doubling the riff\u2019s roots. Loop both, then play the HM300 riff over them and let the Keys stay silent until the chorus.' },
+  { title: 'Motorik bed', genre: 'post-rock', idea: 'Krautrock grid on the Drum and a one-note eighth-note Bass pulse. Keep it running for five minutes; the guitar does all the changing (Tensor, NightSky). Open the Bass CUTOFF by hand as it builds.' },
+  { title: 'Waveguide drone under clean guitar', genre: 'ambient', idea: 'Drum part 5 hitting once a bar into the STRING waveguide with long DECAY, tuned to the song\u2019s root (QPI on), the Bass drone recipe underneath. Clean Avenger with the Sustainiac on top.' },
+  { title: 'Gaze rhythm section', genre: 'shoegaze', idea: 'Shoegaze grid on the Drum, the Bass on the pluck sound playing roots in eighths, Keys on the shoegaze wash. Loop the three, then the Moho fuzz wall over everything.' },
+  { title: 'Night drive', genre: 'synthwave', idea: 'Synthwave grid (gated snare via waveguide TUBE), the octave bass in sixteenths, the Keys arp pluck. Elipse chorus on a clean guitar lead.' },
+  { title: 'Factory floor', genre: 'industrial', idea: 'Metal hit and clap on off-beats with probability, the Bass industrial grind sound on one note with slides. Ridge palm mutes, and ride the Bass PEAK by hand.' },
   { title: 'Mutate accidents', genre: 'post-rock', idea: 'KeyStep Arp on a generative mode (7–15), Hold a chord, press Mutate until a pattern you like appears, record 8 bars to the RC-505, then write guitar to it.' },
   { title: 'Reverse pad', genre: 'shoegaze', idea: 'Record 4 bars of pad, reverse that RC-505 track, and play forward guitar over the reversed swell.' },
   { title: 'Slow Berlin build', genre: 'ambient', idea: 'Berlin sequence with the filter nearly closed; open it over two minutes while the guitar adds one NightSky layer at a time.' },
@@ -720,12 +783,12 @@ export const PRICE_DATE = 'November 2026';
 
 export type GearGroup = 'bass' | 'drums' | 'cv' | 'ambient' | 'groovebox' | 'utility';
 export const GEAR_GROUPS: { id: GearGroup; label: string; blurb: string }[] = [
-  { id: 'bass', label: 'Bass synths', blurb: 'A dedicated bass voice so the Volca Keys is free for pads and leads.' },
-  { id: 'cv', label: 'Mono / paraphonic with CV', blurb: 'Plays straight from the KeyStep\u2019s Pitch + Gate jacks: no MIDI thru box needed.' },
+  { id: 'bass', label: 'Bass synths', blurb: 'The Volca Bass covers sub and acid now. These would add a real 303-style accent, or a second bass voice on a spare Thru5 output.' },
+  { id: 'cv', label: 'Mono / paraphonic with CV', blurb: 'Plays straight from the KeyStep\u2019s Pitch + Gate jacks, alongside the three Volcas on MIDI.' },
   { id: 'ambient', label: 'Small and good for ambient', blurb: 'Pads, textures and effects in a small footprint.' },
-  { id: 'drums', label: 'Drums', blurb: 'Lower priority: the RC-505 rhythm and the Alesis kit already cover beats.' },
+  { id: 'drums', label: 'Drums', blurb: 'Low priority: the Volca Drum, the RC-505 rhythm and the Alesis kit already cover beats. These add classic analog machine sounds the digital Drum does not imitate.' },
   { id: 'groovebox', label: 'Samplers / grooveboxes', blurb: 'Sample, resample and sequence loops.' },
-  { id: 'utility', label: 'Utility', blurb: 'What you need to add a second MIDI synth.' },
+  { id: 'utility', label: 'Utility', blurb: 'For the synth desk: mixing, power and wireless MIDI for the three Volcas.' },
 ];
 
 export type Budget = 'under-200' | '200-400' | '400-plus';
@@ -751,24 +814,13 @@ export const budgetOf = (g: Pick<GearIdea, 'price'>): Budget => (g.price[0] < 20
 
 export const GEAR_IDEAS: GearIdea[] = [
   {
-    id: 'volca-bass',
-    name: 'Volca Bass',
-    maker: 'Korg',
-    group: 'bass',
-    price: [130, 160],
-    connects: '5-pin MIDI In (no thru) + Sync In/Out. Needs a MIDI thru box after the KeyStep for notes, or clock-only from the KeyStep Sync Out (type Korg) or the Volca Keys Sync Out.',
-    why: 'Same size, power and workflow as the Volca Keys, three oscillators and a slide function: the cheapest real acid/sub bass for the rig.',
-    pick: true,
-    url: 'https://www.sweetwater.com/store/detail/VolcaBass--korg-volca-bass-analog-bass-synth-module-and-sequencer',
-  },
-  {
     id: 'td-3',
     name: 'TD-3',
     maker: 'Behringer',
     group: 'bass',
     price: [149, 199],
-    connects: '5-pin MIDI In and Out/Thru, USB, CV/Gate out (no CV in). Put it before the Volca: KeyStep → TD-3 IN, TD-3 THRU → Volca.',
-    why: 'A 303 clone with the 303-style diode filter, accent and slide: proper acid bass. Its MIDI thru solves the "Volca has no thru" problem.',
+    connects: '5-pin MIDI In and Out/Thru, USB, CV/Gate out (no CV in). Thru5 WC THRU 4 → TD-3 MIDI IN, channel 14.',
+    why: 'A 303 clone with the 303-style diode filter, accent and slide: the real acid squelch. The Volca Bass gets close but has a gentler 12 dB filter and no accent.',
     watch: 'The MO versions (≈ $199) add overdrive; the plain ones are ≈ $149.',
     url: 'https://www.guitarcenter.com/Behringer/TD-3-Analog-Bass-Line-Synthesizer-Red-1500000312948.gc',
   },
@@ -790,7 +842,7 @@ export const GEAR_IDEAS: GearIdea[] = [
     group: 'cv',
     price: [189, 199],
     connects: 'KeyStep Pitch → 1V/oct in, Gate → gate in (3.5 mm). Also 5-pin MIDI In and USB.',
-    why: 'A Mother-32-style semi-modular with a Moog-type ladder filter: deep bass and squelch the Volca can\u2019t do. On CV it needs no thru box, and the Volca stays on MIDI.',
+    why: 'A Mother-32-style semi-modular with a Moog-type ladder filter: deeper, rounder bass than the Volca Bass, and patchable. On CV it needs no MIDI port at all, so the three Volcas stay on MIDI.',
     pick: true,
     url: 'https://www.sweetwater.com/store/detail/CRAVE--behringer-crave-analog-synthesizer-with-sequencer',
   },
@@ -801,7 +853,7 @@ export const GEAR_IDEAS: GearIdea[] = [
     group: 'cv',
     price: [249, 299],
     connects: '5-pin MIDI In + Thru, USB, CV/gate inputs.',
-    why: 'Minimoog-style: three oscillators and the classic filter. Huge bass and singing leads; its MIDI thru can feed the Volca.',
+    why: 'Minimoog-style: three oscillators and the classic filter. Huge bass and singing leads. On Thru5 THRU 4 or 5.',
     url: 'https://www.sweetwater.com/store/detail/BehringerD--behringer-model-d-analog-synthesizer',
   },
   {
@@ -913,13 +965,14 @@ export const GEAR_IDEAS: GearIdea[] = [
     url: 'https://www.sweetwater.com/korg-logue/series',
   },
   {
-    id: 'volca-drum',
-    name: 'Volca Drum / Volca Beats',
+    id: 'volca-beats',
+    name: 'Volca Beats',
     maker: 'Korg',
     group: 'drums',
-    price: [120, 150],
-    connects: '5-pin MIDI In + Sync. Clock-only from the Volca Keys Sync Out works with no thru box.',
-    why: 'Drum is physical-modelling (metallic, weird, great for industrial/ambient); Beats is analog 808-ish.',
+    price: [130, 160],
+    connects: '5-pin MIDI In + Sync. Thru5 WC THRU 4, its own channel (14). Powers from a Volca Mix only if the Mix has a free DC out (it has three, all used).',
+    why: 'Analog 808-ish kick, snare and toms plus PCM hats and claps: the classic drum-machine sound next to the Drum\u2019s synthetic, metallic one.',
+    watch: 'Fourth Volca: it needs its own adapter or batteries, and a mixer input (the Volca Mix aux in).',
     url: 'https://www.sweetwater.com/korg-volca/series',
   },
   {
@@ -974,30 +1027,57 @@ export const GEAR_IDEAS: GearIdea[] = [
     url: 'https://www.sweetwater.com/store/detail/PlayPlus--polyend-play-standalone-synthesizer-sampler-and-midi-workstation',
   },
   {
-    id: 'midi-thru',
-    name: 'MIDI thru box (1 in, 4–5 out)',
-    maker: 'CME / MIDI Solutions / Kenton',
+    id: 'volca-mix',
+    name: 'Volca Mix',
+    maker: 'Korg',
     group: 'utility',
-    price: [40, 85],
-    connects: 'KeyStep MIDI Out → box → Volca Keys + the new synth (each on its own channel).',
-    why: 'The Volca Keys has no MIDI out or thru, and the KeyStep has a single MIDI Out (its MIDI Thru setting only merges into that same port). So any second 5-pin MIDI synth needs one, unless that synth has its own thru and goes first.',
-    url: 'https://www.sweetwater.com/store/search?s=midi+splitter',
+    price: [130, 160],
+    connects: 'Three Volca outputs in (2 mono + 1 stereo, cables included), stereo RCA out → RC-505 INST 2 L/R. Its DC OUT jacks power all three Volcas.',
+    why: 'The one buy that finishes the synth desk: it mixes the three Volcas onto the RC-505\u2019s single stereo synth input and replaces three adapters with one. See /power#synth.',
+    pick: true,
+    url: 'https://www.sweetwater.com/store/detail/VolcaMix--korg-volca-mix',
   },
+  {
+    id: 'widi-core',
+    name: 'WIDI Core (for the Thru5 WC)',
+    maker: 'CME',
+    group: 'utility',
+    price: [35, 50],
+    connects: 'Fits inside the Thru5 WC. Bluetooth MIDI to a phone, tablet or laptop; updated from the CME WIDI App.',
+    why: 'Sequence or play the Volcas from an iPad or a DAW without a cable, or send the Thru5\u2019s feed to a Bluetooth synth.',
+    watch: 'How Bluetooth input combines with the DIN input is in CME\u2019s signal-flow chart, not the Thru5 manual. Check it before relying on it next to the KeyStep clock.',
+    url: 'https://www.cme-pro.com/midi-thru5-wc-midi-split-thru-box/',
+  },
+];
+
+/** The synth corner as it is now (owned), for the gear-ideas page. */
+export const SYNTH_OWNED: { id: string; note: string }[] = [
+  { id: 'keystep37', note: 'Keyboard, sequencer and arp; re-sends the MC8 clock.' },
+  { id: 'volca-keys', note: 'Pads, leads, chords. Channel 11.' },
+  { id: 'volca-bass', note: 'Sub, acid, plucks, drones. Channel 12. Recipes on /learn/synth/bass.' },
+  { id: 'volca-drum', note: 'Synth drums and metallic percussion. Channel 13 (single-channel mode). Kits and beats on /learn/synth/drum.' },
+  { id: 'midi-thru5', note: 'KeyStep MIDI Out → three Volcas; two outputs spare.' },
 ];
 
 export const GEAR_NOTES: string[] = [
   `Prices are approximate new US street prices seen in ${PRICE_DATE} (Sweetwater, Guitar Center, Equipboard, makers\u2019 shops). They move; check before buying.`,
-  'Nothing here is owned or planned: it is a list of ideas, not the gear list.',
+  'Nothing in the list is owned: it is ideas, not the gear list. What is owned is in the box at the top.',
   'The KeyStep\u2019s USB-C port is a device port. Two USB devices cannot talk to each other without a computer or a USB host box, so plan on 5-pin MIDI, TRS MIDI or CV.',
-  'Channels: give a new synth a free channel (9, 10, 12, 13 or 14 are unused; never 16). The KeyStep\u2019s Keyboard Play Channel can send your keys to one channel while the pattern plays another.',
-  'Clock is already handled: anything downstream of the KeyStep or the Volca Sync Out follows the MC8.',
+  'Channels: 11, 12 and 13 are the Volcas. Give a new synth 9 or 14 (10 is the RC-505 rhythm; never 16). The KeyStep\u2019s Keyboard Play Channel can send your keys to one channel while the pattern plays another.',
+  'A new 5-pin MIDI synth goes on Thru5 WC THRU 4 or 5: no second thru box needed. CV synths use the KeyStep\u2019s Pitch + Gate jacks instead.',
+  'Clock is already handled: anything on the Thru5 follows the MC8 through the KeyStep.',
 ];
 
-export const ROLES_FOR_PATCH: { role: Role | 'other'; hint: string }[] = [
+export const ROLES_FOR_PATCH: { role: PatchRole; hint: string }[] = [
   { role: 'bass', hint: 'subs, plucks, acid' },
   { role: 'pad', hint: 'pads, washes, drones' },
   { role: 'lead', hint: 'leads, bells' },
   { role: 'arp', hint: 'arp sounds, sequences' },
   { role: 'fx', hint: 'hits, noise, weird' },
+  { role: 'kick', hint: 'Volca Drum kicks' },
+  { role: 'snare', hint: 'snares, claps' },
+  { role: 'hats', hint: 'closed and open hats' },
+  { role: 'perc', hint: 'toms, metal, waveguide hits' },
+  { role: 'kit', hint: 'a whole Volca Drum kit' },
   { role: 'other', hint: 'anything else' },
 ];

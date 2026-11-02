@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GEAR, gearById } from '../src/data/gear.ts';
-import { ALL_OUTPUTS, BASS_RIG_POWER, CS11, CS11_OUTPUTS, LOADS, VOCAL_POWER, XP5, loadFor, outputUse, powerSummary } from '../src/data/power.ts';
+import { ALL_OUTPUTS, BASS_RIG_POWER, CS11, CS11_OUTPUTS, LOADS, SYNTH_POWER, VOCAL_POWER, XP5, loadFor, outputUse, powerSummary, synthDcLoad } from '../src/data/power.ts';
 import { AUDIO_LANES, BASS_LANES, CONTROL_LANES, MIDI_LANES, VOCAL_LANES } from '../src/data/chain.ts';
 import { EXP_RANGES, SCENE_OVERRIDES } from '../src/data/overrides.ts';
 
@@ -41,8 +41,7 @@ test('CS11 + XP5 plan: one device per output, high-current loads on 500 mA outpu
   assert.ok(s.used < CS11.labelTotal, 'combined load fits even if the XP5 counts against the CS11');
   assert.equal(loadFor('pitch-fork-plus')?.output, 'o6');
   assert.equal(loadFor('hm300')?.mA, 30);
-  assert.equal(loadFor('volca-keys')?.optional, true);
-  for (const d of ['rc505', 'frfr-go', 'vt12', 'keystep37', 'alesis-kit', 'oraimo-s120']) {
+  for (const d of ['rc505', 'frfr-go', 'vt12', 'keystep37', 'alesis-kit', 'oraimo-s120', ...SYNTH_POWER.devices]) {
     assert.equal(LOADS.find((l) => l.device === d)?.output, undefined, `${d} must not be on the board supply`);
   }
 });
@@ -130,4 +129,13 @@ test('KeyStep is the 37 mk2: USB-C only, menu clock, mk2 manual', () => {
   const lane = MIDI_LANES[0].nodes.find((n) => n.gear === 'keystep37')!;
   assert.match(lane.label, /mk2/);
   assert.doesNotMatch(lane.sub ?? '', /DIP/);
+});
+test('synth desk power: three Volcas inside the Volca Mix DC OUT budget, Thru5 on USB', () => {
+  for (const d of SYNTH_POWER.devices) assert.ok(loadFor(d), d);
+  assert.equal(loadFor('volca-drum')?.mA, 344);
+  assert.equal(loadFor('midi-thru5')?.mA, 4);
+  assert.match(loadFor('midi-thru5')!.plug, /USB/);
+  const dc = synthDcLoad();
+  assert.ok(dc > 0 && dc <= SYNTH_POWER.dcOutLimit, `${dc} mA of ${SYNTH_POWER.dcOutLimit}`);
+  for (const p of SYNTH_POWER.parts) assert.ok(p.qty > 0 && p.price[0] <= p.price[1], p.item);
 });
