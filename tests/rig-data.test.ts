@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GEAR, gearById } from '../src/data/gear.ts';
-import { CS11, CS11_OUTPUTS, LOADS, outputUse, powerSummary } from '../src/data/power.ts';
+import { BASS_RIG_POWER, CS11, CS11_OUTPUTS, LOADS, loadFor, outputUse, powerSummary } from '../src/data/power.ts';
+import { AUDIO_LANES, BASS_LANES, CONTROL_LANES, MIDI_LANES } from '../src/data/chain.ts';
 import { EXP_RANGES, SCENE_OVERRIDES } from '../src/data/overrides.ts';
 
 const manifest = JSON.parse(readFileSync(new URL('../docs/manuals/manifest.json', import.meta.url), 'utf8'));
@@ -34,6 +35,29 @@ test('CS11 plan: one device per output, high-current loads on 500 mA outputs, to
   assert.ok(powerSummary().used < CS11.labelTotal);
   for (const d of ['rc505', 'frfr-go', 'vt12', 'volca-keys', 'keystep37', 'alesis-kit']) {
     assert.equal(LOADS.find((l) => l.device === d)?.output, undefined, `${d} must not be on the CS11`);
+  }
+});
+
+test('bass rig: tuner + Fig Fumb are off the CS11 with an unknown supply, and the chain matches', () => {
+  for (const d of BASS_RIG_POWER.devices) {
+    const l = loadFor(d);
+    assert.ok(l, d);
+    assert.equal(l.output, undefined, `${d} must not be on the CS11`);
+    assert.equal(l.supply, 'UNKNOWN');
+    assert.equal(l.volts, '9 V');
+    assert.ok(l.mA && l.mA > 0);
+  }
+  assert.equal(loadFor('tuner')?.output, 'o4');
+  assert.equal(loadFor('tuner')?.mA, 20);
+  assert.deepEqual(
+    BASS_LANES[0].nodes.map((n) => n.gear),
+    ['schecter-stiletto-extreme-4', 'tuner-bass', 'fig-fumb', 'fender-rumble-25'],
+  );
+});
+
+test('every chain diagram box links to a real gear entry', () => {
+  for (const lane of [...AUDIO_LANES, ...BASS_LANES, ...MIDI_LANES, ...CONTROL_LANES]) {
+    for (const n of lane.nodes) if (n.gear) assert.ok(gearById(n.gear), `${lane.title}: ${n.gear}`);
   }
 });
 

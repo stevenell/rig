@@ -1,7 +1,7 @@
 {
   "generated": "2026-11-02",
   "storage": "r2://dustandstars-rig/manuals/",
-  "totalBytes": 217726697,
+  "totalBytes": 214134740,
   "entries": [
     {
       "device": "acs1",
@@ -49,49 +49,19 @@
     },
     {
       "device": "alesis-kit",
-      "title": "Alesis Nitro Max Drum Module User Guide (candidate; model unknown)",
+      "title": "Alesis Command Drum Module User Guide (Command X Mesh Kit SE module)",
       "kind": "manual",
-      "file": "alesis-kit/nitro-max-module-user-guide.pdf",
-      "sourceUrl": "https://www.alesis.com/rscdn/2102/documents/Nitro%20Max%20Drum%20Module%20-%20User%20Guide%20-%20v1.1.pdf",
-      "retrieved": "2026-11-01",
-      "version": "v1.1",
-      "bytes": 12588528
-    },
-    {
-      "device": "alesis-kit",
-      "title": "Alesis Nitro Pro Drum Module User Guide (candidate; not downloaded)",
-      "kind": "url",
-      "file": null,
-      "sourceUrl": "https://cdn.inmusicbrands.com/alesis/DoC/nitro/nitrop/Nitro%20Pro%20Drum%20Module%20-%20User%20Guide%20-%20v1.2.pdf",
+      "file": "alesis-kit/command-drum-module-user-guide.pdf",
+      "sourceUrl": "https://www.alesis.com/rscdn/2086/downloads/Command%20Drum%20Module%20-%20User%20Guide%20-%20v1.2.pdf",
       "retrieved": "2026-11-01",
       "version": "v1.2",
-      "bytes": null
-    },
-    {
-      "device": "alesis-kit",
-      "title": "Alesis Nitro Pro downloads page",
-      "kind": "url",
-      "file": null,
-      "sourceUrl": "https://www.alesis.com/nitropro/downloads/index.html",
-      "retrieved": "2026-11-01",
-      "version": null,
-      "bytes": null
-    },
-    {
-      "device": "alesis-kit",
-      "title": "Alesis Surge Drum Module User Guide (Surge Mesh SE module; candidate; not downloaded)",
-      "kind": "url",
-      "file": null,
-      "sourceUrl": "https://www.alesis.com/rscdn/2087/downloads/Surge%20Drum%20Module%20-%20User%20Guide%20-%20v1.2.pdf",
-      "retrieved": "2026-11-01",
-      "version": "v1.2",
-      "bytes": null
+      "bytes": 2640058
     },
     {
       "device": "alesis-kit",
       "kind": "missing",
-      "title": "Confirmed kit model",
-      "reason": "Model unknown; read the module name on the drum brain. Docs above are candidates only.",
+      "title": "Command X Mesh Kit SE assembly guide",
+      "reason": "Listed by helpowl.com (v1.1) but no official Alesis URL found; the alesis.com product page returns 404.",
       "file": null,
       "bytes": null
     },
@@ -223,6 +193,26 @@
       "title": "Official EX-P user guide / spec sheet (pot value, TRS pin mapping per polarity setting)",
       "reason": "M-Audio's product page has no downloads and no published pot value or wiring. Only third-party manual mirrors (manuals.plus, pdf-manuals.com) exist, and those are not official.",
       "file": null,
+      "bytes": null
+    },
+    {
+      "device": "fender-rumble-25",
+      "title": "Fender Rumble 15/25 (V3) Owner's Manual",
+      "kind": "manual",
+      "file": "fender-rumble-25/owners-manual.pdf",
+      "sourceUrl": "https://www.fmicassets.com/Damroot/Original/10002/237010_bamp_manual_all_revA.pdf",
+      "retrieved": "2026-11-01",
+      "version": "Rev A",
+      "bytes": 5718752
+    },
+    {
+      "device": "fender-rumble-25",
+      "title": "Fender Rumble 25 product page (specs; behind a Cloudflare challenge, not saved)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.fender.com/products/rumble-25",
+      "retrieved": "2026-11-01",
+      "version": null,
       "bytes": null
     },
     {
@@ -988,6 +978,16 @@
       "bytes": 427494
     },
     {
+      "device": "taylor-gs-mini",
+      "title": "Taylor GS Mini-e Koa specifications page (ES-B, woods, strings)",
+      "kind": "html",
+      "file": "taylor-gs-mini/gs-mini-e-koa-specs.html",
+      "sourceUrl": "https://www.taylorguitars.com/guitars/acoustic/gs-mini-e-koa",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 370336
+    },
+    {
       "device": "tensor",
       "title": "Tensor Owner's Manual (includes MIDI CC, PC and SysEx implementation)",
       "kind": "manual",
@@ -1111,6 +1111,54 @@
       "title": "Current rating of the rear 12 V expansion output",
       "reason": "Not stated in the manual, product page or FAQ. The FAQ only says it is 'high-current' and can run a Quad Cortex (~2 A draw, 3 A rated); a search summary claimed 2.5 A but no Truetone page shows that figure.",
       "file": null,
+      "bytes": null
+    },
+    {
+      "device": "tuner",
+      "title": "On-Stage GTP7000 Mini Pedal Tuner instructions",
+      "kind": "manual",
+      "file": "tuner/gtp7000-instructions.pdf",
+      "sourceUrl": "https://on-stage.com/documents/GTP7000_Instructions.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 177347
+    },
+    {
+      "device": "tuner",
+      "title": "On-Stage GTP7000 specification sheet",
+      "kind": "specs",
+      "file": "tuner/gtp7000-spec-sheet.pdf",
+      "sourceUrl": "https://on-stage.com/documents/13315.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": 90078
+    },
+    {
+      "device": "tuner",
+      "title": "On-Stage GTP7000 product page (20 mA power consumption)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://on-stage.com/mini-pedal-tuner",
+      "retrieved": "2026-11-01",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "tuner",
+      "kind": "missing",
+      "title": "Power polarity from On-Stage",
+      "reason": "On-Stage only says 'pay attention to the power polarity'. Center-negative is from RockBoard PedalPedia.",
+      "file": null,
+      "bytes": null
+    },
+    {
+      "device": "tuner-bass",
+      "title": "On-Stage GTP7000 instructions (same unit as the board tuner)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://on-stage.com/documents/GTP7000_Instructions.pdf",
+      "retrieved": "2026-11-01",
+      "version": null,
       "bytes": null
     },
     {

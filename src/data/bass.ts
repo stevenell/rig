@@ -27,9 +27,28 @@ export const RC505_INPUT_NOTES = [
 
 export const ROUTES: Route[] = [
   {
+    id: 'amp',
+    name: 'Real bass → Fig Fumb → Rumble 25',
+    lede: 'The bass rig: its own small chain into the Fender amp, away from the guitar board. The other real-bass route is RC-505 INST 2 (next), for looping and recording.',
+    path: ['Schecter Stiletto Extreme-4', 'GTP7000 tuner', 'Stone Deaf Fig Fumb', 'Fender Rumble 25'],
+    steps: [
+      { title: 'Cables', items: ['Three 1/4" TS cables: bass → tuner IN, tuner OUT → Fig Fumb IN, Fig Fumb OUT → Rumble INPUT.'] },
+      {
+        title: 'Rumble 25',
+        items: [
+          'Start with VOLUME low, OVERDRIVE and CONTOUR off, BASS/MID/TREBLE at noon. The Fig Fumb does the dirt and the mid shaping.',
+          'Fig Fumb starting point: Fuzz lower than on a passive bass (the Stiletto is active), Freq 500–800 Hz with some boost so the bass stays audible, Balance to match bypass.',
+          'Headphones in the Rumble PHONES jack mute its speaker. AUX IN takes a phone for play-along.',
+        ],
+      },
+      { title: 'Power', items: ['Tuner (9 V, 20 mA) and Fig Fumb (9 V, 55 mA), both center-negative: supply not decided, not on the CS11. Options on /power#bass-rig.'] },
+    ],
+    unverified: ['How the Stiletto\u2019s active output and the Fig Fumb settle together; the knob settings are starting points.'],
+  },
+  {
     id: 'real',
     name: 'Real bass → RC-505 INST 2',
-    lede: 'Skips the pedalboard entirely; the RC-505 is the mixer, so the bass sits next to the guitar loops.',
+    lede: 'Skips the pedalboard entirely; the RC-505 is the mixer, so the bass sits next to the guitar loops. The Fig Fumb can stay in line: run its OUT to INST 2 instead of the Rumble.',
     path: ['Bass', 'RC-505 INST 2 L/MONO', 'track (INPUT = INST2 only)', 'MAIN / PHONES'],
     steps: [
       { title: 'Cable', items: ['Bass → INST 2 L/MONO with a normal 1/4" TS cable. Leave INST 2 R empty (unplug the Volca for this).'] },

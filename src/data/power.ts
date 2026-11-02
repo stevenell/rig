@@ -173,15 +173,14 @@ export const LOADS: Load[] = [
   },
   {
     device: 'tuner',
-    volts: '9 V (assumed)',
-    polarity: `${CN} (assumed)`,
+    volts: '9 V',
+    polarity: CN,
     plug: BARREL,
-    mA: 100,
-    basis: 'placeholder: model unknown',
-    uncertain: true,
+    mA: 20,
+    basis: 'On-Stage published consumption (GTP7000); polarity from RockBoard',
     output: 'o4',
     supply: 'CS11',
-    note: 'Output 4 is switchable: DIP 2 must stay OFF (9 V). Unknown tuner: most pedal tuners draw under 100 mA. If it is a clip-on or the old On-Stage inline (battery), output 4 is free for the Fig Fumb.',
+    note: 'Output 4 is switchable: DIP 2 must stay OFF (9 V). On-Stage GTP7000: 20 mA, so 80 mA of the label is spare.',
   },
   // ── Not on the CS11 ──
   {
@@ -204,15 +203,36 @@ export const LOADS: Load[] = [
     supply: 'Mains (C7 cable) or its battery',
     note: 'No DC input at all: it cannot go on the CS11.',
   },
+  // ── Bass rig: supply UNKNOWN (see BASS_RIG_POWER) ──
+  {
+    device: 'tuner-bass',
+    volts: '9 V',
+    polarity: CN,
+    plug: BARREL,
+    mA: 20,
+    basis: 'On-Stage published consumption (GTP7000); polarity from RockBoard',
+    supply: 'UNKNOWN',
+    note: 'Bass rig. No battery option. Not on the CS11.',
+  },
   {
     device: 'fig-fumb',
     volts: '9 V',
     polarity: CN,
     plug: '2.1 mm Boss-style',
     mA: 55,
-    basis: 'Stone Deaf manual draw (product page says 100 mA supply)',
-    supply: 'With the bass: 9 V battery or its own isolated 9 V supply',
-    note: 'Lives with a bass, not on the board. If the tuner turns out to be battery-powered, it can take CS11 output 4 (100 mA, DIP 2 off).',
+    basis: 'Stone Deaf manual draw (product page says 9 V 100 mA)',
+    supply: 'UNKNOWN',
+    note: 'Bass rig. The manual lists no battery option and asks for an isolated supply to reduce noise. Not on the CS11.',
+  },
+  {
+    device: 'fender-rumble-25',
+    volts: 'mains',
+    polarity: '—',
+    plug: 'IEC mains cable',
+    mA: null,
+    basis: 'Fender: 70 W max / 35 W typical from the wall',
+    supply: 'Mains',
+    note: 'Bass rig amp. Not a DC device.',
   },
   {
     device: 'keystep37',
@@ -252,7 +272,7 @@ export const LOADS: Load[] = [
     polarity: 'center-POSITIVE',
     plug: 'included Alesis adapter',
     mA: 500,
-    basis: 'Alesis adapter rating (Nitro Max / Nitro Pro / Surge all 9 V 500 mA)',
+    basis: 'Alesis Command module spec (9 VDC, 500 mA, center-positive)',
     supply: 'Own included adapter',
     note: 'Center-positive and not on the board.',
   },
@@ -314,6 +334,39 @@ export const LOADS: Load[] = [
   },
 ];
 
+/** Bass rig (Schecter → GTP7000 → Fig Fumb → Rumble 25): how its two pedals get power is not decided. */
+export const BASS_RIG_POWER = {
+  devices: ['tuner-bass', 'fig-fumb'],
+  status: 'UNKNOWN',
+  why: 'Neither pedal is on the CS11: all 11 outputs are used, and the bass rig sits by the Rumble, away from the board. Neither documents a battery option.',
+  /** Supply ratings, not draws: the Fig Fumb product page asks for 100 mA, the tuner draws 20 mA. */
+  supplyTarget: '9 V DC, center-negative, 2.1 mm, at least 150 mA in total (draws add up to 75 mA)',
+  options: [
+    {
+      name: 'Cheapest: one 9 V adapter + a 2-plug daisy-chain cable',
+      detail:
+        'Any regulated 9 V center-negative 2.1 mm adapter rated 500 mA or more (Boss PSA-style or a generic pedal adapter) and a 2-way daisy-chain/splitter cable. Roughly $15–25.',
+      caveat:
+        'Shared ground: the tuner\u2019s digital display can leak a whine or hiss into the Fig Fumb, and a fuzz amplifies whatever is on its supply. Stone Deaf asks for an isolated supply. Usually fine with only two pedals; if it whines, move the Fig Fumb to its own adapter or go isolated.',
+    },
+    {
+      name: 'Quieter: a small isolated supply',
+      detail:
+        'A compact supply with 4–8 isolated 9 V outputs (Donner, Caline, Joyo and similar budget bricks run roughly $30–60; Truetone/Cioks/Strymon cost more). Each output should be rated 100 mA or more.',
+      caveat: 'Isolation fixes the daisy-chain noise. Spare outputs leave room for another bass pedal later.',
+    },
+    {
+      name: 'Two adapters',
+      detail: 'One 9 V center-negative adapter per pedal. Two wall plugs, but each pedal has its own supply.',
+      caveat: 'Avoid unregulated "9 V" wall warts: they read 11–13 V with a light load and hum.',
+    },
+  ],
+  notes: [
+    'Only if the bass rig sits right next to the board: the CS11 MC2 cable could put the HM300 + board tuner (50 mA) on output 3 and free output 4 (100 mA) for the Fig Fumb. The bass tuner would still need its own supply.',
+    'Never the Alesis or Volca adapters: both are center-POSITIVE.',
+  ],
+};
+
 export const POWER_NOTES = [
   'All 11 front outputs are isolated, regulated and center-negative, with 5.5 × 2.1 mm cables (11 included: 2× 26", 2× 22", 4× 18", 3× 12", plus an MC2 combiner).',
   'Output numbers are not printed on the unit: number 1–11 left to right as in the manual diagram, and label the cables.',
@@ -368,7 +421,8 @@ export function powerWarnings(nameOf: (device: string) => string = (d) => d): st
     'NightSky, ACS1 and POG3 publish only "300 mA minimum" supply ratings (POG3: a 300 mA draw), so they take the other 500 mA outputs.',
     'DIP switches for outputs 3–6 must all be OFF (9 V). The HM300, tuner, Tensor and Echo Master sit on those outputs, and the NightSky/Ridge are 9 V maximum.',
     'RC-505mkII draws about 1 A: its own PSB-1U only. FRFR-GO is mains/battery. VT-12 is a 3 V device. KeyStep 37, Volca Keys and the Alesis module are center-positive: none of these go on the CS11.',
-    'All 11 outputs are used. Adding a pedal means a Truetone XP5/XP8 on the rear 12 V jack, or sharing a 100 mA output with an MC2 only for two tiny analog pedals (e.g. HM300 + Fig Fumb = 85 mA).',
+    'All 11 outputs are used. Adding a board pedal means a Truetone XP5/XP8 on the rear 12 V jack, or sharing a 100 mA output with the MC2 cable only for tiny pedals (e.g. HM300 30 mA + tuner 20 mA on one output).',
+    'Bass rig power is UNKNOWN: the second GTP7000 and the Fig Fumb are not on the CS11. See "Bass rig" below.',
   );
   return w;
 }

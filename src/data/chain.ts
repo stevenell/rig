@@ -27,7 +27,7 @@ export const AUDIO_LANES: Lane[] = [
     note: 'Mono until the Tensor\u2019s TRS output; stereo from there to the RC-505.',
     nodes: [
       { label: 'Schecter Avenger FR-S', gear: 'schecter-avenger' },
-      { label: 'Tuner', gear: 'tuner', link: '1/4" TS', signal: 'mono' },
+      { label: 'On-Stage GTP7000', sub: 'tuner · true bypass', gear: 'tuner', link: '1/4" TS', signal: 'mono' },
       { label: 'Behringer HM300', sub: 'HM-2 distortion · manual footswitch, no MIDI', gear: 'hm300', link: 'TS', signal: 'mono' },
       { label: 'Kernom Ridge', sub: 'overdrive', gear: 'ridge', link: 'TS', signal: 'mono' },
       { label: 'Kernom Moho', sub: 'fuzz', gear: 'moho', link: 'TS', signal: 'mono' },
@@ -64,6 +64,28 @@ export const AUDIO_LANES: Lane[] = [
       { label: 'Arturia KeyStep 37', gear: 'keystep37' },
       { label: 'Korg Volca Keys', gear: 'volca-keys', link: '5-pin MIDI (notes + clock)', signal: 'midi' },
       { label: 'RC-505 INST 2 L/MONO', gear: 'rc505', link: '3.5 mm → 1/4" TS', signal: 'mono' },
+    ],
+  },
+  {
+    title: 'Drums (standalone)',
+    note: 'Not part of the rig: the kit plays straight into one Tribit.',
+    nodes: [
+      { label: 'Alesis Command X Mesh SE', sub: 'Command module · PHONES (3.5 mm)', gear: 'alesis-kit' },
+      { label: 'Tribit StormBox Blast 2', sub: 'AUX in', gear: 'tribit', link: '3.5 mm TRS–TRS aux', signal: 'stereo' },
+    ],
+  },
+];
+
+/** The bass rig, separate from the guitar board. Its pedal power is not decided yet (see /power#bass-rig). */
+export const BASS_LANES: Lane[] = [
+  {
+    title: 'Bass rig',
+    note: 'Practice/amp route. To loop or record instead, the bass goes to RC-505 INST 2 (see /bass).',
+    nodes: [
+      { label: 'Schecter Stiletto Extreme-4', sub: 'active', gear: 'schecter-stiletto-extreme-4' },
+      { label: 'On-Stage GTP7000', sub: 'tuner · 9 V supply TBD', gear: 'tuner-bass', link: '1/4" TS', signal: 'mono' },
+      { label: 'Stone Deaf Fig Fumb', sub: 'fuzz + para mid · 9 V supply TBD', gear: 'fig-fumb', link: '1/4" TS', signal: 'mono' },
+      { label: 'Fender Rumble 25', sub: 'INPUT · phones out mutes the speaker', gear: 'fender-rumble-25', link: '1/4" TS', signal: 'mono' },
     ],
   },
 ];
@@ -175,6 +197,9 @@ export const SHOPPING: { item: string; qty: number; why: string; have?: boolean 
   { item: '3.5 mm (M) → 1/4" TS cable', qty: 1, why: 'Volca Keys out → RC-505 INST 2' },
   { item: '1/4" TS → 3.5 mm TRS (mono-bridged) cables', qty: 2, why: 'RC-505 SUB 1 L/R → Tribits' },
   { item: 'XLR cables', qty: 2, why: 'Mic → Echo Master → RC-505 MIC 1' },
+  { item: '1/4" TS instrument cable + 2× 1/4" TS patch', qty: 1, why: 'Bass rig: Stiletto → GTP7000 → Fig Fumb → Rumble 25' },
+  { item: '9 V center-negative supply for 2 pedals (see /power#bass-rig)', qty: 1, why: 'Bass rig: GTP7000 (20 mA) + Fig Fumb (55 mA)' },
+  { item: '3.5 mm TRS–TRS stereo aux cable', qty: 1, why: 'Alesis module PHONES → Tribit AUX' },
   { item: 'Optional: isolated TRS MIDI adapter', qty: 1, why: 'Only if a tick/ground-loop shows up on the Tensor or NightSky TRS jacks' },
   { item: 'Optional: 1-in/4-out MIDI thru box', qty: 1, why: 'Only if the long DIN chain misbehaves' },
 ];

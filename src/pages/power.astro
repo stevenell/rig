@@ -1,7 +1,7 @@
 ---
 import RigLayout from '../layouts/RigLayout.astro';
 import { gearById } from '../data/gear';
-import { CS11, CS11_OUTPUTS, LOADS, POWER_NOTES, outputUse, powerSummary, powerWarnings } from '../data/power';
+import { BASS_RIG_POWER, CS11, CS11_OUTPUTS, LOADS, POWER_NOTES, loadFor, outputUse, powerSummary, powerWarnings } from '../data/power';
 
 const name = (id: string) => {
   const g = gearById(id);
@@ -9,7 +9,9 @@ const name = (id: string) => {
 };
 const sum = powerSummary();
 const warnings = powerWarnings((id) => gearById(id)?.name ?? id);
-const off = LOADS.filter((l) => !l.output);
+const bassLoads = BASS_RIG_POWER.devices.map((d) => loadFor(d)!);
+const bassDraw = bassLoads.reduce((s, l) => s + (l.mA ?? 0), 0);
+const off = LOADS.filter((l) => !l.output && !BASS_RIG_POWER.devices.includes(l.device));
 const pct = Math.round((sum.used / CS11.labelTotal) * 100);
 ---
 
@@ -67,6 +69,39 @@ const pct = Math.round((sum.used / CS11.labelTotal) * 100);
     </table>
   </div>
   <p><small>* uncertain draw: from a supply recommendation or a similar unit, not a measured or published draw. Check with a mA meter.</small></p>
+
+  <h2 id="bass-rig">Bass rig <span class="badge warn">power {BASS_RIG_POWER.status}</span></h2>
+  <p class="muted">Schecter Stiletto → GTP7000 → Fig Fumb → <a href="/gear/fender-rumble-25">Rumble 25</a> (mains). {BASS_RIG_POWER.why}</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Device</th><th>Volts</th><th>Polarity · plug</th><th>Draw</th></tr></thead>
+      <tbody>
+        {
+          bassLoads.map((l) => (
+            <tr>
+              <td><a href={`/gear/${l.device}`}>{name(l.device)}</a></td>
+              <td>{l.volts}</td>
+              <td>{l.polarity}<br /><small>{l.plug}</small></td>
+              <td class="num">{l.mA} mA<br /><small>{l.basis}</small></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p><small>Total draw {bassDraw} mA. Buy for: {BASS_RIG_POWER.supplyTarget}.</small></p>
+  <div class="card">
+    {
+      BASS_RIG_POWER.options.map((o) => (
+        <div class="note">
+          <strong>{o.name}</strong>
+          <p style="margin:4px 0">{o.detail}</p>
+          <p style="margin:0"><small>{o.caveat}</small></p>
+        </div>
+      ))
+    }
+    <ul class="tight">{BASS_RIG_POWER.notes.map((n) => <li><small>{n}</small></li>)}</ul>
+  </div>
 
   <h2>Not on the CS11</h2>
   <div class="table-wrap">
