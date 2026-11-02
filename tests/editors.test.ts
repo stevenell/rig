@@ -58,6 +58,16 @@ test('Preset Studio list covers every Kernom slot the build plan has, on the pla
   for (const s of STUDIO_SENDS.filter((x) => x.status === 'existing')) assert.match(s.action, /overwrites/);
 });
 
+test('every Ridge/Moho send names its generated Preset Studio file; Elipse factory slots have none', () => {
+  for (const s of STUDIO_SENDS) {
+    if (s.status === 'factory') assert.equal(s.file, undefined, `${s.device} ${s.pc}`);
+    else {
+      assert.ok(s.file?.startsWith(`RIG ${s.pc} `), `${s.device} ${s.pc}: ${s.file}`);
+      assert.ok(s.action.includes(s.file!), s.action);
+    }
+  }
+});
+
 test('the numbering test slot is not one the plan uses', () => {
   assert.ok(!STUDIO_SENDS.some((s) => s.device === STUDIO_TEST.device && (s.pc === STUDIO_TEST.pc || s.pc === STUDIO_TEST.pc - 1)));
 });

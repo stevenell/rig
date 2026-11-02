@@ -1,0 +1,23 @@
+{
+  "position": 0,
+  "title": "RIG 1 CRUNCH (plan)",
+  "info": "MC8 slot: Ridge PC 1 · ch 1 · CRUNCH · from rig plan. PLAN VERSION: PC 1 already holds the sound saved by hand; sending this replaces it. Start: factory Clone (transparent crunch). Send to the raw PC after the slot-100 test.",
+  "hashtags": [
+    "rig",
+    "rig-plan",
+    "ridge",
+    "pc1",
+    "plan-version",
+    "home"
+  ],
+  "potentiometers": {
+    "mid": "64",
+    "mood": "25",
+    "volume": "76",
+    "postTone": "64",
+    "preTone": "64",
+    "drive": "76"
+  },
+  "favorite": false,
+  "locked": false
+}

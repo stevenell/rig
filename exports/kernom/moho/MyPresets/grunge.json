@@ -1,0 +1,16 @@
+{
+  "position": 0,
+  "title": "grunge",
+  "info": "copy of grunge preset",
+  "hashtags": [],
+  "potentiometers": {
+    "electricity": "64",
+    "mood": "70",
+    "volume": "64",
+    "postTone": "50",
+    "preTone": "77",
+    "fuzz": "80"
+  },
+  "favorite": false,
+  "locked": false
+}

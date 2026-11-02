@@ -1,0 +1,24 @@
+{
+  "position": 0,
+  "title": "RIG 1 FUZZ (plan)",
+  "info": "MC8 slot: Moho PC 1 · ch 2 · FUZZ · from rig plan. PLAN VERSION: PC 1 already holds the sound saved by hand; sending this replaces it. Start: factory Grunge. Send to the raw PC after the slot-100 test.",
+  "hashtags": [
+    "rig",
+    "rig-plan",
+    "moho",
+    "pc1",
+    "plan-version",
+    "home",
+    "grunge"
+  ],
+  "potentiometers": {
+    "electricity": "64",
+    "mood": "70",
+    "volume": "64",
+    "postTone": "51",
+    "preTone": "76",
+    "fuzz": "76"
+  },
+  "favorite": false,
+  "locked": false
+}

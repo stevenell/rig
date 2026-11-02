@@ -1,0 +1,23 @@
+{
+  "position": 1,
+  "title": "RIG 2 LEAD (plan)",
+  "info": "MC8 slot: Ridge PC 2 · ch 1 · LEAD · from rig plan. PLAN VERSION: PC 2 already holds the sound saved by hand; sending this replaces it. Start: factory Screamer with more drive and mids. Send to the raw PC after the slot-100 test.",
+  "hashtags": [
+    "rig",
+    "rig-plan",
+    "ridge",
+    "pc2",
+    "plan-version",
+    "home"
+  ],
+  "potentiometers": {
+    "mid": "76",
+    "mood": "64",
+    "volume": "83",
+    "postTone": "76",
+    "preTone": "64",
+    "drive": "89"
+  },
+  "favorite": false,
+  "locked": false
+}

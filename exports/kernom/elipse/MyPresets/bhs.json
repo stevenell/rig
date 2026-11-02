@@ -1,0 +1,16 @@
+{
+  "position": 0,
+  "title": "bhs",
+  "info": "copy of rotary black hole sun preset",
+  "hashtags": [],
+  "potentiometers": {
+    "shape": "64",
+    "mood": "26",
+    "speed": "90",
+    "depth": "57",
+    "mix": "71",
+    "swirl": "0"
+  },
+  "favorite": false,
+  "locked": false
+}

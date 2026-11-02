@@ -1,0 +1,16 @@
+{
+  "position": 1,
+  "title": "test 2",
+  "info": "another",
+  "hashtags": [],
+  "potentiometers": {
+    "mid": "106",
+    "mood": "127",
+    "volume": "97",
+    "postTone": "47",
+    "preTone": "80",
+    "drive": "50"
+  },
+  "favorite": false,
+  "locked": false
+}

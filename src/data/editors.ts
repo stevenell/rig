@@ -6,6 +6,7 @@
 import type { Source } from './gear.ts';
 import { chOf } from './mc8.ts';
 import { BUILD_TARGETS, type BuildTarget } from './mc8-build.ts';
+import { APP_FOLDER, KNOBS, LIBRARY_DIR, NOON, OWN_TAG, RIG_FOLDER, rigPresets } from './kernom.ts';
 import type { ThruPort } from '../lib/mc8.ts';
 
 /** How the laptop reaches the device: through the MC8 Pro's USB port, its own USB port, or not at all. */
@@ -75,14 +76,16 @@ const KERNOM = (device: 'ridge' | 'moho' | 'elipse'): Editor => ({
   link: 'mc8',
   connection: `Laptop USB → MC8 Pro USB Device port → Omniport 1 → Ridge → Moho → Elipse (each pedal's 3.5 mm Thru). Preset Studio set to channel ${chOf(device)}.`,
   backup: false,
-  backupHow: 'Send only: Preset Studio cannot read presets back from the pedal. Its desktop library (preset files) is the backup.',
+  backupHow:
+    'Send only: Preset Studio cannot read presets back from the pedal. Its library (Documents\\Kernom\\Kernom Preset Studio, one JSON file per preset) is the backup: npm run kernom:export copies the My Presets files into exports/kernom/<pedal>/MyPresets/.',
   firmware: false,
   firmwareHow: 'No Kernom firmware updater is published.',
   exportsDir: 'kernom',
   truth:
-    'Preset Studio is the master. Build and change sounds in the app, send them to their slots, then copy the library files into exports/kernom/. A tweak saved on the pedal is not seen by the app and is lost the next time the app sends that slot, so redo any pedal-side change in the app.',
+    'Preset Studio is the master. Build and change sounds in the app and send them to their slots. The app only sends, so a tweak saved on the pedal is lost the next time the app sends that slot: tweak on the pedal, then copy the settings back into the app preset and save it there. Then npm run kernom:export backs the library up into exports/kernom/.',
   caveats: [
     'Sending overwrites the slot with no undo.',
+    `The plan's presets are generated into My Presets → ${RIG_FOLDER} (npm run kernom:export -- --install). Restart Preset Studio if the folder does not show up.`,
     'Kernom warns the Roland UM-ONE garbles Preset Studio\u2019s bursts of messages. The MC8 relays them through its own processor; whether it keeps up is untested. If a sent preset comes out wrong, raise MIDI Send Delay or use the CME interface below.',
     'Which messages Preset Studio sends is not documented. Omniports cannot send SysEx, so if it relies on SysEx, nothing reaches the pedal through the MC8 (see the fallback below).',
     'The Ridge and Moho must stay in MIDI THRU mode (the default) for the messages to reach the pedals after them.',
@@ -342,16 +345,21 @@ export interface StudioSend {
   /** BUILD button that recalls the slot, e.g. "37 N". */
   button: string;
   usedIn: string[];
+  /** Generated Preset Studio title (My Presets → Rig Plan), if there is one. */
+  file?: string;
   /** What to do in Preset Studio. */
   action: string;
 }
 
+const RIG_PRESETS = rigPresets();
+const fileFor = (t: BuildTarget) => RIG_PRESETS.find((r) => r.id === t.id)?.title;
+
 const studioAction = (t: BuildTarget): string =>
   t.status === 'new'
-    ? `Create "${t.name}" from the target settings and send it to raw PC ${t.slot}.`
+    ? `Send "${fileFor(t)}" (My Presets → ${RIG_FOLDER}) to raw PC ${t.slot}.`
     : t.status === 'factory'
       ? `Nothing to send: the plan uses factory preset ${t.slot}. Sending here replaces the factory sound.`
-      : `Already saved on the pedal. Rebuild it in the app first (by ear, from button ${t.bank} ${t.key}), then send to raw PC ${t.slot}. Sending a guess overwrites the real one.`;
+      : `Already saved on the pedal. "${fileFor(t)}" is only a starting point: copy the pedal's sound into it first (by ear, from button ${t.bank} ${t.key}), then send to raw PC ${t.slot}. Sending the plan version as is overwrites the real one.`;
 
 /** Every Kernom slot the plan recalls, in build order. */
 export const STUDIO_SENDS: StudioSend[] = BUILD_TARGETS.filter((t): t is BuildTarget & { device: KernomDevice } =>
@@ -365,6 +373,7 @@ export const STUDIO_SENDS: StudioSend[] = BUILD_TARGETS.filter((t): t is BuildTa
   settings: t.settings,
   button: `${t.bank} ${t.key}`,
   usedIn: t.usedIn,
+  file: fileFor(t),
   action: studioAction(t),
 }));
 
@@ -382,5 +391,21 @@ export const STUDIO_TEST = {
   ],
 };
 
-export const STUDIO_FORMAT_NOTE =
-  'No starter preset files are generated: Kernom has not published Preset Studio\u2019s preset format. A forum post says it uses JSON, but there is no schema or sample to copy, so the targets stay as knob settings to enter in the app.';
+/** Where the generated files live and how to use them. */
+export const STUDIO_FILES = {
+  library: `${LIBRARY_DIR}\\Presets\\<${Object.values(APP_FOLDER).join('|')}>\\MyPresets\\${RIG_FOLDER}\\`,
+  repo: `exports/kernom/<pedal>/${RIG_FOLDER}/`,
+  command: 'npm run kernom:export -- --install',
+  presets: RIG_PRESETS.map((r) => ({ device: r.pedal, pc: r.pc, title: r.title, kind: r.kind, knobs: r.knobs })),
+  steps: [
+    'Do the slot-100 test above first. Send nothing the plan relies on until you know whether the app counts slots from 0 or 1.',
+    `Open Preset Studio → the Ridge (or Moho) tab → My Presets → ${RIG_FOLDER}.`,
+    `If ${RIG_FOLDER} is not there, restart Preset Studio: it reads its library at start. If it still does not show, run npm run kernom:export -- --install --flat: the same files go straight into My Presets, where the "RIG" title prefix keeps them together.`,
+    'Select a preset, check its knobs, and send it to its slot: the number after RIG is the raw PC (add 1 if the test showed the app counts from 1). Then press its BUILD button to check the slot recalls.',
+    '"(plan)" presets are for slots already saved by hand. Copy the pedal\u2019s sound into the app preset first, or the send replaces it.',
+    'Tweak on the pedal if needed, then copy the new knob settings back into the app preset and save it: the app is the master copy, and it cannot read the pedal.',
+    'Afterwards run npm run kernom:export (backs My Presets up into exports/kernom/) and commit.',
+  ],
+};
+
+export const STUDIO_FORMAT_NOTE = `Preset Studio files are plain JSON, one per preset: title, info, hashtags, and six knob values as strings 0–127 (Ridge ${KNOBS.ridge.map((k) => k.key).join(', ')}; Moho ${KNOBS.moho.map((k) => k.key).join(', ')}; Elipse ${KNOBS.elipse.map((k) => k.key).join(', ')}). The plan's clock positions convert as 7 o'clock = 0, noon = ${NOON}, 5 o'clock = 127. Generated files are tagged "${OWN_TAG}", and the exporter only ever changes files with that tag.`;

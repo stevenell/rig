@@ -1,0 +1,16 @@
+{
+  "position": 0,
+  "title": "Greenday test",
+  "info": "trying",
+  "hashtags": [],
+  "potentiometers": {
+    "mid": "72",
+    "mood": "78",
+    "volume": "64",
+    "postTone": "76",
+    "preTone": "64",
+    "drive": "76"
+  },
+  "favorite": false,
+  "locked": false
+}

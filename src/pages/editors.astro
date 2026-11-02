@@ -13,6 +13,8 @@ import {
   MC8_LINK,
   MC8_UNDO,
   SINGLE_CLIENT,
+  STUDIO_FILES,
+  STUDIO_FORMAT_NOTE,
   STUDIO_SENDS,
 } from '../data/editors';
 
@@ -122,12 +124,20 @@ const withExports = EDITORS.filter((e) => e.exportsDir);
   </div>
   <p class="muted">Folders: {withExports.map((e) => e.exportsDir).filter((d, i, a) => a.indexOf(d) === i).map((d) => `exports/${d}/`).join(', ')}.</p>
 
-  <h2>Kernom Preset Studio slots</h2>
+  <h2 id="preset-studio">Kernom Preset Studio slots</h2>
   <div class="card">
     <p style="margin-top:0">
       {STUDIO_SENDS.length} Kernom slots in the plan:{' '}
       {STUDIO_SENDS.map((s, i) => <>{i > 0 && ', '}{nameOf(s.device)} PC {s.pc} {s.name}</>)}.
       Which ones to send, and the first-run numbering test: <a href="/mc8/build#preset-studio">Build presets → Preset Studio</a>.
+    </p>
+    <p>
+      The plan's Ridge and Moho presets are generated as Preset Studio files ({STUDIO_FILES.presets.map((p) => p.title).join(', ')}) by
+      <code>{STUDIO_FILES.command}</code>. In the app: Ridge or Moho tab → My Presets → Rig Plan (<code>{STUDIO_FILES.library}</code>). Restart
+      Preset Studio if the folder does not show up. Repo copy: <code>{STUDIO_FILES.repo}</code>.
+    </p>
+    <p class="muted" style="margin-bottom:0">
+      The app only sends and is the master copy: tweak on the pedal, then copy the settings back into the app preset. {STUDIO_FORMAT_NOTE}
     </p>
   </div>
 

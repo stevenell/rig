@@ -1,0 +1,23 @@
+{
+  "position": 4,
+  "title": "RIG 5 PUNK",
+  "info": "MC8 slot: Ridge PC 5 · ch 1 · PUNK · from rig plan. New slot. Used in PUNK. PRE TONE not in the plan: noon. Send to the raw PC after the slot-100 test.",
+  "hashtags": [
+    "rig",
+    "rig-plan",
+    "ridge",
+    "pc5",
+    "new",
+    "punk"
+  ],
+  "potentiometers": {
+    "mid": "89",
+    "mood": "38",
+    "volume": "89",
+    "postTone": "76",
+    "preTone": "64",
+    "drive": "64"
+  },
+  "favorite": false,
+  "locked": false
+}

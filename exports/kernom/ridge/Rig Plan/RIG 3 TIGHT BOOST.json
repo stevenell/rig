@@ -1,0 +1,24 @@
+{
+  "position": 2,
+  "title": "RIG 3 TIGHT BOOST",
+  "info": "MC8 slot: Ridge PC 3 · ch 1 · TIGHT BOOST · from rig plan. New slot. Used in METAL, HARDCORE. Send to the raw PC after the slot-100 test.",
+  "hashtags": [
+    "rig",
+    "rig-plan",
+    "ridge",
+    "pc3",
+    "new",
+    "metal",
+    "hardcore"
+  ],
+  "potentiometers": {
+    "mid": "76",
+    "mood": "0",
+    "volume": "96",
+    "postTone": "64",
+    "preTone": "83",
+    "drive": "19"
+  },
+  "favorite": false,
+  "locked": false
+}

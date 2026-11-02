@@ -1,0 +1,23 @@
+{
+  "position": 3,
+  "title": "RIG 4 GRUNGE",
+  "info": "MC8 slot: Ridge PC 4 · ch 1 · GRUNGE · from rig plan. New slot. Used in GRUNGE. Send to the raw PC after the slot-100 test.",
+  "hashtags": [
+    "rig",
+    "rig-plan",
+    "ridge",
+    "pc4",
+    "new",
+    "grunge"
+  ],
+  "potentiometers": {
+    "mid": "76",
+    "mood": "76",
+    "volume": "70",
+    "postTone": "64",
+    "preTone": "64",
+    "drive": "76"
+  },
+  "favorite": false,
+  "locked": false
+}
