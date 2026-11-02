@@ -10,6 +10,7 @@
  * Preset names are what the MC8 displays: ASCII only, 10 characters max.
  */
 import { gearById } from './gear.ts';
+import { ACS1, ELIPSE, GATE, MOHO, NIGHTSKY, POG3, RIDGE, acs1Slot, pog3Load } from './pedal-presets.ts';
 
 export type Action =
   | 'Press'
@@ -110,6 +111,65 @@ const jumpHome = (key: string): PlanPreset => ({
   msgs: [{ action: 'Press', type: 'Bank Jump', v: 'Bank 1' }],
 });
 
+const jump = (key: string, name: string, bank: number): PlanPreset => ({
+  key,
+  name,
+  purpose: `Jump to bank ${bank}.`,
+  msgs: [{ action: 'Press', type: 'Bank Jump', v: `Bank ${bank}` }],
+});
+
+const toggle = (key: string, name: string, purpose: string, on: PlanMsg[], off: PlanMsg[]): PlanPreset => ({
+  key,
+  name,
+  toggle: true,
+  purpose,
+  msgs: [...on.map((m) => ({ ...m, action: 'Pos 1' as Action })), ...off.map((m) => ({ ...m, action: 'Pos 2' as Action }))],
+});
+
+const tap = (key: string): PlanPreset => ({
+  key,
+  name: 'TAP',
+  purpose: 'Tap tempo for the MC8 clock.',
+  msgs: [{ action: 'Press', type: 'MIDI Clock Tap', note: 'MC8 averages 3 taps' }],
+});
+
+/**
+ * ACS1 preset, then boost and gate sent explicitly. The ACS1 sits after the
+ * NightSky/Tensor, so a gate left on would cut their tails, and the manual
+ * does not say whether the gate is stored per preset.
+ */
+const amp = (n: number, gate: boolean, boost = false, note = acs1Slot(n)): PlanMsg[] => [
+  pc('Press', 'acs1', n, note),
+  cc('Press', 'acs1', 31, boost ? 127 : 0, boost ? 'boost on' : 'boost off'),
+  cc('Press', 'acs1', GATE.cc, gate ? GATE.on : GATE.off, gate ? `gate on (threshold ${GATE.display})` : 'gate off (threshold 0)'),
+];
+
+/** NightSky onboard preset + on, or bypassed (null). */
+const verb = (n: number | null, note?: string): PlanMsg[] =>
+  n == null ? [cc('Press', 'nightsky', 102, 0, 'reverb off')] : [pc('Press', 'nightsky', n, note), cc('Press', 'nightsky', 102, 127)];
+
+const gateOff = (key: string): PlanPreset =>
+  toggle(
+    key,
+    'GATE OFF',
+    'Open the ACS1 gate (threshold 0) to let tails ring; press again for threshold 7.3.',
+    [cc('Press', 'acs1', GATE.cc, GATE.off, 'gate off')],
+    [cc('Press', 'acs1', GATE.cc, GATE.on, `gate on (${GATE.display})`)],
+  );
+
+const nsEnter = [cc('On Bank Enter', 'nightsky', 60, 127, 'allow CC100 expression'), cc('On Bank Enter', 'nightsky', 63, 127, 'follow clock')];
+
+const swell: PlanExp = {
+  slot: 3,
+  port: 'Omniport 3',
+  pedal: 'EX-P',
+  name: 'Swell',
+  targets: [
+    { device: 'acs1', cc: 22, min: 0, max: 105, curve: 'Custom +6 (log-ish)', note: 'ACS1 volume L' },
+    { device: 'acs1', cc: 23, min: 0, max: 105, curve: 'Custom +6 (log-ish)', note: 'ACS1 volume R (same range, keeps stereo balanced)' },
+  ],
+};
+
 // ───────────────────────────── Channels & ports ─────────────────────────────
 
 export const CHANNEL_PLAN: { ch: number; device: string; how: string }[] = [
@@ -173,10 +233,17 @@ export const PORTS: { port: string; mode: string; feeds: string; cable: string }
 
 const homeScene: PlanMsg[] = [
   ...allOff(),
-  pc('Press', 'acs1', 0, 'Bank A Red = clean amp'),
+  ...amp(ACS1.clean, false, false, 'Bank A Red = clean amp'),
   pc('Press', 'nightsky', 0, 'onboard 1 = "room" verb'),
   cc('Press', 'nightsky', 102, 127),
 ];
+
+const clean = (elipse?: number): PlanPreset => ({
+  key: 'D',
+  name: 'CLEAN',
+  purpose: `Clean amp (ACS1 PC 0), gate off, room verb${elipse ? ', Elipse factory preset ' + elipse : ''}.`,
+  msgs: [...allOff(), ...(elipse ? [pc('Press', 'elipse', elipse)] : []), ...amp(ACS1.clean, false), ...verb(NIGHTSKY.room)],
+});
 
 export const BANKS: PlanBank[] = [
   {
@@ -184,32 +251,31 @@ export const BANKS: PlanBank[] = [
     name: 'HOME',
     purpose:
       'Scenes + recall. A is the "reset to known-good" button that the old board never had. Page 2 (B+C) is per-pedal stomp toggles.',
-    onEnter: [cc('On Bank Enter', 'nightsky', 60, 127, 'allow CC100 expression'), cc('On Bank Enter', 'nightsky', 63, 127, 'follow clock')],
+    onEnter: nsEnter,
     presets: [
-      { key: 'A', name: 'HOME', purpose: 'Clean amp + room verb, everything else off.', msgs: homeScene },
+      { key: 'A', name: 'HOME', purpose: 'Clean amp + room verb, everything else off. ACS1 gate off.', msgs: homeScene },
       {
         key: 'B',
         name: 'CRUNCH',
         purpose: 'Ridge on a saved crunch, driven amp channel.',
-        msgs: [...allOff(), pc('Press', 'ridge', 1, 'slot 1 = crunch (PC turns it on)'), pc('Press', 'acs1', 1, 'Bank A Green = driven amp'), pc('Press', 'nightsky', 0)],
+        msgs: [
+          ...allOff(),
+          pc('Press', 'ridge', RIDGE.crunch, 'slot 1 = crunch (PC turns it on)'),
+          ...amp(ACS1.driven, false, false, 'Bank A Green = driven amp'),
+          pc('Press', 'nightsky', 0),
+        ],
       },
       {
         key: 'C',
         name: 'LEAD',
         purpose: 'Ridge lead preset + ACS1 boost + lead verb.',
-        msgs: [
-          ...allOff(),
-          pc('Press', 'ridge', 2, 'slot 2 = lead'),
-          pc('Press', 'acs1', 1),
-          cc('Press', 'acs1', 31, 127, 'boost'),
-          pc('Press', 'nightsky', 1, 'onboard 2 = lead plate'),
-        ],
+        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.lead, 'slot 2 = lead'), ...amp(ACS1.driven, false, true), pc('Press', 'nightsky', 1, 'onboard 2 = lead plate')],
       },
       {
         key: 'D',
         name: 'FUZZ',
         purpose: 'Moho fuzz over the driven amp.',
-        msgs: [...allOff(), pc('Press', 'moho', 1, 'slot 1 = fuzz'), pc('Press', 'acs1', 1), pc('Press', 'nightsky', 0)],
+        msgs: [...allOff(), pc('Press', 'moho', MOHO.fuzz, 'slot 1 = fuzz'), ...amp(ACS1.driven, false), pc('Press', 'nightsky', 0)],
       },
       {
         key: 'E',
@@ -217,9 +283,9 @@ export const BANKS: PlanBank[] = [
         purpose: 'POG3 organ/12-string + chorus + shimmer.',
         msgs: [
           ...allOff(),
-          cc('Press', 'pog3', 81, 0, 'load preset 1 + ON'),
-          pc('Press', 'elipse', 4, 'factory Classic Chorus'),
-          pc('Press', 'acs1', 0),
+          cc('Press', 'pog3', 81, pog3Load(POG3.organ), 'load preset 1 + ON'),
+          pc('Press', 'elipse', ELIPSE.chorus, 'factory Classic Chorus'),
+          ...amp(ACS1.clean, false),
           pc('Press', 'nightsky', 2, 'onboard 3 = shimmer'),
         ],
       },
@@ -229,10 +295,10 @@ export const BANKS: PlanBank[] = [
         purpose: 'Big NightSky pad, slow vibe, Tensor ready for holds. Expression → NightSky morph.',
         msgs: [
           ...allOff(),
-          pc('Press', 'elipse', 8, 'factory 60s Vibe'),
+          pc('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'),
           pc('Press', 'tensor', 0, 'preset 1 = gentle stretch'),
           cc('Press', 'tensor', 88, 127),
-          pc('Press', 'acs1', 0),
+          ...amp(ACS1.clean, false),
           pc('Press', 'nightsky', 3, 'onboard 4 = huge pad'),
         ],
       },
@@ -240,7 +306,7 @@ export const BANKS: PlanBank[] = [
         key: 'G',
         name: 'GLITCH',
         purpose: 'Tensor random/reverse preset into a dark NightSky.',
-        msgs: [...allOff(), pc('Press', 'tensor', 1, 'preset 2 = random'), cc('Press', 'tensor', 88, 127), pc('Press', 'acs1', 0), pc('Press', 'nightsky', 4)],
+        msgs: [...allOff(), pc('Press', 'tensor', 1, 'preset 2 = random'), cc('Press', 'tensor', 88, 127), ...amp(ACS1.clean, false), pc('Press', 'nightsky', 4)],
       },
       {
         key: 'H',
@@ -260,18 +326,7 @@ export const BANKS: PlanBank[] = [
       stomp('O', 'acs1', 31, 'BOOST'),
       stomp('P', 'nightsky', 35, 'FREEZE'),
     ],
-    exp: [
-      {
-        slot: 3,
-        port: 'Omniport 3',
-        pedal: 'EX-P',
-        name: 'Swell',
-        targets: [
-          { device: 'acs1', cc: 22, min: 0, max: 105, curve: 'Custom +6 (log-ish)', note: 'ACS1 volume L' },
-          { device: 'acs1', cc: 23, min: 0, max: 105, curve: 'Custom +6 (log-ish)', note: 'ACS1 volume R (same range, keeps stereo balanced)' },
-        ],
-      },
-    ],
+    exp: [swell],
   },
   {
     n: 2,
@@ -312,7 +367,7 @@ export const BANKS: PlanBank[] = [
     n: 3,
     name: 'TEXTURE',
     purpose: 'Hands-on Tensor + NightSky performance controls.',
-    onEnter: [cc('On Bank Enter', 'nightsky', 60, 127), cc('On Bank Enter', 'nightsky', 63, 127)],
+    onEnter: nsEnter,
     presets: [
       gated('A', 'tensor', 80, 'HOLD', 'Tensor HOLD footswitch (gated, like the real switch).'),
       gated('B', 'tensor', 112, 'T-REC', 'Tensor loop record.'),
@@ -439,8 +494,325 @@ export const BANKS: PlanBank[] = [
         msgs: [...allOff(), cc('Press', 'nightsky', 102, 0)],
       },
       jumpHome('H'),
+      jump('I', 'METAL', 31),
+      jump('J', 'HARDCORE', 32),
+      jump('K', 'GRUNGE', 33),
+      jump('L', 'DOOM', 34),
+      jump('M', 'PUNK', 35),
+      jump('N', 'BASS', 36),
+      ...(
+        [
+          ['Q', 'ridge', RIDGE.tight, 'Ridge tight boost'],
+          ['R', 'ridge', RIDGE.grunge, 'Ridge grunge'],
+          ['S', 'ridge', RIDGE.punk, 'Ridge punk'],
+          ['T', 'moho', MOHO.doom, 'Moho doom fuzz'],
+        ] as const
+      ).map(([key, device, n, what]) => ({
+        key,
+        name: `${device === 'ridge' ? 'RDG' : 'MOHO'} SLOT${n}`,
+        purpose: `Save helper: sends only PC ${n} to the ${nameOf(device)}. Put the pedal in MIDI-slot save mode (preset LED off, hold ON/OFF until slow blue blink), then press this to store "${what}".`,
+        msgs: [pc('Press', device, n)],
+      })),
     ],
   },
+
+  // ───────────── Genre banks (31–36). Scenes A–D, stomps E–G, H = HOME, extras on page 2. ─────────────
+  {
+    n: 31,
+    name: 'METAL',
+    purpose:
+      'C-7 Pro in drop A. Ridge as a tight boost into the Red/Tread amps, ACS1 gate ON (7.3) in every heavy scene. POG3 only as the whammy (F). Expression = POG3 warp.',
+    onEnter: nsEnter,
+    presets: [
+      {
+        key: 'A',
+        name: 'RHYTHM',
+        purpose: 'Ridge tight boost → ACS1 METAL RHY (Red), gate on, reverb off.',
+        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight, 'slot 3 = tight boost'), ...amp(ACS1.metal, true), ...verb(null)],
+      },
+      {
+        key: 'B',
+        name: 'TIGHT',
+        purpose: 'Ridge tight boost → ACS1 METAL TGT (Tread), gate on, reverb off.',
+        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight), ...amp(ACS1.metalTight, true), ...verb(null)],
+      },
+      {
+        key: 'C',
+        name: 'LEAD',
+        purpose: 'Rhythm sound + ACS1 boost + lead plate. Gate stays on.',
+        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight), ...amp(ACS1.metal, true, true), ...verb(NIGHTSKY.plate, 'onboard 2 = lead plate')],
+      },
+      clean(),
+      stomp('E', 'ridge', 28, 'RIDGE'),
+      toggle(
+        'F',
+        'WHAMMY',
+        'POG3 WARP preset (92) on with expression enabled; the EX-P bends it. Press again to bypass.',
+        [cc('Press', 'pog3', 81, pog3Load(POG3.warp), 'load preset 92 WARP + ON'), cc('Press', 'pog3', 73, 127, 'EXP on')],
+        [cc('Press', 'pog3', 79, 0, 'bypass')],
+      ),
+      stomp('G', 'acs1', 31, 'BOOST'),
+      jumpHome('H'),
+      gateOff('I'),
+      stomp('J', 'nightsky', 102, 'NSKY'),
+      stomp('K', 'nightsky', 35, 'FREEZE'),
+      tap('L'),
+    ],
+    exp: [
+      {
+        slot: 3,
+        port: 'Omniport 3',
+        pedal: 'EX-P',
+        name: 'Whammy',
+        targets: [{ device: 'pog3', cc: 4, min: 0, max: 127, note: 'POG3 EXP; Warp mode in preset 92 (WHAMMY on F)' }],
+      },
+    ],
+  },
+  {
+    n: 32,
+    name: 'HARDCORE',
+    purpose:
+      'C-7 Pro in drop A. Less gain, more mids than METAL; gate ON. F = FREEZE with the gate opened at the same time, so the frozen chord is not chopped by the gate.',
+    onEnter: nsEnter,
+    presets: [
+      {
+        key: 'A',
+        name: 'RHYTHM',
+        purpose: 'Ridge tight boost → ACS1 HC RHY (mid-forward Red), gate on, room verb (NightSky on so FREEZE is ready).',
+        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight), ...amp(ACS1.hardcore, true), ...verb(NIGHTSKY.room)],
+      },
+      {
+        key: 'B',
+        name: 'BREAKDOWN',
+        purpose: 'ACS1 HC BRKDWN (Tread, more low end), gate on, NightSky huge pad loaded for FREEZE.',
+        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight), ...amp(ACS1.breakdown, true), ...verb(NIGHTSKY.pad, 'onboard 4 = huge pad')],
+      },
+      {
+        key: 'C',
+        name: 'LEAD',
+        purpose: 'Rhythm sound + ACS1 boost + lead plate.',
+        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight), ...amp(ACS1.hardcore, true, true), ...verb(NIGHTSKY.plate)],
+      },
+      clean(),
+      stomp('E', 'ridge', 28, 'RIDGE'),
+      toggle(
+        'F',
+        'FRZ+OPEN',
+        'NightSky FREEZE on + ACS1 gate open (threshold 0), so the frozen chord rings through. Press again: freeze off, gate back to 7.3.',
+        [cc('Press', 'nightsky', 35, 127, 'freeze'), cc('Press', 'acs1', GATE.cc, GATE.off, 'gate off')],
+        [cc('Press', 'nightsky', 35, 0, 'unfreeze'), cc('Press', 'acs1', GATE.cc, GATE.on, `gate on (${GATE.display})`)],
+      ),
+      stomp('G', 'acs1', 31, 'BOOST'),
+      jumpHome('H'),
+      stomp('I', 'nightsky', 35, 'FREEZE'),
+      gateOff('J'),
+      stomp('K', 'nightsky', 102, 'NSKY'),
+      tap('L'),
+    ],
+    exp: [swell],
+  },
+  {
+    n: 33,
+    name: 'GRUNGE',
+    purpose: 'Avenger in standard. Ridge mid-gain or Moho fuzz into the London crunch, Elipse chorus, POG3 octave up for leads. Gate OFF.',
+    onEnter: nsEnter,
+    presets: [
+      {
+        key: 'A',
+        name: 'CRUNCH',
+        purpose: 'Ridge grunge slot → ACS1 GRUNGE (London), gate off, room verb.',
+        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.grunge, 'slot 4 = grunge'), ...amp(ACS1.grunge, false), ...verb(NIGHTSKY.room)],
+      },
+      {
+        key: 'B',
+        name: 'FUZZ',
+        purpose: 'Moho fuzz → ACS1 GRUNGE, gate off.',
+        msgs: [...allOff(), pc('Press', 'moho', MOHO.fuzz, 'slot 1 = fuzz'), ...amp(ACS1.grunge, false), ...verb(NIGHTSKY.room)],
+      },
+      {
+        key: 'C',
+        name: 'LEAD',
+        purpose: 'Ridge grunge + POG3 OCT UP (90) + ACS1 boost + lead plate.',
+        msgs: [
+          ...allOff(),
+          pc('Press', 'ridge', RIDGE.grunge),
+          cc('Press', 'pog3', 81, pog3Load(POG3.octUp), 'load preset 90 OCT UP + ON'),
+          ...amp(ACS1.grunge, false, true),
+          ...verb(NIGHTSKY.plate),
+        ],
+      },
+      clean(ELIPSE.chorus),
+      stomp('E', 'ridge', 28, 'RIDGE'),
+      stomp('F', 'moho', 28, 'MOHO'),
+      toggle('G', 'CHORUS', 'Elipse factory Classic Chorus on / off.', [pc('Press', 'elipse', ELIPSE.chorus, 'factory Classic Chorus')], [cc('Press', 'elipse', 28, 0)]),
+      jumpHome('H'),
+      toggle('I', 'OCT UP', 'POG3 OCT UP (90) on / bypass.', [cc('Press', 'pog3', 81, pog3Load(POG3.octUp))], [cc('Press', 'pog3', 79, 0)]),
+      stomp('J', 'acs1', 31, 'BOOST'),
+      stomp('K', 'nightsky', 102, 'NSKY'),
+      tap('L'),
+    ],
+    exp: [swell],
+  },
+  {
+    n: 34,
+    name: 'DOOM',
+    purpose: 'Avenger in standard (POG3 sub adds the weight). Moho into the dark Citrus crunch, big slow NightSky pad. Gate OFF so the pad tails survive.',
+    onEnter: nsEnter,
+    presets: [
+      {
+        key: 'A',
+        name: 'RIFF',
+        purpose: 'Moho doom fuzz → ACS1 DOOM (Citrus), gate off, huge pad.',
+        msgs: [...allOff(), pc('Press', 'moho', MOHO.doom, 'slot 2 = doom fuzz'), ...amp(ACS1.doom, false), ...verb(NIGHTSKY.pad, 'onboard 4 = huge pad')],
+      },
+      {
+        key: 'B',
+        name: 'SUB RIFF',
+        purpose: 'RIFF + POG3 SUB (91) for the extra octave down.',
+        msgs: [
+          ...allOff(),
+          pc('Press', 'moho', MOHO.doom),
+          cc('Press', 'pog3', 81, pog3Load(POG3.sub), 'load preset 91 SUB + ON'),
+          ...amp(ACS1.doom, false),
+          ...verb(NIGHTSKY.pad),
+        ],
+      },
+      {
+        key: 'C',
+        name: 'LEAD',
+        purpose: 'Doom fuzz + ACS1 boost + huge pad.',
+        msgs: [...allOff(), pc('Press', 'moho', MOHO.doom), ...amp(ACS1.doom, false, true), ...verb(NIGHTSKY.pad)],
+      },
+      {
+        key: 'D',
+        name: 'CLEAN',
+        purpose: 'Clean amp, slow Elipse vibe, huge pad.',
+        msgs: [...allOff(), pc('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'), ...amp(ACS1.clean, false), ...verb(NIGHTSKY.pad)],
+      },
+      stomp('E', 'moho', 28, 'MOHO'),
+      toggle('F', 'SUB', 'POG3 SUB (91) on / bypass.', [cc('Press', 'pog3', 81, pog3Load(POG3.sub))], [cc('Press', 'pog3', 79, 0)]),
+      stomp('G', 'nightsky', 35, 'FREEZE'),
+      jumpHome('H'),
+      toggle('I', 'VIBE', 'Elipse factory 60s Vibe on / off.', [pc('Press', 'elipse', ELIPSE.vibe)], [cc('Press', 'elipse', 28, 0)]),
+      stomp('J', 'acs1', 31, 'BOOST'),
+      toggle(
+        'K',
+        'GATE',
+        'ACS1 gate on (7.3) for tight stops; press again to open it for the tails.',
+        [cc('Press', 'acs1', GATE.cc, GATE.on, `gate on (${GATE.display})`)],
+        [cc('Press', 'acs1', GATE.cc, GATE.off, 'gate off')],
+      ),
+      tap('L'),
+    ],
+    exp: [swell],
+  },
+  {
+    n: 35,
+    name: 'PUNK',
+    purpose: 'Avenger in standard. Ridge push into a mid-heavy Tread at moderate gain, dry and loud. Gate ON.',
+    onEnter: nsEnter,
+    presets: [
+      {
+        key: 'A',
+        name: 'RHYTHM',
+        purpose: 'Ridge punk slot → ACS1 PUNK (Tread), gate on, reverb off.',
+        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.punk, 'slot 5 = punk'), ...amp(ACS1.punk, true), ...verb(null)],
+      },
+      {
+        key: 'B',
+        name: 'AMP ONLY',
+        purpose: 'ACS1 PUNK without the Ridge: looser, for verses.',
+        msgs: [...allOff(), ...amp(ACS1.punk, true), ...verb(null)],
+      },
+      {
+        key: 'C',
+        name: 'LEAD',
+        purpose: 'Ridge punk + ACS1 boost + room verb.',
+        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.punk), ...amp(ACS1.punk, true, true), ...verb(NIGHTSKY.room)],
+      },
+      clean(),
+      stomp('E', 'ridge', 28, 'RIDGE'),
+      stomp('F', 'acs1', 31, 'BOOST'),
+      stomp('G', 'moho', 28, 'MOHO'),
+      jumpHome('H'),
+      gateOff('I'),
+      stomp('J', 'nightsky', 102, 'NSKY'),
+      tap('K'),
+    ],
+    exp: [swell],
+  },
+  {
+    n: 36,
+    name: 'BASS',
+    purpose:
+      'Fake bass from the guitar (POG3 sub only, dry off), a GUITAR return, MC8 clock start/stop for the Volca Keys, and RC-505 track controls (same ASSIGNs as the LOOPER bank). A real bass skips the board (RC-505 INST 2).',
+    presets: [
+      {
+        key: 'A',
+        name: 'FAKE BASS',
+        purpose: 'Drives/mod/Tensor off, POG3 FAKE BASS (93) with dry 0 and −1 oct full, ACS1 BASS preset, gate off, no reverb. Neck pickup, tone rolled off.',
+        msgs: [
+          ...allOff(),
+          cc('Press', 'pog3', 81, pog3Load(POG3.fakeBass), 'load preset 93 FAKE BASS + ON'),
+          cc('Press', 'pog3', 111, 0, 'dry 0'),
+          cc('Press', 'pog3', 113, 127, '-1 oct full'),
+          cc('Press', 'pog3', 112, 0, '-2 oct 0'),
+          cc('Press', 'pog3', 114, 0, '+5th 0'),
+          cc('Press', 'pog3', 115, 0, '+1 oct 0'),
+          cc('Press', 'pog3', 116, 0, '+2 oct 0'),
+          ...amp(ACS1.bass, false),
+          ...verb(null),
+        ],
+      },
+      {
+        key: 'B',
+        name: 'GUITAR',
+        purpose: 'Back to guitar: POG3 bypassed, ACS1 on and clean, gate off, room verb.',
+        msgs: [...allOff(), cc('Press', 'acs1', 30, 127, 'ACS1 on'), ...amp(ACS1.clean, false), ...verb(NIGHTSKY.room)],
+      },
+      {
+        key: 'C',
+        name: 'SYNTH GO',
+        purpose: 'MIDI Start: KeyStep/Volca Keys start on the MC8 clock (set the tempo with TAP or a SETUP clock preset).',
+        msgs: [{ action: 'Press', type: 'Real Time', v: 'Start' }],
+      },
+      {
+        key: 'D',
+        name: 'SYNTH STOP',
+        purpose: 'MIDI Stop.',
+        msgs: [{ action: 'Press', type: 'Real Time', v: 'Stop' }],
+      },
+      { key: 'E', name: 'TRK1', purpose: 'RC-505 track 1 rec → play → overdub (ASSIGN 1).', msgs: [cc('Press', 'rc505', 1, 127), cc('Release', 'rc505', 1, 0)] },
+      { key: 'F', name: 'TRK2', purpose: 'RC-505 track 2 rec → play → overdub (ASSIGN 2).', msgs: [cc('Press', 'rc505', 2, 127), cc('Release', 'rc505', 2, 0)] },
+      tap('G'),
+      jumpHome('H'),
+      gated('I', 'rc505', 6, 'ALL PLAY', 'All tracks start/stop.'),
+      gated('J', 'rc505', 7, 'UNDO', 'Undo/redo on the current track.'),
+      gated('K', 'rc505', 14, 'STOP', 'Stop the current track.'),
+      toggle(
+        'L',
+        'ACS BYPASS',
+        'ACS1 bypassed / on. Try it if the fake bass sounds thin: guitar cab IRs roll off the bass fundamental.',
+        [cc('Press', 'acs1', 30, 0, 'ACS1 bypass')],
+        [cc('Press', 'acs1', 30, 127, 'ACS1 on')],
+      ),
+    ],
+    exp: [swell],
+  },
+];
+
+/** How the 128 MC8 Pro banks are used. */
+export const BANK_LAYOUT: { banks: string; use: string }[] = [
+  { banks: '1', use: 'HOME: scenes + stomps (the reset button)' },
+  { banks: '2', use: 'LOOPER: RC-505 transport' },
+  { banks: '3', use: 'TEXTURE: Tensor + NightSky performance' },
+  { banks: '4', use: 'SONG template' },
+  { banks: '5–28', use: 'Reserved for songs (copy bank 4)' },
+  { banks: '29', use: 'Spare' },
+  { banks: '30', use: 'SETUP: utilities; page 2 jumps to the genre banks' },
+  { banks: '31–35', use: 'Genres: METAL, HARDCORE, GRUNGE, DOOM, PUNK' },
+  { banks: '36', use: 'BASS: fake bass, synth clock, track controls' },
+  { banks: '37–128', use: 'Free' },
 ];
 
 /** RC-505mkII ASSIGN table matching bank 2. MODE = MOMENT, ACT LO 64 / HI 127. */

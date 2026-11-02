@@ -1,0 +1,170 @@
+---
+import RigLayout from '../layouts/RigLayout.astro';
+import { gearById } from '../data/gear';
+import { GENRES, type PedalState } from '../data/genres';
+import { ACS1_PRESETS, GATE, PEDAL_PRESETS, acs1Slot } from '../data/pedal-presets';
+
+const gearName = (id: string) => {
+  const g = gearById(id);
+  return g ? `${g.maker.startsWith('(') ? '' : g.maker + ' '}${g.name}` : id;
+};
+const short = (id: string) => gearById(id)?.name.replace(/ \(.*\)$/, '') ?? id;
+const acs = (pc: number) => ACS1_PRESETS.find((p) => p.pc === pc);
+const STATE: Record<PedalState, { label: string; cls: string }> = {
+  on: { label: 'on', cls: 'badge exp' },
+  off: { label: 'off', cls: 'badge' },
+  scene: { label: 'per scene', cls: 'badge midi' },
+  optional: { label: 'optional', cls: 'badge warn' },
+};
+---
+
+<RigLayout title="Genres">
+  <h1>Genres</h1>
+  <p class="lede">
+    One setup per style: guitar and tuning, what each pedal does, the ACS1 preset and gate, and the MC8 bank that recalls it.
+    Knob positions are starting points.
+  </p>
+
+  <nav class="filters">
+    {GENRES.map((g) => <a href={`#${g.id}`}>{g.name}</a>)}
+    <a href="#presets">Presets to store</a>
+    <a href="/bass">Bass →</a>
+  </nav>
+
+  <div class="flag tip">
+    <strong>Gate rule.</strong> The ACS1 sits after the NightSky and Tensor, so its noise gate also cuts reverb tails, freezes and holds.
+    Gate <strong>on</strong> (threshold {GATE.display}) in heavy presets, <strong>off</strong> in clean and ambient ones. Every MC8 scene sends
+    the ACS1 preset, then boost, then CC{GATE.cc} ({GATE.on} = on, {GATE.off} = off), so a gate left on by a heavy bank never leaks into HOME.
+  </div>
+
+  {
+    GENRES.map((g) => (
+      <section class="card" id={g.id}>
+        <div class="preset-head">
+          <h2 style="margin:0">{g.name}</h2>
+          <span class={g.gate.on ? 'badge warn' : 'badge'}>gate {g.gate.on ? 'on' : 'off'}</span>
+        </div>
+        <p class="muted" style="margin-top:4px">{g.blurb}</p>
+        <div class="row" style="gap:6px;margin-bottom:10px">
+          {g.links.map((l) => <a class="btn ghost" style="flex:none;padding:5px 10px;font-size:0.85rem" href={l.href}>{l.label}</a>)}
+        </div>
+        <dl class="kv">
+          <dt>Guitar</dt><dd><a href={`/gear/${g.guitar}`}>{gearName(g.guitar)}</a></dd>
+          <dt>Tuning</dt><dd>{g.tuning}</dd>
+          <dt>Pickup</dt><dd>{g.pickup}</dd>
+          <dt>ACS1</dt>
+          <dd>
+            {g.acs1.map((pc, i) => (
+              <>
+                {i > 0 && ' · '}
+                <a href={`#acs1-${pc}`}>{acs(pc)?.name}</a> <small>(PC {pc}, {acs1Slot(pc)})</small>
+              </>
+            ))}
+          </dd>
+          <dt>Gate</dt><dd>{g.gate.note}</dd>
+        </dl>
+        <h3>Pedals</h3>
+        <ul class="msgs">
+          {g.pedals.map((p) => (
+            <li>
+              <span class="act"><a href={`/gear/${p.gear}`}>{short(p.gear)}</a></span>
+              <span>
+                <span class={STATE[p.state].cls}>{STATE[p.state].label}</span> {p.role}
+                {p.knobs && <><br /><small>{p.knobs}</small></>}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <h3>Tips</h3>
+        <ul class="tight">{g.tips.map((t) => <li>{t}</li>)}</ul>
+        {g.unverified && (
+          <div class="flag">
+            <strong>To confirm</strong>
+            <ul>{g.unverified.map((u) => <li>{u}</li>)}</ul>
+          </div>
+        )}
+      </section>
+    ))
+  }
+
+  <h2 id="presets">Presets to store</h2>
+  <p class="muted">
+    The MC8 banks recall these by number. Existing HOME slots (ACS1 Bank A Red/Green = PC 0/1, Ridge 1–2, Moho 1, NightSky onboard 1–5, POG3 1)
+    stay as they are; everything new uses free slots.
+  </p>
+
+  <h3>ACS1 MkII</h3>
+  <div class="card">
+    <ol class="tight">
+      <li>Select the slot: press a scene that sends its PC (e.g. METAL A sends PC 3), or Global Sound menu (Left + Middle encoders) → Preset → bank → slot.</li>
+      <li>Dial in the amp, gain, EQ and cab with the knobs; Amp EQ, Out EQ, Room and Gate are in the same Global Sound menu.</li>
+      <li>Gate: on in the presets marked below, Threshold {GATE.display}; Release short (about 20–30%) to start.</li>
+      <li>Boost amount (optional): press Boost, set Gain/Volume, press Boost again to confirm.</li>
+      <li>Save: hold Bypass + Boost until the LED blinks.</li>
+    </ol>
+  </div>
+  <div class="grid">
+    {
+      ACS1_PRESETS.map((p) => (
+        <div class="card" id={`acs1-${p.pc}`} style="margin:0">
+          <div class="preset-head">
+            <span class="key">{p.pc}</span>
+            <span class="preset-name">{p.name}</span>
+            <small>{acs1Slot(p.pc)}</small>
+            {p.status === 'existing' ? <span class="badge">existing</span> : <span class="badge ch">create</span>}
+            <span class={p.gate ? 'badge warn' : 'badge'}>gate {p.gate ? `on ${GATE.display}` : 'off'}</span>
+          </div>
+          <small>{p.use}</small>
+          {p.status === 'new' && (
+            <dl class="kv" style="margin-top:8px;font-size:0.86rem">
+              <dt>Amp</dt><dd>{p.amp}</dd>
+              <dt>Gain</dt><dd>{p.gain}</dd>
+              <dt>EQ</dt><dd>{p.eq}</dd>
+              <dt>Cab</dt><dd>{p.cab}</dd>
+              <dt>Amp EQ</dt><dd>{p.ampEq}</dd>
+              <dt>Out EQ</dt><dd>{p.outEq}</dd>
+              <dt>Room</dt><dd>{p.room}</dd>
+              {p.boost && (<><dt>Boost</dt><dd>{p.boost}</dd></>)}
+            </dl>
+          )}
+          {p.status === 'existing' && !p.gate && <p class="muted" style="margin:6px 0 0;font-size:0.86rem">Re-save with the gate off (or threshold 0).</p>}
+        </div>
+      ))
+    }
+  </div>
+
+  <h3>Kernom slots and POG3 presets</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Pedal</th><th>Slot</th><th>Name</th><th>Used in</th><th>Settings</th></tr></thead>
+      <tbody>
+        {
+          PEDAL_PRESETS.map((p) => (
+            <tr>
+              <td><a href={`/gear/${p.gear}`}>{short(p.gear)}</a></td>
+              <td class="num">{p.slot}</td>
+              <td>{p.name}</td>
+              <td>{p.used}</td>
+              <td>{p.settings}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <ul class="tight muted">
+    <li>Kernom MIDI slot: preset LED off, hold ON/OFF until the slow blue blink, then send the PC. MC8 bank 30 SETUP, presets Q–T, send exactly those PCs and nothing else.</li>
+    <li>POG3: set the sliders and buttons, then hold the NavCoder about 1 s and pick the preset number. The MC8 loads it with CC81 = preset − 1.</li>
+  </ul>
+
+  <div class="flag">
+    <strong>Unverified / to confirm</strong>
+    <ul>
+      <li>ACS1 gate per preset: the manual says Out EQ and Amp EQ are stored per preset but says nothing about the gate. Save it in each preset anyway; the MC8 sends CC{GATE.cc} in every scene either way.</li>
+      <li>ACS1 gate scale: CC {GATE.on} assumes the threshold shows 0.0–10.0 (7.3 / 10 × 127). After METAL A, open the Gate menu and check it reads {GATE.display}.</li>
+      <li>Threshold 0 = gate effectively off (inferred). There is no gate on/off CC.</li>
+      <li>Kernom knob names come from the CC map; MOOD and ELECTRICITY zones are described in the manuals only loosely, so set them by ear.</li>
+      <li>SETUP Q–T are on the third page; on the MC8 Pro, check how your firmware reaches it (or press the scene that sends the PC instead).</li>
+    </ul>
+  </div>
+</RigLayout>

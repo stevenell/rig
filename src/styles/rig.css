@@ -75,7 +75,7 @@ code { font-size: 0.86em; background: var(--surface-2); padding: 1px 5px; border
 /* ---- bottom tab bar (phone) ---- */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-  display: grid; grid-template-columns: repeat(6, 1fr);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   height: calc(var(--tabbar) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: rgba(18, 22, 32, 0.96);

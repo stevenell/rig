@@ -47,4 +47,4 @@ if (templatePath) {
 
 console.log('\nNot in these files — set by hand in Controller Settings:');
 for (const s of MANUAL_SETTINGS) console.log(`  - ${s}`);
-console.log(`\nRestore at https://editor.morningstar.io/mcgen2 (desktop editor, not /mcgen2-mobile): Controller Backup → Restore your data → Choose backup file → ${ALL_BANKS_FILE} → Proceed with Upload → Ready to upload. Single-bank alternative: select the bank first, then restore its file the same way.`);
+console.log(`\nRestore at https://editor.morningstar.io/mcgen2 (desktop editor, not /mcgen2-mobile): Controller Backup → Restore your data → Choose backup file → ${ALL_BANKS_FILE} → Ready to upload. Single-bank alternative: select the bank first, then restore its file the same way (Proceed with Upload on the "Backup Data Changed" warning).`);

@@ -21,8 +21,16 @@ import {
   type RawBank,
 } from '../src/lib/mc8-export.ts';
 import { TOGGLE_NAMES, actionName, describe, parseBackup, type Msg } from '../src/lib/mc8.ts';
+import { BANKS, BANK_LAYOUT } from '../src/data/mc8.ts';
+import { ACS1, ACS1_PRESETS, GATE, POG3, pog3Load } from '../src/data/pedal-presets.ts';
 
 const DATE = new Date('2026-11-01T00:00:00.000Z');
+const MC8_FITS = EXPORT_BANKS.filter((b) => b.index < 30);
+const GENRES = EXPORT_BANKS.filter((b) => b.index >= 30);
+
+/** The plan bank decoded through the plain MC8 layout: the reference the Pro output must match. */
+const mc8Ref = (b: (typeof EXPORT_BANKS)[number]) =>
+  parseBackup({ schemaVersion: 1, dumpType: 'singleBank', deviceModel: MC8_MODEL, hash: 0, data: { bank: bankJson(b) } }).banks[0];
 
 /** What the plan says a message should decode to, written independently of the encoder. */
 function expected(m: PlanMsg, bank: boolean): string {
@@ -56,8 +64,9 @@ function decoded(m: Msg): string {
   return `${actionName(m)}${tog} | ${body} | ch ${m.channel}`;
 }
 
-test('every bank file is a valid MC8 singleBank file with a matching hash', () => {
-  for (const b of EXPORT_BANKS) {
+test('every bank that fits a 30-bank MC8 is a valid MC8 singleBank file with a matching hash', () => {
+  for (const b of GENRES) assert.throws(() => bankFile(b, DATE, MC8_MODEL), /needs an MC8 Pro/);
+  for (const b of MC8_FITS) {
     const f = bankFile(b, DATE, MC8_MODEL) as BankFile & { data: { bank: RawBank } };
     assert.equal(f.schemaVersion, 1);
     assert.equal(f.dumpType, 'singleBank');
@@ -157,19 +166,11 @@ function template() {
   return { schemaVersion: 1, dumpType: 'allBanks', deviceModel: 4, downloadDate: '2026-10-01T00:00:00.000Z', hash: mc8Hash(JSON.stringify(data)), data };
 }
 
-test('full backup from a real template replaces only the planned banks', () => {
+test('a 30-bank MC8 backup is refused: the genre banks 31–36 need an MC8 Pro', () => {
   const t = template();
   const before = JSON.stringify(t);
-  const m = mergeIntoBackup(t, DATE);
+  assert.throws(() => mergeIntoBackup(t, DATE), /31, 32, 33, 34, 35, 36 need an MC8 Pro/);
   assert.equal(JSON.stringify(t), before, 'template must not be mutated');
-  assert.ok(hashMatches(m));
-  assert.deepEqual(m.data.controller_settings, t.data.controller_settings);
-  const replaced = new Set(EXPORT_BANKS.map((b) => b.index));
-  m.data.bankArray.forEach((b: any, i: number) => {
-    if (replaced.has(i)) assert.equal(b.bankName, EXPORT_BANKS.find((x) => x.index === i)!.name);
-    else assert.deepEqual(b, t.data.bankArray[i], `bank ${i + 1} must be untouched`);
-  });
-  assert.equal(parseBackup(m).banks.length, 30);
 });
 
 test('full backup refuses anything but a 30-bank MC8 All Banks backup', () => {
@@ -208,7 +209,7 @@ test('real Pro backup: every bank equals the factory bank the encoder builds on'
   });
 });
 
-test('Pro full backup replaces banks 1-4 and 30 and keeps everything else byte-identical', () => {
+test('Pro full backup replaces banks 1-4, 30 and 31-36 and keeps everything else byte-identical', () => {
   const t = fixture();
   const m = mergeIntoBackup(t, DATE);
   assert.equal(JSON.stringify(t), FIXTURE_TEXT, 'template must not be mutated');
@@ -238,7 +239,7 @@ test('Pro full backup replaces banks 1-4 and 30 and keeps everything else byte-i
   assert.equal(snap.format, 'v3');
   assert.equal(snap.banks.length, PRO_LIMITS.banks);
   for (const b of EXPORT_BANKS) {
-    const mc8 = parseBackup(bankFile(b, DATE, MC8_MODEL)).banks[0];
+    const mc8 = mc8Ref(b);
     const pro = snap.banks[b.index];
     assert.deepEqual(pro.bankMsgs, mc8.bankMsgs, `bank ${b.index + 1} enter`);
     assert.deepEqual(pro.presets.slice(0, LIMITS.presets).map((p) => p.messages), mc8.presets.map((p) => p.messages), `bank ${b.index + 1} presets`);
@@ -255,7 +256,87 @@ test('Pro single-bank files use the Pro layout and decode to the same messages',
     assert.deepEqual(Object.keys(bank), Object.keys(proFactoryBank(0)));
     assert.equal(bank.presetArray.length, PRO_LIMITS.presets);
     const pro = parseBackup(f).banks[0];
-    const mc8 = parseBackup(bankFile(b, DATE, MC8_MODEL)).banks[0];
+    const mc8 = mc8Ref(b);
     assert.deepEqual(pro.presets.slice(0, LIMITS.presets).map((p) => p.messages), mc8.presets.map((p) => p.messages));
   }
+});
+
+// ───────────── Genre banks ─────────────
+
+const planOf = (n: number) => BANKS.find((b) => b.n === n)!;
+const acsMsgs = (msgs: PlanMsg[]) => msgs.filter((m) => m.device === 'acs1');
+
+test('genre banks are 31–36 and collide with nothing already planned or reserved', () => {
+  assert.deepEqual(
+    GENRES.map((b) => [b.index + 1, b.name]),
+    [[31, 'METAL'], [32, 'HARDCORE'], [33, 'GRUNGE'], [34, 'DOOM'], [35, 'PUNK'], [36, 'BASS']],
+  );
+  const reserved = new Set([1, 2, 3, 30, ...Array.from({ length: 25 }, (_, i) => 4 + i)]);
+  for (const b of GENRES) assert.ok(!reserved.has(b.index + 1), `bank ${b.index + 1}`);
+  assert.equal(new Set(EXPORT_BANKS.map((b) => b.index)).size, EXPORT_BANKS.length, 'bank numbers unique');
+  assert.ok(BANK_LAYOUT.some((l) => l.banks === '31–35') && BANK_LAYOUT.some((l) => l.banks === '36'));
+});
+
+test('genre banks follow the HOME pattern: A–D scenes, H = HOME<, an expression preset, names ≤ 10', () => {
+  for (const b of GENRES) {
+    const keys = b.plan.presets.map((p) => p.key);
+    for (const k of 'ABCDH') assert.ok(keys.includes(k), `bank ${b.index + 1} ${k}`);
+    for (const p of b.plan.presets.filter((p) => 'ABCD'.includes(p.key))) assert.ok(!p.toggle, `${b.name} ${p.key} is a scene`);
+    assert.equal(b.plan.presets.find((p) => p.key === 'H')!.name, 'HOME<');
+    assert.equal(b.plan.exp?.length, 1, `${b.name} expression`);
+    for (const p of b.plan.presets) assert.ok(p.name.length <= 10, `${b.name} ${p.name}`);
+  }
+  assert.deepEqual(planOf(31).exp![0].targets.map((t) => [t.device, t.cc]), [['pog3', 4]]);
+  for (const n of [32, 33, 34, 35, 36]) assert.deepEqual(planOf(n).exp![0].targets.map((t) => [t.device, t.cc]), [['acs1', 22], ['acs1', 23]]);
+});
+
+test('every ACS1 preset change is followed by explicit boost and gate; gate on only in heavy scenes', () => {
+  const heavy = new Set([31, 32, 35]);
+  for (const bank of BANKS) {
+    for (const p of bank.presets) {
+      const msgs = p.msgs;
+      msgs.forEach((m, i) => {
+        if (m.device !== 'acs1' || m.type !== 'PC') return;
+        assert.deepEqual([msgs[i + 1]?.n, msgs[i + 2]?.n], [31, GATE.cc], `bank ${bank.n} ${p.key}`);
+        const gate = msgs[i + 2].v;
+        const shouldGate = typeof bank.n === 'number' && heavy.has(bank.n) && 'ABC'.includes(p.key);
+        assert.equal(gate, shouldGate ? GATE.on : GATE.off, `bank ${bank.n} ${p.key} gate`);
+      });
+    }
+  }
+  assert.equal(GATE.on, Math.round((7.3 / 10) * 127));
+});
+
+test('ACS1 slots: the plan only sends documented PCs, and new slots avoid HOME\u2019s PC 0/1', () => {
+  const documented = new Set(ACS1_PRESETS.map((p) => p.pc));
+  const sent = new Set(BANKS.flatMap((b) => [...acsMsgs(b.presets.flatMap((p) => p.msgs)), ...acsMsgs(b.onEnter ?? [])]).filter((m) => m.type === 'PC').map((m) => m.n));
+  for (const n of sent) assert.ok(documented.has(n!), `ACS1 PC ${n} is documented`);
+  const fresh = ACS1_PRESETS.filter((p) => p.status === 'new');
+  for (const p of fresh) assert.ok(p.pc > 2, `${p.name} PC ${p.pc}`);
+  assert.equal(new Set(ACS1_PRESETS.map((p) => p.pc)).size, ACS1_PRESETS.length);
+  for (const p of ACS1_PRESETS) assert.equal(p.gate, [ACS1.metal, ACS1.metalTight, ACS1.hardcore, ACS1.breakdown, ACS1.punk].includes(p.pc as never), p.name);
+});
+
+test('BASS: FAKE BASS loads the POG3 sub preset with dry off and bypasses the rest; GUITAR returns', () => {
+  const bass = mc8Ref(EXPORT_BANKS.find((b) => b.name === 'BASS')!);
+  const fake = bass.presets[0];
+  assert.equal(fake.shortName, 'FAKE BASS');
+  const lines = fake.messages.map(decoded);
+  assert.deepEqual(lines.slice(0, 5), ['Press | CC 28 = 0 | ch 1', 'Press | CC 28 = 0 | ch 2', 'Press | CC 28 = 0 | ch 3', 'Press | CC 79 = 0 | ch 4', 'Press | CC 88 = 0 | ch 5']);
+  assert.ok(lines.includes(`Press | CC 81 = ${pog3Load(POG3.fakeBass)} | ch 4`));
+  assert.ok(lines.includes('Press | CC 111 = 0 | ch 4'), 'dry off');
+  assert.ok(lines.includes('Press | CC 113 = 127 | ch 4'), '-1 oct on');
+  assert.ok(lines.includes(`Press | PC ${ACS1.bass} | ch 7`));
+  assert.ok(lines.includes(`Press | CC ${GATE.cc} = 0 | ch 7`));
+  const guitar = bass.presets[1];
+  assert.equal(guitar.shortName, 'GUITAR');
+  assert.ok(guitar.messages.map(decoded).includes('Press | CC 79 = 0 | ch 4'), 'POG3 bypassed');
+  assert.ok(guitar.messages.map(decoded).includes('Press | PC 0 | ch 7'));
+});
+
+test('SETUP page 2 jumps to the genre banks (Bank Jump past 30 is allowed on the Pro)', () => {
+  const setup = bankJson(EXPORT_BANKS.find((b) => b.index === 29)!);
+  const jumps = setup.presetArray.slice(8, 14).map((p) => [p.shortName, p.msgArray[0].t, p.msgArray[0].d1]);
+  assert.deepEqual(jumps, [['METAL', 13, 30], ['HARDCORE', 13, 31], ['GRUNGE', 13, 32], ['DOOM', 13, 33], ['PUNK', 13, 34], ['BASS', 13, 35]]);
+  assert.throws(() => encodeMsg({ action: 'Press', type: 'Bank Jump', v: 'Bank 129' }, 'preset', 'x'), /Bank Jump target/);
 });

@@ -3,7 +3,7 @@ import { env } from 'cloudflare:workers';
 import RigLayout from '../../layouts/RigLayout.astro';
 import PlanPreset from '../../components/PlanPreset.astro';
 import MsgList from '../../components/MsgList.astro';
-import { BANKS, CHANNEL_NOTES, CHANNEL_PLAN, PORTS, RC505_ASSIGNS, nameOf } from '../../data/mc8';
+import { BANKS, BANK_LAYOUT, CHANNEL_NOTES, CHANNEL_PLAN, PORTS, RC505_ASSIGNS, nameOf } from '../../data/mc8';
 import { listNotesByPrefix } from '../../lib/db';
 import { ALL_BANKS_FILE, EXPORT_BANKS, MANUAL_SETTINGS, exportFileName } from '../../lib/mc8-export';
 
@@ -15,7 +15,8 @@ const setup = [
   'POG3: MIDI channel 4 (it ships in OMNI) and MIDI Thru ON.',
   'Tensor: web editor → Ctrl Port = MIDI In (TRS) → Save; Config → channel 5.',
   'NightSky: channel 6 (blue/learn), 5-pin MIDI Through = red (Through).',
-  'ACS1 MkII: Global Preferences → MIDI → Chnl 7. Save the clean amp on Bank A Red (PC 0) and the driven amp on Bank A Green (PC 1).',
+  'ACS1 MkII: Global Preferences → MIDI → Chnl 7. Save the clean amp on Bank A Red (PC 0) and the driven amp on Bank A Green (PC 1), both with the gate off. For the genre banks create PC 3, 4, 6, 7, 9, 12, 15 and 18 (Genres → Presets to store); gate on at 7.3 in 3, 4, 6, 7 and 15.',
+  'Genre banks also need Ridge slots 3–5, Moho slot 2 and POG3 presets 90–93 (Genres → Presets to store).',
   'RC-505: RX CH CTL 8, SYNC CLOCK = MIDI (it follows the MC8), SYNC START = OFF, THRU MIDI IN → MIDI OUT; build the ASSIGN template below.',
   'KeyStep: clock DIP = MIDI, channel 11. Volca Keys: channel 11.',
   'MC8: Omniport 1 = MIDI Standard (Type A), 2 = MIDI Tip Active, 3 = Expression; restart; calibrate. Receive channel 15. Clock Persist ON, clock out on DIN only, Ignore MIDI Clock ON.',
@@ -38,6 +39,7 @@ const setup = [
     <a class="tile" href="#ports"><strong>Ports</strong><small>Omniports + DIN</small></a>
     <a class="tile" href="#channels"><strong>Channels</strong><small>Who is on what</small></a>
     <a class="tile" href="#banks"><strong>Banks</strong><small>Presets + messages</small></a>
+    <a class="tile" href="/genres"><strong>Genres</strong><small>Banks 31–36 + pedal presets</small></a>
   </div>
 
   <h2 id="download">Download for MC8</h2>
@@ -52,11 +54,16 @@ const setup = [
       out (Ctrl + −), reload, and reconnect. Between 845 and 1199 px the tabs sit behind the <strong>Menu</strong> button at the top left.
     </p>
     <h3>Primary: one All Banks file ({ALL_BANKS_FILE})</h3>
+    <div class="flag tip">
+      Ready-made: <code>MC8_All_Banks_Plan_v2.json</code> in Downloads was built from your Nov 1 11:37 backup with banks
+      {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced. That backup still showed factory banks 1–4 and 30, so the
+      earlier restore may not have taken. Restore v2 and check bank 1 says HOME.
+    </div>
     <ol class="tight">
-      <li>Controller Backup → Backup your controller → <strong>All Banks</strong>: save your own full backup (and import it under <a href="/mc8/history">History</a>).</li>
-      <li>Upload that backup below. You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
-      <li>Controller Backup tab → Restore your data → <strong>Choose backup file</strong> → pick <code>{ALL_BANKS_FILE}</code> → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
-      <li>Check the banks on the controller, then back up All Banks again and import it under History.</li>
+      <li>Controller Backup → Backup your controller → <strong>All Banks</strong>: save your own full backup (and import it under <a href="/mc8/history">History</a>). Restoring it is the undo.</li>
+      <li>Upload that backup below (or use the ready-made v2 file). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
+      <li>Desktop editor → <strong>Controller Backup</strong> tab → <strong>Restore your data</strong> → <strong>Choose backup file</strong> → pick the file → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
+      <li>Check the banks on the controller (1 HOME, 30 SETUP, 31–36 genres), then back up All Banks again and import it under History.</li>
     </ol>
     <form class="stack" method="post" action="/api/mc8/export/full" enctype="multipart/form-data">
       <input type="file" name="file" accept=".json,application/json" required />
@@ -71,7 +78,7 @@ const setup = [
     </ul>
     <ol class="tight">
       <li>Controller Settings → Bank Arrangement: make sure no <em>Custom Bank Sequence</em> is in use, so bank numbers match.</li>
-      <li>For each file: select that bank (1, 2, 3, 4, 30), then Controller Backup tab → Restore your data → <strong>Choose backup file</strong> → pick the file → <strong>Proceed with Upload</strong> on the "Backup Data Changed" warning (expected for generated bank files) → <strong>Ready to upload</strong>.</li>
+      <li>For each file: select that bank ({EXPORT_BANKS.map((b) => b.index + 1).join(', ')}), then Controller Backup tab → Restore your data → <strong>Choose backup file</strong> → pick the file → <strong>Proceed with Upload</strong> on the "Backup Data Changed" warning (expected for generated bank files) → <strong>Ready to upload</strong>.</li>
     </ol>
     <h3>Controller settings file</h3>
     <ol class="tight">
@@ -107,8 +114,16 @@ const setup = [
   <ul class="tight muted">{CHANNEL_NOTES.map((n) => <li>{n}</li>)}</ul>
 
   <h2 id="banks">Banks</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Banks</th><th>Use</th></tr></thead>
+      <tbody>{BANK_LAYOUT.map((l) => <tr><td class="num">{l.banks}</td><td>{l.use}</td></tr>)}</tbody>
+    </table>
+  </div>
   <div class="flag tip">
-    Layout: bank 1 = scenes + stomps (the HOME reset), 2 = looper, 3 = textures, 4–28 = one bank per song, 30 = setup.
+    Genre banks (31–36) follow the HOME pattern: A–D scenes (rhythm, tight/alt, lead, clean), E–G the stomps that genre uses, H = HOME◂,
+    extras on page 2. Reach them with bank up from SETUP (30) or its page-2 jumps. Settings per genre: <a href="/genres">Genres</a>.
+    Every scene that changes the ACS1 preset also sends boost and the gate (CC89: 93 = on at 7.3, 0 = off).
     Page 2 (I–P) is reached with B+C. “Press” fires on the way down; short-press actions that share a switch with a long press go on “Release”.
   </div>
   {

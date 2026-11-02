@@ -1,0 +1,64 @@
+---
+import RigLayout from '../layouts/RigLayout.astro';
+import { gearById } from '../data/gear';
+import { RC505_INPUT_NOTES, ROUTES } from '../data/bass';
+
+const rc505 = gearById('rc505')!;
+---
+
+<RigLayout title="Bass">
+  <h1>Bass</h1>
+  <p class="lede">Three ways to get a bass part under the loops. All of them end up on their own RC-505 track.</p>
+
+  <nav class="filters">
+    {ROUTES.map((r) => <a href={`#${r.id}`}>{r.name}</a>)}
+    <a href="#rc505">RC-505 inputs</a>
+    <a href="/genres">Genres →</a>
+  </nav>
+
+  {
+    ROUTES.map((r) => (
+      <section class="card" id={r.id}>
+        <h2 style="margin-top:0">{r.name}</h2>
+        <p class="muted">{r.lede}</p>
+        <p style="font-size:0.9rem">
+          {r.path.map((n, i) => (
+            <>
+              {i > 0 && <span class="muted"> → </span>}
+              <strong>{n}</strong>
+            </>
+          ))}
+        </p>
+        {r.mc8 && (
+          <p>
+            <span class="badge midi">MC8</span> <a href="/mc8#bank-36">{r.mc8}</a>
+          </p>
+        )}
+        {r.steps.map((s) => (
+          <>
+            <h3>{s.title}</h3>
+            <ul class="tight">{s.items.map((i) => <li>{i}</li>)}</ul>
+          </>
+        ))}
+        {r.unverified && (
+          <div class="flag">
+            <strong>To confirm</strong>
+            <ul>{r.unverified.map((u) => <li>{u}</li>)}</ul>
+          </div>
+        )}
+      </section>
+    ))
+  }
+
+  <h2 id="rc505">RC-505mkII input and track reference</h2>
+  <div class="card">
+    <ul class="tight">{RC505_INPUT_NOTES.map((n) => <li>{n}</li>)}</ul>
+    <div class="row" style="margin-top:8px">
+      {rc505.manual && <a class="btn ghost" style="flex:none" href={rc505.manual.url} target="_blank" rel="noopener">{rc505.manual.label} ↗</a>}
+      {rc505.midiChart && <a class="btn ghost" style="flex:none" href={rc505.midiChart.url} target="_blank" rel="noopener">{rc505.midiChart.label} ↗</a>}
+    </div>
+  </div>
+  <div class="flag">
+    INST 1 is the board (ACS1 L/R). Keep its noise suppressor (INST 1 NS) at 0 so ambient loops keep their tails; the ACS1 gate handles the heavy presets.
+  </div>
+</RigLayout>

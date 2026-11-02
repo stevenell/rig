@@ -90,6 +90,33 @@ export const GEAR: Gear[] = [
     unverified: ['FR-S = Floyd Rose + Sustainiac is the usual Schecter naming; confirm on this unit.'],
   },
   {
+    id: 'schecter-c7-pro',
+    name: 'C-7 Pro',
+    maker: 'Schecter',
+    category: 'instruments',
+    role: 'Heavy guitar: 7-string in drop A (A E A D G B E) for metal and hardcore. Same chain as the Avenger; the hardtail stays in drop A, so the Floyd guitar never has to be retuned.',
+    io: '1/4" mono out (passive)',
+    stereo: 'mono',
+    midi: null,
+    settings: [
+      'Specs (Schecter): 26.5" scale, bolt-on 3-pc maple neck with carbon rods, 16" radius, 24 X-jumbo frets, Graph Tech Tusq nut (48 mm), Schecter Custom Hardtail string-through, 2× passive Diamond Decimator humbuckers, push-pull volume = coil split. Ships with 9–62.',
+      'Strings for drop A: 9–62 is floppy at A. Use a 7-string set with a .064–.068 low string, e.g. 10-13-17-30-42-54-64, or swap in a single .068 for more tension. Keep the B/E strings you like; only the low end needs weight.',
+      'Nut: the slot is cut for .062. If the new low string pings or sticks while tuning, the slot needs a light widening (a tech job; do not deepen it).',
+      'Truss rod: more string tension pulls the neck forward. Retune to drop A, wait an hour, check relief (fret the low A at fret 1 and the last fret; about 0.25 mm / .010" gap at fret 8). The 2-way rod takes a 4 mm (5/32") Allen key; quarter turns.',
+      'Action: start at about 2.0 mm (bass side) / 1.6 mm (treble side) at fret 12; 16" radius and X-jumbo frets stay clean that low.',
+      'Intonation: after the new strings, rod and action. Tune each string to drop-A pitch, compare the 12th-fret harmonic with the fretted note; fretted sharp → move that saddle back (away from the neck), flat → forward. Expect the low A saddle to end up furthest back.',
+      'Pickups: lower the bass side of the bridge pickup a little (try 3 mm from the low string, fretted at the last fret) so the low A does not get flubby or pulled by the magnet. Treble side about 2 mm.',
+      'EQ for low A (55 Hz fundamental): keep the ACS1 Out EQ HPF at 40–50 Hz, not 80+, or the low A loses its body; go to ~60 Hz only for a tighter chug. Keep Resonance (90 Hz bump) low (0–20%) and Bass 35–45%. Tighten with the Ridge as a low-gain boost (PRE TONE up cuts lows before the amp) rather than by cutting the amp\u2019s bass. Mud lives at 200–300 Hz: RC-505 INPUT EQ on INST 1, LO MID 250 Hz, −2…−4 dB. LPF 8–10 kHz to remove fizz.',
+      'Leave the POG3 sub-octave off on the low strings: −1 octave of low A is 27.5 Hz, which is mud on the FRFR and inaudible on headphones.',
+      'Cleans: neck pickup with the volume knob pulled up (coil split).',
+    ],
+    unverified: [
+      'String gauges, action and relief figures are common starting points for 26.5" drop A, not Schecter specs.',
+      'Whether the nut needs widening depends on the gauge you pick.',
+    ],
+    manual: { label: 'Schecter C-7 Pro specs', url: 'https://www.schecterguitars.com/C-7-Pro' },
+  },
+  {
     id: 'tuner',
     name: 'Tuner',
     maker: '(on the board)',
@@ -498,8 +525,8 @@ export const GEAR: Gear[] = [
         { cc: 31, param: 'Boost', values: '0 off / 127 on' },
         { cc: 85, param: 'IR bypass', values: '0 / 127' },
         { cc: 86, param: 'Amp bypass', values: '0 / 127' },
-        { cc: 89, param: 'Gate threshold' },
-        { cc: 90, param: 'Gate release' },
+        { cc: 89, param: 'Gate threshold', values: '0–127; rig sends 93 (≈ 7.3) for gate on, 0 for gate off' },
+        { cc: 90, param: 'Gate release', values: '0–127' },
         { cc: 102, param: 'Room select', values: '0–2 (room / hall / spring)' },
         { cc: 103, param: 'Room decay' },
         { cc: 104, param: 'Presence' },
@@ -509,14 +536,23 @@ export const GEAR: Gear[] = [
     expression: 'No expression input. Use MC8 expression → CC22 + CC23 (volume L/R) or CC24 + CC25 (gain L/R) — send both so stereo stays balanced.',
     presets:
       '128 slots; the pedal reaches 3 per bank (Red/Green/Blue, cycled with Bypass + Boost), MIDI reaches all. Save: hold Bypass + Boost until the LED blinks. IRs: walrusaudio.io in Chrome over USB → IR Manager; 24-bit / 48 kHz WAV.',
+    settings: [
+      'Noise gate: Global Sound menu (press Left + Middle encoders) → Gate → Threshold / Release. Steven tested threshold 7.3 with the C-7 Pro: clean.',
+      'The ACS1 sits after the NightSky and Tensor, so its gate also cuts reverb tails, freezes and holds. Rule: gate ON in heavy presets, OFF in clean/ambient ones. Every MC8 scene sends CC89 right after the ACS1 PC (93 = on, 0 = off), so it works whether or not the gate is stored per preset.',
+      'Presets to create for the genre banks: see /genres#presets (Bank B Red = PC 3 onward; Bank A Red/Green = PC 0/1 stay as HOME uses them).',
+    ],
     gotchas: [
       'Level, gain and EQ are split into L and R CCs. A single CC only moves one side, so MC8 messages and expression targets send the pair.',
       'Room level has no CC; only room type (102) and decay (103).',
       'Factory reset wipes custom IRs and presets — back up IRs first.',
+      'No gate on/off CC: only threshold (CC89) and release (CC90). The plan turns the gate "off" with threshold 0.',
     ],
     unverified: [
       'TRS Type A.',
       'Amp index order for CC28/29 (assumed manual order: Fullerton, London, Dartford, Red, Citrus, Tread = 0–5).',
+      'Gate per preset: the manual says Out EQ and Amp EQ are "stored per preset" but says nothing about the gate. Save it in each preset anyway; the MC8 sends CC89 regardless.',
+      'Gate CC scale: 93 assumes the screen shows threshold 0.0–10.0 (7.3/10 × 127). After a heavy scene, open the Gate menu and check it reads 7.3; each 0.1 is about 1.3 CC steps.',
+      'Threshold 0 = gate effectively off (inferred from "sets the level at which the gate will open"). If the gate menu also has an on/off switch, keep it ON in the heavy presets.',
     ],
     manual: { label: 'ACS1 MkII manual (PDF)', url: 'https://cdn.shopify.com/s/files/1/0906/8480/files/ACS1_MKII_Digital_Manual.pdf' },
     sources: [
@@ -552,7 +588,9 @@ export const GEAR: Gear[] = [
     settings: [
       'Guitar: ACS1 L/R → INST 1 L/MONO + R (line-level pedal output; try the +20 dBu max-level setting).',
       'Vocal: Echomaster XLR out → MIC 1 with phantom OFF.',
-      'Synth: Volca Keys (3.5 mm) → INST 2 L/MONO.',
+      'Synth: Volca Keys (3.5 mm) → INST 2 L/MONO, MENU → INPUT → SETUP → INST2 GAIN = LINE. A real bass also goes to INST 2 (GAIN = INST); see /bass.',
+      'MENU → INPUT → DYNAMICS → INST 1 NS / INST 2 NS (noise suppressor while loop recording) default to 40. Set INST 1 NS to 0 so recorded loops keep the NightSky/Tensor tails; the ACS1 gate already cleans up the heavy presets.',
+      'Per track (press the TRACK button): INPUT turns MIC 1/2, INST1 L/R, INST2 L/R and RHYTHM on/off for that track\u2019s recording, so a bass track can record only INST 2.',
       'Build one "template" memory with ASSIGN 1–8 (see MC8 → Looper bank) and copy it to every memory you use.',
     ],
     gotchas: [
@@ -563,7 +601,7 @@ export const GEAR: Gear[] = [
     ],
     unverified: ['Factory MIDI defaults.', 'PC0 vs PC1 = memory 01.'],
     manual: { label: 'Owner\u2019s manual (PDF)', url: 'https://static.roland.com/assets/media/pdf/RC-505mk2_eng02_W.pdf' },
-    midiChart: { label: 'Parameter guide v04 (PDF)', url: 'https://static.roland.com/assets/media/pdf/RC-505mk2_Parameter_eng04_W.pdf' },
+    midiChart: { label: 'Parameter guide v04 (PDF, Ver. 1.3)', url: 'https://static.roland.com/assets/media/pdf/RC-505mk2_Parameter_eng04_W.pdf' },
     sources: [
       { label: 'Boss: RC-505mkII specs', url: 'https://www.boss.info/us/products/rc-505mk2/specifications/' },
       { label: 'Roland: MIDI CC assign example', url: 'https://support.roland.com/hc/en-us/articles/17036600597531' },
@@ -624,7 +662,7 @@ export const GEAR: Gear[] = [
     name: 'MC8',
     maker: 'Morningstar',
     category: 'control',
-    role: 'MIDI brain: 8 switches, 30 banks × 2 pages (A–H, I–P) + hidden Q–V, 16 messages per preset, 4 expression presets per bank.',
+    role: 'MIDI brain. Steven\u2019s unit is an MC8 Pro: 128 banks, 24 presets and 32 messages per preset, 4 expression presets per bank (checked against his All Banks backup). The plan uses A–H / I–P (page 2) and a few Q–T helpers, ≤ 16 messages each, so it also reads on a plain MC8 (banks 1–30).',
     io: '5-pin DIN MIDI In + Out, 4× 1/4" TRS Omniports (TRS MIDI out / expression in / aux switches), USB-B (device only)',
     power: '9–12 V center-negative, budget 250 mA',
     midi: {

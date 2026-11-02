@@ -1,0 +1,234 @@
+/**
+ * Genre setups for /genres. Slot numbers come from pedal-presets.ts, the same
+ * source the MC8 plan (mc8.ts) sends, so the page and the banks agree.
+ */
+import { ACS1, ELIPSE, MOHO, NIGHTSKY, POG3, RIDGE } from './pedal-presets.ts';
+
+export type PedalState = 'on' | 'off' | 'scene' | 'optional';
+
+export interface PedalRole {
+  gear: string;
+  state: PedalState;
+  role: string;
+  knobs?: string;
+}
+
+export interface Genre {
+  id: string;
+  name: string;
+  blurb: string;
+  links: { label: string; href: string }[];
+  guitar: string;
+  tuning: string;
+  pickup: string;
+  acs1: number[];
+  gate: { on: boolean; note: string };
+  pedals: PedalRole[];
+  tips: string[];
+  unverified?: string[];
+}
+
+const DROP_A = 'Drop A (A E A D G B E)';
+const STANDARD = 'Standard (E A D G B E)';
+
+export const GENRES: Genre[] = [
+  {
+    id: 'metal',
+    name: 'Metal',
+    blurb: 'Tight, saturated rhythm on the 7-string. The gain comes from the amp; the Ridge only tightens and pushes it.',
+    links: [{ label: 'MC8 bank 31 · METAL', href: '/mc8#bank-31' }],
+    guitar: 'schecter-c7-pro',
+    tuning: DROP_A,
+    pickup: 'Bridge humbucker, volume full.',
+    acs1: [ACS1.metal, ACS1.metalTight],
+    gate: { on: true, note: 'ON at 7.3 in RHYTHM, TIGHT and LEAD. GATE OFF (I) opens it for a held chord.' },
+    pedals: [
+      { gear: 'ridge', state: 'on', role: `Tight boost, MIDI slot ${RIDGE.tight}: low gain, high level.`, knobs: 'DRIVE 8–9 o\u2019clock · VOLUME 2–3 o\u2019clock · MID 1 · PRE TONE 1–2 · POST TONE noon' },
+      { gear: 'moho', state: 'off', role: 'Not used.' },
+      { gear: 'elipse', state: 'off', role: 'Not used.' },
+      {
+        gear: 'pog3',
+        state: 'scene',
+        role: `Off for riffs. WHAMMY (F) loads preset ${POG3.warp} (Warp) and the EX-P bends it. Sub-octave off on the 7-string: −1 octave of low A is 27.5 Hz mud.`,
+      },
+      { gear: 'tensor', state: 'off', role: 'Off; the gate would cut its holds anyway.' },
+      { gear: 'nightsky', state: 'scene', role: `Off for rhythm. LEAD loads onboard ${NIGHTSKY.plate + 1} (lead plate).` },
+      { gear: 'acs1', state: 'on', role: `METAL RHY (PC ${ACS1.metal}, Red) or METAL TGT (PC ${ACS1.metalTight}, Tread). Boost for leads (C, or G any time).` },
+    ],
+    tips: [
+      'Lead = rhythm sound + ACS1 boost, not more gain. If solos get lost, raise Mid on the ACS1 before Gain.',
+      'Palm-muted chugs: use TIGHT (B). If the low A flubs, raise the METAL TGT HPF toward 60–70 Hz.',
+      'Width: record the riff twice on two RC-505 tracks and pan them L50 / R50 (track PAN).',
+      'Re-check tuning between songs: a heavy low string on a hardtail drifts with temperature.',
+    ],
+    unverified: ['WARP heel/toe direction: if the bend goes the wrong way, set Reverse ON in the POG3 EXP menu.'],
+  },
+  {
+    id: 'hardcore',
+    name: 'Hardcore / metalcore',
+    blurb: 'Less gain, more mids than metal, so chords stay punchy. Breakdowns can end on a frozen chord.',
+    links: [{ label: 'MC8 bank 32 · HARDCORE', href: '/mc8#bank-32' }],
+    guitar: 'schecter-c7-pro',
+    tuning: `${DROP_A} (or the Avenger in standard for metalcore leads)`,
+    pickup: 'Bridge humbucker.',
+    acs1: [ACS1.hardcore, ACS1.breakdown],
+    gate: { on: true, note: 'ON at 7.3. FRZ+OPEN (F) opens it while a freeze rings.' },
+    pedals: [
+      { gear: 'ridge', state: 'on', role: `Same tight boost (slot ${RIDGE.tight}). Push DRIVE a notch if the amp feels thin.` },
+      { gear: 'moho', state: 'off', role: 'Not used.' },
+      { gear: 'elipse', state: 'off', role: 'Not used.' },
+      { gear: 'pog3', state: 'off', role: 'Off (same low-A mud problem as metal).' },
+      { gear: 'tensor', state: 'off', role: 'Off.' },
+      {
+        gear: 'nightsky',
+        state: 'on',
+        role: `On so FREEZE is ready: room in RHYTHM, onboard ${NIGHTSKY.pad + 1} (huge pad) in BREAKDOWN, plate in LEAD.`,
+      },
+      { gear: 'acs1', state: 'on', role: `HC RHY (PC ${ACS1.hardcore}, mid-forward Red) and HC BRKDWN (PC ${ACS1.breakdown}, Tread with more low end).` },
+    ],
+    tips: [
+      'The tradeoff: FREEZE happens in the NightSky, before the ACS1 gate. A frozen chord quieter than the threshold gets cut or chatters; a loud one holds the gate open, so the high-gain hiss comes through too.',
+      'Handle it with FRZ+OPEN (F): one press freezes and opens the gate, the next unfreezes and puts the gate back to 7.3. Mute the strings (or roll the guitar volume down) while it rings, because nothing is gating the hiss.',
+      'Other options: raise the NightSky mix in the huge-pad preset so the pad sits above the threshold, or record the frozen chord onto an RC-505 track with the gate open and play it back under the next part.',
+      'Mids make hardcore: if it sounds like metal, lower Gain and raise Mid on HC RHY rather than touching the Ridge.',
+    ],
+  },
+  {
+    id: 'grunge',
+    name: 'Grunge',
+    blurb: 'Mid-gain crunch or fuzz into a cranked British amp, chorus on the cleans, octave-up leads.',
+    links: [{ label: 'MC8 bank 33 · GRUNGE', href: '/mc8#bank-33' }],
+    guitar: 'schecter-avenger',
+    tuning: `${STANDARD}. Half-step down is classic but means re-balancing the Floyd; skip it unless a song needs it.`,
+    pickup: 'Bridge for riffs, neck for chorused cleans and leads.',
+    acs1: [ACS1.grunge, ACS1.clean],
+    gate: { on: false, note: 'OFF: feedback, sustain and the room verb are part of the sound.' },
+    pedals: [
+      { gear: 'ridge', state: 'scene', role: `Mid-gain drive, slot ${RIDGE.grunge} (CRUNCH, LEAD).`, knobs: 'DRIVE 1 o\u2019clock · VOLUME noon–1 · MID 1 · tones noon' },
+      { gear: 'moho', state: 'scene', role: `Fuzz, slot ${MOHO.fuzz} (FUZZ scene, or F to stack).` },
+      { gear: 'elipse', state: 'scene', role: `Factory preset ${ELIPSE.chorus} Classic Chorus on CLEAN, or G any time.` },
+      { gear: 'pog3', state: 'scene', role: `OCT UP (preset ${POG3.octUp}) in LEAD, or I to add it.`, knobs: 'DRY 80% · +1 OCT 60% · FOCUS on' },
+      { gear: 'tensor', state: 'off', role: 'Off.' },
+      { gear: 'nightsky', state: 'on', role: 'Room for rhythm, lead plate for leads.' },
+      { gear: 'acs1', state: 'on', role: `GRUNGE (PC ${ACS1.grunge}, London) for everything driven; PC ${ACS1.clean} clean for CLEAN.` },
+    ],
+    tips: [
+      'Quiet/loud: CLEAN (D) for verses, FUZZ (B) or CRUNCH (A) for the chorus.',
+      'Fuzz into an already-driven amp gets woolly: lower the ACS1 Bass a little rather than the fuzz.',
+      'The Sustainiac gives controlled "feedback" on held notes without the gate in the way.',
+    ],
+  },
+  {
+    id: 'doom',
+    name: 'Stoner / doom',
+    blurb: 'Fuzz into a dark crunch, a sub-octave for weight, and a huge slow NightSky behind it.',
+    links: [{ label: 'MC8 bank 34 · DOOM', href: '/mc8#bank-34' }],
+    guitar: 'schecter-avenger',
+    tuning: `${STANDARD} with the POG3 sub for weight (low E −1 = 41 Hz, a bass E). The C-7 in drop A also works, but then keep the sub off.`,
+    pickup: 'Bridge, tone slightly rolled back.',
+    acs1: [ACS1.doom, ACS1.clean],
+    gate: { on: false, note: 'OFF so the pad tails survive. GATE (K) turns it on (7.3) for tight stops.' },
+    pedals: [
+      { gear: 'ridge', state: 'off', role: 'Not used (or as a mid boost before the Moho if the fuzz gets lost).' },
+      { gear: 'moho', state: 'on', role: `Doom fuzz, slot ${MOHO.doom}.`, knobs: 'FUZZ 3 o\u2019clock · VOLUME 1–2 · POST TONE 10–11 (dark) · ELECTRICITY at no octave' },
+      { gear: 'elipse', state: 'optional', role: `Factory ${ELIPSE.vibe} 60s Vibe on CLEAN, or I.` },
+      { gear: 'pog3', state: 'scene', role: `SUB (preset ${POG3.sub}) in SUB RIFF or F.`, knobs: 'DRY 85% · −1 OCT 70% · FILTER ~70%' },
+      { gear: 'tensor', state: 'optional', role: 'HOLD for drones (TEXTURE bank).' },
+      { gear: 'nightsky', state: 'on', role: `Onboard ${NIGHTSKY.pad + 1} huge pad: long decay, slow modulation. FREEZE (G) for drones.` },
+      { gear: 'acs1', state: 'on', role: `DOOM (PC ${ACS1.doom}, Citrus, dark).` },
+    ],
+    tips: [
+      'Play slower than feels right and let each chord ring into the pad.',
+      'The sub-octave is felt more than heard; the FRFR-GO cannot reproduce much of it, so check on headphones.',
+      'Use the EX-P swell for drones: heel down, hit the chord, swell in.',
+      'Set a slow tempo with TAP (L) if anything is clocked; the NightSky only follows the clock in presets with CC63 on.',
+    ],
+  },
+  {
+    id: 'punk',
+    name: 'Punk',
+    blurb: 'Loud, mid-heavy, not much gain, no reverb.',
+    links: [{ label: 'MC8 bank 35 · PUNK', href: '/mc8#bank-35' }],
+    guitar: 'schecter-avenger',
+    tuning: STANDARD,
+    pickup: 'Bridge humbucker; downstrokes.',
+    acs1: [ACS1.punk, ACS1.clean],
+    gate: { on: true, note: 'ON at 7.3 so stops are tight. If short chord stabs get clipped, lengthen the release in the PUNK preset.' },
+    pedals: [
+      { gear: 'ridge', state: 'on', role: `Push, slot ${RIDGE.punk}.`, knobs: 'DRIVE noon · VOLUME 2 o\u2019clock · MID 2 · POST TONE 1' },
+      { gear: 'moho', state: 'optional', role: 'G for a fuzz-punk song.' },
+      { gear: 'elipse', state: 'off', role: 'Not used.' },
+      { gear: 'pog3', state: 'off', role: 'Not used.' },
+      { gear: 'tensor', state: 'off', role: 'Not used.' },
+      { gear: 'nightsky', state: 'scene', role: 'Off for rhythm; a little room on LEAD.' },
+      { gear: 'acs1', state: 'on', role: `PUNK (PC ${ACS1.punk}, Tread at moderate gain).` },
+    ],
+    tips: [
+      'Less gain than you think: chords should ring, not mush.',
+      'AMP ONLY (B) drops the Ridge for verses; RHYTHM (A) for choruses.',
+    ],
+  },
+  {
+    id: 'ambient',
+    name: 'Ambient',
+    blurb: 'The existing HOME and TEXTURE banks: pads, holds, freezes, swells.',
+    links: [
+      { label: 'Bank 1 HOME · F AMBIENT', href: '/mc8#p-1F' },
+      { label: 'Bank 3 TEXTURE', href: '/mc8#bank-3' },
+    ],
+    guitar: 'schecter-avenger',
+    tuning: STANDARD,
+    pickup: 'Neck; Sustainiac on for endless notes into the NightSky/Tensor.',
+    acs1: [ACS1.clean],
+    gate: { on: false, note: 'OFF. Every HOME scene now sends threshold 0, so a gate left on by a heavy bank never cuts these tails.' },
+    pedals: [
+      { gear: 'elipse', state: 'on', role: `Factory ${ELIPSE.vibe} 60s Vibe.` },
+      { gear: 'tensor', state: 'on', role: 'Preset 1 gentle stretch; HOLD / loop on bank 3.' },
+      { gear: 'nightsky', state: 'on', role: 'Onboard 4 huge pad; FREEZE, MORPH, sequencer on bank 3.' },
+      { gear: 'acs1', state: 'on', role: `Clean (PC ${ACS1.clean}). EX-P = volume swell.` },
+    ],
+    tips: ['Set RC-505 INST 1 NS to 0 so recorded loops keep the tails (MENU → INPUT → DYNAMICS).'],
+  },
+  {
+    id: 'shoegaze',
+    name: 'Shoegaze',
+    blurb: 'Fuzz, vibe and a wall of reverb, built from HOME scenes and stomps.',
+    links: [
+      { label: 'Bank 1 HOME · D FUZZ', href: '/mc8#p-1D' },
+      { label: 'Bank 1 HOME · E OCTAVE', href: '/mc8#p-1E' },
+    ],
+    guitar: 'schecter-avenger',
+    tuning: STANDARD,
+    pickup: 'Neck or both; the Floyd for pitch-bending chords.',
+    acs1: [ACS1.driven, ACS1.clean],
+    gate: { on: false, note: 'OFF (HOME scenes).' },
+    pedals: [
+      { gear: 'moho', state: 'on', role: 'HOME D FUZZ (slot 1).' },
+      { gear: 'elipse', state: 'on', role: 'Add with HOME K (vibe or chorus preset).' },
+      { gear: 'pog3', state: 'optional', role: 'HOME E OCTAVE for an organ-like wall.' },
+      { gear: 'nightsky', state: 'on', role: 'HOME N on; swap to the huge pad or shimmer preset on the pedal.' },
+      { gear: 'acs1', state: 'on', role: `Driven (PC ${ACS1.driven}) under the fuzz.` },
+    ],
+    tips: ['Floyd dips on a held, frozen chord sound great; tune after heavy bar use.'],
+  },
+  {
+    id: 'experimental',
+    name: 'Experimental',
+    blurb: 'Glitch, reverse, octave jumps and sequenced reverb.',
+    links: [
+      { label: 'Bank 1 HOME · G GLITCH', href: '/mc8#p-1G' },
+      { label: 'Bank 3 TEXTURE', href: '/mc8#bank-3' },
+    ],
+    guitar: 'schecter-avenger',
+    tuning: STANDARD,
+    pickup: 'Any.',
+    acs1: [ACS1.clean],
+    gate: { on: false, note: 'OFF.' },
+    pedals: [
+      { gear: 'tensor', state: 'on', role: 'Random preset; REVERSE, OCT−/OCT+, loop controls on bank 3.' },
+      { gear: 'nightsky', state: 'on', role: 'Dark preset; sequencer (SEQ) on bank 3, clocked from the MC8.' },
+      { gear: 'pog3', state: 'optional', role: 'Bank 3 O WARP with the Hotone on Omniport 4.' },
+    ],
+    tips: ['Record a texture to the RC-505, then mangle it live with the Tensor over the top.'],
+  },
+];

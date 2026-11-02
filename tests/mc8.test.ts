@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ccLabel, describeFull, diffSnapshots, msgCount, parseBackup } from '../src/lib/mc8.ts';
 import { backupV1, backupV2Bank, backupV3 } from './fixtures.ts';
+import { readFileSync } from 'node:fs';
+import { EXPORT_BANKS, bankFile, mergeIntoBackup } from '../src/lib/mc8-export.ts';
 
 test('parses a v1 All Banks backup and skips empty messages', () => {
   const s = parseBackup(JSON.stringify(backupV1('a')));
@@ -74,6 +76,33 @@ test('diff reports bank rename, preset rename and added message', () => {
   const added = changes.find((c) => c.kind === 'added')!;
   assert.equal(added.ref, 'mc8:1A');
   assert.match(added.after!, /CC 102 = 127/);
+});
+
+test('genre bank messages decode with names from the gear catalog (ACS1 gate, POG3 levels)', () => {
+  const metal = EXPORT_BANKS.find((b) => b.name === 'METAL')!;
+  const bank = parseBackup(bankFile(metal, new Date('2026-11-01T00:00:00Z'))).banks[0];
+  assert.equal(bank.index, 30);
+  assert.equal(bank.name, 'METAL');
+  assert.deepEqual(bank.presets.slice(0, 8).map((p) => p.shortName), ['RHYTHM', 'TIGHT', 'LEAD', 'CLEAN', 'RIDGE', 'WHAMMY', 'BOOST', 'HOME<']);
+  const rhythm = bank.presets[0].messages.map(describeFull);
+  assert.ok(rhythm.includes('PC 3 → ACS1 MkII (Mako) (ch 7)'), rhythm.join('\n'));
+  assert.ok(rhythm.includes('CC 89 = 93 (Gate threshold) → ACS1 MkII (Mako) (ch 7)'));
+  assert.match(describeFull(bank.expPresets[2].messages[0]), /^Exp CC 4 0–127 .*POG3/);
+
+  const bass = parseBackup(bankFile(EXPORT_BANKS.find((b) => b.name === 'BASS')!)).banks[0];
+  const fake = bass.presets[0].messages.map(describeFull);
+  assert.ok(fake.includes('CC 111 = 0 (DRY level) → POG3 (ch 4)'), fake.join('\n'));
+  assert.ok(fake.includes('CC 113 = 127 (−1 oct level) → POG3 (ch 4)'));
+});
+
+test('diff from the real factory backup to the plan reports the genre banks as renamed', () => {
+  const factory = readFileSync(new URL('./fixtures/mc8pro-all-banks-factory-3.13.6.json', import.meta.url), 'utf8');
+  const before = parseBackup(factory);
+  const after = parseBackup(mergeIntoBackup(JSON.parse(factory), new Date('2026-11-01T00:00:00Z')));
+  const renamed = diffSnapshots(before, after)
+    .filter((c) => c.field === 'bank name')
+    .map((c) => c.after);
+  for (const name of ['HOME', 'METAL', 'HARDCORE', 'GRUNGE', 'DOOM', 'PUNK', 'BASS']) assert.ok(renamed.includes(name), name);
 });
 
 test('identical snapshots have no changes; garbage is rejected', () => {

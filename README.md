@@ -24,8 +24,11 @@ npm run mc8:export # MC8 bank files from the plan → exports/mc8/
 ### MC8 bank files
 
 `npm run mc8:export` (or **Download for MC8** on `/mc8`) writes one Morningstar bank file per planned bank
-(1 HOME, 2 LOOPER, 3 TEXTURE, 4 SONG TEMPLATE, 30 SETUP). Restore each with the matching bank selected on
-the MC8 (Controller Backup → Restore); a bank file only replaces the selected bank.
+(1 HOME, 2 LOOPER, 3 TEXTURE, 4 SONG TEMPLATE, 30 SETUP, 31–36 METAL / HARDCORE / GRUNGE / DOOM / PUNK / BASS;
+5–28 stay reserved for songs). Files are MC8 Pro format; banks 31–36 do not exist on a 30-bank MC8. Restore each with
+the matching bank selected on the MC8 (Controller Backup → Restore); a bank file only replaces the selected bank.
+The pedal presets those banks recall (ACS1 slots, Ridge/Moho slots, POG3 presets) are in `src/data/pedal-presets.ts`
+and on `/genres`.
 `npm run mc8:export -- --template <All Banks backup.json>` also writes a full controller file built from that
 real backup with only those banks replaced. Omniport modes, clock ports and the MIDI channel are not in the
 files; set them by hand (the list is printed by the script and shown on `/mc8`).
@@ -43,6 +46,8 @@ header (form posts also need a same-origin `Origin` header). Requests without it
 | --- | --- |
 | Gear, MIDI charts, CCs, sources | `src/data/gear.ts` |
 | MC8 channel plan, ports, bank plan | `src/data/mc8.ts` |
+| Pedal presets the banks recall (ACS1, Kernom, POG3, gate) | `src/data/pedal-presets.ts` |
+| Genre setups, bass routes | `src/data/genres.ts`, `src/data/bass.ts` |
 | Signal chain lanes, clock plan, shopping list | `src/data/chain.ts` |
 | Expression jacks and placements | `src/data/expression.ts` |
 | MC8 backup parser and diff | `src/lib/mc8.ts` |

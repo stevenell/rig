@@ -156,14 +156,25 @@ const planBank = (n: number | string) => {
   return b;
 };
 
-/** The banks this export writes. Bank 4 is the song template (copy it to 5–28 in the editor). */
+/**
+ * The banks this export writes. Bank 4 is the song template (copy it to 5–28 in the editor).
+ * Banks 31–36 only exist on the MC8 Pro.
+ */
 export const EXPORT_BANKS: ExportBank[] = [
   { index: 0, name: 'HOME', slug: 'home', plan: planBank(1) },
   { index: 1, name: 'LOOPER', slug: 'looper', plan: planBank(2) },
   { index: 2, name: 'TEXTURE', slug: 'texture', plan: planBank(3) },
   { index: 3, name: 'SONG TEMPLATE', slug: 'song-template', plan: planBank('4–28') },
   { index: 29, name: 'SETUP', slug: 'setup', plan: planBank(30) },
+  { index: 30, name: 'METAL', slug: 'metal', plan: planBank(31) },
+  { index: 31, name: 'HARDCORE', slug: 'hardcore', plan: planBank(32) },
+  { index: 32, name: 'GRUNGE', slug: 'grunge', plan: planBank(33) },
+  { index: 33, name: 'DOOM', slug: 'doom', plan: planBank(34) },
+  { index: 34, name: 'PUNK', slug: 'punk', plan: planBank(35) },
+  { index: 35, name: 'BASS', slug: 'bass', plan: planBank(36) },
 ];
+
+const MC8_BANKS = 30;
 
 /** Settings a bank file cannot carry; set them by hand in Controller Settings. */
 export const MANUAL_SETTINGS = [
@@ -295,7 +306,7 @@ export function encodeMsg(p: PlanMsg, ctx: 'preset' | 'bank', where: string): Om
       break;
     case 'Bank Jump': {
       const bank = firstInt(p.v);
-      if (bank == null || bank < 1 || bank > 30) throw new Error(`${where}: Bank Jump target "${p.v}"`);
+      if (bank == null || bank < 1 || bank > PRO_LIMITS.banks) throw new Error(`${where}: Bank Jump target "${p.v}"`);
       d = [bank - 1, 0, JUMP_RUN_BANK_MSGS, 0];
       break;
     }
@@ -532,6 +543,7 @@ function checkProBank(bk: any, i: number) {
 
 export function bankFile(b: ExportBank, date = new Date(), model = MC8_PRO_MODEL): BankFile {
   if (model !== MC8_MODEL && model !== MC8_PRO_MODEL) throw new Error(`unsupported deviceModel ${model}`);
+  if (model === MC8_MODEL && b.index >= MC8_BANKS) throw new Error(`bank ${b.index + 1} ${b.name} needs an MC8 Pro (the MC8 has ${MC8_BANKS} banks)`);
   const data = { bank: model === MC8_PRO_MODEL ? proBankJson(b) : bankJson(b) };
   return {
     schemaVersion: 1,
@@ -557,12 +569,16 @@ export function mergeIntoBackup(template: any, date = new Date()): any {
     throw new Error(`template deviceModel is ${template.deviceModel}, expected ${MC8_MODEL} (MC8) or ${MC8_PRO_MODEL} (MC8 Pro)`);
   }
   const pro = model === MC8_PRO_MODEL;
-  const count = pro ? PRO_LIMITS.banks : 30;
+  const count = pro ? PRO_LIMITS.banks : MC8_BANKS;
   const banks = template.data?.bankArray;
   if (!Array.isArray(banks) || banks.length !== count) throw new Error(`template data.bankArray must hold all ${count} ${pro ? 'MC8 Pro' : 'MC8'} banks`);
   banks.forEach((bk: any, i: number) => {
     if (bk?.bankNumber !== i) throw new Error(`template bank at position ${i} has bankNumber ${bk?.bankNumber}`);
   });
+  const missing = EXPORT_BANKS.filter((b) => b.index >= count);
+  if (missing.length) {
+    throw new Error(`plan banks ${missing.map((b) => b.index + 1).join(', ')} need an MC8 Pro; this ${count}-bank backup has no room for them`);
+  }
   if (pro) for (const b of EXPORT_BANKS) checkProBank(banks[b.index], b.index);
   const replaced = new Map<number, RawBank | ProBank>(EXPORT_BANKS.map((b) => [b.index, pro ? proBankJson(b, banks[b.index]) : bankJson(b)]));
   const data = { ...template.data, bankArray: banks.map((bk: any, i: number) => replaced.get(i) ?? bk) };

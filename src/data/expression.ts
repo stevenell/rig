@@ -97,7 +97,7 @@ export const EXP_JACKS: ExpJack[] = [
 export const PLACEMENTS = [
   {
     title: 'EX-P → MC8 Omniport 3 (recommended)',
-    body: 'The 10k EX-P is exactly what the MC8 wants, and the Tensor can only get expression over MIDI (its CTRL jack is the MIDI input). Per-bank targets: HOME = ACS1 volume swell, LOOPER = RC-505 current-track level, TEXTURE = Tensor morph (CC4).',
+    body: 'The 10k EX-P is exactly what the MC8 wants, and the Tensor can only get expression over MIDI (its CTRL jack is the MIDI input). Per-bank targets: HOME = ACS1 volume swell, LOOPER = RC-505 current-track level, TEXTURE = Tensor morph (CC4), METAL = POG3 warp/whammy (CC4, with WHAMMY on), HARDCORE / GRUNGE / DOOM / PUNK / BASS = ACS1 volume swell.',
     settings: [
       'EX-P bottom switch: "M-Audio"; side range knob fully counter-clockwise.',
       'MC8: Controller Settings → Configure Omniports → 3 = Expression → restart → E+H → Calibrate (Voltage Divider, heel → Next, toe → Next).',
