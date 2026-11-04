@@ -6,8 +6,10 @@ import {
   CS11,
   CS11_OUTPUTS,
   LOADS,
-  ORAIMO_PLAN,
+  ORAIMO_SPARE,
   POWER_NOTES,
+  STRIP,
+  STRIP_PLAN,
   SYNTH_POWER,
   VOCAL_POWER,
   XP5,
@@ -16,8 +18,11 @@ import {
   outputUse,
   powerSummary,
   powerWarnings,
+  stripAcWatts,
+  stripUsbLoad,
   synthDcLoad,
 } from '../data/power';
+import { DESK, DESK_CABLES, DESK_LAYOUT, DESK_PLACEMENT } from '../data/desk';
 
 const name = (id: string) => {
   const g = gearById(id);
@@ -38,6 +43,10 @@ const off = LOADS.filter(
   (l) => !l.output && ![...BASS_RIG_POWER.devices, ...VOCAL_POWER.devices, ...SYNTH_POWER.devices].includes(l.device),
 );
 const pct = (n: number, of: number) => Math.round((n / of) * 100);
+const usbAll = stripUsbLoad();
+const usbLive = stripUsbLoad({ withCharging: false });
+const acW = stripAcWatts();
+const deskPad = 10;
 const units = [
   { unit: 'CS11', title: `${CS11.name} (outputs 1–11)`, outputs: CS11_OUTPUTS, used: sum.cs11, limit: CS11.labelTotal },
   { unit: 'XP5', title: `${XP5.name} (5 more, on the CS11 rear 12 V jack)`, outputs: XP5_OUTPUTS, used: sum.xp5, limit: XP5.labelTotal },
@@ -46,7 +55,7 @@ const units = [
 
 <RigLayout title="Power">
   <h1>Power at a glance</h1>
-  <p class="lede">Every powered device, its need, and the output it goes on: the {CS11.name} plus a {XP5.name} (16 isolated 9 V outputs), with the <a href="#oraimo">oraimo charging station</a> for mains and USB.</p>
+  <p class="lede">Every powered device, its need, and the output it goes on: the {CS11.name} plus a {XP5.name} (16 isolated 9 V outputs), with the <a href="#strip">One Beat power strip</a> for mains and USB.</p>
 
   <div class="card">
     <dl class="kv">
@@ -58,7 +67,7 @@ const units = [
       <dd>{sum.used} mA: still under the CS11’s own {CS11.labelTotal} mA even if the XP5 counts against it{sum.unknown > 0 && <> · <span class="badge warn">{sum.unknown} draw{sum.unknown === 1 ? '' : 's'} uncertain</span></>}</dd>
       <dt>Outputs</dt><dd>{sum.outputsUsed} of {sum.outputs} used · {sum.outputsFree} free</dd>
       <dt>Headroom</dt><dd>{sum.overloaded === 0 ? 'Every output is within its label.' : <span style="color:var(--bad)">{sum.overloaded} output{sum.overloaded === 1 ? '' : 's'} over the label</span>}</dd>
-      <dt>Off the board supply</dt><dd>{off.length} devices on their own adapter, battery, mains or the oraimo</dd>
+      <dt>Off the board supply</dt><dd>{off.length} devices on their own adapter, battery, mains or the strip's USB</dd>
     </dl>
     <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, pct(sum.used, CS11.labelTotal))}%`} /></div>
   </div>
@@ -109,25 +118,46 @@ const units = [
   }
   <p><small>* uncertain draw: from a supply recommendation or a similar unit, not a measured or published draw. Check with a mA meter.</small></p>
 
-  <h2 id="oraimo">Mains and USB: {name(ORAIMO_PLAN.device)}</h2>
-  <p class="muted">Steven’s 120 W GaN charging station (3× USB-C, 1× USB-A, 2 AC outlets, 1250 W). It replaces the USB port a new pedal supply would have had.</p>
+  <h2 id="strip">Mains and USB: {name(STRIP.device)}</h2>
+  <p class="muted">
+    Steven’s surge-protector strip replaces the oraimo as the one hub for the board and the synth desk: 6 grounded AC outlets, 2× USB-C + 2× USB-A
+    (plain 5 V, {STRIP.usbSharedMA / 1000} A shared), 900 J, {STRIP.cordFt} ft cord. Screwed to the synth desk’s board-side leg.
+  </p>
+  <div class="card">
+    <dl class="kv">
+      <dt>AC</dt><dd>about {acW} W of about {STRIP.acLimitW} W ({pct(acW, STRIP.acLimitW)}%)</dd>
+      <dt>USB</dt><dd>{usbLive} mA while playing · {usbAll} mA with a Spark LINK set charging · of {STRIP.usbSharedMA} mA shared ({pct(usbAll, STRIP.usbSharedMA)}%)</dd>
+    </dl>
+    <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, pct(usbAll, STRIP.usbSharedMA))}%`} /></div>
+  </div>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Port</th><th>Device</th><th>Load</th></tr></thead>
       <tbody>
-        {ORAIMO_PLAN.ac.map((p) => <tr><td>{p.port}</td><td><a href={href(p.device)}>{name(p.device)}</a><br /><small>{p.what}</small></td><td><small>{p.watts}</small></td></tr>)}
-        {ORAIMO_PLAN.usb.map((p) => <tr><td>{p.port}</td><td><a href={href(p.device)}>{p.what}</a></td><td><small>{p.mA ? `${p.mA} mA at 5 V · ` : ''}{p.note}</small></td></tr>)}
-        {ORAIMO_PLAN.wall.map((p) => <tr><td>Wall</td><td><a href={href(p.device)}>{name(p.device)}</a></td><td><small>{p.what}</small></td></tr>)}
+        {
+          STRIP_PLAN.ports.map((p) => (
+            <tr style={p.device ? '' : 'opacity:.6'}>
+              <td>{p.port}</td>
+              <td>{p.device ? <a href={href(p.device)}>{name(p.device)}</a> : <small class="muted">spare</small>}<br /><small>{p.what}</small></td>
+              <td><small>{p.watts ? `about ${p.watts} W` : ''}{p.mA ? `${p.mA} mA at 5 V${p.use === 'charging' ? ' (charging)' : ''}` : ''}{p.note ? `${p.watts || p.mA ? ' · ' : ''}${p.note}` : ''}</small></td>
+            </tr>
+          ))
+        }
       </tbody>
     </table>
   </div>
-  <ul class="tight">{ORAIMO_PLAN.capacity.map((c) => <li><small>{c}</small></li>)}</ul>
+  <ul class="tight">{STRIP_PLAN.capacity.map((c) => <li><small>{c}</small></li>)}</ul>
   <div class="flag">
     <strong>Cautions</strong>
-    <ul>{ORAIMO_PLAN.cautions.map((c) => <li>{c}</li>)}</ul>
+    <ul>{STRIP_PLAN.cautions.map((c) => <li>{c}</li>)}</ul>
   </div>
   <h3>Mounting and mains safety</h3>
-  <ul>{ORAIMO_PLAN.mounting.map((m) => <li>{m}</li>)}</ul>
+  <ul>{STRIP_PLAN.mounting.map((m) => <li>{m}</li>)}</ul>
+
+  <h3 id="oraimo">The oraimo S120: spare <span class="badge">grounded ✓</span></h3>
+  <p>{ORAIMO_SPARE.why}</p>
+  <ul>{ORAIMO_SPARE.uses.map((u) => <li>{u}</li>)}</ul>
+  <p><small><a href={href(ORAIMO_SPARE.device)}>oraimo gear page →</a></small></p>
 
   <h2 id="vocal">Vocal setup (mic stand) <span class="badge">own supply</span></h2>
   <p class="muted">Pyle PDMIC58 → Echo Master → RC-505 MIC 1. {VOCAL_POWER.why}</p>
@@ -169,6 +199,37 @@ const units = [
     </table>
   </div>
   <p><small>The three Volcas: about {synthDc} mA at 9 V, of the {SYNTH_POWER.dcOutLimit} mA the Volca Mix DC outputs share ({pct(synthDc, SYNTH_POWER.dcOutLimit)}%). * budgeted, not published.</small></p>
+
+  <h3 id="desk">Synth desk layout <span class="badge exp">suggestion</span></h3>
+  <p class="muted">{DESK.name}, top view to scale, wall at the top, the board off to the left. Dashed = planned buy.</p>
+  <div class="card" style="padding:8px">
+    <svg viewBox={`${-deskPad - 70} ${-deskPad - 18} ${DESK.w + deskPad * 2 + 70} ${DESK.d + deskPad * 2 + 18}`} role="img" aria-label="Synth desk layout" style="width:100%;height:auto;display:block;font-family:inherit">
+      <text x={DESK.w / 2} y="-10" fill="var(--muted)" font-size="16" text-anchor="middle">wall (outlet behind the desk)</text>
+      <rect x="0" y="0" width={DESK.w} height={DESK.d} rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="3" />
+      <text x="-8" y={DESK.d / 2} fill="var(--muted)" font-size="15" text-anchor="end">← board</text>
+      <rect x="-14" y={DESK.d - 140} width="12" height="127" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4"><title>One Beat strip on the inside of the left desk leg</title></rect>
+      {
+        DESK_LAYOUT.map((i) => {
+          const free = !i.gear;
+          const body = (
+            <g>
+              <title>{`${i.label}: ${i.w} × ${i.d} mm${i.note ? `. ${i.note}` : ''}`}</title>
+              <rect x={i.x} y={i.y} width={i.w} height={i.d} rx="5" fill={free ? 'none' : 'var(--surface-2)'} stroke={free ? 'var(--muted)' : 'var(--accent)'} stroke-width="2.5" stroke-dasharray={free || i.planned ? '7 5' : undefined} />
+              <text x={i.x + i.w / 2} y={i.y + i.d / 2} fill={free ? 'var(--muted)' : 'currentColor'} font-size={Math.round(Math.min(20, (i.w - 10) / (i.label.length * 0.6)))} font-weight={free ? 400 : 600} text-anchor="middle" dominant-baseline="middle">{i.label}</text>
+            </g>
+          );
+          return i.gear ? <a href={`/gear/${i.gear}`}>{body}</a> : body;
+        })
+      }
+    </svg>
+  </div>
+  <ul>{DESK_PLACEMENT.map((p) => <li>{p}</li>)}</ul>
+  <div class="table-wrap">
+    <table class="tight">
+      <thead><tr><th>From</th><th>To</th><th>Cable</th><th>Length</th></tr></thead>
+      <tbody>{DESK_CABLES.map((c) => <tr><td>{c.from}</td><td>{c.to}</td><td>{c.cable}{c.note && <><br /><small>{c.note}</small></>}</td><td>{c.length}</td></tr>)}</tbody>
+    </table>
+  </div>
   <div class="card">
     <h3 style="margin-top:0">Recommendation: {SYNTH_POWER.pick}</h3>
     {

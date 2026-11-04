@@ -225,7 +225,7 @@ export const EDITORS: Editor[] = [
     url: SRC.arturiaDl.url,
     platform: 'Desktop app: Windows / macOS (11+)',
     link: 'usb',
-    connection: 'Laptop USB → KeyStep 37 mk2 USB-C. Move its cable from the oraimo (power only) to the laptop, which powers it while connected.',
+    connection: 'Laptop USB → KeyStep 37 mk2 USB-C. Move its cable from the One Beat strip (power only) to the laptop, which powers it while connected.',
     backup: true,
     backupHow: 'Recall From / Store To the device; templates save as .keystep, device settings as .keystep_ds.',
     firmware: true,
@@ -359,11 +359,11 @@ export const LAPTOP_SETUP = [
   { cable: 'Laptop USB → ACS1 USB-C (data cable)', reaches: 'walrusaudio.io: firmware, IRs', when: 'Firmware and IR changes' },
   { cable: 'Laptop USB → NightSky USB-mini', reaches: 'Strymon Update 2', when: 'Firmware only' },
   { cable: 'Laptop USB → RC-505mkII USB-B', reaches: 'ROLAND folder backup, BOSS TONE STUDIO for RC, System Program', when: 'Backups, loop import/export, updates' },
-  { cable: 'Laptop USB → KeyStep 37 mk2 USB-C (moved from the oraimo)', reaches: 'MIDI Control Center', when: 'Templates, settings, firmware' },
+  { cable: 'Laptop USB → KeyStep 37 mk2 USB-C (moved from the strip)', reaches: 'MIDI Control Center', when: 'Templates, settings, firmware' },
 ];
 
 export const LAPTOP_NOTES = [
-  'The oraimo\u2019s USB ports are power only (it is a charger): nothing plugged into it is visible to the laptop. The KeyStep moves to the laptop for MIDI Control Center, and back afterwards.',
+  'The One Beat strip\u2019s USB ports are power only (they are chargers): nothing plugged into them is visible to the laptop. The KeyStep moves to the laptop for MIDI Control Center, and back afterwards.',
   'Only the MC8 cable stays connected. The others are plug-in-when-needed. If the laptop runs short of ports, a small powered USB hub works for everything except firmware updates. Arturia says to update directly, and doing all firmware updates on a direct port is the safe habit.',
   'The MC8\u2019s USB Host port can drive USB-MIDI pedals, but editors look for their own device by name, and firmware updaters use mass storage or DFU. So the Tensor, POG3 and ACS1 editors need direct USB, not the MC8.',
   'Power the board before connecting USB (Walrus, Strymon and Red Panda all say the pedal must be on its normal supply).',

@@ -14,6 +14,7 @@ export interface Source {
 
 const SRC = {
   xpnd: { label: "D'Addario XPND pedalboards", url: 'https://www.daddario.com/products/xpnd-expanding-pedalboards' },
+  xpndLearn: { label: "D'Addario Learn & Earn: XPND 2 17.5–31.75\"", url: 'https://www.daddario.com/pages/learn-earn-xpnd-pedalboards' },
   xpndMount: { label: "D'Addario: power supply under XPND", url: 'https://support.daddario.com/hc/en-us/articles/4474941808660-Can-I-mount-a-power-supply-under-the-XPND-pedalboards' },
   xpndKit: { label: 'XPND Pedal Power Battery Kit', url: 'https://www.daddario.com/products/xpnd-pedal-power-battery-kits' },
   xpndClips: { label: "D'Addario XPND cable management", url: 'https://www.daddario.com/pages/learn-earn-xpnd-pedalboards' },
@@ -49,8 +50,7 @@ const SRC = {
   gtp7000: { label: 'On-Stage GTP7000', url: 'https://on-stage.com/mini-pedal-tuner' },
   hm300: { label: 'Thomann HM300 specs', url: 'https://www.thomann.co.uk/behringer_hm300.htm' },
   kernom: { label: 'Kernom Ridge specs (same case for Moho/Elipse)', url: 'https://kernom.com/en-us/products/ridge' },
-  pog3: { label: 'EHX POG3', url: 'https://www.ehx.com/products/pog3/' },
-  pog3Review: { label: 'POG3 review (181 W × 146 D)', url: 'https://guitargearreviews.com/reviews/electro-harmonix-pog3-octaver/' },
+  pog3: { label: 'EHX POG3 (7.125 × 5.75 × 2.25")', url: 'https://www.ehx.com/products/pog3/' },
   tensor: { label: 'Red Panda Tensor', url: 'https://www.redpandalab.com/products/tensor' },
   nightsky: { label: 'Strymon NightSky hardware specs', url: 'https://www.strymon.net/faq/what-are-the-hardware-specifications-on-nightsky/' },
   acs1: { label: 'Walrus ACS1 MKII', url: 'https://www.walrusaudio.com/products/mako-series-mkii-acs1-amp-cab-simulator' },
@@ -61,7 +61,8 @@ const SRC = {
   keystep: { label: 'Arturia PSU spec sheet', url: 'https://support.arturia.com/hc/en-us/articles/4405740980242-Power-Supply-PSU-Specifications-sheet' },
   ka350: { label: 'Korg KA-350 (Thomann)', url: 'https://www.thomannmusic.com/korg_ka350_power_supply.htm' },
   cs11Faq: { label: 'Truetone CS11 FAQ (rear 12 V jack)', url: 'https://www.truetone.com/CS11/' },
-  oraimo: { label: 'oraimo HyperGaN S120 (OCW-A108F)', url: 'https://www.amazon.com/dp/B0BW9C52PG' },
+  oneBeat: { label: 'One Beat OB6W3C power strip', url: 'https://www.amazon.com/Power-Strip-Surge-Protector-Extension/dp/B0B1DKN9HG' },
+  flower: { label: 'Flower Pedals Sunflower Deluxe (not owned)', url: 'https://flower-pedals.com/products/sunflower-deluxe-tremolo' },
 } satisfies Record<string, Source>;
 
 // ───────────────────────────── The board ─────────────────────────────
@@ -82,11 +83,11 @@ export const XPND: XpndVariant[] = [
     id: 'xpnd2',
     name: 'XPND 2 (PW-XPNDPB-02)',
     rows: 'Two rows (four rails)',
-    lengthIn: '17–31"',
+    lengthIn: '17–31" (D\u2019Addario\u2019s Learn page: 17.5–31.75")',
     depthIn: 12.8,
     heightIn: 3.9,
-    underneath: 'Fits "most standard power supplies", mounted under the non-expanding section on the pre-applied loop Velcro.',
-    fits: 'Holds every pedal here at full 31" extension, with the three expression pedals on the floor in front.',
+    underneath: 'Fits "most standard power supplies", mounted under the non-expanding section on the pre-applied loop Velcro. On Steven\u2019s board the left side telescopes, so that is the right-hand section.',
+    fits: 'Holds every pedal here at full extension (planned at 31"), with the three expression pedals on the floor in front.',
   },
   {
     id: 'xpnd1',
@@ -107,11 +108,12 @@ export const XPND_VERDICT = {
     'D\u2019Addario\u2019s naming: XPND 1 is the one-row board (2 rails), XPND 2 the two-row board. There is no four-row XPND.',
     'This rig needs about 1.45 m of row length with the Pitch Fork+ (the three expression pedals go on the floor); the XPND 2 gives 2 × 31" (787 mm).',
   ],
-  sources: [SRC.xpnd, SRC.xpndMount, SRC.xpndReview],
+  sources: [SRC.xpnd, SRC.xpndLearn, SRC.xpndMount, SRC.xpndReview],
 };
 
 export const XPND_FACTS = [
-  'XPND 2: 17–31" long × 12.8" deep × 3.9" tall, aluminium rails, loop Velcro already on the top and the underside of every rail. Hook Velcro for the pedals is in the box.',
+  'XPND 2: 17–31" long × 12.8" deep × 3.9" tall on the product page; D\u2019Addario\u2019s Learn & Earn page (and a retailer\u2019s 44.45–80.65 cm) give 17.5–31.75". The plan uses 31" (787 mm); if yours reaches 31.75", that is about 19 mm of extra slack at the left end. Aluminium rails, loop Velcro already on the top and the underside of every rail. Hook Velcro for the pedals is in the box.',
+  'Steven\u2019s board telescopes on the left, so the right-hand section is the fixed one. Collapsed it is about 17" (432 mm), so the joint, a small step in the rails, falls roughly 355–430 mm from the left end at full extension (estimate: which rail is on the outside decides where in that band). Under the Elipse and the MC8 in this layout.',
   'There is no dedicated supply bracket for third-party bricks. D\u2019Addario\u2019s method is Velcro on the underside of the non-expanding section. The CS11 and XP5 (336 g) want 3M Dual Lock rather than the loop Velcro alone.',
   'D\u2019Addario\u2019s own option is the XPND Pedal Power Battery Kit / Power Bundle: a 10,000 mAh cell + "Gateway" + an 8-plug adjustable daisy chain. 9 V only, under 500 mA per pedal, 1500 mA total, and not isolated (a noise isolator is sold separately). This rig needs about 2.6 A with digital pedals: not suitable.',
   'The under-board clearance figure is only in D\u2019Addario\u2019s spec diagram (an image). Measure yours: the CS11 is 50 mm tall and the XP5 30 mm. If the CS11 does not fit under the fixed section, mount it on top at the rear or beside the board (the CIOKS units are 25.4 mm, the alternative if nothing fits).',
@@ -144,14 +146,21 @@ export interface LayoutItem {
 }
 
 /** XPND 2 at full extension. */
-export const BOARD = { name: 'XPND 2 at 31"', w: 787, d: 325 };
+export const BOARD = { name: 'XPND 2 at full extension (31")', w: 787, d: 325 };
+
+/**
+ * Left side telescopes, so the fixed section (where the supplies go) is on the right.
+ * The joint step is somewhere in this band, in mm from the left end (estimate from the
+ * ~17" collapsed length): Steven to measure.
+ */
+export const XPND_JOINT = { telescopes: 'left' as const, fromX: 355, toX: 432 };
 
 export const LAYOUT: LayoutItem[] = [
   // Back row: MIDI-controlled pedals the MC8 switches, so you never stomp on them. Signal runs right → left.
   { id: 'ridge', label: 'Ridge', gear: 'ridge', kind: 'pedal', chain: 4, x: 614, y: 8, w: 164, d: 112, h: 52, row: 'back', note: 'Jacks and power on the rear panel: pack tight, cables drop straight down between the rails.', source: SRC.kernom },
   { id: 'moho', label: 'Moho', gear: 'moho', kind: 'pedal', chain: 5, x: 445, y: 8, w: 164, d: 112, h: 52, row: 'back', source: SRC.kernom },
   { id: 'elipse', label: 'Elipse', gear: 'elipse', kind: 'pedal', chain: 6, x: 276, y: 8, w: 164, d: 112, h: 52, row: 'back', source: SRC.kernom },
-  { id: 'pog3', label: 'POG3', gear: 'pog3', kind: 'pedal', chain: 7, x: 90, y: 8, w: 181, d: 146, h: 57, row: 'back', uncertain: 'EHX lists 7.125 × 5.75" without saying which is width; a review gives 181 W × 146 D. If it is 146 wide, the back row gains 35 mm.', source: SRC.pog3Review },
+  { id: 'pog3', label: 'POG3', gear: 'pog3', kind: 'pedal', chain: 7, x: 90, y: 8, w: 181, d: 146, h: 57, row: 'back', note: 'EHX: 7.125 × 5.75 × 2.25" (181 × 146 × 57 mm); Steven measured 181 mm wide, so it sits landscape.', source: SRC.pog3 },
   { id: 'tensor', label: 'Tensor', gear: 'tensor', kind: 'pedal', chain: 8, x: 8, y: 8, w: 77, d: 121, h: 64, row: 'back', note: 'All jacks on top.', source: SRC.tensor },
   // Front row: what you touch. Stomp boxes without MIDI on the right, the MC8 in the middle.
   { id: 'nightsky', label: 'NightSky', gear: 'nightsky', kind: 'pedal', chain: 9, x: 6, y: 204, w: 178, d: 114, h: 60, row: 'front', note: 'Front-left so the Hotone on the floor reaches its EXP jack with a short cable.', source: SRC.nightsky },
@@ -165,8 +174,8 @@ export const LAYOUT: LayoutItem[] = [
   { id: 'exp-p', label: 'EX-P #1', gear: 'ex-p', kind: 'floor', x: 363, y: 345, w: 90, d: 210, h: 54, row: 'floor', note: 'Expression 1: hard-wired 2.1 m TRS cable to MC8 Omniport 3, polarity switch on M-Audio. In front of the MC8.', source: SRC.exp },
   { id: 'exp-p-2', label: 'EX-P #2', gear: 'ex-p-2', kind: 'floor', x: 640, y: 345, w: 90, d: 210, h: 54, row: 'floor', note: 'Expression 2: hard-wired cable to the Pitch Fork+ EXP jack, polarity switch on M-Audio. In front of the Pitch Fork+ (preset 14 bends).', source: SRC.exp },
   // Under the board (dashed in the diagram).
-  { id: 'cs11', label: 'CS11 (under)', gear: 'truetone-cs11', kind: 'under', x: 300, y: 118, w: 205, d: 86, h: 50, row: 'under', uncertain: '50 mm tall: check the clearance under the fixed section.', source: SRC.cs11 },
-  { id: 'xp5', label: 'XP5 (under)', gear: 'truetone-xp5', kind: 'under', x: 515, y: 118, w: 88, d: 88, h: 30, row: 'under', note: 'DCLINK (20") from the CS11 rear 12 V jack.', source: SRC.xp5 },
+  { id: 'cs11', label: 'CS11 (under)', gear: 'truetone-cs11', kind: 'under', x: 445, y: 60, w: 86, d: 205, h: 50, row: 'under', note: 'Turned front-to-back, just right of the telescoping joint, outputs facing left: the far-left pedals (Tensor, NightSky, POG3, ACS1) are then within reach of the 22" and 26" cables.', uncertain: '50 mm tall: check the clearance under the fixed section.', source: SRC.cs11 },
+  { id: 'xp5', label: 'XP5 (under)', gear: 'truetone-xp5', kind: 'under', x: 541, y: 118, w: 88, d: 88, h: 30, row: 'under', note: 'DCLINK (20") from the CS11 rear 12 V jack. Under the Moho/Ridge, so their 12" cables reach.', source: SRC.xp5 },
   { id: 'mod2', label: 'MOD 2 patch bay (under rear edge, jacks face back)', kind: 'under', x: 600, y: 0, w: 175, d: 60, h: 47, row: 'under', drawY: -66, note: 'Jacks face backwards.', source: SRC.mod2 },
 ];
 
@@ -175,7 +184,10 @@ export const LAYOUT_NOTES = [
   'Signal path: patch bay (rear right) → tuner → Pitch Fork+ → HM300 → up to the back row → Ridge → Moho → Elipse → POG3 → Tensor → down to NightSky → ACS1 → patch bay → RC-505.',
   'It is full. Back row: 750 mm of pedals on 787 mm. Front row: 725 mm. The three expression pedals (EX-P 210 mm deep, Hotone 162) sit on the floor along the front edge, each in front of what it drives: Hotone → NightSky (left), EX-P #1 → MC8 (centre), EX-P #2 → Pitch Fork+ (right). Velcro them to a strip of floor mat or a board extension if they wander.',
   'Rows are spaced so there is at least a 40 mm gap mid-board for the cable channel, and the deepest back pedal (POG3, 146) plus the deepest front pedal (ACS1, 124) still clears 325 mm.',
-  'Do not set a pedal across the step where the telescoping section joins the fixed one. Check where that step falls at 31" on your board and nudge the layout so it lands in a gap between pedals.',
+  'Fit check with the POG3 at its measured 181 mm: the plan still fits at 31" with nothing moved on top. Back row 750 mm of pedals + 4 gaps of 5 mm in 787 mm (9 mm spare, about 28 mm at 31.75"); depth: POG3 146 + 40 mm channel + ACS1 124 inside 325.',
+  'The telescoping joint (left side telescopes) falls roughly 355–430 mm from the left end: under the Elipse in the back row and the MC8 in the front row, and no reorder moves a gap there (the MC8 alone is 260 mm wide). If either rocks on the step, add a second layer of hook tape under its lower (left) half so it sits level.',
+  'Under the board, the CS11 and XP5 moved right (CS11 from 445 mm, XP5 from 541 mm) so both sit under the fixed section as D\u2019Addario says. Four CS11 cables swap to match: NightSky DC26, POG3 DC22, tuner DC22, HM300 DC18. Same cables from the box, nothing to buy.',
+  'Future option, not owned: a Flower Pedals Sunflower Deluxe (stereo harmonic tremolo, 122 × 67 mm, side jacks) after the ACS1 would not fit on the board at any length: the board is already at full extension and the front row has 62 mm spare in total. If you get one, put it off the board between MOD 2 B/C and the RC-505 INST 1 (on the synth desk, or the floor at the board\u2019s right end). It draws under 200 mA at 9 V, so a spare XP5 output works if it is within reach, and it has 3.5 mm Type A MIDI in/thru, so it could join the MC8\u2019s MIDI chain.',
   'Tuner, Pitch Fork+ and HM300 sit close together; the HM300 and tuner have side jacks, so leave plug clearance between them and check where the Pitch Fork+ jacks are before packing it tight.',
 ];
 
@@ -206,16 +218,16 @@ export const SUPPLIES: SupplyOption[] = [
     outputs: '16 (11 + 5)',
     highCurrent: '9 at 500 mA (CS11 1, 2, 10, 11 + all five XP5), two at 100 mA, five at 250 mA',
     isolation: 'All isolated',
-    usb: 'None on the supply: the oraimo S120 Steven owns covers USB (KeyStep, chargers)',
+    usb: 'None on the supply: the One Beat strip Steven owns covers USB (KeyStep, Thru5, chargers)',
     variable: 'CS11: 3–4 → 18 V, 5–6 → 12 V; XP5 9 V only',
     polarity: 'CYR reverse-polarity 2.1 mm plugs in both boxes; the Volca needs a 2.1 → 1.7 mm adapter after the CYR',
     size: 'CS11 205 × 86 × 50; XP5 88 × 88 × 30',
     underXpnd: 'XPND 2 likely (CS11 50 mm tall: measure). Not XPND 1.',
     price: '$109.99 (XP5 only)',
-    verdict: 'Cheapest by far and nothing is wasted. The XP5 runs off the CS11 rear 12 V jack with the included DCLINK (no second wall adapter) and puts the Kernoms on 500 mA outputs. 2590 mA in total with five outputs to spare; USB comes from the oraimo.',
+    verdict: 'Cheapest by far and nothing is wasted. The XP5 runs off the CS11 rear 12 V jack with the included DCLINK (no second wall adapter) and puts the Kernoms on 500 mA outputs. 2590 mA in total with five outputs to spare; USB comes from the One Beat strip.',
     ok: true,
     pick: 'overall',
-    sources: [SRC.cs11, SRC.cs11Faq, SRC.xp5, SRC.xp5Manual, SRC.oraimo],
+    sources: [SRC.cs11, SRC.cs11Faq, SRC.xp5, SRC.xp5Manual, SRC.oneBeat],
   },
   {
     id: 'cioks-spb',
@@ -223,7 +235,7 @@ export const SUPPLIES: SupplyOption[] = [
     outputs: '15 (7 + 8)',
     highCurrent: 'All 15: 660 mA at 9 V each',
     isolation: 'All isolated',
-    usb: 'USB-C 5 V / 3 A (15 W) on the DC7 v2 (not needed: the oraimo covers USB)',
+    usb: 'USB-C 5 V / 3 A (15 W) on the DC7 v2 (not needed: the One Beat strip covers USB)',
     variable: 'Every outlet 9 / 12 / 15 / 18 V (switch per outlet)',
     polarity: '2× red centre-positive 5.5/2.1 Flex included; CIOKS sells a Volca cable (type 8)',
     size: 'DC7 160 × 88 × 25.4; CIOKS 8 120 × 88 × 25.4',
@@ -262,7 +274,7 @@ export const SUPPLIES: SupplyOption[] = [
     size: '282 × 93 × 42',
     underXpnd: 'XPND 2 likely (long but 42 mm)',
     price: '$309.99',
-    verdict: 'Good value with USB. But 12 outputs is exactly the board + Pitch Fork+ + Volca, with no spare, and the oraimo already covers USB.',
+    verdict: 'Good value with USB. But 12 outputs is exactly the board + Pitch Fork+ + Volca, with no spare, and the One Beat strip already covers USB.',
     ok: true,
     pick: 'runner-up',
     sources: [SRC.lvl12],
@@ -469,15 +481,15 @@ export const RECOMMENDATION = {
     'The XP5 has no adapter of its own: the included 20" DCLINK runs from the CS11\u2019s rear 12 V (center-positive) expansion jack into either of the XP5\u2019s two linked input jacks. One mains lead for the whole board.',
     'The Kernoms finally get the 300 mA Kernom recommends: Ridge and Moho move to XP5 outputs 1–2 (500 mA), which retires the "Ridge/Moho on 250 mA" warning.',
     'Load: about 1990 mA on the CS11 (of 3450) and 600 mA on the XP5 (of 2500). Even counted together, 2590 mA is under the CS11\u2019s own 3450 mA, so it works whichever way Truetone counts the rear jack.',
-    'USB was the one thing the CS11 lacked; the oraimo HyperGaN S120 Steven already owns covers it (KeyStep 37 mk2, JOYO and Spark LINK receivers, phone) and feeds the CS11 and RC-505 from its two AC outlets.',
+    'USB was the one thing the CS11 lacked; the One Beat strip Steven owns covers it (KeyStep 37 mk2, Thru5 WC, Spark LINK charging) and feeds the CS11, RC-505, Volca Mix and FRFR-GO from its six grounded AC outlets. The oraimo is now spare.',
   ],
   alternativeWhy:
-    'Alternative: the CIOKS DC7 v2 + CIOKS 8 bundle (≈ $446). 15 outlets that all give 660 mA, only 25.4 mm tall, and a CIOKS cable made for the Volca. Choose it only if the 50 mm CS11 will not fit under the XPND (and is unwelcome on top), or if the board ever hums in a way the CS11 is to blame for. Its USB-C would be redundant with the oraimo.',
+    'Alternative: the CIOKS DC7 v2 + CIOKS 8 bundle (≈ $446). 15 outlets that all give 660 mA, only 25.4 mm tall, and a CIOKS cable made for the Volca. Choose it only if the 50 mm CS11 will not fit under the XPND (and is unwelcome on top), or if the board ever hums in a way the CS11 is to blame for. Its USB-C would be redundant with the strip.',
   cautions: [
     'Leave CS11 DIP switches 1–4 OFF (9 V) before plugging anything in: the NightSky and Ridge are 9 V maximum. The XP5 is 9 V only.',
     'The CS11 rear 12 V jack and the XP5 input jacks are center-POSITIVE 12 V: only the DCLINK goes there, never a pedal cable.',
     'Truetone does not publish a current rating for the CS11 rear jack (its FAQ calls it high-current, enough for a Quad Cortex). The XP5\u2019s 600 mA here is far below that, and the combined 2590 mA is under the CS11\u2019s 3450 mA anyway.',
-    'Feed the CS11 from oraimo AC outlet 1 only if those outlets are 3-pin (grounded); Truetone says never defeat the IEC ground.',
+    'The CS11 IEC lead goes on One Beat AC 1 (3-pin, grounded outlets). Truetone says never defeat the IEC ground, so also check the wall outlet behind the desk is grounded (a plug-in outlet tester).',
   ],
 };
 
@@ -517,7 +529,7 @@ export const OUTLETS: OutletPlan[] = ALL_OUTPUTS.map((o) => {
   };
 });
 
-/** The supply purchase in the plan: the XP5 only (the CS11 and oraimo are owned). */
+/** The supply purchase in the plan: the XP5 only (the CS11 and the One Beat strip are owned). */
 export const SUPPLY_COST = 110;
 
 /** CS11 + XP5 totals in mA. */
@@ -564,7 +576,7 @@ export const CIOKS_PLAN: CioksOutlet[] = [
   { unit: 'CIOKS 8', n: 8, device: 'spare', volts: '9 V', mA: 0, cable: '—' },
 ];
 
-/** DC7 v2 budget: (USB W + DC7 outlets W) × 1.14 + AUX W ≤ 48 W. The CIOKS 8 is fed from the AUX. USB unused (the oraimo covers it). */
+/** DC7 v2 budget: (USB W + DC7 outlets W) × 1.14 + AUX W ≤ 48 W. The CIOKS 8 is fed from the AUX. USB unused (the strip covers it). */
 export function powerBudget(opts: { includeOptional?: boolean; expanderEfficiency?: number } = {}) {
   const { includeOptional = true, expanderEfficiency = 0.85 } = opts;
   const rows = CIOKS_PLAN.filter((o) => includeOptional || !o.optional);
@@ -607,12 +619,12 @@ export const CABLES: CableItem[] = [
   { group: 'Audio (on board)', item: 'Flat TS patch', qty: 2, length: '60 cm (24")', route: 'ACS1 L/R out → MOD jacks B/C (inside), under the board', each: [11, 17] },
   // Audio off the board.
   { group: 'Audio (off board)', item: 'Instrument cable TS', qty: 1, length: '3–6 m', route: 'Guitar → MOD jack A (or plug the wireless receiver straight into jack A)', each: [15, 30], owned: 'maybe' },
-  { group: 'Audio (off board)', item: 'Instrument cable TS', qty: 2, length: '3 m (10 ft)', route: 'MOD B/C → RC-505 INST 1 L/MONO + R', each: [15, 25], owned: 'maybe' },
+  { group: 'Audio (off board)', item: 'Instrument cable TS', qty: 2, length: '1.5 m (5 ft)', route: 'MOD B/C → RC-505 INST 1 L/MONO + R (RC-505 on the synth desk beside the board; 3 m cables also work)', each: [12, 20], owned: 'maybe' },
   // MIDI.
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 2, length: '30 cm', route: 'MC8 MIDI Out → POG3 In; POG3 Thru → NightSky In', each: [6, 10], owned: 'maybe' },
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '60 cm', route: 'NightSky Through → MOD MIDI 1 (inside)', each: [7, 10] },
-  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '3 m', route: 'MOD MIDI 1 (outside) → RC-505 MIDI IN', each: [8, 14], owned: 'maybe' },
-  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 2, length: '1 m', route: 'RC-505 MIDI OUT → KeyStep 37 mk2 MIDI IN; KeyStep MIDI OUT → CME Thru5 WC IN (the old KeyStep → Volca Keys cable; full-size 5-pin on the mk2: no TRS adapters)', each: [6, 10], owned: 'maybe' },
+  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '1.5 m', route: 'MOD MIDI 1 (outside) → RC-505 MIDI IN (RC-505 on the synth desk; a 3 m cable also works)', each: [7, 12], owned: 'maybe' },
+  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 2, length: '1 m', route: 'Synth desk: RC-505 MIDI OUT → KeyStep 37 mk2 MIDI IN; KeyStep MIDI OUT → CME Thru5 WC IN (the old KeyStep → Volca Keys cable; full-size 5-pin on the mk2: no TRS adapters)', each: [6, 10], owned: 'maybe' },
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 3, length: '30–50 cm', route: 'Synth desk: Thru5 WC THRU 1/2/3 → Volca Keys / Bass / Drum MIDI IN', each: [5, 9] },
   { group: 'MIDI', item: '1/4" TRS (M) → 3.5 mm TRS (M), straight-wired', qty: 1, length: '60 cm', route: 'MC8 Omniport 1 (Type A) → Ridge MIDI In', each: [8, 14], owned: 'maybe' },
   { group: 'MIDI', item: '3.5 mm TRS–TRS MIDI (Type A to Type A)', qty: 2, length: '20 cm', route: 'Ridge Thru → Moho In; Moho Thru → Elipse In', each: [6, 10], owned: 'maybe' },
@@ -625,11 +637,12 @@ export const CABLES: CableItem[] = [
   // Power.
   { group: 'Power', item: 'Truetone DC cables from the CS11 box (2× DC26, 2× DC22, 4× DC18, 3× DC12)', qty: 11, length: '12–26"', route: 'One per CS11 output (see output plan)', each: [0, 0], owned: 'included' },
   { group: 'Power', item: 'Truetone DC cables + DCLINK from the XP5 box (3× DC18, 2× DC12, DCLINK 20")', qty: 1, length: '12–20"', route: 'Ridge, Moho, spares; DCLINK: CS11 rear 12 V → XP5 input', each: [0, 0], owned: 'included' },
-  { group: 'Power', item: 'USB-C ↔ USB-C cable (USB 2.0 is enough)', qty: 1, length: '2 m', route: 'oraimo USB-C3 → KeyStep 37 mk2 (USB-C only, no DC jack). Its box includes a USB-C → USB-A cable: fine on a USB-A port if C-to-C will not power it.', each: [8, 12] },
-  { group: 'Power', item: 'Short IEC C13 lead', qty: 1, length: '30 cm', route: 'MOD IEC thru (inside) → CS11 mains inlet', each: [6, 10] },
+  { group: 'Power', item: 'USB-C ↔ USB-C cable (USB 2.0 is enough)', qty: 1, length: '2 m', route: 'One Beat USB-C 1 (synth desk leg) → KeyStep 37 mk2 (USB-C only, no DC jack). Its box includes a USB-C → USB-A cable: fine on a USB-A port if C-to-C will not power it.', each: [8, 12] },
+  { group: 'Power', item: 'Short IEC C13 lead', qty: 1, length: '30–50 cm', route: 'MOD IEC thru (inside) → CS11 mains inlet (the CS11 now sits further right, closer to the MOD)', each: [6, 10] },
+  { group: 'Power', item: 'CS11 IEC mains cord (in the CS11 box)', qty: 1, length: '≈ 1 m needed', route: 'One Beat AC 1 → MOD IEC thru (outside), behind the board', each: [0, 0], owned: 'included' },
   // Patch bay + mounting.
   { group: 'Patch bay & mounting', item: 'RockBoard MOD 2 V2 patch bay', qty: 1, length: '160 × 60 × 33 mm', route: '4× TRS thru, 2× MIDI thru, USB-A thru, DC thru, IEC thru: under the rear edge', each: [65, 75] },
-  { group: 'Patch bay & mounting', item: '3M Dual Lock or heavy hook tape', qty: 1, length: 'pack', route: 'CS11, XP5 and MOD 2 under the rails; the oraimo beside the board', each: [12, 18] },
+  { group: 'Patch bay & mounting', item: '3M Dual Lock or heavy hook tape', qty: 1, length: 'pack', route: 'CS11, XP5 and MOD 2 under the rails; spare hook tape for shimming a pedal over the telescoping joint', each: [12, 18] },
   { group: 'Patch bay & mounting', item: 'Velcro cable ties / zip ties', qty: 1, length: 'pack', route: 'Tie runs to the rails and clips', each: [6, 10] },
 ];
 
@@ -644,7 +657,7 @@ export function cableTotals() {
 }
 
 export const CABLE_NOTES = [
-  'Lengths assume this layout at 31". Kernom jacks are on the rear panel; the HM300 and GTP7000 have side jacks; the Tensor, NightSky and ACS1 are top-jacked. Before ordering, lay the pedals out and measure each run with string, routing under the rails.',
+  'Lengths assume this layout at 31" (full extension), with the RC-505 on the synth desk next to the board\u2019s rear right. Kernom jacks are on the rear panel; the HM300 and GTP7000 have side jacks; the Tensor, NightSky and ACS1 are top-jacked. Before ordering, lay the pedals out and measure each run with string, routing under the rails.',
   'A solderless kit (e.g. 10 ft of cable + 10–12 pancake plugs) is often cheaper than eleven fixed patches and gives exact lengths. Plan about $90–130 for a kit.',
   'MIDI: the 5-pin chain is one longer than before because it passes through the patch bay. The Tensor takes plain 1/4" TRS–TRS from Omniport 2 (Tip Active), per the MC8 port plan.',
   '"Maybe own": the existing board and the chain-page shopping list already cover several of these. Count what you have first.',
@@ -662,7 +675,7 @@ export const PATCH_BAY = {
     { jack: 'MIDI 1', use: 'MC8 DIN chain out to the RC-505 → KeyStep → Thru5 WC → three Volcas' },
     { jack: 'MIDI 2', use: 'Spare (the synth desk needs nothing from the board beyond MIDI 1)' },
     { jack: 'USB-A', use: 'MC8 Pro USB for the editor without unplugging anything (optional)' },
-    { jack: 'IEC', use: 'Mains in (from oraimo AC outlet 1) → CS11' },
+    { jack: 'IEC', use: 'Mains in (from One Beat AC 1) → CS11' },
     { jack: 'DC', use: 'Spare' },
   ],
   uncertain: 'The MOD front plate is 48 mm tall and the XPND 2 is 99 mm at the rear: check it clears the floor under the rear rail on your board.',
@@ -672,44 +685,46 @@ export const PATCH_BAY = {
 // ───────────────────────────── Tips ─────────────────────────────
 
 export const TIPS = [
-  'Set the length first (31"), mount the supply and patch bay underneath, then lay out the pedals. Do not collapse the board with everything wired: every cable length assumes 31".',
-  'Put the CS11 and XP5 under the fixed (non-expanding) section, as D\u2019Addario says, side by side so the 20" DCLINK runs straight from the CS11 rear jack to the XP5. Then the telescoping rails do not drag across them.',
+  'Set the length first (full extension, 31"), mount the supply and patch bay underneath, then lay out the pedals. Do not collapse the board with everything wired: every cable length assumes full extension.',
+  'Put the CS11 and XP5 under the fixed (non-expanding) section, as D\u2019Addario says: on Steven\u2019s board that is the right-hand section, because the left side telescopes. Find the joint first, then start the CS11 just right of it (planned at 445 mm from the left end), turned front-to-back with its outputs facing left, and the XP5 beside it so the 20" DCLINK runs straight. Then the telescoping rails do not drag across them.',
   'Use the four cable clips as the spine. Snap them between the rails where the two rows meet to form the mid-board channel. Run the long cables (patch bay to tuner, HM300 to Ridge, ACS1 to patch bay, MC8 to Tensor) through that channel under the board.',
   'Power on one side, signal on the other. Run DC cables from the supplies along the front edge of the back-row rails, and audio/MIDI along the rear edge. Where they must cross, cross at 90°.',
   'Rear-jacked Kernoms: drop their audio, MIDI and power straight down through the rail gap behind them. Nothing shows on top. Their XP5 cables are the short DC12s, so the XP5 sits under the back row on the right.',
   'The rails are Velcroed on both faces. Use Velcro cable ties around a rail to anchor each run rather than taping to the Velcro.',
-  'Keep the CS11, XP5 and the oraimo a few cm from the Tensor/NightSky TRS MIDI and expression runs. Short MIDI/exp cables near a switch-mode brick are the usual source of ticks.',
-  'Avoid the telescoping step: keep pedals and the supply off the joint between the sections.',
+  'Keep the CS11 and XP5 a few cm from the Tensor/NightSky TRS MIDI and expression runs. Short MIDI/exp cables near a switch-mode brick are the usual source of ticks.',
+  'The telescoping step lands under the Elipse and the MC8 whichever way you arrange them. Level either one with an extra strip of hook tape on its lower side rather than leaving it to rock; keep the supplies off the joint entirely.',
   'Label both ends of every DC cable with its output ("C1"–"C11", "X1"–"X5"), and put a "DIP 1–4 OFF" sticker under the board.',
   'Leave a 5–10 cm service loop on the patch bay leads so the MOD can be unscrewed without unplugging everything.',
   'The rubber feet adjust: raise the rear slightly if the floor pedals sit too low next to the MC8.',
 ];
 
-/** The oraimo S120 beside the board: see power.ts ORAIMO_PLAN for the port plan. */
-export const ORAIMO_MOUNTING = [
-  'Beside the board at the rear right, next to the MOD 2 patch bay: the CS11 mains lead (oraimo AC 1 → MOD IEC thru) and the RC-505 PSB-1U (AC 2) stay short, and the KeyStep USB-C cable leaves from the same corner.',
-  'Fix it with 3M Dual Lock to a small plywood plate tucked under the board\u2019s rear feet, or to the rear rail end, so a tug on a cable cannot drag it off. Under the board only if the clearance allows; never wedge it against the CS11 (both get warm).',
-  'Keep both side AC outlets clear: the PSB-1U brick and the IEC plug stick out sideways.',
-  'Mains away from signal: the oraimo cord and both AC leads run along the rear edge only, tied to the rear rail with strain-relief loops 5–10 cm from each plug. Never across the front where you stand.',
+/** The One Beat strip on the synth desk leg next to the board: see power.ts STRIP_PLAN for the port plan. */
+export const STRIP_MOUNTING = [
+  'The strip is screwed (two keyholes) to the inside of the synth desk\u2019s left leg, the leg nearest the board\u2019s rear-right corner and the MOD 2 patch bay. The 5 ft cord goes up the wall to the outlet behind the desk.',
+  'From the board, only one mains lead: the CS11 IEC cord from AC 1 to the MOD IEC thru, about 1 m along the floor behind the board, with a strain-relief loop tied to the rear rail 5–10 cm from the MOD.',
+  'The RC-505 PSB-1U, FRFR-GO, Volca Mix adapter and the USB leads go up the desk leg, not across the board.',
+  'Mains away from signal: nothing crosses the front of the board where you stand. If a mains lead has to cross audio or MIDI, cross at 90°.',
+  'The oraimo is spare: do not plug it into the strip (a power strip into a power strip). Use it to charge the phone, JOYO case and the second Spark LINK set elsewhere.',
 ];
 
 // ───────────────────────────── Questions & uncertain facts ─────────────────────────────
 
 export const QUESTIONS = [
   'How much clearance is there under your XPND 2\u2019s fixed section (floor to rail underside)? The CS11 needs 50 mm and the XP5 30 mm.',
-  'Which end of the board telescopes? The supplies go under the fixed end.',
-  'Is the POG3 181 mm wide (landscape) or 146 mm wide? It decides whether the back row has spare room.',
-  'Are the oraimo AC outlets 3-pin (grounded)? If not, the CS11 goes on a wall outlet.',
+  'Where exactly is the telescoping joint at full extension (mm from the left end)? The plan assumes 355–430 mm. The CS11 has to start right of it.',
+  'Does your board reach 31" or 31.75" at full extension, and how much flat rail is there end to end? (Measure the top of a rail.)',
+  'Is the wall outlet behind the synth desk grounded? A plug-in outlet tester answers it; the CS11 needs the ground.',
 ];
 
 export const UNCERTAIN = [
-  'XPND under-board clearance and exact usable top length at 31" (D\u2019Addario only publishes overall size; the diagram is an image).',
+  'XPND under-board clearance and exact usable top length at full extension (D\u2019Addario publishes 31" on the product page and 31.75" on its Learn page; the spec diagram is an image).',
+  'Telescoping joint position: 355–430 mm from the left end is an estimate from the collapsed length, not a published figure.',
   'CS11 rear 12 V expansion jack current rating: Truetone calls it high-current but publishes no figure. The XP5 load (600 mA) and the combined 2590 mA are both well inside any reading of the limits.',
-  'POG3 orientation (181 × 146 mm, which way round).',
+  'CS11 jack positions: the plan assumes its outputs can face left once it is turned front-to-back. If the IEC inlet ends up on the left instead, use the 30–50 cm IEC lead to reach it from the MOD.',
   'Pitch Fork+ jack positions (case size is EHX\u2019s 121 × 105 × 57 mm).',
   'Kernom jack positions and all cable lengths: estimates from the layout, not measured. Kernom draws: only supply recommendations are published.',
   'Volca Keys and Bass draws (no Korg figure; users report roughly 20–150 mA; the Volca Drum is 344 mA per Korg) and plug (CIOKS says 4.75/1.7 mm centre-positive; Thomann lists the KA-350 as 4.8/1.7). The Volcas are off the board: see /power#synth.',
-  'oraimo S120 per-port sharing with all four USB ports in use: from oraimo\u2019s chart for the sister C120F model and reviews.',
+  'One Beat strip USB: what the shared 3.1 A limit does on overload (cut or sag) is not published.',
   'All prices: rough US street prices, Nov 2026. The DC7 v2 bundle price is from one retailer (zZounds).',
 ];
 

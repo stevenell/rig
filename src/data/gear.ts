@@ -710,6 +710,9 @@ export const GEAR: Gear[] = [
     io: '1/4" mono in; stereo L/R outs (per-voice pan) + buffered DIRECT out',
     stereo: 'mono in → stereo capable out',
     power: '9 V center-negative, 300 mA draw (manual); max 10.5 V; ships with an EHX 9.6 V / 500 mA supply',
+    settings: [
+      'Size: 181 mm wide × 146 mm deep × 57 mm tall. EHX lists 7.125 × 5.75 × 2.25"; Steven measured his at 181 mm wide, so it sits landscape on the XPND back row (see /board#layout).',
+    ],
     midi: {
       connector: '5-pin DIN MIDI In + MIDI Out (Out = thru only). USB-C is for the EHXport editor.',
       defaultChannel: 'OMNI (all channels!)',
@@ -810,7 +813,7 @@ export const GEAR: Gear[] = [
     category: 'pedals',
     role: 'Tape stop / reverse / time-stretch / pitch shift / live sampler-looper.',
     chainOrder: 8,
-    io: 'Default mono in → stereo out on a TRS output jack (L = tip, R = ring). Serial ≥ 067000 only: units below 67000 are mono in / mono out.',
+    io: 'Default mono in → stereo out on a TRS output jack (L = tip, R = ring). Steven\u2019s unit is serial 075309, above the 067000 cut-off, so it has the stereo output (units below 067000 are mono in / mono out).',
     stereo: 'mono in → stereo out (TRS)',
     power: '9 V center-negative, 2.1 mm, 220 mA draw (manual spec); panel and product page say 250 mA supply',
     midi: {
@@ -875,6 +878,7 @@ export const GEAR: Gear[] = [
       exp: 'CTRL jack: tip = wiper 0–3.3 V, ring = 3.3 V out, sleeve = ground, 5–25k linear. Configure heel/toe: hold ON while plugging in the pedal (yellow ×3), rock heel/toe setting knobs, hold ON 3 s to save.',
     },
     settings: [
+      'Serial 075309 (checked by Steven): a stereo-output unit. The rig runs it mono in → stereo TRS out into the NightSky.',
       'One-time: web editor → Ctrl Port → "MIDI In (TRS)" → click Save (LED blinks green). Unsaved = lost at power-off.',
       'EX-P straight in (if ever used without MIDI): polarity "M-Audio", range knob fully counter-clockwise.',
     ],
@@ -888,7 +892,6 @@ export const GEAR: Gear[] = [
       'TIME compression only works on loop playback, not live.',
     ],
     unverified: [
-      'Serial number of this unit (below 67000 = mono in and mono out).',
       'PC numbering 0–30 vs 1–31, and what a PC to an empty slot does (manual only says "31 presets").',
       'Ring unused for TRS MIDI (manual only says "tip active").',
     ],
@@ -1295,7 +1298,7 @@ export const GEAR: Gear[] = [
     gotchas: [
       'Rear 12 V output is center-positive and meant for XP5/XP8 boxes (the manual says pedals on it will add noise). It feeds the XP5 only, through the XP5\u2019s DCLINK cable.',
       'Never set a DIP switch on for a 9 V pedal: 12/18 V can damage it.',
-      'Mains: IEC inlet, 100–240 V, 1.5 A max. Keep the ground pin (Truetone: never remove the grounding pin on IEC cables). In this rig its IEC cable runs from the oraimo\u2019s AC outlet 1.',
+      'Mains: IEC inlet, 100–240 V, 1.5 A max. Keep the ground pin (Truetone: never remove the grounding pin on IEC cables). In this rig its IEC cable runs from AC outlet 1 of the One Beat strip (grounded, 3-pin).',
     ],
     unverified: ['Current rating of the rear 12 V output (Truetone only says it is "high-current" and runs a Quad Cortex). Whether XP5 load counts against the 3450 mA label total is not stated; the plan keeps the combined load under 3450 mA anyway.'],
     manual: { label: 'CS11 owner\u2019s manual v1.3 (Truetone)', url: 'https://www.truetone.com/MANUALS/CS11-User-Manual-v1.3-2024-0515.pdf' },
@@ -1335,7 +1338,7 @@ export const GEAR: Gear[] = [
     name: 'HyperGaN S120 charging station',
     maker: 'oraimo',
     category: 'power',
-    role: 'The rig\u2019s mains + USB hub (owned). Its 2 AC outlets feed the CS11 and the RC-505 adapter; its USB ports run the KeyStep 37 mk2 and charge the wireless receivers and the phone. Because of it, the board supply does not need USB.',
+    role: 'Owned, now spare: the One Beat strip took over as the rig\u2019s mains + USB hub (see /power#strip). Best reused as the charging station for the phone, the JOYO JW-06 case and the spare Spark LINK set, or packed as a travel charger (100 W USB-C PD for a laptop).',
     io: '3× USB-C (PD with PPS), 1× USB-A, 2× AC outlets (one on each side); 5 ft (1.5 m) mains cord.',
     power: 'Mains in, 125 V AC. AC outlets: 1250 W total (125 V, 10 A pass-through). USB: 120 W total. USB-C1/C2 up to 100 W, USB-C3 and USB-A up to 30 W each.',
     midi: null,
@@ -1344,8 +1347,9 @@ export const GEAR: Gear[] = [
       'USB sharing (oraimo charts): one USB-C device = 100 W. C1 + C2 = 60 + 60 W. Three USB-C = 45 + 45 + 30 W. All four ports = 45 + 45 W, with USB-C3 and USB-A sharing about 24 W (the C120F chart says 10 W each).',
       'PPS on all USB-C ports (C1/C2 3.3–21 V up to 5 A; C3 up to 1.5 A, per the C120F test). The rig only needs plain 5 V.',
       'Size about 4.5 × 2 × 1.5" (114 × 51 × 38 mm), per a review. US 120 V only (the AC outlets pass mains straight through).',
-      'Assignment: AC 1 → CS11 IEC cable (through the patch bay\u2019s IEC thru). AC 2 → RC-505 PSB-1U. USB-C3 → KeyStep 37 mk2 (USB-C ↔ USB-C). USB-C1 → phone. USB-C2 → JOYO JW-06 case. USB-A → Spark LINK (one set at a time). See /power#oraimo.',
-      'Mounting: Dual Lock it beside the board at the rear right (near the patch bay), or under the rear rail only if the side outlets and plugs clear the floor. Plugs stick out of both sides, so leave room there.',
+      'AC outlets are 3-pin (grounded): confirmed by Steven, so a CS11 IEC lead would be safe on it.',
+      'Spare since the One Beat strip replaced it (more outlets, surge protection). Suggested use: away from the rig as the phone / JOYO case / Spark LINK charger, or in the gig bag as a travel charger. See /power#oraimo.',
+      'Do not plug it into the One Beat strip to add USB ports at the rig: a power strip into a power strip is a daisy chain that UL and strip makers warn against.',
     ],
     gotchas: [
       'GaN chargers are switch-mode. USB power into the KeyStep can add whine or a ground hum through its MIDI/audio path. The KeyStep 37 mk2 has no DC jack, so the fixes are a USB ground-loop isolator on its cable or a separate USB power bank.',
@@ -1354,7 +1358,6 @@ export const GEAR: Gear[] = [
       'It gets warm under load (reviews). Keep it in open air, not wedged against the CS11.',
     ],
     unverified: [
-      'Whether the AC outlets are 3-pin (grounded) on Steven\u2019s unit: check. The CS11 IEC cable must keep its ground; if the outlets are 2-pin, plug the CS11 into the wall instead.',
       'Per-port voltages for the USB-A port and the four-port split are from the C120F sister model and reviews; oraimo\u2019s S120 page is not online.',
     ],
     sources: [
@@ -1362,6 +1365,39 @@ export const GEAR: Gear[] = [
       { label: 'The Gadgeteer review (OCW-A108F specs, port sharing)', url: 'https://the-gadgeteer.com/2023/07/09/oraimo-usb-charger-review-power-for-the-whole-family/' },
       { label: 'Lon.TV review (1250 W pass-through, 120 V only)', url: 'https://blog.lon.tv/2023/07/22/oraimo-usb-c-gan-charger-power-strip-review/' },
       { label: 'oraimo C120F sister model (per-port specs)', url: 'https://www.oraimo.com/en/product/120w-gan-super-fast-charging-4-port-multi-device-charging-hypergan-c120f' },
+    ],
+  },
+  {
+    id: 'one-beat-strip',
+    name: 'Surge protector power strip (OB6W3C)',
+    maker: 'One Beat',
+    category: 'power',
+    status: 'owned',
+    role: 'The rig\u2019s single mains + USB hub, replacing the oraimo: six grounded AC outlets for the CS11, RC-505, FRFR-GO and Volca Mix adapter, plus USB for the KeyStep, the Thru5 WC and Spark LINK charging. Mounted on the synth desk\u2019s board-side leg. See /power#strip.',
+    io: '6 AC outlets (3-pin, on three faces, 1.6" apart), 2× USB-C, 2× USB-A, lighted on/off switch with a circuit breaker, 5 ft (1.5 m) flat cord with a 45° flat plug, 2 keyholes on the back.',
+    power: 'Mains in 125 V, 15 A, 1875 W (the cord bullet says 13 A: treat 13 A as the limit). 900 J surge protection. USB is plain 5 V: USB-C up to 3 A, USB-A up to 2.4 A, but all four ports share 5 V / 3.1 A (about 15.5 W). No USB-C PD or PPS.',
+    midi: null,
+    settings: [
+      'Model OB6W3C (Amazon B0B1DKN9HG), 5 ft cord, white. Size 5.0 × 1.9 × 1.8" (127 × 48 × 46 mm).',
+      'AC: 1 → CS11 IEC lead (to the MOD 2 IEC thru) · 2 → RC-505 PSB-1U · 3 → Volca Mix adapter (when bought) · 4 → FRFR-GO C7 cord · 5, 6 spare (laptop charger, lamp).',
+      'USB: C1 → KeyStep 37 mk2 · A1 → Thru5 WC · C2 → Spark LINK charging · A2 → spare, short top-ups only. See /power#strip.',
+      'Bricks (PSB-1U, Volca Mix adapter) go on outlets on different faces so they do not block a neighbour; slim plugs (the IEC and C7 cords) fill the rest.',
+      'Mounting: two keyhole screws on the inside of the synth desk\u2019s left leg (the board side), outlets facing the board, about 30 cm off the floor, so the cord runs up the wall to the outlet behind the desk.',
+    ],
+    gotchas: [
+      'USB is shared: 3.1 A for all four ports together. KeyStep + Thru5 + one Spark LINK set is about 1.5 A; add the JOYO case (2 A) and it is over, which may make the strip cut or sag every USB port, the KeyStep included. Charge the JOYO case and the phone on the oraimo instead.',
+      'The USB ports do no USB-C PD, so they have no voltage renegotiation to reset ports when something is plugged in (the oraimo\u2019s risk). One Beat does not document what happens on overload, so test once: KeyStep running a sequence, then plug a phone into A2.',
+      'One switch kills everything. Leave the strip on and power the rig up in order (Volca Mix and Volcas, then the board, RC-505 volume down, FRFR-GO last).',
+      'Some buyers report USB ports dying after months. If the KeyStep ever goes dark, try its USB-A cable on A2, then a separate 5 V charger.',
+      '900 J is modest surge protection: fine at home; for gigs on unknown mains it is still better than the oraimo, which had none.',
+    ],
+    unverified: [
+      'Whether the wall outlet behind the desk is grounded: the strip only passes on the wall\u2019s ground. Check it with a plug-in outlet tester (about $10) before running the CS11 from it.',
+      'Behaviour of the shared USB limit on overload, and USB noise: not published by One Beat.',
+    ],
+    sources: [
+      { label: 'Amazon: One Beat OB6W3C (specs)', url: 'https://www.amazon.com/Power-Strip-Surge-Protector-Extension/dp/B0B1DKN9HG' },
+      { label: 'Newegg: same strip, specification table', url: 'https://www.newegg.com/p/0PY-012F-00489' },
     ],
   },
 
@@ -1613,7 +1649,7 @@ export const GEAR: Gear[] = [
     category: 'synth',
     role: 'Keyboard / polyphonic sequencer / arp driving the three Volcas (through the Thru5 WC); follows the rig clock and re-sends it. 37 slim keys with velocity + aftertouch, OLED screen, four mode-aware knobs.',
     io: '5-pin DIN MIDI In + Out (no separate Thru jack; MIDI Thru is a menu setting that merges into Out), USB-C, four 3.5 mm CV outs (Pitch, Gate, Mod 1, Mod 2), 3.5 mm TRS Sync In + Out (clock on tip, start/stop on ring), TRS sustain/expression pedal in, power switch',
-    power: 'USB-C bus power only, 5 V 500 mA (Arturia PSU sheet); there is no DC jack. oraimo charging station USB-C3 through a USB-C ↔ USB-C cable (the box includes USB-C → USB-A). Not for the CS11/XP5.',
+    power: 'USB-C bus power only, 5 V 500 mA (Arturia PSU sheet); there is no DC jack. One Beat strip USB-C 1 through a 2 m USB-C ↔ USB-C cable (the box includes USB-C → USB-A). Not for the CS11/XP5.',
     midi: {
       connector: '5-pin DIN In/Out + USB-C (class compliant)',
       defaultChannel: '1',
@@ -1648,8 +1684,8 @@ export const GEAR: Gear[] = [
     gotchas: [
       'Notes arriving on its MIDI Input Channel feed the sequencer and arp; the rig sets it to 16, which nothing sends on.',
       'The sequencer and arp will not run if Clock Receive is MIDI/USB/Clock and no clock is arriving. Auto falls back to its own tempo.',
-      'USB from a GaN charger (the oraimo) can add whine or ground hum, heard through the Volca/RC-505 path. There is no DC jack on the mk2: fix it with a USB ground-loop isolator, or a separate USB power bank.',
-      'Some USB-C devices do not power up from a C-to-C cable. If it stays dark on the oraimo C port, use the included USB-C → USB-A cable on a USB-A port.',
+      'USB power from a switch-mode charger (the One Beat strip\u2019s ports) can carry whine. The risk is low here: the KeyStep has no audio out, the CV outs are unused, and 5-pin MIDI is opto-isolated at every receiver, so no ground loop forms through MIDI. If you ever hear it with CV in use, add a USB ground-loop isolator or a separate USB power bank (no DC jack on the mk2).',
+      'Some USB-C devices do not power up from a C-to-C cable. If it stays dark on the strip\u2019s USB-C port, use the included USB-C → USB-A cable on a USB-A port.',
       'Chains and the chord memory are lost at power-off (chords survive inside a saved pattern).',
     ],
     questions: ['37 keys (KeyStep 37 mk2) or 32 keys (KeyStep mk2)? The site assumes 37. Ports, power and menus are the same; the 32-key model has no four knobs, Control or MIDI CC buttons.'],

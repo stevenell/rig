@@ -9,7 +9,7 @@ import {
   LAYOUT_NOTES,
   CIOKS_PLAN,
   CIOKS_RATING,
-  ORAIMO_MOUNTING,
+  STRIP_MOUNTING,
   OUTLETS,
   PATCH_BAY,
   QUESTIONS,
@@ -20,6 +20,7 @@ import {
   UNCERTAIN,
   XPND,
   XPND_FACTS,
+  XPND_JOINT,
   XPND_VERDICT,
   BOARD_SOURCES,
   boardLoad,
@@ -99,7 +100,7 @@ const allSources = Object.values(BOARD_SOURCES);
       <dt>Supply</dt><dd><strong>{overall.name}</strong> · {overall.price}</dd>
       <dt>Alternative</dt><dd>{alternative.name} · {alternative.price}</dd>
       <dt>Load</dt><dd>CS11 {load.cs11} of {load.cs11Limit} mA · XP5 {load.xp5} of {load.xp5Limit} mA · {load.total} mA together ({totalPct}% of the CS11 alone){loadAll.total !== load.total && <> · {loadAll.total} mA with the optional Volca</>}</dd>
-      <dt>Mains &amp; USB</dt><dd><a href="/power#oraimo">oraimo HyperGaN S120</a> (owned): CS11 + RC-505 on its AC outlets, KeyStep and chargers on USB</dd>
+      <dt>Mains &amp; USB</dt><dd><a href="/power#strip">One Beat surge-protector strip</a> (owned) on the synth desk leg: CS11, RC-505, FRFR-GO and Volca Mix on AC, KeyStep and Thru5 on USB. The oraimo is spare.</dd>
       <dt>Rough cost</dt><dd><strong>{money(costLo)}–{money(costHi)}</strong> <small class="muted">XP5 + patch bay + cables; the low end assumes you already own the "maybe own" cables</small></dd>
     </dl>
     <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, totalPct)}%`} /></div>
@@ -132,12 +133,18 @@ const allSources = Object.values(BOARD_SOURCES);
   </details>
 
   <h2 id="layout">Layout</h2>
-  <p class="muted">Top view, to scale in mm, front edge at the bottom. Numbers are signal order. Dashed orange = under the board.</p>
+  <p class="muted">Top view, to scale in mm, front edge at the bottom. Numbers are signal order. Dashed orange = under the board. The shaded band is where the telescoping joint should fall (the left side telescopes; supplies go right of it).</p>
   <div class="card" style="padding:8px">
     <svg viewBox={viewBox} role="img" aria-label={`Pedalboard layout on an ${BOARD.name}`} style="width:100%;height:auto;display:block;font-family:inherit">
       <text x={BOARD.w / 2} y={TOP + 2} fill="var(--muted)" font-size="13" text-anchor="middle" dominant-baseline="hanging">rear (cables to the RC-505 / FRFR)</text>
       <rect x="0" y="0" width={BOARD.w} height={BOARD.d} rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="3" />
       {[0.2, 0.4, 0.6, 0.8].map((f) => <line x1="0" x2={BOARD.w} y1={BOARD.d * f} y2={BOARD.d * f} stroke="var(--line)" stroke-width="1" stroke-dasharray="2 6" />)}
+      <rect x={XPND_JOINT.fromX} y="0" width={XPND_JOINT.toX - XPND_JOINT.fromX} height={BOARD.d} fill="var(--warn)" fill-opacity="0.08" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 5">
+        <title>Telescoping joint: somewhere in this band (estimate). Left of it telescopes; the fixed section is on the right.</title>
+      </rect>
+      <text x={(XPND_JOINT.fromX + XPND_JOINT.toX) / 2} y={BOARD.d - 6} fill="var(--warn)" font-size="12" text-anchor="middle">joint (approx.)</text>
+      <text x="0" y="-12" fill="var(--muted)" font-size="13">← telescoping side</text>
+      <text x={XPND_JOINT.toX + 8} y="-12" fill="var(--muted)" font-size="13">fixed section →</text>
       <line x1="0" x2={BOARD.w} y1={FLOOR_Y} y2={FLOOR_Y} stroke="var(--line)" stroke-dasharray="8 6" />
       <text x={BOARD.w - 4} y={FLOOR_Y + 18} fill="var(--muted)" font-size="13" text-anchor="end">floor</text>
       {
@@ -226,9 +233,9 @@ const allSources = Object.values(BOARD_SOURCES);
     <strong>Before you plug in</strong>
     <ul>{RECOMMENDATION.cautions.map((c) => <li>{c}</li>)}</ul>
   </div>
-  <h3 id="oraimo">The oraimo charging station</h3>
-  <p>Steven's oraimo HyperGaN S120 sits beside the board and supplies mains to the CS11 and RC-505, plus USB. Port plan on the <a href="/power#oraimo">power page</a>.</p>
-  <ul>{ORAIMO_MOUNTING.map((m) => <li>{m}</li>)}</ul>
+  <h3 id="strip">Mains: the One Beat strip</h3>
+  <p>Steven's One Beat strip (six grounded outlets, 900 J surge protection) is the one mains point for the board and the synth desk. Port plan on the <a href="/power#strip">power page</a>; desk layout at <a href="/power#desk">/power#desk</a>.</p>
+  <ul>{STRIP_MOUNTING.map((m) => <li>{m}</li>)}</ul>
 
   <h3>Comparison</h3>
   <div class="table-wrap">
@@ -304,7 +311,7 @@ const allSources = Object.values(BOARD_SOURCES);
   </div>
   <details>
     <summary>Alternative: CIOKS DC7 v2 + CIOKS 8 output plan</summary>
-    <p><small>Every outlet gives {CIOKS_RATING} mA at 9 V; set every voltage switch to 9 V. Load {cioks.boardMA} mA, {cioks.total.toFixed(1)} W of the DC7 v2's {cioks.limit} W budget ({cioksPct}%) without the Volca. USB stays on the oraimo.</small></p>
+    <p><small>Every outlet gives {CIOKS_RATING} mA at 9 V; set every voltage switch to 9 V. Load {cioks.boardMA} mA, {cioks.total.toFixed(1)} W of the DC7 v2's {cioks.limit} W budget ({cioksPct}%) without the Volca. USB stays on the One Beat strip.</small></p>
     <div class="table-wrap">
       <table class="tight">
         <thead><tr><th>Unit</th><th>Out</th><th>Device</th><th>mA</th><th>Cable</th></tr></thead>

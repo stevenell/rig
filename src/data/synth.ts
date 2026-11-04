@@ -732,7 +732,7 @@ export const LEVEL_CAUTIONS: string[] = [
   'Every Volca output is a headphone jack: a strong, low-impedance signal, much louder than a guitar. Into the Volca Mix or the RC-505 at LINE gain; turned well down into pedals. Start each Volca VOLUME around noon and set the balance on the Mix faders.',
   'Use a cable with a stereo (TRS) 3.5 mm plug on the Volca end. A mono (TS) 3.5 mm plug shorts the right channel to ground; most headphone outputs tolerate it, but TRS is cleaner.',
   'Plugging into the headphone jack mutes the Volca\u2019s speaker. Turn VOLUME down before plugging or unplugging: it pops.',
-  'Hum or whine: the KeyStep on the oraimo GaN USB port is the usual suspect (see the KeyStep gear page). The Volca on batteries is the quietest option.',
+  'Hum or whine: check the Volca Mix adapter and the RCA cable to the RC-505 first; the KeyStep on the strip\u2019s USB port is unlikely to cause it (MIDI is opto-isolated), but see the KeyStep gear page. The Volca on batteries is the quietest option.',
   'Power: the Volcas are center-positive. Never a straight board-supply cable; the plan is the Volca Mix DC outputs (see /power#synth).',
   'The Volca Drum is stereo (panned parts) and hits much harder than the Keys: start its fader lower than the others.',
   'Volca delay FEEDBACK past about 1:00, plus NightSky or Tensor feedback, can run away. Keep the RC-505 master low while experimenting.',

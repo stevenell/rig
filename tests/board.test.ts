@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GEAR } from '../src/data/gear.ts';
-import { BOARD, CABLES, CIOKS_PLAN, CIOKS_RATING, LAYOUT, OUTLETS, RECOMMENDATION, SUPPLIES, XPND_VERDICT, boardLoad, cableTotals, powerBudget } from '../src/data/board.ts';
+import { BOARD, CABLES, CIOKS_PLAN, CIOKS_RATING, LAYOUT, OUTLETS, RECOMMENDATION, SUPPLIES, XPND_JOINT, XPND_VERDICT, boardLoad, cableTotals, powerBudget } from '../src/data/board.ts';
+import { LOADS } from '../src/data/power.ts';
 
 const ids = new Set(GEAR.map((g) => g.id));
 
@@ -20,6 +21,51 @@ test('board layout items sit on the board and do not overlap', () => {
     }
   }
   for (const i of LAYOUT.filter((i) => i.row === 'floor')) assert.ok(i.y >= BOARD.d, `${i.id} is in front of the board`);
+});
+
+test('board fits at 31" with the POG3 at its measured 181 × 146 mm', () => {
+  assert.equal(BOARD.w, 787, '31" full extension');
+  const pog3 = LAYOUT.find((i) => i.id === 'pog3')!;
+  assert.deepEqual([pog3.w, pog3.d], [181, 146]);
+  assert.equal(pog3.uncertain, undefined, 'POG3 width is measured, not uncertain');
+  for (const row of ['back', 'front'] as const) {
+    const items = LAYOUT.filter((i) => i.row === row);
+    const used = items.reduce((s, i) => s + i.w, 0);
+    assert.ok(used <= BOARD.w, `${row} row: ${used} mm of pedals on ${BOARD.w}`);
+  }
+  const back = LAYOUT.filter((i) => i.row === 'back');
+  const front = LAYOUT.filter((i) => i.row === 'front');
+  const backEnd = Math.max(...back.map((i) => i.y + i.d));
+  const frontStart = Math.min(...front.map((i) => i.y));
+  assert.ok(frontStart - backEnd >= 40, `cable channel ${frontStart - backEnd} mm`);
+});
+
+test('supplies sit under the fixed (right) section, clear of the telescoping joint, and do not overlap', () => {
+  assert.equal(XPND_JOINT.telescopes, 'left');
+  assert.ok(XPND_JOINT.fromX < XPND_JOINT.toX && XPND_JOINT.toX < BOARD.w);
+  const under = LAYOUT.filter((i) => i.row === 'under');
+  for (const id of ['cs11', 'xp5']) {
+    const i = under.find((u) => u.id === id)!;
+    assert.ok(i.x >= XPND_JOINT.toX, `${id} starts at ${i.x}, right of the joint band (${XPND_JOINT.toX})`);
+    assert.ok(i.x + i.w <= BOARD.w && i.y >= 0 && i.y + i.d <= BOARD.d, `${id} is under the board`);
+  }
+  for (const a of under) {
+    for (const b of under) {
+      if (a === b) continue;
+      const apart = a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.d <= b.y || b.y + b.d <= a.y;
+      assert.ok(apart, `${a.id} overlaps ${b.id} under the board`);
+    }
+  }
+});
+
+test('CS11 DC cables come from the box: 2× DC26, 2× DC22, 4× DC18, 3× DC12, none used twice', () => {
+  const box: Record<string, number> = { DC26: 2, DC22: 2, DC18: 4, DC12: 3 };
+  const used: Record<string, number> = {};
+  for (const l of LOADS.filter((x) => x.output?.startsWith('o'))) {
+    const kind = l.cable!.match(/DC\d+/)![0];
+    used[kind] = (used[kind] ?? 0) + 1;
+  }
+  for (const [k, n] of Object.entries(used)) assert.ok(n <= (box[k] ?? 0), `${n}× ${k} of ${box[k] ?? 0} in the box`);
 });
 
 test('board chain numbers are unique', () => {

@@ -196,7 +196,7 @@ export const CONTROL_LANES: Lane[] = [
 
 export const STEREO_NOTES = [
   'Stereo starts at the Tensor output (mono in → stereo TRS out by default). Everything after it — NightSky, ACS1, RC-505 — is run stereo.',
-  'The POG3 also has stereo outs, but the Tensor only takes stereo in on serial ≥ 067000 and after changing its I/O mode. Keep POG3 → Tensor mono until that is confirmed.',
+  'Steven\u2019s Tensor is serial 075309 (above 067000), so its stereo output is there. The POG3 also has stereo outs; the plan keeps POG3 LEFT → Tensor mono in, one cable, and lets the Tensor make the stereo.',
   'The FRFR-GO 1/4" input is mono. For real stereo use headphones (RC-505 PHONES) or the two Tribits on SUB 1 L/R.',
   'The EHX Pitch Fork+ (right after the tuner) and the Behringer HM300 have no MIDI: the MC8 cannot switch them, so step on them by hand. No MC8 scene turns them off. The Pitch Fork+ has buffered bypass, so it is the first buffer in the chain; only its MAIN output is wired (keep its AUX mode on ALL).',
   'Kernom Elipse, POG3 and Pitch Fork+ add digital latency (~1.2 ms Elipse; the Pitch Fork+ figure is not published). Not an issue in series; avoid parallel dry blends.',
