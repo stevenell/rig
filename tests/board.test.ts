@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GEAR } from '../src/data/gear.ts';
-import { BOARD, CABLES, CIOKS_PLAN, CIOKS_RATING, LAYOUT, OUTLETS, RECOMMENDATION, SUPPLIES, XPND_JOINT, XPND_VERDICT, boardLoad, cableTotals, powerBudget } from '../src/data/board.ts';
+import { BOARD, BOARD_SOURCES, CABLES, LAYOUT, OUTLETS, SUPPLY, XPND, XPND_FACTS, XPND_JOINT, XPND_VERDICT, UNCERTAIN, boardLoad, cableTotals } from '../src/data/board.ts';
 import { LOADS } from '../src/data/power.ts';
 
 const ids = new Set(GEAR.map((g) => g.id));
@@ -84,23 +84,22 @@ test('board outlets: one row per CS11/XP5 output, each within its rating', () =>
   assert.ok(!OUTLETS.some((o) => o.gear?.startsWith('volca')), 'the Volcas are powered on the synth desk');
 });
 
-test('CIOKS alternative: one device per outlet, inside the DC7 v2 48 W budget', () => {
-  const keys = CIOKS_PLAN.map((o) => `${o.unit}/${o.n}`);
-  assert.equal(new Set(keys).size, keys.length);
-  for (const o of CIOKS_PLAN) assert.ok(o.mA <= CIOKS_RATING, o.device);
-  const all = powerBudget();
-  assert.ok(all.total <= all.limit, `${all.total.toFixed(1)} W`);
-  assert.ok(powerBudget({ includeOptional: false }).total < all.total);
-});
 test('board gear ids exist', () => {
-  for (const g of [...LAYOUT.map((i) => i.gear), ...OUTLETS.map((o) => o.gear), ...CIOKS_PLAN.map((o) => o.gear)]) {
+  for (const g of [...LAYOUT.map((i) => i.gear), ...OUTLETS.map((o) => o.gear)]) {
     if (g) assert.ok(ids.has(g), `unknown gear id ${g}`);
   }
 });
 
-test('board recommendation and cable totals are consistent', () => {
-  assert.ok(SUPPLIES.some((s) => s.id === RECOMMENDATION.overall && s.pick === 'overall'));
-  assert.ok(SUPPLIES.some((s) => s.id === RECOMMENDATION.alternative && s.pick === 'alternative'));
+test('XP5 is owned: no CIOKS options, no supply in the cost total', () => {
+  const xp5 = GEAR.find((g) => g.id === 'truetone-xp5')!;
+  assert.equal(xp5.status, 'owned');
+  assert.match(SUPPLY.whyXp5, /XP5/);
+  const text = JSON.stringify([SUPPLY, XPND, XPND_FACTS, UNCERTAIN, CABLES, Object.values(BOARD_SOURCES)]);
+  assert.doesNotMatch(text, /cioks/i);
+  assert.ok(!CABLES.some((c) => /XP5/.test(c.item) && c.owned !== 'included'), 'XP5 items are in the box, not bought');
+});
+
+test('board cable totals are consistent', () => {
   const t = cableTotals();
   assert.ok(t.lo > 0 && t.lo <= t.hi && t.maybeLo <= t.lo && t.maybeHi <= t.hi);
   assert.ok(CABLES.every((c) => c.each[0] <= c.each[1]));
@@ -109,7 +108,6 @@ test('board recommendation and cable totals are consistent', () => {
 test('Pitch Fork+ on CS11 output 6 and in the layout; no bass-corner or vocal device on board outlets', () => {
   const pf = OUTLETS.find((o) => o.gear === 'pitch-fork-plus')!;
   assert.deepEqual([pf.unit, pf.n, pf.mA], ['CS11', 6, 120]);
-  assert.equal(RECOMMENDATION.overall, 'cs11-xp5');
   for (const g of ['ex-p', 'ex-p-2', 'ampero-press-25k']) assert.equal(LAYOUT.find((i) => i.gear === g)?.row, 'floor', g);
   assert.ok(LAYOUT.some((i) => i.gear === 'pitch-fork-plus'));
   for (const g of ['echomaster', 'fig-fumb', 'tuner-bass', 'fender-rumble-25']) assert.ok(!OUTLETS.some((o) => o.gear === g), g);

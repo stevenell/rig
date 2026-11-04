@@ -31,7 +31,6 @@ export const XP5 = {
   name: 'Truetone 1 SPOT Pro XP5',
   /** XP5 manual: keep everything on the XP5 (or two linked XP5s) at 2500 mA or less. */
   labelTotal: 2500,
-  price: 109.99,
 };
 
 export const CS11_OUTPUTS: Output[] = [
@@ -76,7 +75,7 @@ export interface Load {
 
 const CN = 'center-negative';
 const BARREL = '5.5 × 2.1 mm barrel';
-const VOLCA_PLUG = '1.7 mm center pin (CIOKS: 4.75 × 1.7; Thomann lists the KA-350 as 4.8 × 1.7)';
+const VOLCA_PLUG = '1.7 mm center pin (Thomann lists the KA-350 as 4.8 × 1.7)';
 
 export const LOADS: Load[] = [
   // ── CS11 high-current outputs (500 mA) ──
@@ -516,7 +515,7 @@ export const BASS_RIG_POWER = {
     {
       name: 'Quieter: a small isolated supply',
       detail:
-        'A compact supply with 4–8 isolated 9 V outputs (Donner, Caline, Joyo and similar budget bricks run roughly $30–60; Truetone/Cioks/Strymon cost more). Each output should be rated 100 mA or more.',
+        'A compact supply with 4–8 isolated 9 V outputs (Donner, Caline, Joyo and similar budget bricks run roughly $30–60; Truetone/Strymon cost more). Each output should be rated 100 mA or more.',
       caveat: 'Isolation fixes the daisy-chain noise. Spare outputs leave room for another bass pedal later.',
     },
     {

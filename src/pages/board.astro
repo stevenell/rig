@@ -7,15 +7,11 @@ import {
   CABLE_NOTES,
   LAYOUT,
   LAYOUT_NOTES,
-  CIOKS_PLAN,
-  CIOKS_RATING,
   STRIP_MOUNTING,
   OUTLETS,
   PATCH_BAY,
   QUESTIONS,
-  RECOMMENDATION,
-  SUPPLIES,
-  SUPPLY_COST,
+  SUPPLY,
   TIPS,
   UNCERTAIN,
   XPND,
@@ -25,26 +21,20 @@ import {
   BOARD_SOURCES,
   boardLoad,
   cableTotals,
-  powerBudget,
   type CableGroup,
   type LayoutItem,
 } from '../data/board';
 
-const overall = SUPPLIES.find((s) => s.id === RECOMMENDATION.overall)!;
-const alternative = SUPPLIES.find((s) => s.id === RECOMMENDATION.alternative)!;
 const load = boardLoad({ includeOptional: false });
 const loadAll = boardLoad();
 const totalPct = Math.round((load.total / load.cs11Limit) * 100);
-const cioks = powerBudget({ includeOptional: false });
-const cioksPct = Math.round((cioks.total / cioks.limit) * 100);
 
 const cab = cableTotals();
-const costLo = SUPPLY_COST + cab.lo - cab.maybeLo;
-const costHi = SUPPLY_COST + cab.hi;
+const costLo = cab.lo - cab.maybeLo;
+const costHi = cab.hi;
 
 const groups = [...new Set(CABLES.map((c) => c.group))] as CableGroup[];
 const units = ['CS11', 'XP5'] as const;
-const cioksUnits = ['DC7 v2', 'CIOKS 8'] as const;
 
 const name = (id?: string) => {
   const g = id ? gearById(id) : undefined;
@@ -97,11 +87,10 @@ const allSources = Object.values(BOARD_SOURCES);
   <div class="card">
     <dl class="kv">
       <dt>Board</dt><dd>{BOARD.name} ({BOARD.w} × {BOARD.d} mm), model PW-XPNDPB-02</dd>
-      <dt>Supply</dt><dd><strong>{overall.name}</strong> · {overall.price}</dd>
-      <dt>Alternative</dt><dd>{alternative.name} · {alternative.price}</dd>
+      <dt>Supply</dt><dd><strong>{SUPPLY.name}</strong> · {SUPPLY.status} · {SUPPLY.outputs}</dd>
       <dt>Load</dt><dd>CS11 {load.cs11} of {load.cs11Limit} mA · XP5 {load.xp5} of {load.xp5Limit} mA · {load.total} mA together ({totalPct}% of the CS11 alone){loadAll.total !== load.total && <> · {loadAll.total} mA with the optional Volca</>}</dd>
       <dt>Mains &amp; USB</dt><dd><a href="/power#strip">One Beat surge-protector strip</a> (owned) on the synth desk leg: CS11, RC-505, FRFR-GO and Volca Mix on AC, KeyStep and Thru5 on USB. The oraimo is spare.</dd>
-      <dt>Rough cost</dt><dd><strong>{money(costLo)}–{money(costHi)}</strong> <small class="muted">XP5 + patch bay + cables; the low end assumes you already own the "maybe own" cables</small></dd>
+      <dt>Rough cost</dt><dd><strong>{money(costLo)}–{money(costHi)}</strong> <small class="muted">patch bay + cables + mounting (the CS11, XP5 and strip are owned); the low end assumes you already own the "maybe own" cables</small></dd>
     </dl>
     <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, totalPct)}%`} /></div>
   </div>
@@ -215,60 +204,21 @@ const allSources = Object.values(BOARD_SOURCES);
   </details>
 
   <h2 id="supply">Power supply</h2>
-  <div class="grid">
-    <div class="card">
-      <span class="badge">recommended</span>
-      <h3 style="margin-top:6px">{overall.name}</h3>
-      <p><strong>{overall.price}</strong> · {overall.outputs} outputs · USB: {overall.usb}</p>
-      <ul>{RECOMMENDATION.why.map((w) => <li>{w}</li>)}</ul>
-    </div>
-    <div class="card">
-      <span class="badge exp">alternative</span>
-      <h3 style="margin-top:6px">{alternative.name}</h3>
-      <p><strong>{alternative.price}</strong> · {alternative.outputs} outputs</p>
-      <p>{RECOMMENDATION.alternativeWhy}</p>
-    </div>
+  <div class="card">
+    <span class="badge">owned</span>
+    <h3 style="margin-top:6px">{SUPPLY.name}</h3>
+    <p>{SUPPLY.outputs} · {SUPPLY.size} · USB from the <a href="/power#strip">One Beat strip</a></p>
+    <p>{SUPPLY.whyXp5}</p>
+    <ul>{SUPPLY.why.map((w) => <li>{w}</li>)}</ul>
+    <p>{SUPPLY.sources.map((src) => <small><a href={src.url} rel="noopener noreferrer" target="_blank">{src.label}</a>{' '}</small>)}</p>
   </div>
   <div class="flag tip">
     <strong>Before you plug in</strong>
-    <ul>{RECOMMENDATION.cautions.map((c) => <li>{c}</li>)}</ul>
+    <ul>{SUPPLY.cautions.map((c) => <li>{c}</li>)}</ul>
   </div>
   <h3 id="strip">Mains: the One Beat strip</h3>
   <p>Steven's One Beat strip (six grounded outlets, 900 J surge protection) is the one mains point for the board and the synth desk. Port plan on the <a href="/power#strip">power page</a>; desk layout at <a href="/power#desk">/power#desk</a>.</p>
   <ul>{STRIP_MOUNTING.map((m) => <li>{m}</li>)}</ul>
-
-  <h3>Comparison</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Supply</th><th>Outputs</th><th>High current</th><th>Isolation</th><th>USB</th><th>Voltages</th><th>Centre +</th><th>Size mm</th><th>Under XPND</th><th>Price</th><th>Verdict</th></tr></thead>
-      <tbody>
-        {
-          SUPPLIES.map((s) => (
-            <tr style={s.ok ? '' : 'opacity:.7'}>
-              <td>
-                <strong>{s.name}</strong>
-                {s.pick && <> <span class={`badge${s.pick === 'alternative' ? ' exp' : s.pick === 'runner-up' ? ' midi' : ''}`}>{s.pick === 'overall' ? 'recommended' : s.pick === 'alternative' ? 'alternative' : 'runner-up'}</span></>}
-                {!s.ok && <> <span class="badge warn">not for this rig</span></>}
-              </td>
-              <td>{s.outputs}</td>
-              <td><small>{s.highCurrent}</small></td>
-              <td><small>{s.isolation}</small></td>
-              <td><small>{s.usb}</small></td>
-              <td><small>{s.variable}</small></td>
-              <td><small>{s.polarity}</small></td>
-              <td><small>{s.size}</small></td>
-              <td><small>{s.underXpnd}</small></td>
-              <td><small>{s.price}</small></td>
-              <td>
-                <small>{s.verdict}</small>
-                <div>{s.sources.map((src) => <small><a href={src.url} rel="noopener noreferrer" target="_blank">{src.label}</a>{' '}</small>)}</div>
-              </td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-  </div>
 
   <h2 id="outlets">Output plan: CS11 + XP5</h2>
   <p class="muted">16 isolated, center-negative 9 V outputs, 5.5 × 2.1 mm. Leave CS11 DIP switches 1–4 OFF. Cables are the Truetone ones from each box. Same plan as the <a href="/power">power page</a>.</p>
@@ -309,30 +259,6 @@ const allSources = Object.values(BOARD_SOURCES);
       </tbody>
     </table>
   </div>
-  <details>
-    <summary>Alternative: CIOKS DC7 v2 + CIOKS 8 output plan</summary>
-    <p><small>Every outlet gives {CIOKS_RATING} mA at 9 V; set every voltage switch to 9 V. Load {cioks.boardMA} mA, {cioks.total.toFixed(1)} W of the DC7 v2's {cioks.limit} W budget ({cioksPct}%) without the Volca. USB stays on the One Beat strip.</small></p>
-    <div class="table-wrap">
-      <table class="tight">
-        <thead><tr><th>Unit</th><th>Out</th><th>Device</th><th>mA</th><th>Cable</th></tr></thead>
-        <tbody>
-          {cioksUnits.map((u) =>
-            CIOKS_PLAN.filter((o) => o.unit === u).map((o) => (
-              <tr style={o.device === 'spare' ? 'opacity:.6' : ''}>
-                <td>{o.unit}</td>
-                <td class="num">{o.n}</td>
-                <td>{o.gear ? <a href={`/gear/${o.gear}`}>{o.device}</a> : o.device}{o.optional && <> <span class="badge exp">optional</span></>}</td>
-                <td class="num">{o.mA || '—'}</td>
-                <td><small>{o.cable}</small></td>
-              </tr>
-            )),
-          )}
-        </tbody>
-      </table>
-    </div>
-    <p><small>Budget rule from the DC7 v2 manual: (USB W + outlet W) × 1.14 + AUX W ≤ 48 W.</small></p>
-  </details>
-
   <h2 id="patch-bay">Patch bay: {PATCH_BAY.pick}</h2>
   <p>{PATCH_BAY.why}</p>
   <div class="table-wrap">
@@ -348,7 +274,7 @@ const allSources = Object.values(BOARD_SOURCES);
     <dl class="kv">
       <dt>Buy everything</dt><dd><strong>{money(cab.lo)}–{money(cab.hi)}</strong> (cables, patch bay, mounting)</dd>
       <dt>"Maybe own"</dt><dd>{money(cab.maybeLo)}–{money(cab.maybeHi)} of that, if your old board's cables still fit</dd>
-      <dt>With the supply</dt><dd>{money(costLo)}–{money(costHi)} with the XP5 (${SUPPLY_COST})</dd>
+      <dt>Supply</dt><dd>Nothing to buy: the CS11 and XP5 are owned, with their DC cables and DCLINK in the boxes</dd>
     </dl>
   </div>
   {

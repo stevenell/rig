@@ -1,5 +1,5 @@
 /**
- * Pedalboard build plan: D'Addario XPND board, supply comparison, output plan,
+ * Pedalboard build plan: D'Addario XPND board, the CS11 + XP5 supply, output plan,
  * cable shopping list and layout. Sizes are W × D × H in mm, from the maker's
  * spec page unless `uncertain`. Prices are rough US street prices, Nov 2026.
  * The output plan itself lives in power.ts (CS11 + XP5); this file shows it.
@@ -20,31 +20,9 @@ const SRC = {
   xpndClips: { label: "D'Addario XPND cable management", url: 'https://www.daddario.com/pages/learn-earn-xpnd-pedalboards' },
   xpndReview: { label: 'Guitar World XPND 1 review', url: 'https://www.guitarworld.com/gear/effects-pedals/daddario-xpnd-1-core-pedalboard-review' },
   delamar: { label: 'delamar XPND test (telescoping step)', url: 'https://www.delamar.de/test/daddario-xpnd-test/' },
-  dc7v2: { label: 'CIOKS DC7 v2', url: 'https://cioks.com/power-supplies/future-power-generation/cioks-dc7-v2/' },
-  dc7v2Manual: { label: 'CIOKS DC7 v2 manual (power table)', url: 'https://cioks.com/media/sr1pzwhn/cioks-dc7-v2-manual-20ug1-251010-1.pdf' },
-  c8: { label: 'CIOKS 8 Expander', url: 'https://cioks.com/power-supplies/future-power-generation/cioks-8-expander/' },
-  c4: { label: 'CIOKS 4 Expander', url: 'https://cioks.com/power-supplies/future-power-generation/cioks-4-expander/' },
-  crux: { label: 'CIOKS Crux', url: 'https://cioks.com/power-supplies/future-power-generation/cioks-crux/' },
-  dc10: { label: 'CIOKS DC10', url: 'https://cioks.com/power-supplies/linear-range/cioks-dc10/' },
-  spb: { label: 'CIOKS Superpower Bundle (CIOKS USA)', url: 'https://cioksusa.com/product/spb/' },
-  spbV2: { label: 'zZounds: Superpower Bundle DC7 V2 + 8', url: 'https://www.zzounds.com/cat--Cioks--5327' },
-  flex2: { label: 'CIOKS Flex type 2 (centre +)', url: 'https://cioks.com/accessories/flex-cables/type-2/' },
-  flex8: { label: 'CIOKS Flex type 8 (Volca)', url: 'https://cioks.com/accessories/flex-cables/type-8/' },
-  zuma: { label: 'Strymon Zuma', url: 'https://www.strymon.net/product/zuma/' },
-  ojai: { label: 'Strymon Ojai', url: 'https://www.strymon.net/product/ojai/' },
-  ojaiR30: { label: 'Strymon Ojai R30', url: 'https://www.strymon.net/product/ojai-r30/' },
-  phoenix: { label: 'Walrus Phoenix (Walrus)', url: 'https://www.walrusaudio.com/blogs/news/83805251-phoenix-clean-15-output-power-supply' },
-  lvl12: { label: 'Fender Engine Room LVL12', url: 'https://www.fender.com/products/engine-room-lvl12-power-supply' },
-  lvl8: { label: 'Fender Engine Room LVL8', url: 'https://www.fender.com/products/engine-room-lvl8-power-supply' },
   cs11: { label: 'Truetone CS11', url: 'https://www.truetone.com/CS11/' },
-  cs12: { label: 'Truetone CS12', url: 'https://www.truetone.com/CS12/' },
   xp5: { label: 'Truetone XP5', url: 'https://www.truetone.com/XP5/' },
-  xp8: { label: 'Truetone XP8-PS', url: 'https://www.truetone.com/XP8-PS/' },
   xp5Manual: { label: 'XP5 manual (2500 mA limit)', url: 'https://www.truetone.com/MANUALS/XP5-User-Manual-v1-4-2026-0906.pdf' },
-  x8: { label: 'Voodoo Lab Pedal Power X8', url: 'https://voodoolab.com/product/pedal-power-x8/' },
-  mondo: { label: 'Voodoo Lab Pedal Power MONDO', url: 'https://voodoolab.com/product/pedal-power-mondo/' },
-  vl4x4: { label: 'Voodoo Lab Pedal Power 4x4', url: 'https://voodoolab.com/product/pedal-power-4x4/' },
-  powermax: { label: 'Eventide PowerMax', url: 'https://store.eventideaudio.com/products/powermax' },
   mod2: { label: 'RockBoard MOD 2 V2', url: 'https://www.rockboard.de/en/mod-patchbays/mod-2-v2/' },
   mod2Price: { label: 'RockBoard MODs (US store)', url: 'https://shopwmusicdistributionusa.com/collections/rockboard-mods-electronics' },
   gtp7000: { label: 'On-Stage GTP7000', url: 'https://on-stage.com/mini-pedal-tuner' },
@@ -96,7 +74,7 @@ export const XPND: XpndVariant[] = [
     lengthIn: '14–24"',
     depthIn: 5.85,
     heightIn: 2.57,
-    underneath: 'Limited clearance. D\u2019Addario has confirmed only: XPND battery kit, CIOKS DC7, KSE Falken 1, Voodoo Lab Pedal Power X4, Harley Benton ISO-5 Pro, RockBoard ISO Power Block V6, Mission 529X.',
+    underneath: 'Limited clearance: D\u2019Addario confirms only a short list of slim supplies and its own battery kit. The CS11 is not on it.',
     fits: 'About 600 mm of one row: e.g. the three Kernoms + Tensor. Everything else would need a second board.',
   },
 ];
@@ -116,7 +94,7 @@ export const XPND_FACTS = [
   'Steven\u2019s board telescopes on the left, so the right-hand section is the fixed one. Collapsed it is about 17" (432 mm), so the joint, a small step in the rails, falls roughly 355–430 mm from the left end at full extension (estimate: which rail is on the outside decides where in that band). Under the Elipse and the MC8 in this layout.',
   'There is no dedicated supply bracket for third-party bricks. D\u2019Addario\u2019s method is Velcro on the underside of the non-expanding section. The CS11 and XP5 (336 g) want 3M Dual Lock rather than the loop Velcro alone.',
   'D\u2019Addario\u2019s own option is the XPND Pedal Power Battery Kit / Power Bundle: a 10,000 mAh cell + "Gateway" + an 8-plug adjustable daisy chain. 9 V only, under 500 mA per pedal, 1500 mA total, and not isolated (a noise isolator is sold separately). This rig needs about 2.6 A with digital pedals: not suitable.',
-  'The under-board clearance figure is only in D\u2019Addario\u2019s spec diagram (an image). Measure yours: the CS11 is 50 mm tall and the XP5 30 mm. If the CS11 does not fit under the fixed section, mount it on top at the rear or beside the board (the CIOKS units are 25.4 mm, the alternative if nothing fits).',
+  'The under-board clearance figure is only in D\u2019Addario\u2019s spec diagram (an image). Measure yours: the CS11 is 50 mm tall and the XP5 30 mm. If the CS11 does not fit under the fixed section, mount it on top at the rear or beside the board.',
   'Four cable clips come with the board (2 internal, 2 external). They snap between the rails to form a cable channel and also brace the telescoping sections.',
 ];
 
@@ -191,300 +169,23 @@ export const LAYOUT_NOTES = [
   'Tuner, Pitch Fork+ and HM300 sit close together; the HM300 and tuner have side jacks, so leave plug clearance between them and check where the Pitch Fork+ jacks are before packing it tight.',
 ];
 
-// ───────────────────────────── Supplies ─────────────────────────────
+// ───────────────────────────── Supply ─────────────────────────────
 
-export interface SupplyOption {
-  id: string;
-  name: string;
-  outputs: string;
-  highCurrent: string;
-  isolation: string;
-  usb: string;
-  variable: string;
-  polarity: string;
-  size: string;
-  underXpnd: string;
-  price: string;
-  verdict: string;
-  ok: boolean;
-  pick?: 'overall' | 'alternative' | 'runner-up';
-  sources: Source[];
-}
-
-export const SUPPLIES: SupplyOption[] = [
-  {
-    id: 'cs11-xp5',
-    name: 'Keep the CS11 + Truetone XP5',
-    outputs: '16 (11 + 5)',
-    highCurrent: '9 at 500 mA (CS11 1, 2, 10, 11 + all five XP5), two at 100 mA, five at 250 mA',
-    isolation: 'All isolated',
-    usb: 'None on the supply: the One Beat strip Steven owns covers USB (KeyStep, Thru5, chargers)',
-    variable: 'CS11: 3–4 → 18 V, 5–6 → 12 V; XP5 9 V only',
-    polarity: 'CYR reverse-polarity 2.1 mm plugs in both boxes; the Volca needs a 2.1 → 1.7 mm adapter after the CYR',
-    size: 'CS11 205 × 86 × 50; XP5 88 × 88 × 30',
-    underXpnd: 'XPND 2 likely (CS11 50 mm tall: measure). Not XPND 1.',
-    price: '$109.99 (XP5 only)',
-    verdict: 'Cheapest by far and nothing is wasted. The XP5 runs off the CS11 rear 12 V jack with the included DCLINK (no second wall adapter) and puts the Kernoms on 500 mA outputs. 2590 mA in total with five outputs to spare; USB comes from the One Beat strip.',
-    ok: true,
-    pick: 'overall',
-    sources: [SRC.cs11, SRC.cs11Faq, SRC.xp5, SRC.xp5Manual, SRC.oneBeat],
-  },
-  {
-    id: 'cioks-spb',
-    name: 'CIOKS DC7 v2 + CIOKS 8 Expander (Superpower Bundle)',
-    outputs: '15 (7 + 8)',
-    highCurrent: 'All 15: 660 mA at 9 V each',
-    isolation: 'All isolated',
-    usb: 'USB-C 5 V / 3 A (15 W) on the DC7 v2 (not needed: the One Beat strip covers USB)',
-    variable: 'Every outlet 9 / 12 / 15 / 18 V (switch per outlet)',
-    polarity: '2× red centre-positive 5.5/2.1 Flex included; CIOKS sells a Volca cable (type 8)',
-    size: 'DC7 160 × 88 × 25.4; CIOKS 8 120 × 88 × 25.4',
-    underXpnd: 'Yes under XPND 2; the DC7 is on D\u2019Addario\u2019s confirmed list for XPND 1 too',
-    price: '≈ $446 (DC7 v2 bundle); older DC7 v1 bundle $379–459',
-    verdict: 'The alternative: every outlet is high current, 1" tall, and a proper Volca cable. Worth it only if the CS11 does not fit under the board or the CS11 + XP5 ever proves noisy. Costs about $335 more.',
-    ok: true,
-    pick: 'alternative',
-    sources: [SRC.dc7v2, SRC.dc7v2Manual, SRC.c8, SRC.spb, SRC.spbV2, SRC.xpndMount],
-  },
-  {
-    id: 'cs11-xp8',
-    name: 'Keep the CS11 + Truetone XP8-PS',
-    outputs: '19 (11 + 8)',
-    highCurrent: '12 at 500 mA',
-    isolation: 'All isolated',
-    usb: 'None',
-    variable: 'As CS11; XP8 9 V only',
-    polarity: 'CYR plug (2.1 mm) included',
-    size: 'XP8 133 × 88 × 30 + its own 12 V 4 A adapter',
-    underXpnd: 'XPND 2 likely',
-    price: '$169.99',
-    verdict: 'More outputs than needed, and a second wall adapter unless it is run from the CS11.',
-    ok: true,
-    sources: [SRC.xp8],
-  },
-  {
-    id: 'lvl12',
-    name: 'Fender Engine Room LVL12',
-    outputs: '12',
-    highCurrent: 'All 12: 500 mA at 9 V',
-    isolation: 'All ground-isolated',
-    usb: 'USB-A 12 W + USB-C 18 W',
-    variable: '2 outlets 9 V/500, 12 V/375, 18 V/250',
-    polarity: 'Includes a reverse-polarity 2.5→2.1 cable (not Volca)',
-    size: '282 × 93 × 42',
-    underXpnd: 'XPND 2 likely (long but 42 mm)',
-    price: '$309.99',
-    verdict: 'Good value with USB. But 12 outputs is exactly the board + Pitch Fork+ + Volca, with no spare, and the One Beat strip already covers USB.',
-    ok: true,
-    pick: 'runner-up',
-    sources: [SRC.lvl12],
-  },
-  {
-    id: 'zuma-ojai',
-    name: 'Strymon Zuma + Ojai R30 (or Ojai)',
-    outputs: '14 (9 + 5)',
-    highCurrent: 'All 14: 500 mA at 9 V',
-    isolation: 'Dual-isolated',
-    usb: 'None',
-    variable: 'Zuma 8–9 and R30 4–5: 9 / 12 / 18 V',
-    polarity: 'No reverse cables included',
-    size: 'Zuma 173 × 84 × 46; R30 130 × 58 × 29',
-    underXpnd: 'XPND 2 likely',
-    price: '$279 + $189 = $468 (with plain Ojai $448)',
-    verdict: 'Superb but the dearest, and no USB or centre-positive help.',
-    ok: true,
-    sources: [SRC.zuma, SRC.ojaiR30, SRC.ojai],
-  },
-  {
-    id: 'powermax',
-    name: 'Eventide PowerMax V2 (+ PowerMini expander)',
-    outputs: '7 (+4 with PowerMini)',
-    highCurrent: 'All at 660 mA at 9 V',
-    isolation: 'All isolated',
-    usb: '5 V 1 A',
-    variable: '4 outlets 9 / 12 / 15 / 18 V',
-    polarity: 'Centre-positive Flex cables included (CIOKS-made)',
-    size: '160 × 88 × 25',
-    underXpnd: 'Yes (DC7 sibling)',
-    price: '$279 + PowerMini ≈ $120–140 (uncertain)',
-    verdict: 'A CIOKS DC7 v1 cousin: 11 outlets for about the bundle price. The bundle gives 15 and a 3 A USB-C.',
-    ok: true,
-    sources: [SRC.powermax],
-  },
-  {
-    id: 'dc7-c4',
-    name: 'CIOKS DC7 v2 + CIOKS 4 Expander',
-    outputs: '11 (7 + 4)',
-    highCurrent: 'All at 660 mA',
-    isolation: 'All isolated',
-    usb: 'USB-C 3 A',
-    variable: 'All outlets 9–18 V',
-    polarity: 'As DC7',
-    size: '160 × 88 × 25.4 + small 4',
-    underXpnd: 'Yes',
-    price: '$289 + $170 = $459',
-    verdict: 'Costs more than the 15-outlet bundle for fewer outlets.',
-    ok: true,
-    sources: [SRC.dc7v2, SRC.c4],
-  },
-  {
-    id: 'crux',
-    name: 'CIOKS Crux',
-    outputs: '1 (DC7 add-on)',
-    highCurrent: '9 V 2700 mA or 12 V 2000 mA',
-    isolation: 'Isolated',
-    usb: '—',
-    variable: '9 or 12 V',
-    polarity: '—',
-    size: '40 × 88 × 25.4',
-    underXpnd: 'Yes',
-    price: '≈ $89',
-    verdict: 'For a Quad Cortex/Helix-class load. Nothing here needs it.',
-    ok: false,
-    sources: [SRC.crux],
-  },
-  {
-    id: 'dc10',
-    name: 'CIOKS DC10',
-    outputs: '10 (8 isolated sections)',
-    highCurrent: '4 × 400 mA (paired), 2 × 200',
-    isolation: 'Pairs 7/8 and 9/10 share ground',
-    usb: 'None',
-    variable: '9 / 12 / 15 V on some outlets',
-    polarity: 'Flex cables',
-    size: '158 × 98 × 35',
-    underXpnd: 'XPND 2 likely',
-    price: '≈ $249',
-    verdict: 'Only 1600 mA total: too little for ~2.5 A.',
-    ok: false,
-    sources: [SRC.dc10],
-  },
-  {
-    id: 'phoenix',
-    name: 'Walrus Phoenix 15',
-    outputs: '15',
-    highCurrent: 'Only 4 × 300 mA; 11 × 100 mA',
-    isolation: 'All isolated',
-    usb: 'None',
-    variable: '2 × 9/12 V, 1 × 9/18 V (100 mA)',
-    polarity: '2 × 2.5→2.1 reverse cables',
-    size: '247 × 66 × 50',
-    underXpnd: 'XPND 2 likely',
-    price: '$279 list (street varies)',
-    verdict: 'Lots of outputs but eight pedals here need 250 mA or more.',
-    ok: false,
-    sources: [SRC.phoenix],
-  },
-  {
-    id: 'cs12',
-    name: 'Truetone CS12',
-    outputs: '12',
-    highCurrent: '2 × 500, 2 × 250; rest 100 mA',
-    isolation: 'All isolated',
-    usb: 'None',
-    variable: '18 V, 9/12 V, 4–9 V, 9 V AC',
-    polarity: 'CYR plug',
-    size: '205 × 86 × 50',
-    underXpnd: 'XPND 2 likely',
-    price: '$229.99 (≈ $198 street)',
-    verdict: 'A step down from the CS11 for this rig: fewer high-current outputs, 3000 mA total.',
-    ok: false,
-    sources: [SRC.cs12],
-  },
-  {
-    id: 'mondo',
-    name: 'Voodoo Lab Pedal Power MONDO',
-    outputs: '12',
-    highCurrent: '4 × 400, 2 × 250; 6 × 100',
-    isolation: 'All isolated (9/12 V pairs not isolated from each other)',
-    usb: 'None',
-    variable: '9/12 V DIP, SAG 4–9 V',
-    polarity: 'Standard cables',
-    size: '273 × 86 × 44',
-    underXpnd: 'XPND 2 likely',
-    price: '$299.99',
-    verdict: 'Six high-current outputs; this rig needs eight. No USB.',
-    ok: false,
-    sources: [SRC.mondo],
-  },
-  {
-    id: 'x8',
-    name: 'Voodoo Lab Pedal Power X8 (×2)',
-    outputs: '8 each',
-    highCurrent: 'All 500 mA',
-    isolation: 'All isolated',
-    usb: 'None',
-    variable: '9 V only',
-    polarity: 'Standard cables',
-    size: '140 × 70 × 25 (+ 12 V 2 A adapter each)',
-    underXpnd: 'Yes',
-    price: '$169.99 each ($340 for two)',
-    verdict: 'Two wall adapters, no USB, no 12 V. One X8 alone is too few outputs.',
-    ok: false,
-    sources: [SRC.x8],
-  },
-  {
-    id: 'vl4x4',
-    name: 'Voodoo Lab Pedal Power 4x4',
-    outputs: '8',
-    highCurrent: '4 × 400 mA',
-    isolation: 'All isolated',
-    usb: 'None',
-    variable: '2 × 9/12 V',
-    polarity: 'Standard cables',
-    size: '178 × 86 × 46',
-    underXpnd: 'XPND 2 likely',
-    price: '$199.99',
-    verdict: 'Too few outputs.',
-    ok: false,
-    sources: [SRC.vl4x4],
-  },
-  {
-    id: 'lvl8',
-    name: 'Fender Engine Room LVL8',
-    outputs: '8',
-    highCurrent: 'All 500 mA',
-    isolation: 'All isolated',
-    usb: 'USB-A + USB-C',
-    variable: '2 × 9/12/18 V',
-    polarity: '2.5→2.1 reverse cable',
-    size: '244 × 91 × 42',
-    underXpnd: 'XPND 2 likely',
-    price: '$259.99',
-    verdict: 'Too few outputs.',
-    ok: false,
-    sources: [SRC.lvl8],
-  },
-  {
-    id: 'xpnd-kit',
-    name: "D'Addario XPND Pedal Power kit",
-    outputs: '8-plug daisy chain',
-    highCurrent: 'None over 500 mA; 1500 mA total',
-    isolation: 'Not isolated (isolator sold separately)',
-    usb: 'USB-C input (battery or wall)',
-    variable: '9 V only',
-    polarity: 'Plugs can be reversed',
-    size: 'Slim, made for XPND',
-    underXpnd: 'Yes',
-    price: '≈ $100–150 (uncertain)',
-    verdict: 'Battery daisy chain for small boards. Not for ~2.5 A of digital pedals.',
-    ok: false,
-    sources: [SRC.xpndKit],
-  },
-];
-
-export const RECOMMENDATION = {
-  overall: 'cs11-xp5',
-  alternative: 'cioks-spb',
+export const SUPPLY = {
+  name: 'Truetone CS11 + XP5',
+  status: 'Both owned',
+  outputs: '16 isolated 9 V (11 + 5): nine at 500 mA, five at 250, two at 100',
+  size: 'CS11 205 × 86 × 50 mm; XP5 88 × 88 × 30 mm',
+  sources: [SRC.cs11, SRC.cs11Faq, SRC.xp5, SRC.xp5Manual],
+  whyXp5:
+    'Why the XP5: it keeps the CS11 Steven already had, runs off the CS11\u2019s rear 12 V jack (one mains lead for the whole board), and its five 500 mA outputs are exactly what the Kernoms were missing. Replacing the CS11 with a bigger supply would have cost far more for the same result.',
   why: [
-    'Keep the CS11 and add a Truetone XP5 ($110). Together they give 16 isolated 9 V outputs: nine at 500 mA, five at 250 and two at 100. Every board device has its own output with room to spare, and five are still free (the Volcas are powered on the synth desk, not from the board).',
+    'Together the CS11 and XP5 give 16 isolated 9 V outputs: nine at 500 mA, five at 250 and two at 100. Every board device has its own output with room to spare, and five are still free (the Volcas are powered on the synth desk, not from the board).',
     'The XP5 has no adapter of its own: the included 20" DCLINK runs from the CS11\u2019s rear 12 V (center-positive) expansion jack into either of the XP5\u2019s two linked input jacks. One mains lead for the whole board.',
     'The Kernoms finally get the 300 mA Kernom recommends: Ridge and Moho move to XP5 outputs 1–2 (500 mA), which retires the "Ridge/Moho on 250 mA" warning.',
     'Load: about 1990 mA on the CS11 (of 3450) and 600 mA on the XP5 (of 2500). Even counted together, 2590 mA is under the CS11\u2019s own 3450 mA, so it works whichever way Truetone counts the rear jack.',
     'USB was the one thing the CS11 lacked; the One Beat strip Steven owns covers it (KeyStep 37 mk2, Thru5 WC, Spark LINK charging) and feeds the CS11, RC-505, Volca Mix and FRFR-GO from its six grounded AC outlets. The oraimo is now spare.',
   ],
-  alternativeWhy:
-    'Alternative: the CIOKS DC7 v2 + CIOKS 8 bundle (≈ $446). 15 outlets that all give 660 mA, only 25.4 mm tall, and a CIOKS cable made for the Volca. Choose it only if the 50 mm CS11 will not fit under the XPND (and is unwelcome on top), or if the board ever hums in a way the CS11 is to blame for. Its USB-C would be redundant with the strip.',
   cautions: [
     'Leave CS11 DIP switches 1–4 OFF (9 V) before plugging anything in: the NightSky and Ridge are 9 V maximum. The XP5 is 9 V only.',
     'The CS11 rear 12 V jack and the XP5 input jacks are center-POSITIVE 12 V: only the DCLINK goes there, never a pedal cable.',
@@ -529,9 +230,6 @@ export const OUTLETS: OutletPlan[] = ALL_OUTPUTS.map((o) => {
   };
 });
 
-/** The supply purchase in the plan: the XP5 only (the CS11 and the One Beat strip are owned). */
-export const SUPPLY_COST = 110;
-
 /** CS11 + XP5 totals in mA. */
 export function boardLoad(opts: { includeOptional?: boolean } = {}) {
   const { includeOptional = true } = opts;
@@ -540,55 +238,6 @@ export function boardLoad(opts: { includeOptional?: boolean } = {}) {
   const cs11 = sum('CS11');
   const xp5 = sum('XP5');
   return { cs11, xp5, total: cs11 + xp5, cs11Limit: 3450, xp5Limit: 2500, free: OUTLETS.filter((o) => !o.device).length };
-}
-
-// ── Alternative: CIOKS DC7 v2 + CIOKS 8 ──
-
-export interface CioksOutlet {
-  unit: 'DC7 v2' | 'CIOKS 8';
-  n: number;
-  device: string;
-  gear?: string;
-  volts: string;
-  mA: number;
-  cable: string;
-  optional?: boolean;
-  uncertain?: boolean;
-}
-
-export const CIOKS_RATING = 660;
-
-export const CIOKS_PLAN: CioksOutlet[] = [
-  { unit: 'DC7 v2', n: 1, device: 'Morningstar MC8 Pro', gear: 'mc8', volts: '9 V', mA: 600, cable: 'Flex type 1 (black, centre −), 50 cm' },
-  { unit: 'DC7 v2', n: 2, device: 'Strymon NightSky', gear: 'nightsky', volts: '9 V', mA: 300, cable: 'Flex type 1, 50 cm' },
-  { unit: 'DC7 v2', n: 3, device: 'Walrus ACS1 MKII', gear: 'acs1', volts: '9 V', mA: 300, cable: 'Flex type 1, 50 cm' },
-  { unit: 'DC7 v2', n: 4, device: 'EHX POG3', gear: 'pog3', volts: '9 V', mA: 300, cable: 'Flex type 1, 30 cm' },
-  { unit: 'DC7 v2', n: 5, device: 'Red Panda Tensor', gear: 'tensor', volts: '9 V', mA: 250, cable: 'Flex type 1, 50 cm' },
-  { unit: 'DC7 v2', n: 6, device: 'Korg Volca Keys (off board, optional)', gear: 'volca-keys', volts: '9 V', mA: 100, cable: 'Flex type 8 (purple, 4.75/1.7 centre +), 50 cm', optional: true, uncertain: true },
-  { unit: 'DC7 v2', n: 7, device: 'spare', volts: '9 V', mA: 0, cable: '—' },
-  { unit: 'CIOKS 8', n: 1, device: 'Kernom Ridge', gear: 'ridge', volts: '9 V', mA: 300, cable: 'Flex type 1, 30 cm' },
-  { unit: 'CIOKS 8', n: 2, device: 'Kernom Moho', gear: 'moho', volts: '9 V', mA: 300, cable: 'Flex type 1, 30 cm' },
-  { unit: 'CIOKS 8', n: 3, device: 'Kernom Elipse', gear: 'elipse', volts: '9 V', mA: 200, cable: 'Flex type 1, 30 cm' },
-  { unit: 'CIOKS 8', n: 4, device: 'Behringer HM300', gear: 'hm300', volts: '9 V', mA: 30, cable: 'Flex type 1, 30 cm' },
-  { unit: 'CIOKS 8', n: 5, device: 'On-Stage GTP7000', gear: 'tuner', volts: '9 V', mA: 20, cable: 'Flex type 1, 50 cm' },
-  { unit: 'CIOKS 8', n: 6, device: 'EHX Pitch Fork+', gear: 'pitch-fork-plus', volts: '9 V', mA: 120, cable: 'Flex type 1, 30 cm' },
-  { unit: 'CIOKS 8', n: 7, device: 'spare', volts: '9 V', mA: 0, cable: '—' },
-  { unit: 'CIOKS 8', n: 8, device: 'spare', volts: '9 V', mA: 0, cable: '—' },
-];
-
-/** DC7 v2 budget: (USB W + DC7 outlets W) × 1.14 + AUX W ≤ 48 W. The CIOKS 8 is fed from the AUX. USB unused (the strip covers it). */
-export function powerBudget(opts: { includeOptional?: boolean; expanderEfficiency?: number } = {}) {
-  const { includeOptional = true, expanderEfficiency = 0.85 } = opts;
-  const rows = CIOKS_PLAN.filter((o) => includeOptional || !o.optional);
-  const watts = (o: CioksOutlet) => (parseFloat(o.volts) * o.mA) / 1000;
-  const sum = (unit: CioksOutlet['unit']) => rows.filter((o) => o.unit === unit).reduce((s, o) => s + watts(o), 0);
-  const dc7W = sum('DC7 v2');
-  const usbW = 0;
-  const c8W = sum('CIOKS 8');
-  const auxW = c8W / expanderEfficiency;
-  const total = (dc7W + usbW) * 1.14 + auxW;
-  const boardMA = rows.filter((o) => !o.device.includes('off board')).reduce((s, o) => s + o.mA, 0);
-  return { dc7W, usbW, c8W, auxW, total, limit: 48, boardMA };
 }
 
 // ───────────────────────────── Cables ─────────────────────────────
@@ -723,9 +372,9 @@ export const UNCERTAIN = [
   'CS11 jack positions: the plan assumes its outputs can face left once it is turned front-to-back. If the IEC inlet ends up on the left instead, use the 30–50 cm IEC lead to reach it from the MOD.',
   'Pitch Fork+ jack positions (case size is EHX\u2019s 121 × 105 × 57 mm).',
   'Kernom jack positions and all cable lengths: estimates from the layout, not measured. Kernom draws: only supply recommendations are published.',
-  'Volca Keys and Bass draws (no Korg figure; users report roughly 20–150 mA; the Volca Drum is 344 mA per Korg) and plug (CIOKS says 4.75/1.7 mm centre-positive; Thomann lists the KA-350 as 4.8/1.7). The Volcas are off the board: see /power#synth.',
+  'Volca Keys and Bass draws (no Korg figure; users report roughly 20–150 mA; the Volca Drum is 344 mA per Korg) and plug (Thomann lists the KA-350 as 4.8/1.7 mm centre-positive). The Volcas are off the board: see /power#synth.',
   'One Beat strip USB: what the shared 3.1 A limit does on overload (cut or sag) is not published.',
-  'All prices: rough US street prices, Nov 2026. The DC7 v2 bundle price is from one retailer (zZounds).',
+  'All prices: rough US street prices, Nov 2026.',
 ];
 
 export { SRC as BOARD_SOURCES };
