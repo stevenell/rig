@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GEAR } from '../src/data/gear.ts';
-import { BOARD, BOARD_SOURCES, CABLES, LAYOUT, OUTLETS, SUPPLY, XPND, XPND_FACTS, XPND_JOINT, XPND_VERDICT, UNCERTAIN, boardLoad, cableTotals } from '../src/data/board.ts';
+import { BOARD, BOARD_SOURCES, CABLES, LAYOUT, MOUNTING, OUTLETS, SUPPLY, XPND, XPND_FACTS, XPND_JOINT, XPND_VERDICT, UNCERTAIN, boardLoad, cableTotals } from '../src/data/board.ts';
 import { LOADS } from '../src/data/power.ts';
 
 const ids = new Set(GEAR.map((g) => g.id));
@@ -102,7 +102,23 @@ test('XP5 is owned: no CIOKS options, no supply in the cost total', () => {
 test('board cable totals are consistent', () => {
   const t = cableTotals();
   assert.ok(t.lo > 0 && t.lo <= t.hi && t.maybeLo <= t.lo && t.maybeHi <= t.hi);
+  assert.ok(t.maybeLo + t.optionalLo <= t.lo && t.optionalHi <= t.hi);
   assert.ok(CABLES.every((c) => c.each[0] <= c.each[1]));
+});
+
+test('MOD 2 V2 and Velcro are owned: out of the totals; Dual Lock is an optional low-cost line', () => {
+  assert.equal(GEAR.find((g) => g.id === 'rockboard-mod2')?.status, 'owned');
+  assert.equal(LAYOUT.find((i) => i.id === 'mod2')?.gear, 'rockboard-mod2');
+  const mod2 = CABLES.find((c) => /MOD 2/.test(c.item))!;
+  assert.equal(mod2.owned, 'owned');
+  const dual = CABLES.find((c) => /Dual Lock/.test(c.item))!;
+  assert.ok(dual.optional && dual.each[1] <= 15);
+  const t = cableTotals();
+  assert.deepEqual([t.optionalLo, t.optionalHi], dual.each);
+  const withoutOwned = CABLES.filter((c) => c.owned !== 'owned' && c.owned !== 'included' && !c.future);
+  assert.equal(t.hi, withoutOwned.reduce((s, c) => s + c.qty * c.each[1], 0));
+  assert.ok(MOUNTING.steps.some((s) => /isopropyl/.test(s) && /24 h/.test(s)));
+  assert.ok(MOUNTING.steps.some((s) => /CS11 and the XP5/.test(s) && /strap/.test(s)));
 });
 
 test('Pitch Fork+ on CS11 output 6 and in the layout; no bass-corner or vocal device on board outlets', () => {

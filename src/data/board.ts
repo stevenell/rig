@@ -24,7 +24,7 @@ const SRC = {
   xp5: { label: 'Truetone XP5', url: 'https://www.truetone.com/XP5/' },
   xp5Manual: { label: 'XP5 manual (2500 mA limit)', url: 'https://www.truetone.com/MANUALS/XP5-User-Manual-v1-4-2026-0906.pdf' },
   mod2: { label: 'RockBoard MOD 2 V2', url: 'https://www.rockboard.de/en/mod-patchbays/mod-2-v2/' },
-  mod2Price: { label: 'RockBoard MODs (US store)', url: 'https://shopwmusicdistributionusa.com/collections/rockboard-mods-electronics' },
+  csbrac: { label: 'Truetone CSBRAC Pedaltrain brackets', url: 'https://store.truetone.com/products/pedalboard-mounting-brackets' },
   gtp7000: { label: 'On-Stage GTP7000', url: 'https://on-stage.com/mini-pedal-tuner' },
   hm300: { label: 'Thomann HM300 specs', url: 'https://www.thomann.co.uk/behringer_hm300.htm' },
   kernom: { label: 'Kernom Ridge specs (same case for Moho/Elipse)', url: 'https://kernom.com/en-us/products/ridge' },
@@ -92,7 +92,7 @@ export const XPND_VERDICT = {
 export const XPND_FACTS = [
   'XPND 2: 17–31" long × 12.8" deep × 3.9" tall on the product page; D\u2019Addario\u2019s Learn & Earn page (and a retailer\u2019s 44.45–80.65 cm) give 17.5–31.75". The plan uses 31" (787 mm); if yours reaches 31.75", that is about 19 mm of extra slack at the left end. Aluminium rails, loop Velcro already on the top and the underside of every rail. Hook Velcro for the pedals is in the box.',
   'Steven\u2019s board telescopes on the left, so the right-hand section is the fixed one. Collapsed it is about 17" (432 mm), so the joint, a small step in the rails, falls roughly 355–430 mm from the left end at full extension (estimate: which rail is on the outside decides where in that band). Under the Elipse and the MC8 in this layout.',
-  'There is no dedicated supply bracket for third-party bricks. D\u2019Addario\u2019s method is Velcro on the underside of the non-expanding section. The CS11 and XP5 (336 g) want 3M Dual Lock rather than the loop Velcro alone.',
+  'There is no dedicated supply bracket for third-party bricks. D\u2019Addario\u2019s method is Velcro on the underside of the non-expanding section. The CS11 (971 g) and XP5 (336 g) hang upside down there, so use heavy-duty hook (or Dual Lock) and a strap backup: see Mounting.',
   'D\u2019Addario\u2019s own option is the XPND Pedal Power Battery Kit / Power Bundle: a 10,000 mAh cell + "Gateway" + an 8-plug adjustable daisy chain. 9 V only, under 500 mA per pedal, 1500 mA total, and not isolated (a noise isolator is sold separately). This rig needs about 2.6 A with digital pedals: not suitable.',
   'The under-board clearance figure is only in D\u2019Addario\u2019s spec diagram (an image). Measure yours: the CS11 is 50 mm tall and the XP5 30 mm. If the CS11 does not fit under the fixed section, mount it on top at the rear or beside the board.',
   'Four cable clips come with the board (2 internal, 2 external). They snap between the rails to form a cable channel and also brace the telescoping sections.',
@@ -154,7 +154,7 @@ export const LAYOUT: LayoutItem[] = [
   // Under the board (dashed in the diagram).
   { id: 'cs11', label: 'CS11 (under)', gear: 'truetone-cs11', kind: 'under', x: 445, y: 60, w: 86, d: 205, h: 50, row: 'under', note: 'Turned front-to-back, just right of the telescoping joint, outputs facing left: the far-left pedals (Tensor, NightSky, POG3, ACS1) are then within reach of the 22" and 26" cables.', uncertain: '50 mm tall: check the clearance under the fixed section.', source: SRC.cs11 },
   { id: 'xp5', label: 'XP5 (under)', gear: 'truetone-xp5', kind: 'under', x: 541, y: 118, w: 88, d: 88, h: 30, row: 'under', note: 'DCLINK (20") from the CS11 rear 12 V jack. Under the Moho/Ridge, so their 12" cables reach.', source: SRC.xp5 },
-  { id: 'mod2', label: 'MOD 2 patch bay (under rear edge, jacks face back)', kind: 'under', x: 600, y: 0, w: 175, d: 60, h: 47, row: 'under', drawY: -66, note: 'Jacks face backwards.', source: SRC.mod2 },
+  { id: 'mod2', label: 'MOD 2 patch bay (under rear edge, jacks face back)', gear: 'rockboard-mod2', kind: 'under', x: 600, y: 0, w: 175, d: 60, h: 47, row: 'under', drawY: -66, note: 'Jacks face backwards.', source: SRC.mod2 },
 ];
 
 export const LAYOUT_NOTES = [
@@ -252,7 +252,9 @@ export interface CableItem {
   route: string;
   /** Rough each, USD. */
   each: [number, number];
-  owned?: 'maybe' | 'included';
+  owned?: 'maybe' | 'included' | 'owned';
+  /** Only needed in some cases: counted in "buy everything", not in the low end of the rough cost. */
+  optional?: boolean;
   future?: boolean;
 }
 
@@ -290,19 +292,25 @@ export const CABLES: CableItem[] = [
   { group: 'Power', item: 'Short IEC C13 lead', qty: 1, length: '30–50 cm', route: 'MOD IEC thru (inside) → CS11 mains inlet (the CS11 now sits further right, closer to the MOD)', each: [6, 10] },
   { group: 'Power', item: 'CS11 IEC mains cord (in the CS11 box)', qty: 1, length: '≈ 1 m needed', route: 'One Beat AC 1 → MOD IEC thru (outside), behind the board', each: [0, 0], owned: 'included' },
   // Patch bay + mounting.
-  { group: 'Patch bay & mounting', item: 'RockBoard MOD 2 V2 patch bay', qty: 1, length: '160 × 60 × 33 mm', route: '4× TRS thru, 2× MIDI thru, USB-A thru, DC thru, IEC thru: under the rear edge', each: [65, 75] },
-  { group: 'Patch bay & mounting', item: '3M Dual Lock or heavy hook tape', qty: 1, length: 'pack', route: 'CS11, XP5 and MOD 2 under the rails; spare hook tape for shimming a pedal over the telescoping joint', each: [12, 18] },
-  { group: 'Patch bay & mounting', item: 'Velcro cable ties / zip ties', qty: 1, length: 'pack', route: 'Tie runs to the rails and clips', each: [6, 10] },
+  { group: 'Patch bay & mounting', item: 'RockBoard MOD 2 V2 patch bay', qty: 1, length: '160 × 60 × 33 mm', route: 'Bought. 4× TRS thru, 2× MIDI thru, USB-A thru, DC thru, IEC thru: under the rear edge', each: [0, 0], owned: 'owned' },
+  { group: 'Patch bay & mounting', item: 'Hook-and-loop (Velcro) tape', qty: 1, length: 'roll', route: 'Pedals on top of the rails; heavy-duty grade for the CS11, XP5 and MOD 2 underneath; spare strips for shimming a pedal over the telescoping joint (see mounting)', each: [0, 0], owned: 'owned' },
+  { group: 'Patch bay & mounting', item: '3M Dual Lock', qty: 1, length: 'small roll', route: 'Only if your Velcro is the thin craft-store kind: for the CS11, XP5 and MOD 2 hanging under the rails', each: [8, 14], optional: true },
+  { group: 'Patch bay & mounting', item: 'Velcro cable ties / zip ties', qty: 1, length: 'pack', route: 'Tie runs to the rails and clips; one around the rail and each of the CS11 and XP5 as a backup', each: [6, 10] },
 ];
 
 export function cableTotals() {
-  const buy = CABLES.filter((c) => c.owned !== 'included' && !c.future);
-  const lo = buy.reduce((s, c) => s + c.qty * c.each[0], 0);
-  const hi = buy.reduce((s, c) => s + c.qty * c.each[1], 0);
+  const buy = CABLES.filter((c) => c.owned !== 'included' && c.owned !== 'owned' && !c.future);
+  const sum = (items: CableItem[], i: 0 | 1) => items.reduce((s, c) => s + c.qty * c.each[i], 0);
   const maybe = buy.filter((c) => c.owned === 'maybe');
-  const maybeLo = maybe.reduce((s, c) => s + c.qty * c.each[0], 0);
-  const maybeHi = maybe.reduce((s, c) => s + c.qty * c.each[1], 0);
-  return { lo, hi, maybeLo, maybeHi };
+  const optional = buy.filter((c) => c.optional);
+  return {
+    lo: sum(buy, 0),
+    hi: sum(buy, 1),
+    maybeLo: sum(maybe, 0),
+    maybeHi: sum(maybe, 1),
+    optionalLo: sum(optional, 0),
+    optionalHi: sum(optional, 1),
+  };
 }
 
 export const CABLE_NOTES = [
@@ -316,7 +324,8 @@ export const CABLE_NOTES = [
 
 export const PATCH_BAY = {
   pick: 'RockBoard MOD 2 V2',
-  why: 'Small (160 × 60 × 33 mm) and it carries everything that leaves the board: audio, 5-pin MIDI, USB, DC and IEC mains. The front plate comes off so it can mount on top or underneath. On the XPND, Velcro it under the rear rail at the right end, jacks facing back.',
+  status: 'Owned',
+  why: 'Small (160 × 60 × 33 mm, 420 g) and it carries everything that leaves the board: audio, 5-pin MIDI, USB, DC and IEC mains. The front plate comes off so it can mount on top or underneath. On the XPND, mount it under the rear rail at the right end, jacks facing back, with heavy-duty hook-and-loop (see Mounting).',
   jacks: [
     { jack: 'TRS A', use: 'Guitar in (or the JW-06 / Spark LINK receiver plugged in directly)' },
     { jack: 'TRS B / C', use: 'ACS1 L / R out → RC-505 INST 1 L/MONO / R (the RC-505 then feeds the FRFR-GO)' },
@@ -328,13 +337,30 @@ export const PATCH_BAY = {
     { jack: 'DC', use: 'Spare' },
   ],
   uncertain: 'The MOD front plate is 48 mm tall and the XPND 2 is 99 mm at the rear: check it clears the floor under the rear rail on your board.',
-  sources: [SRC.mod2, SRC.mod2Price],
+  sources: [SRC.mod2],
+};
+
+// ───────────────────────────── Mounting ─────────────────────────────
+
+export const MOUNTING = {
+  top: 'Steven\u2019s Velcro (hook-and-loop) is fine for the pedals on top of the rails: hook on the pedal, pressed onto the rails\u2019 loop.',
+  under: 'Underneath it is different. The CS11 (971 g) and XP5 (336 g) under the fixed section and the MOD 2 (420 g) under the rear rail hang upside down. The hook-and-loop grip holds; the weak point is the adhesive, under constant peel load and warmed by the supplies, which slowly creeps off.',
+  steps: [
+    'Use industrial or heavy-duty grade hook-and-loop (or 3M Dual Lock) under the board, not the thin craft-store kind.',
+    'Clean both surfaces with isopropyl alcohol and let them dry, press the strips on hard, then let the adhesive cure about 24 h before hanging anything on it.',
+    'Back up the CS11 and the XP5 with a zip tie or Velcro strap around the rail and the box, so a failed adhesive leaves them hanging instead of dropping.',
+  ],
+  hardware: [
+    'CS11 bracket: Truetone\u2019s only bracket is the CSBRAC set for Pedaltrain boards, and the CS11 ships with it (also sold separately, about $22). Neither Truetone nor D\u2019Addario lists it for the XPND, whose rails are not Pedaltrain\u2019s. Try it only if it lines up with your rails; otherwise heavy-duty hook plus the strap.',
+    'MOD 2 V2: includes mounting screws, counter nuts and a TX wrench, made for RockBoard MOD slots. The XPND has none, so they do not help here (RockBoard sells a separate Mounting Rack for other boards). Hook-and-loop it.',
+  ],
+  sources: [SRC.xpndMount, SRC.csbrac, SRC.cs11, SRC.mod2],
 };
 
 // ───────────────────────────── Tips ─────────────────────────────
 
 export const TIPS = [
-  'Set the length first (full extension, 31"), mount the supply and patch bay underneath, then lay out the pedals. Do not collapse the board with everything wired: every cable length assumes full extension.',
+  'Set the length first (full extension, 31"), mount the supply and patch bay underneath (and let the adhesive cure for a day), then lay out the pedals. Do not collapse the board with everything wired: every cable length assumes full extension.',
   'Put the CS11 and XP5 under the fixed (non-expanding) section, as D\u2019Addario says: on Steven\u2019s board that is the right-hand section, because the left side telescopes. Find the joint first, then start the CS11 just right of it (planned at 445 mm from the left end), turned front-to-back with its outputs facing left, and the XP5 beside it so the 20" DCLINK runs straight. Then the telescoping rails do not drag across them.',
   'Use the four cable clips as the spine. Snap them between the rails where the two rows meet to form the mid-board channel. Run the long cables (patch bay to tuner, HM300 to Ridge, ACS1 to patch bay, MC8 to Tensor) through that channel under the board.',
   'Power on one side, signal on the other. Run DC cables from the supplies along the front edge of the back-row rails, and audio/MIDI along the rear edge. Where they must cross, cross at 90°.',

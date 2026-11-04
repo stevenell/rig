@@ -1203,6 +1203,22 @@ export const GEAR: Gear[] = [
     ],
   },
   {
+    id: 'rockboard-mod2',
+    name: 'MOD 2 V2 patch bay',
+    maker: 'RockBoard',
+    category: 'pedals',
+    status: 'owned',
+    role: 'The board\u2019s patch bay (bought): everything that leaves the XPND goes through it: guitar in, the stereo out to the RC-505, MIDI to the synth desk, USB for the MC8 editor and the CS11\u2019s IEC mains. Under the rear rail at the right end, jacks facing back. Jack plan at /board#patch-bay.',
+    io: '4× 1/4" TRS thru, 2× 5-pin DIN MIDI thru, 1× USB-A thru, 1× DC 5.5 × 2.1 mm thru (3 A, 30 V max), 1× IEC AC thru (male front, female back, 10 A max). Every connection is mirrored on the back.',
+    power: 'Passive: needs no power.',
+    midi: null,
+    settings: [
+      'Size 160 × 60 × 33 mm without the front plate; front plate 175 × 48 mm. 420 g. The front plate comes off for mounting on top or underneath.',
+      'In the box: mounting screws, counter nuts and a TX wrench, for RockBoard MOD slots. The XPND has no MOD slot, so mount it with heavy-duty hook-and-loop or 3M Dual Lock under the rear rail (see /board#mounting).',
+    ],
+    sources: [{ label: 'RockBoard MOD 2 V2', url: 'https://www.rockboard.de/en/mod-patchbays/mod-2-v2/' }],
+  },
+  {
     id: 'frfr-go',
     name: 'FRFR-GO',
     maker: 'HeadRush',
@@ -1294,6 +1310,7 @@ export const GEAR: Gear[] = [
       'Over 400 mA → outputs 1, 2, 10 or 11. Each output delivers more than its label; keep the total under 3450 mA. Too little current just means the pedal will not start (no damage).',
       'Included: DC cables 2× 26" (purple), 2× 22" (blue), 4× 18" (white), 3× 12" (yellow), MC2 (split/combine), and converter plugs CYR (red, reverse polarity 2.1 mm), CL6 (green, reverse 2.5 mm), C2.5 (gray, 2.5 mm), C35 (black, 3.5 mm), CBAT (battery clip). Pedaltrain brackets + screws.',
       'Size 205 × 86 × 50 mm, 971 g. 5-year warranty.',
+      'Mounting: the included brackets are Truetone\u2019s CSBRAC set for Pedaltrain rails, not listed for the XPND. Under the XPND use heavy-duty hook-and-loop or Dual Lock (clean with isopropyl alcohol, cure 24 h) plus a strap around the rail as a backup. See /board#mounting.',
     ],
     gotchas: [
       'Rear 12 V output is center-positive and meant for XP5/XP8 boxes (the manual says pedals on it will add noise). It feeds the XP5 only, through the XP5\u2019s DCLINK cable.',
@@ -1318,7 +1335,7 @@ export const GEAR: Gear[] = [
       'Connection: the included DCLINK (20", 508 mm, right-angle both ends, 5.5 × 2.1 mm) goes from the CS11 rear 12 V jack to either XP5 input jack. Do not use the CS11 rear jack for anything else.',
       'In the box: 3× DC18 (18", white), 2× DC12 (12", yellow), 1× DCLINK, 1× CYR reverse-polarity plug (red). The manual\u2019s text also calls the CYR "not included"; the cable list includes it. Check the box.',
       'Size 88 × 88 × 30 mm, 336 g. 9 V only: no switches. 5-year warranty.',
-      'Mount it under the XPND next to the CS11 (30 mm tall), or use it as a pedal riser (Truetone shows both).',
+      'Mount it under the XPND next to the CS11 (30 mm tall), or use it as a pedal riser (Truetone shows both). Underneath: heavy-duty hook-and-loop plus a strap backup, as for the CS11 (see /board#mounting).',
       'Plain XP5 has no power adapter (the XP5-PS version adds a 12 V 2.5 A one). The CS11 powers this one.',
     ],
     gotchas: [

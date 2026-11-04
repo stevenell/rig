@@ -7,6 +7,7 @@ import {
   CABLE_NOTES,
   LAYOUT,
   LAYOUT_NOTES,
+  MOUNTING,
   STRIP_MOUNTING,
   OUTLETS,
   PATCH_BAY,
@@ -30,7 +31,7 @@ const loadAll = boardLoad();
 const totalPct = Math.round((load.total / load.cs11Limit) * 100);
 
 const cab = cableTotals();
-const costLo = cab.lo - cab.maybeLo;
+const costLo = cab.lo - cab.maybeLo - cab.optionalLo;
 const costHi = cab.hi;
 
 const groups = [...new Set(CABLES.map((c) => c.group))] as CableGroup[];
@@ -90,7 +91,7 @@ const allSources = Object.values(BOARD_SOURCES);
       <dt>Supply</dt><dd><strong>{SUPPLY.name}</strong> · {SUPPLY.status} · {SUPPLY.outputs}</dd>
       <dt>Load</dt><dd>CS11 {load.cs11} of {load.cs11Limit} mA · XP5 {load.xp5} of {load.xp5Limit} mA · {load.total} mA together ({totalPct}% of the CS11 alone){loadAll.total !== load.total && <> · {loadAll.total} mA with the optional Volca</>}</dd>
       <dt>Mains &amp; USB</dt><dd><a href="/power#strip">One Beat surge-protector strip</a> (owned) on the synth desk leg: CS11, RC-505, FRFR-GO and Volca Mix on AC, KeyStep and Thru5 on USB. The oraimo is spare.</dd>
-      <dt>Rough cost</dt><dd><strong>{money(costLo)}–{money(costHi)}</strong> <small class="muted">patch bay + cables + mounting (the CS11, XP5 and strip are owned); the low end assumes you already own the "maybe own" cables</small></dd>
+      <dt>Rough cost</dt><dd><strong>{money(costLo)}–{money(costHi)}</strong> <small class="muted">cables + mounting (the CS11, XP5, MOD 2 patch bay, Velcro and strip are owned); the low end assumes you already own the "maybe own" cables and skips the optional Dual Lock</small></dd>
     </dl>
     <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, totalPct)}%`} /></div>
   </div>
@@ -260,7 +261,7 @@ const allSources = Object.values(BOARD_SOURCES);
     </table>
   </div>
   <h2 id="patch-bay">Patch bay: {PATCH_BAY.pick}</h2>
-  <p>{PATCH_BAY.why}</p>
+  <p><span class="badge">{PATCH_BAY.status.toLowerCase()}</span> {PATCH_BAY.why}</p>
   <div class="table-wrap">
     <table class="tight">
       <thead><tr><th>Jack</th><th>Use</th></tr></thead>
@@ -269,12 +270,23 @@ const allSources = Object.values(BOARD_SOURCES);
   </div>
   <p><span class="badge warn">uncertain</span> <small>{PATCH_BAY.uncertain}</small></p>
 
+  <h2 id="mounting">Mounting: Velcro on top, heavy-duty underneath</h2>
+  <p>{MOUNTING.top}</p>
+  <div class="flag tip">
+    <strong>Under the board</strong>
+    <p>{MOUNTING.under}</p>
+    <ul>{MOUNTING.steps.map((s) => <li>{s}</li>)}</ul>
+  </div>
+  <ul>{MOUNTING.hardware.map((h) => <li>{h}</li>)}</ul>
+  <p>{MOUNTING.sources.map((src) => <small><a href={src.url} rel="noopener noreferrer" target="_blank">{src.label}</a>{' '}</small>)}</p>
+
   <h2 id="cables">Cable shopping list</h2>
   <div class="card">
     <dl class="kv">
-      <dt>Buy everything</dt><dd><strong>{money(cab.lo)}–{money(cab.hi)}</strong> (cables, patch bay, mounting)</dd>
+      <dt>Buy everything</dt><dd><strong>{money(cab.lo)}–{money(cab.hi)}</strong> (cables and mounting, with the optional Dual Lock)</dd>
       <dt>"Maybe own"</dt><dd>{money(cab.maybeLo)}–{money(cab.maybeHi)} of that, if your old board's cables still fit</dd>
-      <dt>Supply</dt><dd>Nothing to buy: the CS11 and XP5 are owned, with their DC cables and DCLINK in the boxes</dd>
+      <dt>Optional</dt><dd>{money(cab.optionalLo)}–{money(cab.optionalHi)} of that: 3M Dual Lock, only if your Velcro is the thin craft-store kind</dd>
+      <dt>Owned</dt><dd>Nothing to buy for the supply or patch bay: the CS11 and XP5 (with their DC cables and DCLINK) and the MOD 2 V2 are owned, and so is the Velcro</dd>
     </dl>
   </div>
   {
@@ -286,12 +298,14 @@ const allSources = Object.values(BOARD_SOURCES);
             <thead><tr><th>Qty</th><th>Item</th><th>Length</th><th>Route</th><th>Each</th></tr></thead>
             <tbody>
               {CABLES.filter((c) => c.group === g).map((c) => (
-                <tr style={c.future || c.owned === 'included' ? 'opacity:.65' : ''}>
+                <tr style={c.future || c.owned === 'included' || c.owned === 'owned' ? 'opacity:.65' : ''}>
                   <td class="num">{c.qty || '—'}</td>
                   <td>
                     {c.item}
                     {c.owned === 'maybe' && <> <span class="badge midi">maybe own</span></>}
                     {c.owned === 'included' && <> <span class="badge">included</span></>}
+                    {c.owned === 'owned' && <> <span class="badge">owned</span></>}
+                    {c.optional && <> <span class="badge exp">optional</span></>}
                     {c.future && <> <span class="badge exp">later</span></>}
                   </td>
                   <td>{c.length}</td>
