@@ -20,8 +20,11 @@ import {
   XPND_JOINT,
   XPND_VERDICT,
   BOARD_SOURCES,
+  BUILD_ORDER,
+  RUN_ALLOWANCE_MM,
   boardLoad,
   cableTotals,
+  dclinkReach,
   type CableGroup,
   type LayoutItem,
 } from '../data/board';
@@ -29,6 +32,9 @@ import {
 const load = boardLoad({ includeOptional: false });
 const loadAll = boardLoad();
 const totalPct = Math.round((load.total / load.cs11Limit) * 100);
+
+const link = dclinkReach();
+const cm = (mm: number) => `${Math.round(mm / 10)} cm`;
 
 const cab = cableTotals();
 const costLo = cab.lo - cab.maybeLo - cab.optionalLo;
@@ -123,16 +129,16 @@ const allSources = Object.values(BOARD_SOURCES);
   </details>
 
   <h2 id="layout">Layout</h2>
-  <p class="muted">Top view, to scale in mm, front edge at the bottom. Numbers are signal order. Dashed orange = under the board. The shaded band is where the telescoping joint should fall (the left side telescopes; supplies go right of it).</p>
+  <p class="muted">Top view, to scale in mm, front edge at the bottom. Numbers are signal order. Dashed orange = under the board, as built (positions estimated from a photo). The shaded band is the fixed section's end bracket, where the telescoping joint is: the CS11 and MOD 2 are right of it on the fixed section, the XP5 left of it on the telescoping section. The MOD 2 is drawn above the board so it does not hide the Ridge.</p>
   <div class="card" style="padding:8px">
     <svg viewBox={viewBox} role="img" aria-label={`Pedalboard layout on an ${BOARD.name}`} style="width:100%;height:auto;display:block;font-family:inherit">
       <text x={BOARD.w / 2} y={TOP + 2} fill="var(--muted)" font-size="13" text-anchor="middle" dominant-baseline="hanging">rear (cables to the RC-505 / FRFR)</text>
       <rect x="0" y="0" width={BOARD.w} height={BOARD.d} rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="3" />
       {[0.2, 0.4, 0.6, 0.8].map((f) => <line x1="0" x2={BOARD.w} y1={BOARD.d * f} y2={BOARD.d * f} stroke="var(--line)" stroke-width="1" stroke-dasharray="2 6" />)}
       <rect x={XPND_JOINT.fromX} y="0" width={XPND_JOINT.toX - XPND_JOINT.fromX} height={BOARD.d} fill="var(--warn)" fill-opacity="0.08" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 5">
-        <title>Telescoping joint: somewhere in this band (estimate). Left of it telescopes; the fixed section is on the right.</title>
+        <title>Fixed section's end bracket and the telescoping joint (as built, estimated). Left of it telescopes; the fixed section is on the right.</title>
       </rect>
-      <text x={(XPND_JOINT.fromX + XPND_JOINT.toX) / 2} y={BOARD.d - 6} fill="var(--warn)" font-size="12" text-anchor="middle">joint (approx.)</text>
+      <text x={(XPND_JOINT.fromX + XPND_JOINT.toX) / 2} y={BOARD.d * 0.55} fill="var(--warn)" font-size="12" text-anchor="middle" dominant-baseline="middle">joint (est.)</text>
       <text x="0" y="-12" fill="var(--muted)" font-size="13">← telescoping side</text>
       <text x={XPND_JOINT.toX + 8} y="-12" fill="var(--muted)" font-size="13">fixed section →</text>
       <line x1="0" x2={BOARD.w} y1={FLOOR_Y} y2={FLOOR_Y} stroke="var(--line)" stroke-dasharray="8 6" />
@@ -151,7 +157,7 @@ const allSources = Object.values(BOARD_SOURCES);
               <rect x={i.x} y={y} width={i.w} height={i.d} rx="5" fill={fill[i.kind]} fill-opacity={i.kind === 'under' ? 0 : 1} stroke={stroke[i.kind]} stroke-width={dashed ? 2 : 2.5} stroke-dasharray={dashed ? '7 5' : undefined} />
               <text
                 x={cx}
-                y={i.kind === 'under' && i.id !== 'mod2' ? y + i.d - 30 : narrow(i) ? cy + 12 : cy}
+                y={i.kind === 'under' && i.id !== 'mod2' ? y + i.d - 8 : narrow(i) ? cy + 12 : cy}
                 fill={i.kind === 'under' ? 'var(--warn)' : 'currentColor'}
                 font-size={fontFor(i, label)}
                 font-weight={i.kind === 'under' ? 400 : 600}
@@ -227,19 +233,20 @@ const allSources = Object.values(BOARD_SOURCES);
     <dl class="kv">
       <dt>CS11</dt><dd>{load.cs11} mA of {load.cs11Limit} mA ({Math.round((load.cs11 / load.cs11Limit) * 100)}%){loadAll.cs11 !== load.cs11 && <> · {loadAll.cs11} mA with the optional Volca</>}</dd>
       <dt>XP5</dt><dd>{load.xp5} mA of {load.xp5Limit} mA ({Math.round((load.xp5 / load.xp5Limit) * 100)}%), fed from the CS11 rear 12 V jack by the DCLINK</dd>
+      <dt>DCLINK</dt><dd>{cm(link.cable)} cable; the run along the rear edge and under the end bracket is about {cm(link.best)}–{cm(link.worst)} depending on where the 12 V jack sits on the CS11's back, so at least {cm(link.slack)} spare</dd>
       <dt>Together</dt><dd>{load.total} mA: under the CS11's {load.cs11Limit} mA even if the XP5 counts against it · {load.free} outputs free</dd>
     </dl>
     <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, totalPct)}%`} /></div>
-    <p><small class="muted">Draws are published figures or supply recommendations (which overstate the real draw).</small></p>
+    <p><small class="muted">Draws are published figures or supply recommendations (which overstate the real draw). Runs are estimates: the distance along and across under the board from the output to the middle of the pedal's rear edge, plus {RUN_ALLOWANCE_MM} mm for plugs and rail gaps. Cables come from either box (they are identical).</small></p>
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Out</th><th>Rating</th><th>Device</th><th>mA</th><th>Cable</th><th>Basis</th></tr></thead>
+      <thead><tr><th>Out</th><th>Rating</th><th>Device</th><th>mA</th><th>Cable</th><th>Run (est.)</th><th>Basis</th></tr></thead>
       <tbody>
         {
           units.map((u) => (
             <>
-              <tr><th colspan="6">{u === 'CS11' ? 'Truetone CS11 (outputs 1–11)' : 'Truetone XP5 (outputs 1–5)'}</th></tr>
+              <tr><th colspan="7">{u === 'CS11' ? 'Truetone CS11 (outputs 1–11, under the fixed section)' : 'Truetone XP5 (outputs 1–5, under the telescoping section)'}</th></tr>
               {OUTLETS.filter((o) => o.unit === u).map((o) => (
                 <tr style={o.device ? '' : 'opacity:.6'}>
                   <td class="num">{o.n}</td>
@@ -251,6 +258,7 @@ const allSources = Object.values(BOARD_SOURCES);
                   </td>
                   <td class="num">{o.mA || '—'}</td>
                   <td><small>{o.cable}</small></td>
+                  <td class="num"><small>{o.run ? <>{cm(o.run.runMm)} · {cm(o.run.slackMm)} spare{o.run.slackMm < 60 && <> <span class="badge warn">check</span></>}</> : '—'}</small></td>
                   <td><small>{o.basis}</small></td>
                 </tr>
               ))}
@@ -270,7 +278,14 @@ const allSources = Object.values(BOARD_SOURCES);
   </div>
   <p><span class="badge warn">uncertain</span> <small>{PATCH_BAY.uncertain}</small></p>
 
+  <h2 id="build-order">Build order</h2>
+  <ol>{BUILD_ORDER.map((s) => <li>{s.done ? <><span class="badge">done</span> <span class="muted">{s.step}</span></> : s.step}</li>)}</ol>
+
   <h2 id="mounting">Mounting: Velcro on top, heavy-duty underneath</h2>
+  <div class="flag tip">
+    <strong>As built underneath</strong>
+    <ul>{MOUNTING.asBuilt.map((s) => <li>{s}</li>)}</ul>
+  </div>
   <p>{MOUNTING.top}</p>
   <div class="flag tip">
     <strong>Under the board</strong>

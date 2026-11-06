@@ -39,7 +39,7 @@ test('CS11 + XP5 plan: one device per output, high-current loads on 500 mA outpu
   assert.ok(s.cs11 <= CS11.labelTotal);
   assert.ok(s.xp5 <= XP5.labelTotal);
   assert.ok(s.used < CS11.labelTotal, 'combined load fits even if the XP5 counts against the CS11');
-  assert.equal(loadFor('pitch-fork-plus')?.output, 'o6');
+  assert.equal(loadFor('pitch-fork-plus')?.output, 'o9');
   assert.equal(loadFor('hm300')?.mA, 30);
   for (const d of ['rc505', 'frfr-go', 'vt12', 'keystep37', 'alesis-kit', 'oraimo-s120', ...SYNTH_POWER.devices]) {
     assert.equal(LOADS.find((l) => l.device === d)?.output, undefined, `${d} must not be on the board supply`);
@@ -86,7 +86,7 @@ test('expression ranges come from the plan', () => {
   assert.ok(EXP_RANGES.some((e) => e.device === 'tensor' && e.cc === 23 && e.range === '0–90'));
 });
 
-test('Pitch Fork+ is second in the guitar chain (tuner, PF+, HM300, Ridge, ...) and on CS11 output 6', () => {
+test('Pitch Fork+ is second in the guitar chain (tuner, PF+, HM300, Ridge, ...) and on CS11 output 9', () => {
   const guitar = AUDIO_LANES.find((l) => l.title.startsWith('Guitar'))!;
   const order = guitar.nodes.map((n) => n.gear).filter(Boolean);
   const start = order.indexOf('tuner');
@@ -95,7 +95,7 @@ test('Pitch Fork+ is second in the guitar chain (tuner, PF+, HM300, Ridge, ...) 
   assert.deepEqual(orders, [...orders].sort((a, b) => a - b), 'gear chainOrder follows the lane');
   assert.equal(new Set(orders).size, orders.length);
   const pf = loadFor('pitch-fork-plus')!;
-  assert.equal(pf.output, 'o6');
+  assert.equal(pf.output, 'o9');
   assert.ok(pf.mA >= 120);
   assert.equal(gearById('pitch-fork-plus')!.midi, null);
 });
