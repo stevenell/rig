@@ -25,6 +25,7 @@ import {
   boardLoad,
   cableTotals,
   dclinkReach,
+  signalRuns,
   type CableGroup,
   type LayoutItem,
 } from '../data/board';
@@ -35,6 +36,8 @@ const totalPct = Math.round((load.total / load.cs11Limit) * 100);
 
 const link = dclinkReach();
 const cm = (mm: number) => `${Math.round(mm / 10)} cm`;
+
+const runs = new Map(signalRuns().map((r) => [r.id, r]));
 
 const cab = cableTotals();
 const costLo = cab.lo - cab.maybeLo - cab.optionalLo;
@@ -323,7 +326,7 @@ const allSources = Object.values(BOARD_SOURCES);
                     {c.optional && <> <span class="badge exp">optional</span></>}
                     {c.future && <> <span class="badge exp">later</span></>}
                   </td>
-                  <td>{c.length}</td>
+                  <td>{c.length}{c.run && runs.get(c.run) && <><br /><small>≈ {cm(runs.get(c.run)!.runMm)} run · {cm(runs.get(c.run)!.slackMm)} spare</small></>}</td>
                   <td><small>{c.route}</small></td>
                   <td class="num">{range(c.each)}</td>
                 </tr>

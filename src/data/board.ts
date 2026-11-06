@@ -31,6 +31,7 @@ const SRC = {
   pog3: { label: 'EHX POG3 (7.125 × 5.75 × 2.25")', url: 'https://www.ehx.com/products/pog3/' },
   tensor: { label: 'Red Panda Tensor', url: 'https://www.redpandalab.com/products/tensor' },
   nightsky: { label: 'Strymon NightSky hardware specs', url: 'https://www.strymon.net/faq/what-are-the-hardware-specifications-on-nightsky/' },
+  nightskyManual: { label: 'NightSky manual Rev F (rear panel, p. 13)', url: 'https://www.strymon.net/manuals/Nightsky_UserManual_RevF.pdf' },
   acs1: { label: 'Walrus ACS1 MKII', url: 'https://www.walrusaudio.com/products/mako-series-mkii-acs1-amp-cab-simulator' },
   mc8: { label: 'Morningstar MC8 Pro', url: 'https://www.morningstar.io/mc8-pro' },
   exp: { label: 'M-Audio EX-P (Japan spec page)', url: 'http://m-audio.jp/ex-p/' },
@@ -119,6 +120,10 @@ export interface LayoutItem {
   row: 'back' | 'front' | 'floor' | 'under';
   /** Where the diagram draws it, when the real position would hide a pedal. */
   drawY?: number;
+  /** Known jack positions along the jack edge, mm from the item's left end as seen from the player. Unlisted jacks: the middle. */
+  jacks?: Record<string, number>;
+  /** Edge the jacks are on (default the rear edge). */
+  jackEdge?: 'rear' | 'front';
   note?: string;
   uncertain?: string;
   source?: Source;
@@ -142,28 +147,29 @@ export const LAYOUT: LayoutItem[] = [
   { id: 'pog3', label: 'POG3', gear: 'pog3', kind: 'pedal', chain: 7, x: 90, y: 8, w: 181, d: 146, h: 57, row: 'back', note: 'EHX: 7.125 × 5.75 × 2.25" (181 × 146 × 57 mm); Steven measured 181 mm wide, so it sits landscape.', source: SRC.pog3 },
   { id: 'tensor', label: 'Tensor', gear: 'tensor', kind: 'pedal', chain: 8, x: 8, y: 8, w: 77, d: 121, h: 64, row: 'back', note: 'All jacks on top.', source: SRC.tensor },
   // Front row: what you touch. Stomp boxes without MIDI on the right, the MC8 in the middle.
-  { id: 'nightsky', label: 'NightSky', gear: 'nightsky', kind: 'pedal', chain: 9, x: 6, y: 204, w: 178, d: 114, h: 60, row: 'front', note: 'Front-left so the Hotone on the floor reaches its EXP jack with a short cable.', source: SRC.nightsky },
-  { id: 'acs1', label: 'ACS1', gear: 'acs1', kind: 'pedal', chain: 10, x: 194, y: 194, w: 74, d: 124, h: 63, row: 'front', note: 'MKII: 74 mm wide including jacks.', source: SRC.acs1 },
+  // As built: the ACS1 is at the far left and the NightSky between it and the MC8 (signal order unchanged: NightSky → ACS1).
+  { id: 'acs1', label: 'ACS1', gear: 'acs1', kind: 'pedal', chain: 10, x: 6, y: 194, w: 74, d: 124, h: 63, row: 'front', note: 'MKII: 74 mm wide including jacks. Front-left corner, in front of the Tensor; Steven swapped it with the NightSky for nicer routing.', source: SRC.acs1 },
+  { id: 'nightsky', label: 'NightSky', gear: 'nightsky', kind: 'pedal', chain: 9, x: 90, y: 204, w: 178, d: 114, h: 60, row: 'front', jacks: { dc: 15, 'midi-out': 33, usb: 52, 'midi-in': 70, exp: 89, 'out-r': 107, 'out-l': 126, 'in-r': 144, 'in-l': 163 }, note: 'Between the ACS1 and the MC8, in front of the POG3. Rear-panel jacks, from the player\u2019s left: 9 V, MIDI out, USB, MIDI in, EXP, R out, L out, R in, L in, so its outputs face the ACS1 and its inputs the Tensor/POG3 side.', uncertain: 'Jack order from Strymon\u2019s rear-panel drawing (read from behind); positions spaced evenly, not measured. See the NightSky manual, rear panel.', source: SRC.nightsky },
   { id: 'mc8', label: 'MC8 Pro', gear: 'mc8', kind: 'control', x: 278, y: 195, w: 260, d: 123, h: 52, row: 'front', note: 'Centre front: eight switches under your feet.', source: SRC.mc8 },
   { id: 'hm300', label: 'HM300', gear: 'hm300', kind: 'manual', chain: 3, x: 550, y: 195, w: 70, d: 123, h: 54, row: 'front', note: 'No MIDI, so it lives in the front row. Side jacks: in on the right, out on the left.', source: SRC.hm300 },
   { id: 'pitchfork', label: 'Pitch Fork+', gear: 'pitch-fork-plus', kind: 'manual', chain: 2, x: 632, y: 197, w: 105, d: 121, h: 57, row: 'front', note: 'EHX: 4.75 × 4.13 × 2.25" (121 × 105 × 57 mm), placed 105 wide × 121 deep (a measured unit is 102 × 121 × 47 without knobs). No MIDI, so it lives in the front row with the stomps. After the tuner, before the HM300: pitch shifters track best on a clean signal. Only MAIN out is wired; EX-P #2 on the floor in front plugs into its EXP jack.', source: SRC.pitchfork },
   { id: 'tuner', label: 'GTP7000', gear: 'tuner', kind: 'manual', chain: 1, x: 745, y: 227, w: 38, d: 91, h: 33, row: 'front', note: 'Right-front corner: first in line, easy to stomp and read.', uncertain: 'On-Stage gives 3.6 × 1.5 × 1.3"; placed portrait (38 wide).', source: SRC.gtp7000 },
   // Floor, just in front of the board.
-  { id: 'ampero', label: 'Hotone', gear: 'ampero-press-25k', kind: 'floor', x: 54, y: 345, w: 81, d: 162, h: 51, row: 'floor', note: 'Expression 3: EXP OUT → NightSky EXP (TRS–TRS, 1–1.5 m). In front of the NightSky.', source: SRC.ampero },
+  { id: 'ampero', label: 'Hotone', gear: 'ampero-press-25k', kind: 'floor', x: 54, y: 345, w: 81, d: 162, h: 51, row: 'floor', note: 'Expression 3: EXP OUT → NightSky EXP (TRS–TRS, about 35 cm of run; a 1 m cable lets it move). Front left, in front of the ACS1 and the NightSky\u2019s left end; slide it right in front of the NightSky if you prefer, the cable reaches either way.', source: SRC.ampero },
   { id: 'exp-p', label: 'EX-P #1', gear: 'ex-p', kind: 'floor', x: 363, y: 345, w: 90, d: 210, h: 54, row: 'floor', note: 'Expression 1: hard-wired 2.1 m TRS cable to MC8 Omniport 3, polarity switch on M-Audio. In front of the MC8.', source: SRC.exp },
   { id: 'exp-p-2', label: 'EX-P #2', gear: 'ex-p-2', kind: 'floor', x: 640, y: 345, w: 90, d: 210, h: 54, row: 'floor', note: 'Expression 2: hard-wired cable to the Pitch Fork+ EXP jack, polarity switch on M-Audio. In front of the Pitch Fork+ (preset 14 bends).', source: SRC.exp },
   // Under the board (dashed in the diagram).
   { id: 'cs11', label: 'CS11 (under)', gear: 'truetone-cs11', kind: 'under', x: 394, y: 4, w: 205, d: 86, h: 50, row: 'under', note: 'Fixed section, lengthwise along the rear rail between the MOD 2 and the end bracket, cradled between the rails. Outputs face the front (output 1 at the bracket end, 11 at the MOD end); the back panel with the IEC inlet and the 12 V expansion jack faces out the rear edge; DIP switches face the floor. One corner reaches the level of the feet and rests on the floor.', uncertain: 'As built, estimated from the photo (not measured). Check the board does not rock on the CS11 corner.', source: SRC.cs11 },
   { id: 'xp5', label: 'XP5 (under)', gear: 'truetone-xp5', kind: 'under', x: 280, y: 8, w: 88, d: 88, h: 30, row: 'under', note: 'Telescoping section, just past the fixed section\u2019s end bracket, at the rear. Outputs face the front, 12 V inputs face the rear; the DCLINK runs under the bracket from the CS11 rear jack. Under the Elipse: it feeds the Elipse and the four far-left pedals. Take it off before collapsing the board.', uncertain: 'As built, estimated from the photo (not measured).', source: SRC.xp5 },
-  { id: 'mod2', label: 'MOD 2 patch bay (under, rear right)', gear: 'rockboard-mod2', kind: 'under', x: 600, y: 0, w: 175, d: 60, h: 47, row: 'under', drawY: -66, note: 'Fixed section, rear right corner, front plate on and at the rear edge: the outer jacks face out the back, the inner jacks face into the board. Inner face, right to left from the board\u2019s right end: the four TRS jacks, the two MIDI, USB, then the IEC at the CS11 end.', uncertain: 'As built, estimated from the photo (not measured).', source: SRC.mod2 },
+  { id: 'mod2', label: 'MOD 2 patch bay (under, rear right)', gear: 'rockboard-mod2', kind: 'under', x: 600, y: 0, w: 175, d: 60, h: 47, row: 'under', drawY: -66, jackEdge: 'front', jacks: { a: 162, b: 144, c: 126, d: 108, 'midi-1': 82, 'midi-2': 56 }, note: 'Fixed section, rear right corner, front plate on and at the rear edge: the outer jacks face out the back, the inner jacks face into the board. Inner face, right to left from the board\u2019s right end: the four TRS jacks, the two MIDI, USB, then the IEC at the CS11 end.', uncertain: 'As built, estimated from the photo (not measured).', source: SRC.mod2 },
 ];
 
 export const LAYOUT_NOTES = [
   'Two rows on an XPND 2 at 31". Back row: the five MIDI pedals the MC8 switches, so you never reach over the front row to stomp them. Front row: the MC8 in the middle and the pedals you stomp yourself (tuner, Pitch Fork+, HM300).',
   'Signal path: patch bay (rear right) → tuner → Pitch Fork+ → HM300 → up to the back row → Ridge → Moho → Elipse → POG3 → Tensor → down to NightSky → ACS1 → patch bay → RC-505.',
   'It is full. Back row: 750 mm of pedals on 787 mm. Front row: 725 mm. The three expression pedals (EX-P 210 mm deep, Hotone 162) sit on the floor along the front edge, each in front of what it drives: Hotone → NightSky (left), EX-P #1 → MC8 (centre), EX-P #2 → Pitch Fork+ (right). Velcro them to a strip of floor mat or a board extension if they wander.',
-  'Rows are spaced so there is at least a 40 mm gap mid-board for the cable channel, and the deepest back pedal (POG3, 146) plus the deepest front pedal (ACS1, 124) still clears 325 mm.',
-  'Fit check with the POG3 at its measured 181 mm: the plan still fits at 31" with nothing moved on top. Back row 750 mm of pedals + 4 gaps of 5 mm in 787 mm (9 mm spare, about 28 mm at 31.75"); depth: POG3 146 + 40 mm channel + ACS1 124 inside 325.',
+  'Rows are spaced so there is at least a 40 mm gap mid-board for the cable channel, and the deepest back pedal (POG3, 146) plus the deepest front pedal (ACS1, 124) would still clear 325 mm even in line. As built they are not in line: the ACS1 is in front of the Tensor (65 mm channel) and the NightSky in front of the POG3 (50 mm), so every front pedal now has at least 50 mm of channel behind it (it was 40 mm behind the ACS1 when it sat in front of the POG3).',
+  'Fit check with the POG3 at its measured 181 mm: the plan still fits at 31" with nothing moved on top. Back row 750 mm of pedals + 4 gaps of 5 mm in 787 mm (9 mm spare, about 28 mm at 31.75"); front row, left to right ACS1, NightSky, MC8, HM300, Pitch Fork+, tuner: 725 mm with 10 mm gaps. Depth: POG3 146 + 50 mm channel + NightSky 114 inside 325.',
   'The telescoping joint (left side telescopes) is at the fixed section\u2019s inner end bracket, about 372–392 mm from the left end as built (estimated): under the Elipse in the back row and the MC8 in the front row, and no reorder moves a gap there (the MC8 alone is 260 mm wide). If either rocks on the step, add a second layer of hook tape under its lower (left) half so it sits level.',
   'Under the board, as built (estimated from the photo): the MOD 2 in the rear right corner, the CS11 lengthwise beside it along the rear rail with its outputs facing the front, both on the fixed section; the XP5 just past the end bracket on the telescoping section, under the Elipse. The XP5 must come off before the board collapses.',
   'Power follows the supplies: the XP5 feeds the left (Tensor, NightSky, POG3, ACS1, Elipse) and the CS11 the middle and right (MC8, Moho, Ridge, HM300, Pitch Fork+, tuner). Every run reaches with a cable from the two boxes: nothing to buy.',
@@ -238,8 +244,14 @@ export function outputPoint(id: string) {
   return { x: box.x + first + pitch * (o.n - 1), y: box.y + box.d };
 }
 
-/** DC jack estimate: middle of the pedal's rear edge (jack positions are not measured). */
-export const dcJack = (i: LayoutItem) => ({ x: i.x + i.w / 2, y: i.y });
+/** A jack on an item's jack edge: its listed position, else the middle of that edge (jack positions are not measured). */
+export function jackPoint(i: LayoutItem, jack?: string) {
+  const along = (jack && i.jacks?.[jack]) ?? i.w / 2;
+  return { x: i.x + along, y: i.jackEdge === 'front' ? i.y + i.d : i.y };
+}
+
+/** DC jack estimate: the listed `dc` jack, else the middle of the pedal's rear edge. */
+export const dcJack = (i: LayoutItem) => jackPoint(i, 'dc');
 
 export interface PowerRun {
   device: string;
@@ -274,6 +286,41 @@ export function dclinkReach() {
   const best = Math.round(c0 - x1 + 100);
   const worst = Math.round(c1 - x0 + 100);
   return { best, worst, cable: DC_CABLE_MM.DCLINK, slack: DC_CABLE_MM.DCLINK - worst };
+}
+
+// ───────────────────────────── Audio, MIDI and expression runs ─────────────────────────────
+
+/** Added to signal runs: 100 mm for plugs and the drop under the rails and back up, 40 mm for a hop on top between neighbours. */
+export const SIGNAL_ALLOWANCE_MM = { under: 100, top: 40 } as const;
+
+export interface SignalRun {
+  id: string;
+  from: { item: string; jack?: string };
+  to: { item: string; jack?: string };
+  via: keyof typeof SIGNAL_ALLOWANCE_MM;
+  /** Length of the planned cable in mm. */
+  cableMm: number;
+}
+
+/** Runs to and from the NightSky and ACS1, worked from the layout. For a pair of cables, the longer leg. */
+export const SIGNAL_RUNS: SignalRun[] = [
+  { id: 'tensor-nightsky', from: { item: 'tensor' }, to: { item: 'nightsky', jack: 'in-l' }, via: 'under', cableMm: 1000 },
+  { id: 'nightsky-acs1', from: { item: 'nightsky', jack: 'out-l' }, to: { item: 'acs1' }, via: 'top', cableMm: 300 },
+  { id: 'acs1-mod', from: { item: 'acs1' }, to: { item: 'mod2', jack: 'b' }, via: 'under', cableMm: 1200 },
+  { id: 'pog3-nightsky', from: { item: 'pog3' }, to: { item: 'nightsky', jack: 'midi-in' }, via: 'under', cableMm: 500 },
+  { id: 'nightsky-mod-midi', from: { item: 'nightsky', jack: 'midi-out' }, to: { item: 'mod2', jack: 'midi-1' }, via: 'under', cableMm: 1000 },
+  { id: 'elipse-acs1', from: { item: 'elipse' }, to: { item: 'acs1' }, via: 'under', cableMm: 1000 },
+  { id: 'ampero-nightsky', from: { item: 'ampero' }, to: { item: 'nightsky', jack: 'exp' }, via: 'under', cableMm: 1000 },
+];
+
+/** Estimated run and spare for each signal run: along and across the board between the jacks, plus the allowance. */
+export function signalRuns() {
+  return SIGNAL_RUNS.map((r) => {
+    const a = jackPoint(item(r.from.item), r.from.jack);
+    const b = jackPoint(item(r.to.item), r.to.jack);
+    const runMm = Math.round(Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + SIGNAL_ALLOWANCE_MM[r.via]);
+    return { ...r, runMm, slackMm: r.cableMm - runMm };
+  });
 }
 
 /** One row per CS11/XP5 output, from the power plan. */
@@ -321,6 +368,8 @@ export interface CableItem {
   /** Only needed in some cases: counted in "buy everything", not in the low end of the rough cost. */
   optional?: boolean;
   future?: boolean;
+  /** SIGNAL_RUNS id, when the run is worked from the layout. */
+  run?: string;
 }
 
 export const CABLES: CableItem[] = [
@@ -330,29 +379,30 @@ export const CABLES: CableItem[] = [
   { group: 'Audio (on board)', item: 'Flat TS patch', qty: 1, length: '45 cm (18")', route: 'HM300 out → Ridge in (front row up to the back row, under the rails)', each: [10, 16] },
   { group: 'Audio (on board)', item: 'Flat TS patch', qty: 2, length: '15 cm (6")', route: 'Ridge → Moho, Moho → Elipse (rear-panel jacks)', each: [8, 12] },
   { group: 'Audio (on board)', item: 'Flat TS patch', qty: 2, length: '20 cm (8")', route: 'Elipse → POG3 in, POG3 LEFT out → Tensor in', each: [8, 12] },
-  { group: 'Audio (on board)', item: 'TRS (M) → 2× TS (M) insert/Y cable', qty: 1, length: '≈ 50 cm', route: 'Tensor stereo out → NightSky L/R in', each: [10, 18], owned: 'maybe' },
-  { group: 'Audio (on board)', item: 'Flat TS patch', qty: 2, length: '15 cm (6")', route: 'NightSky L/R out → ACS1 L/R in', each: [8, 12], owned: 'maybe' },
-  { group: 'Audio (on board)', item: 'Flat TS patch', qty: 2, length: '90 cm (36")', route: 'ACS1 L/R out → MOD jacks B/C (inner face): down into the mid-board channel, right along it in front of the supplies, back to the MOD, about 75 cm (60 cm does not reach)', each: [12, 20] },
+  { group: 'Audio (on board)', item: 'TRS (M) → 2× TS (M) insert/Y cable', qty: 1, length: '1 m (3 ft)', route: 'Tensor stereo out → NightSky L/R in at the NightSky\u2019s right end: about 50 cm now, so a 50 cm Y has no slack; coil the extra of a 1 m one in the channel', each: [10, 18], owned: 'maybe', run: 'tensor-nightsky' },
+  { group: 'Audio (on board)', item: 'Flat TS patch', qty: 2, length: '30 cm (12")', route: 'NightSky L/R out → ACS1 L/R in, on top: about 20–22 cm from the NightSky\u2019s outputs to the ACS1 on its left (15 cm patches no longer reach)', each: [8, 13], owned: 'maybe', run: 'nightsky-acs1' },
+  { group: 'Audio (on board)', item: 'TS patch / short instrument cable', qty: 2, length: '1.2 m (4 ft)', route: 'ACS1 L/R out → MOD jacks B/C (inner face): from the front-left corner down into the mid-board channel, right along it in front of the supplies, back to the MOD, about 92–94 cm (the 90 cm ones no longer reach, 1 m would leave only 6 cm)', each: [14, 22], run: 'acs1-mod' },
   // Audio off the board.
   { group: 'Audio (off board)', item: 'Instrument cable TS', qty: 1, length: '3–6 m', route: 'Guitar → MOD jack A (or plug the wireless receiver straight into jack A)', each: [15, 30], owned: 'maybe' },
   { group: 'Audio (off board)', item: 'Instrument cable TS', qty: 2, length: '1.5 m (5 ft)', route: 'MOD B/C → RC-505 INST 1 L/MONO + R (RC-505 on the synth desk beside the board; 3 m cables also work)', each: [12, 20], owned: 'maybe' },
   // MIDI.
-  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 2, length: '30 cm', route: 'MC8 MIDI Out → POG3 In; POG3 Thru → NightSky In', each: [6, 10], owned: 'maybe' },
-  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '1 m', route: 'NightSky Through → MOD MIDI 1 (inner face): the length of the board along the mid-board channel, about 80–90 cm (60 cm does not reach)', each: [7, 12] },
+  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '30 cm', route: 'MC8 MIDI Out → POG3 In', each: [6, 10], owned: 'maybe' },
+  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '50 cm', route: 'POG3 Thru → NightSky In: back row down across the channel to the NightSky\u2019s MIDI in, about 32 cm (30 cm is too tight)', each: [6, 10], owned: 'maybe', run: 'pog3-nightsky' },
+  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '1 m', route: 'NightSky Through → MOD MIDI 1 (inner face): the length of the board along the mid-board channel, about 80 cm now the NightSky sits further right (60 cm does not reach)', each: [7, 12], run: 'nightsky-mod-midi' },
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '1.5 m', route: 'MOD MIDI 1 (outside) → RC-505 MIDI IN (RC-505 on the synth desk; a 3 m cable also works)', each: [7, 12], owned: 'maybe' },
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 2, length: '1 m', route: 'Synth desk: RC-505 MIDI OUT → KeyStep 37 mk2 MIDI IN; KeyStep MIDI OUT → CME Thru5 WC IN (the old KeyStep → Volca Keys cable; full-size 5-pin on the mk2: no TRS adapters)', each: [6, 10], owned: 'maybe' },
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 3, length: '30–50 cm', route: 'Synth desk: Thru5 WC THRU 1/2/3 → Volca Keys / Bass / Drum MIDI IN', each: [5, 9] },
   { group: 'MIDI', item: '1/4" TRS (M) → 3.5 mm TRS (M), straight-wired', qty: 1, length: '60 cm', route: 'MC8 Omniport 1 (Type A) → Ridge MIDI In', each: [8, 14], owned: 'maybe' },
   { group: 'MIDI', item: '3.5 mm TRS–TRS MIDI (Type A to Type A)', qty: 2, length: '20 cm', route: 'Ridge Thru → Moho In; Moho Thru → Elipse In', each: [6, 10], owned: 'maybe' },
-  { group: 'MIDI', item: '3.5 mm TRS–TRS MIDI (Type A to Type A)', qty: 1, length: '45 cm', route: 'Elipse Thru → ACS1 MIDI In (back row to front row)', each: [7, 11], owned: 'maybe' },
+  { group: 'MIDI', item: '3.5 mm TRS–TRS MIDI (Type A to Type A)', qty: 1, length: '1 m', route: 'Elipse Thru → ACS1 MIDI In: back row, left along the channel to the front-left corner, about 60 cm (45 cm no longer reaches; 75 cm would do if you find one)', each: [7, 12], owned: 'maybe', run: 'elipse-acs1' },
   { group: 'MIDI', item: '1/4" TRS–TRS', qty: 1, length: '60 cm', route: 'MC8 Omniport 2 (Tip Active) → Tensor CTRL', each: [8, 14], owned: 'maybe' },
   // Expression.
-  { group: 'Expression', item: '1/4" TRS–TRS', qty: 1, length: '1–1.5 m', route: 'Ampero Press EXP OUT (floor) → NightSky EXP', each: [10, 16], owned: 'maybe' },
+  { group: 'Expression', item: '1/4" TRS–TRS', qty: 1, length: '1 m', route: 'Ampero Press EXP OUT (floor) → NightSky EXP: about 35 cm, so any 1–1.5 m cable you have is plenty and leaves the Hotone room to move', each: [10, 16], owned: 'maybe', run: 'ampero-nightsky' },
   { group: 'Expression', item: 'none: EX-P #1 cable is hard-wired (≈ 2.1 m)', qty: 0, length: '—', route: 'EX-P #1 → MC8 Omniport 3', each: [0, 0], owned: 'included' },
   { group: 'Expression', item: 'none: EX-P #2 cable is hard-wired (≈ 2.1 m)', qty: 0, length: '—', route: 'EX-P #2 → Pitch Fork+ EXP (bends, preset 14)', each: [0, 0], owned: 'included' },
   // Power.
-  { group: 'Power', item: 'Truetone DC cables from the CS11 box (2× DC26, 2× DC22, 4× DC18, 3× DC12)', qty: 11, length: '12–26"', route: 'Pooled with the XP5 box\u2019s cables (identical): see the output plan for which goes where. Spare after the plan: 1× DC26, 4× DC12', each: [0, 0], owned: 'included' },
-  { group: 'Power', item: 'Truetone DC cables + DCLINK from the XP5 box (3× DC18, 2× DC12, DCLINK 20")', qty: 1, length: '12–20"', route: 'DC18s to the POG3, ACS1 and one CS11 run; DCLINK: CS11 rear 12 V → XP5 input along the rear edge, under the end bracket (≈ 16–39 cm of its 51 cm)', each: [0, 0], owned: 'included' },
+  { group: 'Power', item: 'Truetone DC cables from the CS11 box (2× DC26, 2× DC22, 4× DC18, 3× DC12)', qty: 11, length: '12–26"', route: 'Pooled with the XP5 box\u2019s cables (identical): see the output plan for which goes where. The second DC26 now runs XP5 4 → ACS1 in the front-left corner. Spare after the plan: 1× DC18, 4× DC12', each: [0, 0], owned: 'included' },
+  { group: 'Power', item: 'Truetone DC cables + DCLINK from the XP5 box (3× DC18, 2× DC12, DCLINK 20")', qty: 1, length: '12–20"', route: 'DC18s to the POG3 and CS11 runs (one is the spare); DCLINK: CS11 rear 12 V → XP5 input along the rear edge, under the end bracket (≈ 16–39 cm of its 51 cm)', each: [0, 0], owned: 'included' },
   { group: 'Power', item: 'USB-C ↔ USB-C cable (USB 2.0 is enough)', qty: 1, length: '2 m', route: 'One Beat USB-C 1 (synth desk leg) → KeyStep 37 mk2 (USB-C only, no DC jack). Its box includes a USB-C → USB-A cable: fine on a USB-A port if C-to-C will not power it.', each: [8, 12] },
   { group: 'Power', item: 'CS11 IEC mains cord (in the CS11 box)', qty: 1, length: '≈ 1–1.3 m needed', route: 'One Beat AC 1 → CS11 IEC inlet directly: its back panel faces out the rear edge beside the MOD 2, so no MOD jumper (the MOD IEC thru is spare)', each: [0, 0], owned: 'included' },
   // Patch bay + mounting.
@@ -381,7 +431,8 @@ export const CABLE_NOTES = [
   'Lengths assume this layout at 31" (full extension), with the RC-505 on the synth desk next to the board\u2019s rear right. Kernom jacks are on the rear panel; the HM300 and GTP7000 have side jacks; the Tensor, NightSky and ACS1 are top-jacked. Before ordering, lay the pedals out and measure each run with string, routing under the rails.',
   'A solderless kit (e.g. 10 ft of cable + 10–12 pancake plugs) is often cheaper than eleven fixed patches and gives exact lengths. Plan about $90–130 for a kit.',
   'MIDI: the 5-pin chain is one longer than before because it passes through the patch bay. The Tensor takes plain 1/4" TRS–TRS from Omniport 2 (Tip Active), per the MC8 port plan.',
-  'Patch bay runs, rechecked for the MOD 2 as built (rear right, inner jacks facing into the board): jack A → tuner stays 45 cm (about 35–40 cm needed); ACS1 → B/C goes from 60 to 90 cm and NightSky → MIDI 1 from 60 cm to 1 m, because both cross the whole board in front of the supplies. If the 60 cm ones are already bought, they will not reach.',
+  'Patch bay runs, rechecked for the MOD 2 as built (rear right, inner jacks facing into the board): jack A → tuner stays 45 cm (about 35–40 cm needed); NightSky → MIDI 1 stays 1 m (about 80 cm), because it crosses the whole board in front of the supplies. If the 60 cm ones are already bought, they will not reach.',
+  'ACS1 and NightSky swapped (as built: ACS1 front-left, NightSky beside it; signal still NightSky → ACS1). Runs worked from the layout, jack to jack along and across the board plus 10 cm under the rails or 4 cm on top: ACS1 → MOD B/C is now about 93 cm, so 2× 1.2 m replace the 2× 90 cm; NightSky → ACS1 about 22 cm (30 cm, not 15); Tensor → NightSky Y about 50 cm (1 m); POG3 → NightSky MIDI about 32 cm (50 cm); Elipse → ACS1 MIDI about 60 cm (1 m, not 45 cm); Hotone → NightSky EXP about 35 cm (1 m). The NightSky\u2019s jack order is Strymon\u2019s; the other pedals are worked from the middle of their jack edge, so check the tight ones with string.',
   'Mains: the MOD\u2019s inner IEC socket faces into the board and the CS11\u2019s inlet faces out the rear, so a jumper between them would have to wrap round the CS11\u2019s free end and across all its DC leads (about 60–80 cm, a C14-to-C13 lead). Not worth it: plug the CS11 cord in directly and leave the MOD IEC thru spare.',
   '"Maybe own": the existing board and the chain-page shopping list already cover several of these. Count what you have first.',
 ];
@@ -469,7 +520,8 @@ export const STRIP_MOUNTING = [
 export const QUESTIONS = [
   'Does the board sit flat on its four feet on a hard floor, or rock on the CS11 corner that reaches the floor?',
   'Where exactly is the fixed section\u2019s inner end bracket (mm from the left end)? The as-built estimate is 372–392 mm; the CS11, XP5 and joint positions on the drawing hang off it.',
-  'Where are the DC jacks on the Ridge, Moho, MC8 and NightSky? Run lengths assume the middle of each pedal\u2019s rear edge; the tightest runs are listed on the output plan.',
+  'Where are the DC jacks on the Ridge, Moho and MC8? Run lengths assume the middle of each pedal\u2019s rear edge (the NightSky\u2019s from Strymon\u2019s rear-panel order); the tightest runs are listed on the output plan.',
+  'From the player\u2019s side, is the NightSky\u2019s 9 V jack at its left end and LEFT IN at its right end? The swapped-layout cable lengths assume so (a mirrored order shortens the Y and NightSky → ACS1 runs, so the planned cables still reach).',
   'Does your board reach 31" or 31.75" at full extension, and how much flat rail is there end to end? (Measure the top of a rail.)',
   'Is the wall outlet behind the synth desk grounded? A plug-in outlet tester answers it; the CS11 needs the ground.',
 ];
@@ -481,6 +533,7 @@ export const UNCERTAIN = [
   'CS11 back panel: Truetone\u2019s manual puts the IEC inlet and the 12 V jack on the back, but not where along it. The DCLINK reach is worked for both ends (worst case still about 12 cm spare).',
   'DC run lengths: estimated as the distance along and across under the board plus 150 mm for plugs and rail gaps, to the middle of each pedal\u2019s rear edge. Before tying down, check the tight ones (about 5 cm spare or less) with the cable itself.',
   'Pitch Fork+ jack positions (case size is EHX\u2019s 121 × 105 × 57 mm).',
+  'Audio, MIDI and expression runs to the NightSky and ACS1: estimated jack to jack along and across the board, plus 100 mm under the rails or 40 mm on top. NightSky jacks follow Strymon\u2019s rear-panel order spaced evenly; Tensor, POG3, Elipse, ACS1 and the Hotone use the middle of their jack edge; MOD 2 inner jacks are spaced from the right end and may be mirrored.',
   'Kernom jack positions and all cable lengths: estimates from the layout, not measured. Kernom draws: only supply recommendations are published.',
   'Volca Keys and Bass draws (no Korg figure; users report roughly 20–150 mA; the Volca Drum is 344 mA per Korg) and plug (Thomann lists the KA-350 as 4.8/1.7 mm centre-positive). The Volcas are off the board: see /power#synth.',
   'One Beat strip USB: what the shared 3.1 A limit does on overload (cut or sag) is not published.',
