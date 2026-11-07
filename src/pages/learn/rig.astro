@@ -1,0 +1,294 @@
+---
+import RigLayout from '../../layouts/RigLayout.astro';
+import LearnNav from '../../components/LearnNav.astro';
+import { gearById } from '../../data/gear';
+import {
+  CHAIN_LESSONS,
+  EXTRA_LESSONS,
+  LEARNING_ORDER,
+  MC8_OVERVIEW,
+  PACING,
+  alsoTouchedBy,
+  lessonById,
+  presetRows,
+  switchesFor,
+  type Lesson,
+} from '../../data/rig-course';
+
+const lessons = [...CHAIN_LESSONS, ...EXTRA_LESSONS].map((id) => lessonById(id)!);
+const total = lessons.length + 1;
+const waiting = (l: Lesson) => !!l.waiting && gearById(l.waiting)?.status === 'incoming';
+const overviewTable = (id: string) => MC8_OVERVIEW.find((o) => o.id === id)?.table;
+---
+
+<RigLayout title="Learn your rig">
+  <LearnNav />
+  <h1>Learn your rig</h1>
+  <p class="lede">
+    One lesson per pedal: what it does in the chain, its controls, the presets the MC8 recalls, a short hands-on exercise, how to save a tweak,
+    and the traps. Tick a lesson once you can do it without this page.
+  </p>
+
+  <div class="card setup-bar">
+    <div class="row" style="justify-content:space-between">
+      <strong style="flex:none"><span id="done-count">0</span> / {total} mastered</strong>
+      <a href="/learn/looper" style="flex:none">Looping guide →</a>
+      <button type="button" class="ghost" id="reset" style="flex:none">Reset</button>
+    </div>
+    <div class="bar"><i id="done-bar"></i></div>
+  </div>
+
+  <nav class="filters lesson-chips" aria-label="Lessons">
+    <a href="#order">Order</a>
+    <a href="#overview" data-chip="overview">MC8 plan</a>
+    {lessons.map((l) => <a href={`#l-${l.id}`} data-chip={l.id}>{l.title.replace(/^(Kernom|Walrus|Red Panda|Strymon|EHX|Boss) /, '').replace(/: .*$/, '')}</a>)}
+  </nav>
+
+  <section class="card" id="order">
+    <h2 style="margin-top:0">Recommended order</h2>
+    <p class="muted">Not chain order: the amp first, because you hear everything through it, and the two pitch pedals back to back.</p>
+    <ol class="order">
+      {
+        LEARNING_ORDER.map((o) => (
+          <li>
+            <span class="sess">{o.session}</span>
+            <span>
+              {o.lessons.map((id, i) => (
+                <>
+                  {i > 0 && ' + '}
+                  <a href={`#l-${id}`}>{lessonById(id)!.title}</a>
+                </>
+              ))}
+              {o.lessons.includes('rc505') && <> → <a href="/learn/looper">looping guide</a></>}
+              {o.lessons.includes('synth') && <> → <a href="/learn/synth">synth pages</a></>}
+              <small class="muted">{o.why}</small>
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+    <h3>Pacing</h3>
+    <ul class="tight">{PACING.map((p) => <li>{p}</li>)}</ul>
+    <p class="muted" style="margin-bottom:0">Ticks are saved in this browser only, like /setup.</p>
+  </section>
+
+  <section id="overview" class="lesson" data-id="overview">
+    <h2>How the MC8 plan is organised</h2>
+    {
+      MC8_OVERVIEW.map((o) => (
+        <div class="card" id={o.id}>
+          <h3 style="margin-top:0">{o.title}</h3>
+          {o.body.map((p) => <p>{p}</p>)}
+          {o.table && (
+            <div class="table-wrap">
+              <table class="tight">
+                <thead><tr>{o.table.head.map((h) => <th>{h}</th>)}</tr></thead>
+                <tbody>{o.table.rows.map((r) => <tr>{r.map((c, k) => <td data-label={o.table!.head[k]}>{c}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ))
+    }
+    <label class="card mastery">
+      <input type="checkbox" class="done" data-id="overview" />
+      <span><strong>I can explain the layout:</strong> where songs, genres, setup and build live, what a scene sends, and why every scene starts with all off.</span>
+    </label>
+  </section>
+
+  {
+    lessons.map((l) => {
+      const rows = presetRows(l.id);
+      const switches = l.id === 'rc505' ? [] : switchesFor(l.id);
+      const also = alsoTouchedBy(l.id);
+      const extra = l.overviewTable ? overviewTable(l.overviewTable) : undefined;
+      return (
+        <section class:list={['card', 'lesson', { waiting: waiting(l) }]} id={`l-${l.id}`} data-id={l.id}>
+          <div class="lesson-head">
+            <h2>{l.title}</h2>
+            <span class="badge">{l.practice.minutes} min</span>
+            <span class="badge done-badge">mastered</span>
+            {waiting(l) && <span class="badge warn">when it arrives</span>}
+          </div>
+          <p class="muted lesson-gear">
+            {l.gear.map((g, i) => (
+              <>
+                {i > 0 && ' · '}
+                <a href={`/gear/${g}`}>{gearById(g)?.name ?? g}</a>
+              </>
+            ))}
+          </p>
+
+          <h3>Role in the chain</h3>
+          {l.role.map((p) => <p>{p}</p>)}
+
+          <h3>Controls</h3>
+          <dl class="ctl">
+            {l.controls.map((c) => (
+              <>
+                <dt>{c.name}</dt>
+                <dd>{c.what}</dd>
+              </>
+            ))}
+          </dl>
+
+          {(rows.length > 0 || extra) && <h3>Presets and scenes</h3>}
+          {l.presetNote && <p class="muted">{l.presetNote}</p>}
+          {extra && (
+            <div class="table-wrap">
+              <table class="tight cards">
+                <thead><tr>{extra.head.map((h) => <th>{h}</th>)}</tr></thead>
+                <tbody>{extra.rows.map((r) => <tr>{r.map((c, k) => <td data-label={extra.head[k]}>{c}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
+          )}
+          {rows.length > 0 && (
+            <div class="table-wrap">
+              <table class="tight cards">
+                <thead>
+                  <tr><th>Name</th><th>Slot / PC</th><th>MC8 button</th>{l.id !== 'rc505' && <th>Sound</th>}<th>Starting settings</th></tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr>
+                      <td data-label="Name"><strong>{r.href ? <a href={r.href}>{r.name}</a> : r.name}</strong></td>
+                      <td data-label="Slot / PC">{r.slot}</td>
+                      <td data-label="MC8 button">
+                        {r.mc8.length ? r.mc8.join(', ') : <span class="muted">by hand only</span>}
+                        {r.build && <small class="muted build">edit: {r.build}</small>}
+                      </td>
+                      {l.id !== 'rc505' && <td data-label="Sound">{r.sound}</td>}
+                      <td data-label="Starting settings" class="settings">{r.settings}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {switches.length > 0 && (
+            <details class="switches">
+              <summary>Stomps and switches that act on it ({switches.length})</summary>
+              <ul class="tight">{switches.map((s) => <li><strong>{s.button}</strong>: {s.what}</li>)}</ul>
+            </details>
+          )}
+          {also.length > 0 && <p class="muted also">Also sent to by: {also.join(', ')}.</p>}
+
+          <h3>Practice <small class="muted">{l.practice.minutes} min</small></h3>
+          <ol class="practice">{l.practice.steps.map((s) => <li>{s}</li>)}</ol>
+
+          <h3>Tweak and save</h3>
+          <p><strong>Master copy:</strong> {l.save.master}</p>
+          <ol class="tight">{l.save.steps.map((s) => <li>{s}</li>)}</ol>
+          <div class="flag tip"><strong>Back up:</strong> {l.save.backup}</div>
+
+          <h3>Common pitfalls</h3>
+          <div class="flag"><ul>{l.pitfalls.map((p) => <li>{p}</li>)}</ul></div>
+
+          <label class="mastery">
+            <input type="checkbox" class="done" data-id={l.id} />
+            <span>
+              <strong>Mastered when I can:</strong>
+              <ul class="tight">{l.mastery.map((m) => <li>{m}</li>)}</ul>
+            </span>
+          </label>
+
+          <p class="step-links">{l.links.map((k) => <a href={k.href}>{k.label}</a>)}</p>
+        </section>
+      );
+    })
+  }
+
+  <style>
+    .setup-bar { padding: 10px 14px; }
+    .bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin: 8px 0 4px; }
+    .bar > i { display: block; height: 100%; width: 0; background: var(--good); transition: width 150ms ease; }
+    .lesson-chips a.done { border-color: var(--good); color: var(--good); }
+    .order { list-style: none; padding: 0; margin: 0; }
+    .order li { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+    .order li:first-child { border-top: 0; }
+    .order small { display: block; margin-top: 2px; }
+    .sess {
+      flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--surface-2); color: var(--accent); font-weight: 700; font-size: 0.85rem;
+    }
+    .lesson { scroll-margin-top: 120px; }
+    .lesson h3 { margin: 16px 0 6px; }
+    .lesson-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .lesson-head h2 { margin: 0; flex: 1 1 auto; }
+    .lesson-gear { margin: 4px 0 0; font-size: 0.88rem; }
+    .done-badge { display: none; color: var(--good); border-color: var(--good); }
+    .lesson.is-done .done-badge { display: inline-block; }
+    .lesson.is-done { border-color: rgba(74, 222, 128, 0.45); }
+    .lesson.waiting { border-style: dashed; }
+    .ctl { display: grid; grid-template-columns: minmax(110px, 34%) 1fr; gap: 6px 12px; margin: 0; font-size: 0.93rem; }
+    .ctl dt { font-weight: 600; }
+    .ctl dd { margin: 0; }
+    .practice li { margin: 6px 0; }
+    .build { display: block; margin-top: 4px; }
+    td.settings { font-size: 0.86rem; }
+    .switches { margin: 8px 0; }
+    .switches summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+    .also { font-size: 0.86rem; }
+    .mastery {
+      display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 8px; padding: 12px; border: 1px solid var(--line);
+      border-radius: 10px; background: var(--surface-2); cursor: pointer; color: var(--text); -webkit-tap-highlight-color: transparent;
+    }
+    .mastery input { width: 28px; height: 28px; flex: none; margin: 0; accent-color: var(--good); }
+    .mastery ul { margin: 4px 0 0; padding-left: 18px; }
+    .step-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0; }
+    .step-links a {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 4px 12px; border-radius: 99px;
+      border: 1px solid var(--line); font-size: 0.88rem;
+    }
+    @media (max-width: 640px) {
+      .ctl { grid-template-columns: 1fr; gap: 0; }
+      .ctl dd { margin-bottom: 8px; }
+      table.cards thead { display: none; }
+      table.cards, table.cards tbody, table.cards tr, table.cards td { display: block; width: 100%; }
+      table.cards tr { border-top: 1px solid var(--line); padding: 8px 0; }
+      table.cards td { border: 0; padding: 2px 0; }
+      table.cards td::before { content: attr(data-label); display: block; font-size: 0.75rem; color: var(--muted); }
+    }
+  </style>
+
+  <script>
+    const KEY = 'rig:learn-rig-done';
+    const load = (): Record<string, boolean> => {
+      try {
+        return JSON.parse(localStorage.getItem(KEY) || '{}');
+      } catch {
+        return {};
+      }
+    };
+    let state = load();
+    const boxes = [...document.querySelectorAll<HTMLInputElement>('input.done')];
+    const render = () => {
+      let done = 0;
+      for (const box of boxes) {
+        const id = box.dataset.id!;
+        box.checked = !!state[id];
+        if (state[id]) done++;
+        document.querySelector(`.lesson[data-id="${id}"]`)?.classList.toggle('is-done', !!state[id]);
+        document.querySelector(`[data-chip="${id}"]`)?.classList.toggle('done', !!state[id]);
+      }
+      document.getElementById('done-count')!.textContent = String(done);
+      document.getElementById('done-bar')!.style.width = `${(100 * done) / boxes.length}%`;
+    };
+    for (const box of boxes) {
+      box.addEventListener('change', () => {
+        const id = box.dataset.id!;
+        if (state[id]) delete state[id];
+        else state[id] = true;
+        localStorage.setItem(KEY, JSON.stringify(state));
+        render();
+      });
+    }
+    document.getElementById('reset')!.addEventListener('click', () => {
+      if (!confirm('Clear every mastery tick on this page, in this browser?')) return;
+      localStorage.removeItem(KEY);
+      state = {};
+      render();
+    });
+    render();
+  </script>
+</RigLayout>

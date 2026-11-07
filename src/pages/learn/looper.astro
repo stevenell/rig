@@ -1,0 +1,192 @@
+---
+import RigLayout from '../../layouts/RigLayout.astro';
+import LearnNav from '../../components/LearnNav.astro';
+import { LOOPER_EXERCISES, LOOPER_SECTIONS, LOOPER_TROUBLE, LOOPER_VERIFY } from '../../data/looper';
+---
+
+<RigLayout title="Looping with the RC-505mkII">
+  <LearnNav />
+  <p style="margin:0"><a href="/learn/rig#l-rc505">← Learn your rig</a></p>
+  <h1>Looping with the RC-505mkII</h1>
+  <p class="lede">
+    From the first loop to a saved five-track song, by hand and from the MC8. Written from the Boss Owner’s Manual and Parameter Guide;
+    anything they do not settle is marked <span class="badge warn">verify on the unit</span>.
+  </p>
+
+  <nav class="filters">
+    {LOOPER_SECTIONS.map((s, i) => <a href={`#${s.id}`}>{i + 1}. {s.title}</a>)}
+    <a href="#exercises">7. Exercises</a>
+    <a href="#trouble">8. Troubleshooting</a>
+    <a href="#verify">Verify list</a>
+  </nav>
+
+  {
+    LOOPER_SECTIONS.map((s, i) => (
+      <section class="loop-section" id={s.id}>
+        <h2>{i + 1}. {s.title}</h2>
+        <p class="muted">{s.intro}</p>
+        {s.blocks.map((b) => (
+          <div class="card">
+            <h3 style="margin-top:0">{b.title}</h3>
+            {b.text?.map((p) => <p>{p}</p>)}
+            {b.items && <ul class="tight">{b.items.map((x) => <li>{x}</li>)}</ul>}
+            {(b.hands || b.feet) && (
+              <div class="two-ways">
+                {b.hands && (
+                  <div>
+                    <h4>On the RC-505</h4>
+                    <ol class="tight">{b.hands.map((x) => <li>{x}</li>)}</ol>
+                  </div>
+                )}
+                {b.feet && (
+                  <div>
+                    <h4>From the MC8</h4>
+                    <ol class="tight">{b.feet.map((x) => <li>{x}</li>)}</ol>
+                  </div>
+                )}
+              </div>
+            )}
+            {b.table && (
+              <div class="table-wrap">
+                <table class="tight cards">
+                  <thead><tr>{b.table.head.map((h) => <th>{h}</th>)}</tr></thead>
+                  <tbody>{b.table.rows.map((r) => <tr>{r.map((c, k) => <td data-label={b.table!.head[k]}>{c}</td>)}</tr>)}</tbody>
+                </table>
+              </div>
+            )}
+            {b.verify && (
+              <div class="flag verify">
+                <span class="badge warn">verify on the unit</span>
+                <ul class="tight">{b.verify.map((v) => <li>{v}</li>)}</ul>
+              </div>
+            )}
+          </div>
+        ))}
+        {s.links && <p class="step-links">{s.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
+      </section>
+    ))
+  }
+
+  <section id="exercises">
+    <h2>7. Exercises</h2>
+    <div class="card ex-bar">
+      <div class="row" style="justify-content:space-between">
+        <strong style="flex:none"><span id="done-count">0</span> / {LOOPER_EXERCISES.length} done</strong>
+        <button type="button" class="ghost" id="reset" style="flex:none">Reset</button>
+      </div>
+      <div class="bar"><i id="done-bar"></i></div>
+    </div>
+    <p class="muted">Roughly in order; one or two per session. Ticks are saved in this browser only.</p>
+    {
+      LOOPER_EXERCISES.map((e, i) => (
+        <article class="card ex" id={e.id} data-id={e.id}>
+          <label class="ex-head">
+            <input type="checkbox" class="done" aria-label={`Done: ${e.title}`} />
+            <span class="ex-n">{i + 1}</span>
+            <span class="preset-name">{e.title}</span>
+            <span class="badge">{e.minutes} min</span>
+          </label>
+          <ol class="tight ex-body">{e.steps.map((s) => <li>{s}</li>)}</ol>
+          <p class="muted ex-body"><strong>Done when:</strong> {e.done}</p>
+        </article>
+      ))
+    }
+  </section>
+
+  <section id="trouble">
+    <h2>8. Troubleshooting</h2>
+    {
+      LOOPER_TROUBLE.map((t) => (
+        <details class="card trouble" id={t.id}>
+          <summary><strong>{t.problem}</strong></summary>
+          <ul class="tight">{t.checks.map((c) => <li>{c}</li>)}</ul>
+        </details>
+      ))
+    }
+  </section>
+
+  <h2 id="verify">Verify on the unit</h2>
+  <div class="flag">
+    <p style="margin-top:0">Everything above the manuals do not settle, in one list. Check each once and note the answer on the RC-505 gear page.</p>
+    <ul>{LOOPER_VERIFY.map((v) => <li>{v}</li>)}</ul>
+  </div>
+  <p class="step-links"><a href="/gear/rc505">RC-505 gear page</a><a href="/mc8#bank-2">Bank 2</a><a href="/mc8#bank-36">Bank 36</a><a href="/learn/rig">Learn your rig</a></p>
+
+  <style>
+    .loop-section, #exercises, #trouble, #verify { scroll-margin-top: 110px; }
+    .loop-section h2 { margin-bottom: 2px; }
+    .two-ways { display: grid; gap: 4px 16px; }
+    @media (min-width: 720px) { .two-ways { grid-template-columns: 1fr 1fr; } }
+    .two-ways h4 { margin: 8px 0 4px; font-size: 0.85rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+    .verify { margin-top: 10px; }
+    .verify ul { margin: 6px 0 0; }
+    .ex-bar { padding: 10px 14px; }
+    .bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin: 8px 0 4px; }
+    .bar > i { display: block; height: 100%; width: 0; background: var(--good); transition: width 150ms ease; }
+    .ex { padding: 0; scroll-margin-top: 120px; }
+    .ex-head {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 56px; padding: 10px 14px;
+      font-size: 1rem; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .ex-head input { width: 28px; height: 28px; flex: none; margin: 0; accent-color: var(--good); }
+    .ex-n { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.2em; }
+    .ex-body { margin-left: 14px; margin-right: 14px; }
+    ol.ex-body { padding-left: 18px; }
+    .ex > :last-child { margin-bottom: 12px; }
+    .ex.is-done { opacity: 0.55; }
+    .trouble summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+    .trouble ul { margin-top: 8px; }
+    .step-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .step-links a {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 4px 12px; border-radius: 99px;
+      border: 1px solid var(--line); font-size: 0.88rem;
+    }
+    @media (max-width: 640px) {
+      table.cards thead { display: none; }
+      table.cards, table.cards tbody, table.cards tr, table.cards td { display: block; width: 100%; }
+      table.cards tr { border-top: 1px solid var(--line); padding: 8px 0; }
+      table.cards td { border: 0; padding: 2px 0; }
+      table.cards td::before { content: attr(data-label); display: block; font-size: 0.75rem; color: var(--muted); }
+    }
+  </style>
+
+  <script>
+    const KEY = 'rig:looper-done';
+    const load = (): Record<string, boolean> => {
+      try {
+        return JSON.parse(localStorage.getItem(KEY) || '{}');
+      } catch {
+        return {};
+      }
+    };
+    let state = load();
+    const items = [...document.querySelectorAll<HTMLElement>('.ex')];
+    const render = () => {
+      let done = 0;
+      for (const el of items) {
+        const on = !!state[el.dataset.id!];
+        (el.querySelector('input.done') as HTMLInputElement).checked = on;
+        el.classList.toggle('is-done', on);
+        if (on) done++;
+      }
+      document.getElementById('done-count')!.textContent = String(done);
+      document.getElementById('done-bar')!.style.width = `${(100 * done) / items.length}%`;
+    };
+    for (const el of items) {
+      el.querySelector('input.done')!.addEventListener('change', () => {
+        const id = el.dataset.id!;
+        if (state[id]) delete state[id];
+        else state[id] = true;
+        localStorage.setItem(KEY, JSON.stringify(state));
+        render();
+      });
+    }
+    document.getElementById('reset')!.addEventListener('click', () => {
+      if (!confirm('Clear every exercise tick on this page, in this browser?')) return;
+      localStorage.removeItem(KEY);
+      state = {};
+      render();
+    });
+    render();
+  </script>
+</RigLayout>
