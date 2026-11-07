@@ -920,7 +920,7 @@ export const GEAR: Gear[] = [
       defaultChannel: '1',
       plannedChannel: 6,
       setChannel: 'Hold INFINITE at power-up → SPEED knob: green 1, amber 2, red 3, blue = learn from the next PC (use blue for ch 6).',
-      thru: '5-pin "MIDI Through" (PRESET 6 in globals): default On = own messages only; set RED = Through to pass MIDI downstream. Send CC (PRESET 4) and Send PC (PRESET 5) default Off; leave them off.',
+      thru: '5-pin "MIDI Through" (PRESET 6 in globals): default green = On, own messages only; set RED = Through to pass MIDI downstream. Send CC (PRESET 4) and Send PC (PRESET 5) default red = Off; keep them red.',
       bypass: 'CC102 = 0 bypass / 1–127 on',
       pc: '300 locations 0–299 via CC0 bank (0: PC 0–127, 1: 128–255, 2: PC 0–43 = 256–299); the 16 onboard presets ARE bank-0 PC 0–15 (green 1–8, amber 9–16). Always powers up in bank 0. Bank-0 PC127 = Manual (live knobs, cannot store).',
       clock: 'Clock only drives the sequencer tempo, and only if "Respond to MIDI Clock" (CC63) is ON — saved per preset, OFF in all factory presets.',
@@ -971,7 +971,7 @@ export const GEAR: Gear[] = [
       '1/4" TRS EXP jack (factory mode = Expression). Strymon wants ≥ 25k, so the Hotone 25K is the matched pedal (the EX-Ps go to the MC8 and the Pitch Fork+). Heel/toe sweeps any knobs between two settings, stored per preset: see "Set expression heel/toe" below. MIDI CC100 does the same sweep only if MIDI Expression (CC60) is ON in that preset.',
     expSetup: {
       steps: [
-        'Once, in globals: hold INFINITE while connecting power, release when the three footswitch LEDs light. Turn REVERB until the INFINITE LED is GREEN (EXP jack = Expression, the factory default). Press any footswitch to exit.',
+        'Once, in globals: hold INFINITE while connecting power, release when the three footswitch LEDs light. Turn REVERB until the INFINITE LED is GREEN (EXP jack = Expression, the factory default). Press INFINITE to exit. Part of the "Used pedal" globals above.',
         'Plug the Hotone 25K EXP OUT into the NightSky EXP jack with a TRS cable.',
         'Load the preset to set up (PRESET 1–8; press the lit button again for amber 9–16), e.g. onboard 1.',
         'Hold PRESET 1 and PRESET 8 together for one second, until all eight PRESET buttons flash GREEN.',
@@ -1013,10 +1013,10 @@ export const GEAR: Gear[] = [
       reset: [
         'Hold ON while powering up; release when the ON LED flashes.',
         'Turn LENGTH 0 → 100% and back, twice. FAVORITE goes amber, red, amber; all LEDs flash red; it restarts.',
-        'The Quick Start says this replaces all presets with factory defaults: assume presets are wiped.',
+        'Resets every power-up setting and Live Edit function. The Quick Start says it also replaces all presets with the factory ones (LOOK UP, NEW MOON …), so onboard 1–5 come back as Strymon\u2019s sounds, not empty. Full guide: "Used pedal" below.',
       ],
       setup: [
-        'Globals: hold INFINITE while powering up, release when all three LEDs light. SPEED = MIDI channel (blue = learn from next PC → use for ch 6). LENGTH = TRS MIDI out (On / Through / Off). PRESET 6 = DIN Through (red). PRESET 1 = True/Buffered bypass. Press any footswitch to exit.',
+        'Globals (hold INFINITE while powering up, release when all three LEDs light): PRESET 1 red (Buffered), 2 green (Persist), 4 red, 5 red, 6 red (5-pin Through). LENGTH → FAVORITE red (TRS MIDI out off). REVERB → INFINITE green (Expression). SPEED → ON blue, then learn ch 6 from MC8 bank 30 G. INFINITE exits. Full table: "Used pedal" below.',
         'Live Edit (saved per preset): hold PRESET 1 + 4. Turn SPEED = Respond to MIDI clock (green On); LOW CUT = MIDI expression (On). Equivalent CC63 / CC60.',
         'EXP jack mode (REVERB knob in globals): green Expression (default), blue MIDI, red Preset up/down, white section bypass.',
       ],

@@ -12,6 +12,7 @@ import { gearById } from './gear.ts';
 import { rigPresets } from './kernom.ts';
 import { BANKS, RC505_ASSIGNS, chOf, nameOf } from './mc8.ts';
 import { BUILD_BANKS, BUILD_TARGETS } from './mc8-build.ts';
+import { LED_LABEL, NS_FIRMWARE, NS_GLOBALS, NS_GLOBALS_STEPS, NS_RESET, NS_VERIFY } from './nightsky.ts';
 import { ACS1_PRESETS, ELIPSE, GATE, PITCH_FORK } from './pedal-presets.ts';
 import { pfRecipeAt } from './pitchfork.ts';
 import { POG3_NEW } from './pog3.ts';
@@ -173,17 +174,33 @@ export const SETUP_SECTIONS: SetupSection[] = [
         ],
       },
       {
+        id: 'nightsky-used',
+        title: 'NightSky · used unit: firmware + factory reset (optional)',
+        gear: ['nightsky'],
+        items: [
+          { title: 'Firmware (optional):', items: NS_FIRMWARE },
+          { title: 'Factory reset (recommended: clears the last owner\u2019s globals; presets come back as Strymon\u2019s):', items: NS_RESET },
+        ],
+        links: [{ href: '/gear/nightsky#used-reset', label: 'What a reset clears' }],
+      },
+      {
         id: 'nightsky-midi',
         title: `NightSky · ch ${ch('nightsky')}`,
         gear: ['nightsky'],
         channel: chStep('nightsky'),
         items: [
-          'Hold INFINITE while powering up; release when the three footswitch LEDs light (globals).',
-          `SPEED → blue (learn), then press MC8 bank ${NS_LEARN.bank} ${NS_LEARN.key} ${presetName(NS_LEARN.bank, NS_LEARN.key)}: its only message is PC 0 on ch ${ch('nightsky')}. Not a BUILD button: those send an ACS1 PC on ch ${ch('acs1')} first, and the NightSky would learn ${ch('acs1')}.`,
-          'PRESET 6 → red (5-pin MIDI Through), so the RC-505 and KeyStep get MIDI. Leave PRESET 4 (Send CC) and 5 (Send PC) off.',
-          'REVERB → INFINITE LED green (EXP jack = Expression, the factory default).',
-          'Press any footswitch to exit.',
+          ...NS_GLOBALS_STEPS,
+          `Not a BUILD button for the learn: those send an ACS1 PC on ch ${ch('acs1')} first, and the NightSky would learn ${ch('acs1')}.`,
         ],
+        table: {
+          head: ['Press / turn', 'Setting', 'Set to'],
+          rows: NS_GLOBALS.map((g) => [
+            `${g.control.replace(/^(Press|Turn) /, '')} → ${g.shows.replace(' footswitch LED', ' LED')}`,
+            g.setting,
+            `${LED_LABEL[g.target]}: ${g.options.find((o) => o.led === g.target)!.means}`,
+          ]),
+        },
+        links: [{ href: '/gear/nightsky#used-pedal', label: 'All NightSky globals + colours' }],
       },
       {
         id: 'acs1-midi',
@@ -460,6 +477,13 @@ export const SETUP_SECTIONS: SetupSection[] = [
           `Start the clock: bank 30 C ${presetName(30, 'C')}, or tap bank 1 H.`,
           `The NightSky sequencer (bank 3 H ${presetName(3, 'H')}), the KeyStep and the RC-505 follow the tempo.`,
         ],
+      },
+      {
+        id: 'test-nightsky',
+        title: 'NightSky globals',
+        gear: ['mc8', 'nightsky'],
+        items: NS_VERIFY.filter((s) => !s.startsWith('Expression')),
+        links: [{ href: '/gear/nightsky#used-verify', label: 'NightSky checks' }],
       },
       {
         id: 'test-volcas',

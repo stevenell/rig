@@ -27,6 +27,7 @@ const DYNAMIC: Record<string, (a: string) => boolean> = {
   'mc8/build.astro': (a) => BUILD_BANKS.some((b) => a === `bank-${b.n}`) || BUILD_TARGETS.some((t) => t.id === a),
   'mc8/index.astro': (a) => BANKS.some((b) => a === `bank-${b.n}`),
   'gear/pog3/settings.astro': (a) => POG3_NEW.some((n) => a === `preset-${n}`),
+  'gear/[id].astro': (a) => /^used-/.test(a) && readFileSync(new URL('../src/components/NightSkyUsed.astro', import.meta.url), 'utf8').includes(`id="${a}"`),
 };
 
 function checkLink(href: string, where: string) {
@@ -39,6 +40,10 @@ function checkLink(href: string, where: string) {
   const ok = src.includes(`id="${anchor}"`) || DYNAMIC[file!]?.(anchor);
   assert.ok(ok, `${where}: ${file} has no #${anchor}`);
   if (path === '/gear/nightsky' && anchor === 'exp-setup') assert.ok(gearById('nightsky')?.expSetup, 'NightSky heel/toe section is conditional on expSetup');
+  if (/^used-/.test(anchor)) {
+    assert.equal(path, '/gear/nightsky', `${where}: #${anchor} only renders on the NightSky page`);
+    assert.match(src, /g\.id === 'nightsky' && <NightSkyUsed \/>/);
+  }
 }
 
 const texts = (items: SetupItem[]) => items.flatMap((i) => (typeof i === 'string' ? [i] : [i.title, ...i.items]));

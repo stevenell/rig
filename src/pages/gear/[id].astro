@@ -2,6 +2,7 @@
 import { env } from 'cloudflare:workers';
 import RigLayout from '../../layouts/RigLayout.astro';
 import CCTable from '../../components/CCTable.astro';
+import NightSkyUsed from '../../components/NightSkyUsed.astro';
 import Notes from '../../components/Notes.astro';
 import { CATEGORY_LABEL, gearById } from '../../data/gear';
 import { KIND_LABEL, fmtBytes, manualHref, manualsFor } from '../../data/manuals';
@@ -50,6 +51,7 @@ const ed = editorFor(g.id);
       {(g.id === 'midi-thru5' || g.id === 'volca-mix') && <a class="btn" style="flex:none" href="/learn/synth/rig#setup">Synth desk setup</a>}
       {g.id === 'pitch-fork-plus' && <a class="btn" style="flex:none" href="/gear/pitch-fork-plus/settings">Settings to try (slots 11–21)</a>}
       {g.id === 'pog3' && <a class="btn" style="flex:none" href="/gear/pog3/settings">Settings to try (presets 90–98)</a>}
+      {g.id === 'nightsky' && <a class="btn" style="flex:none" href="#used-pedal">Used pedal: reset + globals</a>}
     </div>
   </div>
 
@@ -61,6 +63,8 @@ const ed = editorFor(g.id);
       </div>
     )
   }
+
+  {g.id === 'nightsky' && <NightSkyUsed />}
 
   {
     q && (
