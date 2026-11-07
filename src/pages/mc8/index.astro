@@ -28,6 +28,7 @@ const setup = [
   <div class="tiles">
     <a class="tile" href="#download"><strong>Download for MC8</strong><small>Bank files for the editor</small></a>
     <a class="tile" href="/setup"><strong>Device setup</strong><small>Checklist: every pedal and synth</small></a>
+    <a class="tile" href="/learn/rig"><strong>Learn your rig</strong><small>How the plan works, one lesson per pedal</small></a>
     <a class="tile" href="#ports"><strong>Ports</strong><small>Omniports + DIN</small></a>
     <a class="tile" href="#channels"><strong>Channels</strong><small>Who is on what</small></a>
     <a class="tile" href="#banks"><strong>Banks</strong><small>Presets + messages</small></a>
@@ -143,6 +144,7 @@ const setup = [
       <section class="card" id={`bank-${b.n}`}>
         <h3 style="margin-top:0">Bank {b.n} · {b.name}</h3>
         <p class="muted">{b.purpose}</p>
+        {(b.n === 2 || b.n === 36) && <p><a href="/learn/looper">Looping guide: how to use these buttons →</a></p>}
         {b.onEnter && (
           <details>
             <summary>On bank enter ({b.onEnter.length} messages)</summary>

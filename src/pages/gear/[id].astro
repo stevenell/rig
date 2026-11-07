@@ -10,6 +10,7 @@ import { overridesFor } from '../../data/overrides';
 import { loadFor, outputLabel } from '../../data/power';
 import { listNotes } from '../../lib/db';
 import { editorFor } from '../../data/editors';
+import { lessonForGear } from '../../data/rig-course';
 
 const g = gearById(Astro.params.id!);
 if (!g) return new Response('Not found', { status: 404 });
@@ -25,6 +26,7 @@ const q = g.quick;
 const load = loadFor(g.id);
 const over = overridesFor(g.id);
 const ed = editorFor(g.id);
+const lesson = lessonForGear(g.id);
 ---
 
 <RigLayout title={g.name}>
@@ -52,6 +54,8 @@ const ed = editorFor(g.id);
       {g.id === 'pitch-fork-plus' && <a class="btn" style="flex:none" href="/gear/pitch-fork-plus/settings">Settings to try (slots 11–21)</a>}
       {g.id === 'pog3' && <a class="btn" style="flex:none" href="/gear/pog3/settings">Settings to try (presets 90–98)</a>}
       {g.id === 'nightsky' && <a class="btn" style="flex:none" href="#used-pedal">Used pedal: reset + globals</a>}
+      {lesson && <a class="btn" style="flex:none" href={`/learn/rig#l-${lesson.id}`}>{lesson.id === g.id ? 'Learn this pedal' : `Lesson: ${lesson.title}`}</a>}
+      {g.id === 'rc505' && <a class="btn" style="flex:none" href="/learn/looper">Looping guide</a>}
     </div>
   </div>
 
