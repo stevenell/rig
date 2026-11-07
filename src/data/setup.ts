@@ -73,6 +73,12 @@ const nsTargets = targets('nightsky');
 /** Banks whose EX-P #1 (Omniport 3) preset drives this device. */
 const expBanks = (device: string) =>
   BANKS.filter((b) => b.exp?.some((e) => e.port === 'Omniport 3' && e.targets.some((t) => t.device === device))).map((b) => b.n);
+/** "2 A · 36 E": the MC8 buttons (and EX-P presets) that send this RC-505 CC. */
+const rcButtons = (n: number) =>
+  BANKS.flatMap((b) => [
+    ...b.presets.filter((p) => p.msgs.some((m) => m.action === 'Press' && m.type === 'CC' && m.device === 'rc505' && m.n === n)).map((p) => `${b.n} ${p.key}`),
+    ...(b.exp ?? []).filter((e) => e.targets.some((t) => t.device === 'rc505' && t.cc === n)).map((e) => `${b.n} ${e.pedal}`),
+  ]).join(' · ');
 const bankList = (ns: (number | string)[]) => {
   const out: string[] = [];
   for (let i = 0; i < ns.length; i++) {
@@ -214,34 +220,111 @@ export const SETUP_SECTIONS: SetupSection[] = [
       },
       {
         id: 'rc505-midi',
-        title: `RC-505mkII · ch ${ch('rc505')}`,
+        title: `RC-505mkII A · MIDI · ch ${ch('rc505')}`,
         gear: ['rc505'],
         channel: chStep('rc505'),
         items: [
+          'Firmware (optional): hold [MENU] while switching [POWER] on; the screen shows the version, then switch off. These steps follow Boss\u2019s Parameter Guide for Ver 1.3 and later; the current version is 1.50. Below 1.40, update from boss.info first (1.40 made MIDI sync more stable).',
+          'How the MENU works: press [MENU]. Each screen shows up to four names, one above each knob [1]–[4]: press the knob under a name to open it, turn it to change the value above it (press and turn for big steps). ◀ ▶ next to the screen turn the page; [EXIT] goes back one screen. These are system settings: they apply to every memory and need no WRITE.',
           {
-            title: 'MENU → MIDI:',
+            title: `[MENU] → ◀ ▶ to the page that shows MIDI → press the knob under MIDI. Page through with ◀ ▶:`,
             items: [
-              `RX CH CTL ${ch('rc505')} · TX CH = RX CTL · RX CH RHYTHM 10 (the default)`,
-              'SYNC CLOCK MIDI · SYNC OUT OFF · SYNC START OFF · PC OUT OFF',
-              'THRU MIDI IN → MIDI OUT · THRU USB IN OFF',
+              `RX CH CTL: 1 → ${ch('rc505')}. The channel the MC8 talks to it on (PCs pick memories, CCs drive the ASSIGNs).`,
+              'RX CH RHYTHM 10, RX CH VOICE 1, TX CH RX CTL: leave as is (factory). Nothing sends it notes, and it transmits nothing.',
+              'SYNC CLOCK: AUTO → MIDI. Tempo follows the MC8 clock on MIDI IN, never the laptop on USB.',
+              'SYNC OUT: ON → OFF. Otherwise it sends its own clock to the KeyStep on top of the MC8\u2019s.',
+              'SYNC START: ALL → OFF. Otherwise every MIDI Start from the MC8 (bank 1 H long press, bank 36 C) starts all loops and the rhythm.',
+              'PC OUT: ON → OFF. Otherwise every memory change sends a PC down the chain.',
+              'THRU MIDI IN: OFF → MIDI OUT. Passes the MC8\u2019s MIDI on to the KeyStep; at OFF the KeyStep gets nothing.',
+              'THRU USB IN: OFF. Leave as is (factory).',
+            ],
+          },
+          '[EXIT] until the play screen.',
+        ],
+      },
+      {
+        id: 'rc505-inputs',
+        title: 'RC-505mkII B · inputs + auto off',
+        gear: ['rc505'],
+        items: [
+          {
+            title: '[MENU] → press the knob under INPUT → press the knob under SETUP:',
+            items: [
+              'PHANTOM MIC1: OFF. Leave as is (factory). The Echo Master on MIC 1 needs no power, and +48 V would go into its output. The play screen shows a phantom icon when it is on.',
+              'INST1 GAIN: INST. Leave as is (factory) for the board (ACS1). Switch to LINE only if the INST 1 meter peaks on the mixer screen ([ENTER] on the play screen) with the loudest preset.',
+              'INST2 GAIN: INST → LINE. The Volca Mix is line level and would distort at INST. Back to INST for a bass plugged straight in (/bass).',
+              'STEREO LINK INST1 and INST2: ON, MIC: OFF. Leave as is (factory). ON = L and R share one setting, so each pair shows as one input (INST1, INST2) on the screens below.',
+              'PREFERENCE MIC / INST1 / INST2: SYSTEM. Leave as is (factory). The input settings stay the same in every memory.',
             ],
           },
           {
-            title: 'MENU → INPUT:',
+            title: '[EXIT] → press the knob under DYNAMICS:',
             items: [
-              'INST 1 NS 0 (loops keep the NightSky and Tensor tails)',
-              'INST2 GAIN LINE · STEREO LINK INST2 on · INST 2 NS 0',
-              'MIC 1 phantom OFF (the Echo Master needs none)',
+              'INST 1 NS: 40 → 0. This is the noise suppressor while loop recording; there is no on/off switch, 0 is off. At 40 it chops the NightSky and Tensor tails off recorded loops; the ACS1 gate already handles the heavy presets.',
+              'INST 2 NS: 40 → 0. Same for synth pad tails and drum decays.',
+              'MIC1 COMP OFF, MIC1 NS 40: leave as is (factory) for the vocal.',
             ],
           },
-          'MENU → ASSIGN 1–16 in one memory, as in the table: SW ON, SOURCE MODE MOMENT, ACT LO 64 / HI 127.',
-          'WRITE ([EXIT] + [ENTER]), then copy the template to every memory a song bank recalls (the MC8 sends PC = memory − 1).',
+          {
+            title: '[EXIT] [EXIT] → ◀ ▶ to the page that shows SETUP (the top-level one, not INPUT → SETUP) → press the knob under it:',
+            items: [
+              'AUTO OFF: 20MIN → OFF. Firmware 1.50 made 20 minutes the default; it would switch off during a break and lose unsaved loops. On older firmware it reads OFF/ON (ON = 10 hours): set OFF.',
+            ],
+          },
+          `[EXIT] until the play screen. Power off and on once: [MENU] → MIDI should still show RX CH CTL ${ch('rc505')}.`,
+        ],
+      },
+      {
+        id: 'rc505-assign',
+        title: 'RC-505mkII C · ASSIGN template in memory 01',
+        gear: ['rc505'],
+        items: [
+          'Unlike the MENU settings above, ASSIGN is stored in the memory: build it once here, WRITE it (D), then copy it (E).',
+          'Play screen: turn knob [1] to memory 01. It must be empty (every TRACK button unlit). If 01 holds a recording you want to keep, use the next empty memory instead and use that number in D and E.',
+          '[MENU] → ◀ ▶ to the page that shows ASSIGN → press the knob under ASSIGN → pick ASSIGN1.',
+          {
+            title: 'On each ASSIGN, page through with ◀ ▶ and set:',
+            items: [
+              'SW: OFF → ON. Off = the slot does nothing.',
+              'SOURCE: the MIDI CC# from the table (ASSIGN1 = MIDI CC#01). The CC number the MC8 button sends.',
+              'SOURCE MODE: MOMENT. The MC8 sends 127 on press and 0 on release; MOMENT acts once per press (Roland\u2019s own MIDI example uses it).',
+              'SOURCE ACT. LO 0, SOURCE ACT. HI 127: the full CC range, as Boss recommends. It matters on ASSIGN16: with LO 64 the heel half of the EX-P would do nothing.',
+              'TARGET: from the table, as it reads on the screen.',
+              'TARGET MIN / MAX: leave as shown, except ASSIGN16 (see the table).',
+            ],
+          },
+          '[EXIT] once, pick the next ASSIGN, repeat to ASSIGN16. Do not change memory before step D: unwritten ASSIGNs are lost.',
         ],
         table: {
-          head: ['ASSIGN', 'Source', 'Target'],
-          rows: RC505_ASSIGNS.map((a) => [String(a.n), `CC${a.n}`, a.target]),
+          head: ['ASSIGN', 'SOURCE', 'TARGET', 'MC8 button'],
+          rows: RC505_ASSIGNS.map((a) => [String(a.n), a.source, a.range ? `${a.target}; ${a.range}` : a.target, rcButtons(a.n)]),
         },
-        links: [{ href: '/mc8#rc505', label: 'ASSIGN template on /mc8' }],
+        links: [{ href: '/mc8#rc505', label: 'ASSIGN template on /mc8' }, { href: '/mc8#bank-2', label: 'Bank 2 LOOPER' }],
+      },
+      {
+        id: 'rc505-write',
+        title: 'RC-505mkII D · WRITE memory 01',
+        gear: ['rc505'],
+        items: [
+          '[EXIT] until the play screen.',
+          'Press [EXIT] and [ENTER] together: the WRITE screen opens.',
+          'Press knob [1] (WRITE). The destination shows 01: leave it.',
+          'Press [ENTER]. Do not power off while it shows EXECUTING...',
+          'Check: knob [1] to 02 and back to 01, then [MENU] → ASSIGN → ASSIGN1 still reads SW ON. Without WRITE, a memory change or power-off loses everything you set in C.',
+        ],
+      },
+      {
+        id: 'rc505-copy',
+        title: 'RC-505mkII E · copy to the song memories',
+        gear: ['rc505'],
+        items: [
+          'The mk2 has no separate memory copy: you copy by writing memory 01 to another number. With 01 loaded and unchanged: [EXIT] + [ENTER] → knob [1] (WRITE) → turn the knobs to the destination number → [ENTER]. Then check which memory the play screen shows and turn knob [1] back to 01 before the next copy.',
+          'The copy takes everything in 01 (ASSIGNs, tempo, rhythm, FX, name), so keep 01 plain.',
+          'Only onto an empty memory: one with a recording refuses with NOT EMPTY. Copy before you record into a song memory (CLEAR would erase the recording).',
+          `Which memories: none yet. Banks ${BANKS.filter((b) => b.onEnter?.some((m) => m.device === 'rc505' && m.type === 'PC')).map((b) => b.n).join(', ')} send the song\u2019s RC-505 memory on enter (PC = memory − 1), but no song bank is filled in and no song on /songs has a memory set. Banks 2 and 36 send no PC: they work in whatever memory is loaded, so loop in 01 outside a song.`,
+          'For each new song: pick its memory (suggested: the MC8 bank number, so bank 5 = memory 05 = PC 4), write 01 into it, then put that PC in the bank\u2019s On Bank Enter and the memory on the song\u2019s page.',
+        ],
+        links: [{ href: '/songs', label: 'Songs' }],
       },
       {
         id: 'keystep-midi',
@@ -503,7 +586,10 @@ export const SETUP_SECTIONS: SetupSection[] = [
         id: 'test-rc505',
         title: 'RC-505',
         gear: ['rc505'],
-        items: ['Bank 2: A–E record tracks 1–5, F all play, G undo, I–M clear, N stop the current track, O rhythm.'],
+        items: [
+          'In memory 01: bank 2 A–E record tracks 1–5, F all play, G undo, I–M clear, N stop the current track, O rhythm, EX-P = current track level (toe = normal).',
+          'Once a song memory has the copy: enter that song bank, then bank 2 A still records track 1.',
+        ],
       },
       {
         id: 'final-backup',
@@ -518,7 +604,9 @@ export const SETUP_SECTIONS: SetupSection[] = [
 
 export const STILL_TO_VERIFY: string[] = [
   'Preset Studio through the MC8 is untested. The fallback is a CME U2MIDI Pro (/editors#fallback).',
-  'RC-505 clock: its manual says clock "is output at all times", which contradicts SYNC OUT OFF. Check the KeyStep follows the MC8 tempo, not the RC-505.',
+  'RC-505 clock: the 2021 owner\u2019s manual says clock "is output at all times", but the Ver 1.3+ Parameter Guide has SYNC OUT. Check the KeyStep follows the MC8 tempo, not the RC-505.',
+  'RC-505 screens: the menu and parameter names come from Boss\u2019s manuals (Parameter Guide Ver 1.3+, current firmware 1.50), which do not say which page or knob each value sits on. If a screen differs, look for the same name with ◀ ▶.',
+  'RC-505 current track: bank 2 G (undo), N (stop) and the EX-P act on the current track (its stop button blinks green after [EXIT] on the play screen). Check whether recording a track from bank 2 makes it the current track.',
   'Bank 1 H long press sends MIDI Start, but with SYNC START OFF the RC-505 rhythm ignores it: start the rhythm with bank 2 O. Plan v8 fixed the label.',
   `ACS1 gate scale (CC${GATE.cc} = ${GATE.on} for ${GATE.display} assumes a 0.0–10.0 screen) and CC30 bypass polarity are inferred.`,
   'Tensor PC numbering (0- or 1-based), the Kernom CC28 on/off values and the Volca Drum single-channel note numbers are unconfirmed.',

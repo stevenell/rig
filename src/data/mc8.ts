@@ -412,7 +412,7 @@ export const BANKS: PlanBank[] = [
     n: 2,
     name: 'LOOPER',
     purpose:
-      'RC-505mkII transport. Needs ASSIGN 1–16 set up in an RC-505 memory (table below). Track buttons fire on Press for tight timing; clears live on page 2 so they cannot be hit by accident.',
+      'RC-505mkII transport. Works only in an RC-505 memory that holds the ASSIGN1–16 template (table below; it is stored per memory: template in memory 01, WRITE-copied into each song memory, see /setup). This bank sends no PC, so it acts on whatever memory is loaded. Track buttons fire on Press for tight timing; clears live on page 2 so they cannot be hit by accident.',
     presets: [
       ...[1, 2, 3, 4, 5].map((t) => ({
         key: 'ABCDE'[t - 1],
@@ -967,8 +967,14 @@ export const BANK_LAYOUT: { banks: string; use: string }[] = [
   { banks: '39–128', use: 'Free' },
 ];
 
-/** RC-505mkII ASSIGN table matching bank 2. MODE = MOMENT, ACT LO 64 / HI 127. */
-export const RC505_ASSIGNS: { n: number; source: string; target: string }[] = [
+/**
+ * RC-505mkII ASSIGN table matching bank 2, names as the RC-505 screen shows them
+ * (Parameter Guide Ver 1.3+ pp.24–28). Every slot: SW ON, SOURCE MODE MOMENT,
+ * SOURCE ACT. LO 0 / HI 127 (Boss's recommended range; LO 64 would leave the
+ * heel half of the EX-P on ASSIGN16 dead). `range` = TARGET MIN/MAX where it
+ * is not left as shown.
+ */
+export const RC505_ASSIGNS: { n: number; source: string; target: string; range?: string }[] = [
   ...[1, 2, 3, 4, 5].map((t) => ({ n: t, source: `MIDI CC#${String(t).padStart(2, '0')}`, target: `TRK${t} REC/PLY` })),
   { n: 6, source: 'MIDI CC#06', target: 'ALL ST/STP' },
   { n: 7, source: 'MIDI CC#07', target: 'CUR.TRK UN/RED' },
@@ -976,5 +982,5 @@ export const RC505_ASSIGNS: { n: number; source: string; target: string }[] = [
   ...[1, 2, 3, 4, 5].map((t) => ({ n: 8 + t, source: `MIDI CC#${String(8 + t).padStart(2, '0')}`, target: `TRK${t} CLEAR` })),
   { n: 14, source: 'MIDI CC#14', target: 'CUR.TRK STOP' },
   { n: 15, source: 'MIDI CC#15', target: 'RHYTHM ST/STP' },
-  { n: 16, source: 'MIDI CC#16', target: 'CUR.TRK LEVEL (expression; TARGET MIN/MAX = full range)' },
+  { n: 16, source: 'MIDI CC#16', target: 'CUR.TRK LEVEL', range: 'TARGET MIN 0, MAX 100 (toe = normal level; 200 would double it)' },
 ];

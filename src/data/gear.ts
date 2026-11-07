@@ -1152,19 +1152,20 @@ export const GEAR: Gear[] = [
         'Follows the MC8 (the rig clock master): SYNC CLOCK = MIDI, SYNC → OUT = OFF, SYNC START = OFF. Factory defaults are AUTO / OUT ON / START ALL, so all three are real changes. Options: SYNC CLOCK AUTO (MIDI > USB > internal) / INTERNAL / MIDI / USB; SYNC START OFF / ALL / RHYTHM.',
       ccs: [
         { cc: '1–31, 64–95', param: 'Receivable CCs — only via ASSIGN 1–16 (per memory). No fixed CC map.' },
-        { cc: 'ASSIGN', param: 'SOURCE = MIDI CC#nn, SOURCE MODE = MOMENT or TOGGLE, ACT LO/HI 0–127, TARGET (+ MIN/MAX) = e.g. TRK1 REC/PLY, CUR.TRK STOP, ALL ST/STP, TAP TEMPO, UN/RED, CLEAR…' },
+        { cc: 'ASSIGN', param: 'Per memory. SW ON, SOURCE = MIDI CC#01…, SOURCE MODE = MOMENT or TOGGLE, SOURCE ACT. LO/HI 0–127 (Boss: normally 0/127), TARGET (+ TARGET MIN/MAX) = e.g. TRK1 REC/PLY, TRK1 CLEAR, CUR.TRK STOP, CUR.TRK UN/RED, CUR.TRK LEVEL, ALL ST/STP, TAP TEMPO, RHYTHM ST/STP' },
         { cc: '1–31, 64–127 (out)', param: 'ASSIGN can also transmit these CCs as a TARGET' },
       ],
     },
     expression:
       'Two CTL/EXP TRS jacks (one EXP or two footswitches each). Boss officially lists only FV-500H/L, EV-30, EV-5; others at your own risk.',
     settings: [
-      'Guitar: ACS1 L/R → INST 1 L/MONO + R (line-level pedal output; try the +20 dBu max-level setting).',
+      'Guitar: ACS1 L/R → INST 1 L/MONO + R. MENU → INPUT → SETUP → INST1 GAIN: start at INST (factory, +7 dBu max); LINE (+20 dBu max) if the INST 1 meter on the mixer screen peaks.',
       'Vocal (mic stand, off the board): Pyle PDMIC58 → Echo Master → XLR → MIC 1 with phantom power OFF. The Echo Master output is close to mic level, so a MIC input is the right place; +48 V would go into the Echo Master output, which needs none.',
-      'Synths: Volca Mix main out (RCA) → INST 2 L/MONO + R with STEREO LINK INST2 on, MENU → INPUT → SETUP → INST2 GAIN = LINE, INST 2 NS = 0. Until the Mix arrives: Volca Keys (3.5 mm) → INST 2 L/MONO. Steven\u2019s own bass goes through the board into INST 1 like the guitar (see /bass#main); INST 2 (GAIN = INST) is the board-free alternative.',
+      'Synths: Volca Mix main out (RCA) → INST 2 L/MONO + R. MENU → INPUT → SETUP: INST2 GAIN = LINE, STEREO LINK INST2 ON (factory). MENU → INPUT → DYNAMICS: INST 2 NS = 0. Until the Mix arrives: Volca Keys (3.5 mm) → INST 2 L/MONO. Steven\u2019s own bass goes through the board into INST 1 like the guitar (see /bass#main); INST 2 (GAIN = INST) is the board-free alternative.',
       'MENU → INPUT → DYNAMICS → INST 1 NS / INST 2 NS (noise suppressor while loop recording) default to 40. Set INST 1 NS to 0 so recorded loops keep the NightSky/Tensor tails; the ACS1 gate already cleans up the heavy presets.',
       'Per track (press the TRACK button): INPUT turns MIC 1/2, INST1 L/R, INST2 L/R and RHYTHM on/off for that track\u2019s recording, so a bass track can record only INST 2.',
-      'Build one "template" memory with ASSIGN 1–16 (see MC8 → RC-505 ASSIGN template) and copy it to every memory you use.',
+      'Build one "template" memory (01) with ASSIGN 1–16 (see MC8 → RC-505 ASSIGN template) and WRITE it. There is no separate memory copy: copy by writing 01 to another memory number, which only works while that memory is empty (else NOT EMPTY). Steps on /setup.',
+      'MENU → SETUP → AUTO OFF = OFF. Firmware 1.50 changed the choices to OFF / 20MIN / 10HRS with 20MIN as the default.',
     ],
     gotchas: [
       'Only CC 1–31 and 64–95 can be received.',
@@ -1189,7 +1190,9 @@ export const GEAR: Gear[] = [
         'Choose MEMORY (01–99), SYSTEM, or MEMORY+SYSTEM, then [ENTER]. SYSTEM resets the MIDI settings: redo RX CH CTL 8, THRU, SYNC, PC OUT.',
       ],
       setup: [
+        'Menus: [MENU], ◀ ▶ to the page, press the knob under a name to open it, turn it to set the value above it, [EXIT] to go back. MENU settings are system-wide and need no WRITE; ASSIGN is the exception (per memory).',
         'MENU → MIDI: RX CH CTL 8 · TX CH RX CTL · SYNC CLOCK MIDI · SYNC OUT OFF · SYNC START OFF · PC OUT OFF · THRU MIDI IN = MIDI OUT · THRU USB IN = OFF.',
+        'Firmware version: hold [MENU] while switching [POWER] on. Current: 1.50 (Jan 2025).',
         'CLEAR a memory: [EXIT] + [ENTER] → knob [3]/[4] (CLEAR) → pick memory → [ENTER].',
       ],
       exp: 'Two 1/4" TRS CTL/EXP jacks (CTL 1,2/EXP 1 and CTL 3,4/EXP 2), one expression pedal or one or two footswitches (FS-5U/6/7) each. Boss specifies only FV-500H/L, EV-30, EV-5. MIN/MAX 0–255. Polarity not documented.',

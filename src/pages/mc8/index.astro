@@ -181,12 +181,14 @@ const setup = [
 
   <h2 id="rc505">RC-505mkII ASSIGN template</h2>
   <p class="muted">
-    MENU → ASSIGN 1–16 in one memory: SW ON, SOURCE as below, SOURCE MODE MOMENT, ACT LO 64 / HI 127. WRITE the memory, then copy it to every memory you use.
+    ASSIGN is stored per memory. In memory 01: [MENU] → ASSIGN → ASSIGN1–16, each with SW ON, SOURCE and TARGET as below, SOURCE MODE MOMENT,
+    SOURCE ACT. LO 0 / HI 127. WRITE ([EXIT] + [ENTER] → WRITE → [ENTER]), then copy it by writing 01 to each song memory while that memory is
+    still empty. Click-by-click: <a href="/setup#rc505-assign">/setup</a>.
   </p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>#</th><th>Source (ch 8)</th><th>Target</th></tr></thead>
-      <tbody>{RC505_ASSIGNS.map((a) => <tr><td class="num">{a.n}</td><td>{a.source}</td><td>{a.target}</td></tr>)}</tbody>
+      <thead><tr><th>#</th><th>SOURCE (ch 8)</th><th>TARGET</th></tr></thead>
+      <tbody>{RC505_ASSIGNS.map((a) => <tr><td class="num">{a.n}</td><td>{a.source}</td><td>{a.target}{a.range && <span class="muted"> · {a.range}</span>}</td></tr>)}</tbody>
     </table>
   </div>
 

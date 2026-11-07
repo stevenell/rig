@@ -123,10 +123,49 @@ test('bank 1 H long press no longer claims to start the RC-505 rhythm; bank 2 O 
   assert.ok(preset(2, 'O').msgs.some((m) => m.device === 'rc505' && m.n === 15));
 });
 
+test('RC-505 steps A–E sit together, in order, before the KeyStep', () => {
+  const ids = SETUP_SECTIONS[0].steps.map((s) => s.id);
+  const rc = ['rc505-midi', 'rc505-inputs', 'rc505-assign', 'rc505-write', 'rc505-copy'];
+  const at = ids.indexOf(rc[0]);
+  assert.deepEqual(ids.slice(at, at + rc.length), rc);
+  assert.ok(at + rc.length <= ids.indexOf('keystep-midi'));
+  rc.forEach((id, i) => assert.match(SETUP_STEPS.find((s) => s.id === id)!.title, new RegExp(`^RC-505mkII ${'ABCDE'[i]} · `), id));
+});
+
+test('RC-505 steps use the Parameter Guide screen names and say which values are factory', () => {
+  const all = (id: string) => texts(SETUP_STEPS.find((s) => s.id === id)!.items).join('\n');
+  const inputs = all('rc505-inputs');
+  // NS lives under INPUT → DYNAMICS, gain / stereo link / phantom under INPUT → SETUP.
+  assert.ok(inputs.indexOf('SETUP:') < inputs.indexOf('INST2 GAIN: INST → LINE') && inputs.indexOf('INST2 GAIN') < inputs.indexOf('DYNAMICS:'));
+  assert.ok(inputs.indexOf('DYNAMICS:') < inputs.indexOf('INST 1 NS: 40 → 0'));
+  for (const s of ['PHANTOM MIC1: OFF. Leave as is (factory)', 'STEREO LINK INST1 and INST2: ON', 'PREFERENCE MIC / INST1 / INST2: SYSTEM', 'AUTO OFF: 20MIN → OFF']) assert.ok(inputs.includes(s), s);
+  const midi = all('rc505-midi');
+  for (const s of [`RX CH CTL: 1 → ${chOf('rc505')}`, 'SYNC CLOCK: AUTO → MIDI', 'SYNC OUT: ON → OFF', 'SYNC START: ALL → OFF', 'PC OUT: ON → OFF', 'THRU MIDI IN: OFF → MIDI OUT', 'hold [MENU] while switching [POWER] on'])
+    assert.ok(midi.includes(s), s);
+  const assign = all('rc505-assign');
+  for (const s of ['SOURCE MODE: MOMENT', 'SOURCE ACT. LO 0, SOURCE ACT. HI 127', 'memory 01']) assert.ok(assign.includes(s), s);
+  assert.match(all('rc505-write'), /\[EXIT\] and \[ENTER\] together[\s\S]*knob \[1\] \(WRITE\)[\s\S]*\[ENTER\]/);
+  assert.match(all('rc505-copy'), /NOT EMPTY/);
+  const everywhere = [...SETUP_STEPS.flatMap((s) => texts(s.items)), read('mc8/index.astro'), ...gearById('rc505')!.settings!].join('\n');
+  assert.doesNotMatch(everywhere, /ACT LO 64|MENU → INPUT:|MIC 1 phantom/);
+});
+
 test('RC-505 table is the full ASSIGN 1–16 template; test-pass names match the plan', () => {
-  const rc = SETUP_STEPS.find((s) => s.id === 'rc505-midi')!;
+  const rc = SETUP_STEPS.find((s) => s.id === 'rc505-assign')!;
   assert.equal(rc.table!.rows.length, 16);
   assert.deepEqual(rc.table!.rows.map((r) => r[0]), RC505_ASSIGNS.map((a) => String(a.n)));
+  assert.deepEqual(rc.table!.rows.map((r) => r[1]), RC505_ASSIGNS.map((a) => `MIDI CC#${String(a.n).padStart(2, '0')}`));
+  // Every bank 2 button lands on the ASSIGN with its CC number; the EX-P on 16.
+  const b2 = BANKS.find((b) => b.n === 2)!;
+  for (const p of b2.presets) {
+    const m = p.msgs.find((x) => x.device === 'rc505' && x.action === 'Press');
+    if (m) assert.ok(rc.table!.rows[m.n! - 1][3].split(' · ').includes(`2 ${p.key}`), `2 ${p.key} → ASSIGN ${m.n}`);
+  }
+  assert.ok(rc.table!.rows[15][3].includes('2 EX-P'));
+  assert.match(rc.table!.rows[15][2], /^CUR\.TRK LEVEL; TARGET MIN 0, MAX 100/);
+  // Targets are names from the Parameter Guide's TARGET list (pp.24–27).
+  const pgTargets = /^(TRK[1-5] (REC\/PLY|PLY\/STP|STOP|CLEAR|UN\/RED|LEVEL)|CUR\.TRK (REC\/PLY|PLY\/STP|STOP|CLEAR|UN\/RED|LEVEL)|ALL ST\/STP|TAP TEMPO|RHYTHM ST\/STP)$/;
+  for (const a of RC505_ASSIGNS) assert.match(a.target, pgTargets, `ASSIGN ${a.n}`);
   assert.match(gearById('rc505')!.settings!.join(' '), /ASSIGN 1–16/);
   assert.doesNotMatch(gearById('rc505')!.settings!.join(' '), /ASSIGN 1–8\b/);
   const names = 'ABCDEFGIJKLMNO'.split('').map((k) => preset(2, k).name);

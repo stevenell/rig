@@ -691,7 +691,7 @@ export const ROUTES: { id: string; title: string; path: string[]; good: string; 
     path: ['Volca Keys, Bass, Drum', 'Korg Volca Mix (mono 1, mono 2, stereo 3)', 'RCA L/R → RC-505 INST 2 L/MONO + R', 'MAIN → FRFR-GO / PHONES'],
     good: 'All three synths on one stereo input, mixed with real faders and mutes, and separate from the guitar: its own input EQ and loop tracks, nothing to repatch. The Mix also powers the Volcas.',
     watch: [
-      'MENU → INPUT → SETUP: INST2 GAIN = LINE, STEREO LINK INST2 on. INST 2 NS = 0 (the noise gate chops pad tails and drum decays).',
+      'MENU → INPUT → SETUP: INST2 GAIN = LINE, STEREO LINK INST2 on (factory). MENU → INPUT → DYNAMICS: INST 2 NS = 0 (the noise suppressor chops pad tails and drum decays).',
       'Synth tracks INPUT = INST2 only; guitar tracks INST1 only.',
       'Mute two Volcas on the Mix to record the third on its own track.',
       'INST 2 EQ: LO CUT around 30 Hz (keep the Bass); a gentle HI CUT tames saw fizz.',
