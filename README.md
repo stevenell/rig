@@ -61,6 +61,7 @@ header (form posts also need a same-origin `Origin` header). Requests without it
 | MC8 channel plan, ports, bank plan | `src/data/mc8.ts` |
 | Laptop editors, MC8 USB pass-through, Preset Studio slots, backup folders (`/editors`, `exports/`) | `src/data/editors.ts`, `exports/README.md` |
 | Pedal presets the banks recall (ACS1, Kernom, POG3, gate) | `src/data/pedal-presets.ts` |
+| Device setup checklist (`/setup`, ticks in localStorage) | `src/data/setup.ts` |
 | Genre setups, bass routes | `src/data/genres.ts`, `src/data/bass.ts` |
 | Signal chain lanes, clock plan, shopping list | `src/data/chain.ts` |
 | Expression jacks and placements | `src/data/expression.ts` |

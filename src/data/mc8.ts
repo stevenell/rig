@@ -188,7 +188,7 @@ export const CHANNEL_PLAN: { ch: number; device: string; how: string }[] = [
   { ch: 3, device: 'elipse', how: 'Power-up menu, SWIRL knob zone 3.' },
   { ch: 4, device: 'pog3', how: 'Global Settings → MIDI → Channel 4 (leave OMNI and it hears everything). Thru ON.' },
   { ch: 5, device: 'tensor', how: 'Web editor Config tab over USB.' },
-  { ch: 6, device: 'nightsky', how: 'Globals: SPEED knob → blue (learn), then send a PC on ch 6.' },
+  { ch: 6, device: 'nightsky', how: 'Globals: SPEED knob → blue (learn), then MC8 bank 30 G NS CH6 (sends only PC 0 on ch 6).' },
   { ch: 7, device: 'acs1', how: 'Global Preferences (press Middle + Right encoders) → MIDI → Chnl 7.' },
   { ch: 8, device: 'rc505', how: 'MENU → MIDI → RX CH CTL 8 (rhythm stays on 10).' },
   { ch: 11, device: 'keystep37', how: 'KeyStep 37 mk2: encoder → MIDI → Output Channel 11 (Input Channel 16); Volca Keys receives on 11 (hold MEMORY at power-on, key 11).' },
@@ -342,10 +342,11 @@ export const BANKS: PlanBank[] = [
       {
         key: 'H',
         name: 'TAP',
-        purpose: 'Tap tempo for the MC8 clock (everything synced follows). Long press: start the clock.',
+        purpose:
+          'Tap tempo for the MC8 clock (everything synced follows). Long press: MIDI Start for the KeyStep and the Volcas. The RC-505 rhythm ignores it (SYNC START OFF): start that with bank 2 O.',
         msgs: [
           { action: 'Press', type: 'MIDI Clock Tap', note: 'MC8 averages 3 taps' },
-          { action: 'Long Press', type: 'Real Time', v: 'Start', note: 'starts KeyStep/Volca/RC-505 rhythm' },
+          { action: 'Long Press', type: 'Real Time', v: 'Start', note: 'starts KeyStep + Volcas; RC-505 rhythm: bank 2 O' },
         ],
       },
       stomp('I', 'ridge', 28, 'RIDGE'),
@@ -536,7 +537,7 @@ export const BANKS: PlanBank[] = [
     n: 30,
     name: 'SETUP',
     purpose:
-      'One-off utility presets for getting pedals into a known state. Page 2: I–N jump to the genre banks, O/P to the BUILD banks (37/38: one button per pedal preset to create, checklist on /mc8/build). No TUNE STD / TUNE -1/2 buttons: the Pitch Fork+ has no MIDI, so the MC8 cannot bypass it or load a preset. Tune STD = Pitch Fork+ LED off; -1/2 = its preset 11 on (by hand).',
+      'One-off utility presets for getting pedals into a known state (G = the NightSky channel learn, /setup). Page 2: I–N jump to the genre banks, O/P to the BUILD banks (37/38: one button per pedal preset to create, checklist on /mc8/build). No TUNE STD / TUNE -1/2 buttons: the Pitch Fork+ has no MIDI, so the MC8 cannot bypass it or load a preset. Tune STD = Pitch Fork+ LED off; -1/2 = its preset 11 on (by hand).',
     presets: [
       {
         key: 'A',
@@ -573,6 +574,13 @@ export const BANKS: PlanBank[] = [
         name: 'ALL OFF',
         purpose: 'Bypass everything MIDI-controllable.',
         msgs: [...allOff(), cc('Press', 'nightsky', 102, 0)],
+      },
+      {
+        key: 'G',
+        name: 'NS CH6',
+        purpose:
+          'NightSky channel learn: its only message is PC 0 on ch 6. In the NightSky globals (SPEED on blue = learn), press this. Other presets send a PC on another channel first (e.g. the ACS1 on 7), and the NightSky would learn that one.',
+        msgs: [pc('Press', 'nightsky', NIGHTSKY.room, 'learn ch 6 (also loads onboard 1)')],
       },
       jumpHome('H'),
       jump('I', 'METAL', 31),

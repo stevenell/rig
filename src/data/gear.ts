@@ -825,7 +825,7 @@ export const GEAR: Gear[] = [
       thru: 'None. No TRS MIDI out — nothing can be chained after it.',
       bypass: 'CC88 < 64 bypass / ≥ 64 on',
       pc: '31 presets, recalled by PC (the rig assumes PC0–30).',
-      clock: 'No MIDI clock ("planned for firmware 1.3"; 1.2.7 is current). Tap via HOLD or a tap switch on CTRL.',
+      clock: 'No MIDI clock ("planned for firmware 1.3"; current is 1.2.5, or 1.2.7 for S/N 158000+). Tap via HOLD or a tap switch on CTRL.',
       ccs: [
         { cc: 4, param: 'Expression (CTRL morph)', values: '0–127' },
         { cc: 20, param: 'Speed', values: '0 = −100% reverse · 64 = stop · 127 = +100%' },
@@ -1164,7 +1164,7 @@ export const GEAR: Gear[] = [
       'Synths: Volca Mix main out (RCA) → INST 2 L/MONO + R with STEREO LINK INST2 on, MENU → INPUT → SETUP → INST2 GAIN = LINE, INST 2 NS = 0. Until the Mix arrives: Volca Keys (3.5 mm) → INST 2 L/MONO. Steven\u2019s own bass goes through the board into INST 1 like the guitar (see /bass#main); INST 2 (GAIN = INST) is the board-free alternative.',
       'MENU → INPUT → DYNAMICS → INST 1 NS / INST 2 NS (noise suppressor while loop recording) default to 40. Set INST 1 NS to 0 so recorded loops keep the NightSky/Tensor tails; the ACS1 gate already cleans up the heavy presets.',
       'Per track (press the TRACK button): INPUT turns MIC 1/2, INST1 L/R, INST2 L/R and RHYTHM on/off for that track\u2019s recording, so a bass track can record only INST 2.',
-      'Build one "template" memory with ASSIGN 1–8 (see MC8 → Looper bank) and copy it to every memory you use.',
+      'Build one "template" memory with ASSIGN 1–16 (see MC8 → RC-505 ASSIGN template) and copy it to every memory you use.',
     ],
     gotchas: [
       'Only CC 1–31 and 64–95 can be received.',

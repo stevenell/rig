@@ -1,0 +1,181 @@
+---
+import RigLayout from '../layouts/RigLayout.astro';
+import { SETUP_SECTIONS, STILL_TO_VERIFY, waitingFor } from '../data/setup';
+
+const counted = (s: (typeof SETUP_SECTIONS)[number]) => s.steps.filter((st) => !waitingFor(st).length).length;
+const total = SETUP_SECTIONS.reduce((n, s) => n + counted(s), 0);
+const waiting = SETUP_SECTIONS.flatMap((s) => s.steps).filter((st) => waitingFor(st).length).length;
+---
+
+<RigLayout title="Device setup">
+  <p style="margin:0"><a href="/mc8">← MC8 plan</a></p>
+  <h1>Device setup</h1>
+  <p class="lede">
+    Everything after the MC8’s own configuration: each device’s MIDI, the expression pedals, the presets to build, and a test pass. Tick
+    each step as you go.
+  </p>
+
+  <div class="card setup-bar">
+    <div class="row" style="justify-content:space-between">
+      <strong style="flex:none"><span id="done-count">0</span> / {total} done</strong>
+      <label class="inline"><input type="checkbox" id="hide-done" /> Hide done</label>
+      <button type="button" class="ghost" id="reset" style="flex:none">Reset</button>
+    </div>
+    <div class="bar"><i id="done-bar"></i></div>
+  </div>
+
+  <nav class="filters">
+    {SETUP_SECTIONS.map((s, i) => <a href={`#${s.id}`}>{String.fromCharCode(65 + i)}. {s.title} <span class="sec-count" data-sec={s.id}>0/{counted(s)}</span></a>)}
+    <a href="#verify">Still to verify</a>
+  </nav>
+
+  <p class="muted">
+    Ticks are saved in this browser only, so the phone and the laptop keep separate lists. Reset clears this browser’s ticks.
+    {waiting > 0 && <> Greyed steps ({waiting}) need gear that has not arrived yet; they are left out of the counts until it is marked owned on its gear page.</>}
+  </p>
+
+  {
+    SETUP_SECTIONS.map((s, i) => (
+      <section class="setup-section" data-sec={s.id}>
+        <h2 id={s.id}>
+          {String.fromCharCode(65 + i)}. {s.title} <small class="sec-count" data-sec={s.id}>0/{counted(s)}</small>
+        </h2>
+        <div class="bar"><i data-sec-bar={s.id}></i></div>
+        {s.intro && <p class="muted">{s.intro}</p>}
+        {s.links && <p class="step-links">{s.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
+        {s.steps.map((st, j) => {
+          const wait = waitingFor(st);
+          return (
+            <article class:list={['card', 'step', { waiting: wait.length > 0 }]} id={st.id} data-id={st.id} data-sec={s.id} data-waiting={wait.length ? '1' : undefined}>
+              <label class="step-head">
+                <input type="checkbox" class="done" aria-label={`Done: ${st.title}`} />
+                <span class="step-n">{j + 1}</span>
+                <span class="preset-name">{st.title}</span>
+                {wait.length > 0 && <span class="badge warn">when it arrives: {wait.join(', ')}</span>}
+              </label>
+              <ul class="tight step-body">
+                {st.items.map((it) =>
+                  typeof it === 'string' ? (
+                    <li>{it}</li>
+                  ) : (
+                    <li>
+                      {it.title}
+                      <ul class="tight">{it.items.map((x) => <li>{x}</li>)}</ul>
+                    </li>
+                  ),
+                )}
+              </ul>
+              {st.table && (
+                <div class="table-wrap">
+                  <table class="tight">
+                    <thead><tr>{st.table.head.map((h) => <th>{h}</th>)}</tr></thead>
+                    <tbody>{st.table.rows.map((r) => <tr>{r.map((c, k) => (k === 0 ? <td class="num">{c}</td> : <td>{c}</td>))}</tr>)}</tbody>
+                  </table>
+                </div>
+              )}
+              {st.links && <p class="step-links">{st.links.map((l) => <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel={l.href.startsWith('http') ? 'noopener' : undefined}>{l.label}</a>)}</p>}
+            </article>
+          );
+        })}
+      </section>
+    ))
+  }
+
+  <h2 id="verify">Still to verify</h2>
+  <div class="flag">
+    <ul>{STILL_TO_VERIFY.map((v) => <li>{v}</li>)}</ul>
+  </div>
+
+  <style>
+    .setup-bar { position: sticky; top: 52px; z-index: 2; padding: 10px 14px; }
+    label.inline { flex: none; display: flex; gap: 8px; align-items: center; font-size: 0.92rem; color: var(--text); min-height: 44px; }
+    label.inline input { width: 22px; height: 22px; }
+    .bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin: 8px 0 10px; }
+    .bar > i { display: block; height: 100%; width: 0; background: var(--good); transition: width 150ms ease; }
+    .setup-section h2 { margin-bottom: 4px; }
+    .sec-count { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 400; }
+    .sec-count.full { color: var(--good); }
+    .step { padding: 0; scroll-margin-top: 120px; }
+    .step-head {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 56px; padding: 10px 14px;
+      font-size: 1rem; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .step-head input { width: 28px; height: 28px; flex: none; margin: 0; accent-color: var(--good); }
+    .step-n { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.2em; }
+    .step-body, .step .table-wrap, .step .step-links { margin-left: 14px; margin-right: 14px; }
+    .step-body { padding-left: 18px; }
+    .step > :last-child { margin-bottom: 12px; }
+    .step.is-done { opacity: 0.55; }
+    .step.is-done .step-body, .step.is-done .table-wrap { display: none; }
+    .step.waiting { opacity: 0.5; border-style: dashed; }
+    .step-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .step-links a {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 4px 12px; border-radius: 99px;
+      border: 1px solid var(--line); font-size: 0.88rem;
+    }
+  </style>
+
+  <script>
+    const KEY = 'rig:setup-done';
+    const load = (): Record<string, boolean> => {
+      try {
+        return JSON.parse(localStorage.getItem(KEY) || '{}');
+      } catch {
+        return {};
+      }
+    };
+    let state = load();
+    const steps = [...document.querySelectorAll<HTMLElement>('.step')];
+    const hide = document.getElementById('hide-done') as HTMLInputElement;
+    const render = () => {
+      const per: Record<string, { done: number; total: number }> = {};
+      for (const el of steps) {
+        const done = !!state[el.dataset.id!];
+        const counts = !el.dataset.waiting;
+        const sec = (per[el.dataset.sec!] ??= { done: 0, total: 0 });
+        if (counts) {
+          sec.total++;
+          if (done) sec.done++;
+        }
+        (el.querySelector('input.done') as HTMLInputElement).checked = done;
+        el.classList.toggle('is-done', done);
+        el.hidden = done && hide.checked;
+      }
+      let done = 0;
+      let total = 0;
+      for (const [id, c] of Object.entries(per)) {
+        done += c.done;
+        total += c.total;
+        for (const n of document.querySelectorAll<HTMLElement>(`.sec-count[data-sec="${id}"]`)) {
+          n.textContent = `${c.done}/${c.total}`;
+          n.classList.toggle('full', c.total > 0 && c.done === c.total);
+        }
+        const bar = document.querySelector<HTMLElement>(`[data-sec-bar="${id}"]`);
+        if (bar) bar.style.width = c.total ? `${(100 * c.done) / c.total}%` : '0';
+      }
+      document.getElementById('done-count')!.textContent = String(done);
+      document.getElementById('done-bar')!.style.width = total ? `${(100 * done) / total}%` : '0';
+    };
+    for (const el of steps) {
+      el.querySelector('input.done')!.addEventListener('change', () => {
+        const id = el.dataset.id!;
+        if (state[id]) delete state[id];
+        else state[id] = true;
+        localStorage.setItem(KEY, JSON.stringify(state));
+        render();
+      });
+    }
+    hide.checked = localStorage.getItem(`${KEY}:hide`) === '1';
+    hide.addEventListener('change', () => {
+      localStorage.setItem(`${KEY}:hide`, hide.checked ? '1' : '0');
+      render();
+    });
+    document.getElementById('reset')!.addEventListener('click', () => {
+      if (!confirm('Clear every tick on this page, in this browser?')) return;
+      localStorage.removeItem(KEY);
+      state = {};
+      render();
+    });
+    render();
+  </script>
+</RigLayout>

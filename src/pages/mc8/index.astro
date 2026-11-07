@@ -12,18 +12,7 @@ const notes = await listNotesByPrefix(env.DB, 'mc8:').catch(() => []);
 const noteCount = (bank: number | string, key: string) => notes.filter((n) => n.ref === `mc8:${bank}${key}`).length;
 
 const setup = [
-  'Kernoms: set channels (Ridge 1, Moho 2, Elipse 3) and leave MIDI out on Thru.',
-  'POG3: MIDI channel 4 (it ships in OMNI) and MIDI Thru ON.',
-  'Tensor: web editor → Ctrl Port = MIDI In (TRS) → Save; Config → channel 5.',
-  'NightSky: channel 6 (blue/learn), 5-pin MIDI Through = red (Through).',
-  'ACS1 MkII: Global Preferences → MIDI → Chnl 7. Save the clean amp on Bank A Red (PC 0) and the driven amp on Bank A Green (PC 1), both with the gate off. For the genre banks create PC 3, 4, 5, 6, 7, 9, 12, 15 and 18 (Genres → Presets to store); gate on at 7.3 in 3, 4, 6, 7 and 15, and at 7.6 in 5 (SWEDEATH).',
-  'EHX Pitch Fork+ (no MIDI, no channel: ch 9 stays free): right after the tuner. Store its presets 11–15 on the pedal (Genres → Presets to store). No MC8 message reaches it, so step on it yourself; HOME does not turn it off.',
-  'Behringer HM300 (no MIDI): after the Pitch Fork+. METAL page 2 M SWEDEATH sets up the rest of the board; step on the HM300 (manual) yourself.',
-  'Genre banks also need Ridge slots 3–5, Moho slot 2 and POG3 presets 90–98 (Genres → Presets to store).',
-  'RC-505: RX CH CTL 8, SYNC CLOCK = MIDI (it follows the MC8), SYNC START = OFF, THRU MIDI IN → MIDI OUT; build the ASSIGN template below.',
-  'KeyStep 37 mk2: Sync → Clock Receive = Auto, Clock Send + Transport Send On, MIDI Output Channel 11, Input Channel 16, MIDI Thru Off. Its MIDI Out → CME Thru5 WC → Volca Keys (ch 11), Volca Bass (ch 12), Volca Drum (ch 13, single-channel mode).',
   'MC8: Omniport 1 = MIDI Standard (Type A), 2 = MIDI Tip Active, 3 = Expression; restart; calibrate. Receive channel 15. Clock Persist ON, clock out on DIN only, Ignore MIDI Clock ON.',
-  'Save the starter presets each MC8 preset recalls on the pedals themselves (e.g. Ridge slot 1 = crunch, NightSky onboard 1–5): BUILD banks 37–38 have one button per slot, checklist on /mc8/build.',
   'Back up "All Banks" from the editor and import it under History. Repeat after every editing session.',
 ];
 ---
@@ -38,7 +27,7 @@ const setup = [
 
   <div class="tiles">
     <a class="tile" href="#download"><strong>Download for MC8</strong><small>Bank files for the editor</small></a>
-    <a class="tile" href="#setup"><strong>Setup</strong><small>One-time checklist</small></a>
+    <a class="tile" href="/setup"><strong>Device setup</strong><small>Checklist: every pedal and synth</small></a>
     <a class="tile" href="#ports"><strong>Ports</strong><small>Omniports + DIN</small></a>
     <a class="tile" href="#channels"><strong>Channels</strong><small>Who is on what</small></a>
     <a class="tile" href="#banks"><strong>Banks</strong><small>Presets + messages</small></a>
@@ -59,14 +48,20 @@ const setup = [
       out (Ctrl + −), reload, and reconnect. Between 845 and 1199 px the tabs sit behind the <strong>Menu</strong> button at the top left.
     </p>
     <h3>Primary: one All Banks file ({ALL_BANKS_FILE})</h3>
+    <div class="flag">
+      <strong>Restoring a ready-made plan file resets your controller settings</strong> to whatever the backup it was built from had: Omniport
+      modes, receive channel, clock ports, USB pass-through and virtual ports. The ready-made files were built from your Nov 1 11:37 backup,
+      from before you set those up. Better: back up All Banks now, upload it below and restore the file <strong>Build</strong> gives you. Your
+      settings stay; only banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} change.
+    </div>
     <div class="flag tip">
-      Ready-made: <code>MC8_All_Banks_Plan_v6.json</code> in Downloads was built from your Nov 1 11:37 backup with banks
-      {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced. <strong>v6 supersedes v5</strong> (and v1–v4): use v6 whether or not
-      an earlier one was ever restored. New in v6: the BUILD banks {BUILD_BANKS.map((b) => b.n).join(' and ')} ({BUILD_BANKS.reduce((n, b) => n + b.presets.length - 2, 0)} buttons, one per pedal preset slot
-      the plan recalls; <a href="/mc8/build">checklist</a>) and SETUP page 2 O/P jumping to them. Still in it from v5: METAL F OCT UP
-      (POG3 90), the METAL ACS1 volume swell on EX-P #1, METAL N / HARDCORE M HARMONY, GRUNGE M DOUBLE, BASS M REAL BASS and METAL M
-      SWEDEATH. Restore v6 and check bank 1 says HOME, bank 30 page 2 shows BUILD 1 / BUILD 2 on O/P, bank 31 shows OCT UP on F, and
-      banks 37–38 are BUILD 1 and BUILD 2.
+      Current plan: <strong>v8</strong> (<code>MC8_All_Banks_Plan_v8.json</code> in Downloads, same Nov 1 template). It supersedes v7 and
+      everything before it. New in v8: bank 30 G <strong>NS CH6</strong> sends only PC 0 on ch 6, for the NightSky channel learn on the
+      <a href="/setup">setup checklist</a>, and bank 1 H's long-press label no longer claims to start the RC-505 rhythm (with SYNC START OFF it
+      cannot: bank 2 O does). From v7: POG3 presets 94–98 (HOME Q–T, METAL N / HARDCORE M HARMONY), METAL O SWE SUB and BASS N BASS OCT+. From
+      v6: the BUILD banks {BUILD_BANKS.map((b) => b.n).join(' and ')} ({BUILD_BANKS.reduce((n, b) => n + b.presets.length - 2, 0)} buttons, one
+      per pedal preset slot; <a href="/mc8/build">checklist</a>) and SETUP page 2 O/P jumping to them. If you are on v7, only banks 1 and 30
+      differ. After restoring, check bank 30 shows NS CH6 on G and BUILD 1 / BUILD 2 on page 2 O/P, and bank 1 shows SHIMMER on Q.
     </div>
     <p class="muted">
       The Pitch Fork+ has no MIDI, so nothing in these files controls it: no tuning message on song banks, no TUNE buttons on SETUP, and no
@@ -74,7 +69,7 @@ const setup = [
     </p>
     <ol class="tight">
       <li>Controller Backup → Backup your controller → <strong>All Banks</strong>: save your own full backup (and import it under <a href="/mc8/history">History</a>). Restoring it is the undo.</li>
-      <li>Upload that backup below (or use the ready-made v5 file). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
+      <li>Upload that backup below (the ready-made v8 file would also restore its old Nov 1 controller settings). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
       <li>Desktop editor → <strong>Controller Backup</strong> tab → <strong>Restore your data</strong> → <strong>Choose backup file</strong> → pick the file → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
       <li>Check the banks on the controller (1 HOME, 30 SETUP, 31–36 genres, 37–38 BUILD), then back up All Banks again and import it under History.</li>
     </ol>
@@ -104,6 +99,10 @@ const setup = [
 
   <h2 id="setup">One-time setup</h2>
   <div class="card">
+    <p style="margin-top:0">
+      Everything except the MC8 itself (pedal channels and Thru, RC-505, KeyStep, Volcas, expression pedals, presets to build and the test
+      pass) is on the <a href="/setup"><strong>device setup checklist</strong></a>, with tick boxes. The MC8 part:
+    </p>
     <ol class="tight">{setup.map((s) => <li>{s}</li>)}</ol>
   </div>
 

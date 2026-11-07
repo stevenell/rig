@@ -115,7 +115,7 @@ export const EDITORS: Editor[] = [
     truth:
       'The MC8 is the master for what is actually loaded; src/data/mc8.ts is the plan the bank files are generated from. After every editor session back up All Banks, import it under /mc8/history, and keep the current known-good file in exports/mc8/backups/.',
     caveats: [
-      'Restoring an All Banks file restores its controller settings too, including the thru matrix and the virtual port count. MC8_All_Banks_Plan_v6.json has pass-through off and one port.',
+      'Restoring an All Banks file restores its controller settings too, including the thru matrix and the virtual port count. The ready-made MC8_All_Banks_Plan_v8.json (built from the Nov 1 backup) has pass-through off and one port: build from a fresh backup on /mc8 instead.',
       'Run one editor instance only (Morningstar: two can break a backup or restore).',
       'USB port 1 is the editor\u2019s. Other apps go on port 2 (see the MC8 settings below).',
     ],
@@ -312,7 +312,7 @@ export const MC8_LINK = {
   catches: [
     'Omniports cannot send SysEx (Morningstar manual), and the Kernoms are on Omniport 1. Ordinary CC/PC traffic gets through. If Preset Studio turns out to need SysEx, the MC8 cannot carry it to the Kernoms.',
     'Windows lets one app open a MIDI port at a time. The MC8 has 4 USB ports for this: the editor keeps port 1, and Preset Studio uses port 2.',
-    'Restoring an All Banks file brings back that file\u2019s thru and port settings. v6 has them off.',
+    'Restoring an All Banks file brings back that file\u2019s thru and port settings. The ready-made v8 has them off; a file built on /mc8 from a fresh backup keeps yours.',
   ],
 };
 
