@@ -470,6 +470,7 @@ export const LOOPER_TROUBLE: { id: string; problem: string; checks: string[] }[]
       `The MC8 changes the RC-505 memory only from banks that send a PC on ch 8 on enter: the song banks ${BANKS.filter((b) => b.onEnter?.some((m) => m.device === 'rc505' && m.type === 'PC')).map((b) => b.n).join(', ')} (PC = memory − 1). The bank 4 template still sends PC 0, so entering bank 4 loads memory 01. No other bank sends one, and with Load Last Used Bank on Power Up off the MC8 starts on bank 1, so switching the MC8 on does not change the memory.`,
       'Fix: build the template in memory 01 and WRITE it (/setup#rc505-assign), then WRITE-copy 01 into each song memory before you record there (/setup#rc505-copy).',
       'Unwritten ASSIGNs are lost on any memory change, including one the MC8 sends: WRITE before you change MC8 banks.',
+      'Gone from memory 01 itself: restore it from a storage backup instead of re-entering 16 ASSIGNs. MENU → USB → STORAGE, copy MEMORY001A.RC0 and MEMORY001B.RC0 from the backup’s ROLAND/DATA back onto the RC-505 (nothing else), leave storage mode and power-cycle. That brings back all of memory 01, ASSIGNs included.',
     ],
   },
   {
