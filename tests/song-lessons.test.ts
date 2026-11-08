@@ -2,23 +2,30 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import {
+  FACT_FIELDS,
+  LAB_TUNINGS,
   LESSON_JSON_SCHEMA,
   baseTitle,
+  chordNames,
   chordsOnly,
   freeSongBank,
   guitarForward,
+  lessonCircleUrl,
+  lessonLabUrl,
   matchKey,
   rigScore,
+  sectionChords,
   suggestNext,
   validateLesson,
 } from '../src/lib/song-lessons.ts';
+import { parseKey } from '../src/lib/learn-theory.ts';
 
 const SEEDS = readdirSync('lessons').filter((f) => f.endsWith('.json'));
 const seed = (f: string) => JSON.parse(readFileSync(`lessons/${f}`, 'utf8'));
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
 test('the seed lessons validate', () => {
-  assert.equal(SEEDS.length, 3);
+  assert.equal(SEEDS.length, 5);
   for (const f of SEEDS) {
     const r = validateLesson(seed(f));
     assert.deepEqual(r.errors, [], f);
@@ -30,6 +37,59 @@ test('seed lessons propose different song banks in 5–28', () => {
   const banks = SEEDS.map((f) => seed(f).mc8.bank);
   assert.equal(new Set(banks).size, banks.length);
   for (const b of banks) assert.ok(b >= 5 && b <= 28);
+});
+
+test('seed lessons carry every song fact, and chordsUsed matches the sections exactly', () => {
+  for (const f of SEEDS) {
+    const l = seed(f);
+    for (const k of FACT_FIELDS) assert.ok(l[k] != null, `${f}: ${k}`);
+    assert.deepEqual([...l.chordsUsed].sort(), sectionChords(l.sections).sort(), f);
+    assert.ok(parseKey(`${l.keyCenter.tonic} ${l.keyCenter.mode}`), f);
+  }
+});
+
+test('LAB_TUNINGS matches the /lab tunings', () => {
+  const src = readFileSync('src/lab/lib/fretboard.ts', 'utf8');
+  const ids = [...src.matchAll(/\{ id: "([A-Za-z]+)", name:/g)].map((m) => m[1]);
+  assert.deepEqual(ids, [...LAB_TUNINGS]);
+});
+
+test('chordNames keeps chord names, drops separators and unmatched parens', () => {
+  assert.deepEqual(chordNames('Eb5 G5 Bb5 x3 → C5'), ['Eb5', 'G5', 'Bb5', 'C5']);
+  assert.deepEqual(chordNames('(G5 A5) x2 | Gm(add9), N.C.'), ['G5', 'A5', 'Gm(add9)']);
+  assert.deepEqual(sectionChords([{ chords: 'A5 Bb5' }, { chords: 'Bb5 G5' }]), ['A5', 'Bb5', 'G5']);
+});
+
+test('facts validation: chordsUsed, keyCenter, scales, length, labTuning', () => {
+  const base = seed('elder-illusory-motion.json');
+
+  const missing = clone(base);
+  missing.chordsUsed = missing.chordsUsed.filter((c: string) => c !== 'Bb7');
+  assert.ok(validateLesson(missing).errors.some((e) => e.includes('missing chords used in sections: Bb7')));
+
+  const bad = clone(base);
+  bad.chordsUsed.push('verse', 'Bb5');
+  bad.keyCenter = { tonic: 'H', mode: 'dorian' };
+  bad.scales[0].scale = 'superlocrian';
+  bad.length = '9m53';
+  bad.labTuning = 'dropA';
+  const be = validateLesson(bad).errors.join('\n');
+  for (const s of ['not a chord name ("verse")', 'chords must be unique', 'keyCenter.tonic', 'keyCenter.mode', 'scales[0].scale', 'lesson.length', 'lesson.labTuning']) {
+    assert.ok(be.includes(s), `${s} in\n${be}`);
+  }
+
+  const old = clone(base);
+  for (const k of FACT_FIELDS) delete old[k];
+  delete old.tempoNote;
+  assert.deepEqual(validateLesson(old).errors, [], 'facts are optional for older lessons');
+});
+
+test('facts links: circle of fifths and /lab', () => {
+  assert.equal(lessonCircleUrl({ keyCenter: { tonic: 'Eb', mode: 'major' } }), '/learn/circle?key=Eb-major');
+  assert.equal(lessonCircleUrl({}), null);
+  assert.equal(lessonLabUrl({ root: 'Bb', scale: 'mixolydian' }, 'standard'), '/lab?key=Bb&scale=mixolydian&tuning=standard');
+  assert.equal(lessonLabUrl({ root: 'F#', scale: 'minorPent' }), '/lab?key=F%23&scale=minorPent');
+  assert.equal(lessonLabUrl({ root: 'Db', scale: 'minorPent' }), '/lab?key=C%23&scale=minorPent');
 });
 
 test('docs/song-lesson.schema.json matches the code', () => {

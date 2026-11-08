@@ -48,9 +48,28 @@
       "minimum": 1900,
       "maximum": 2100
     },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "length": {
+      "type": "string",
+      "pattern": "^\\d{1,2}:[0-5]\\d$"
+    },
     "spotify": {
       "type": "string",
       "pattern": "^https://open\\.spotify\\.com/track/[A-Za-z0-9]{22}$"
+    },
+    "genre": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "feel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
     },
     "summary": {
       "type": "string",
@@ -62,6 +81,77 @@
       "minLength": 1,
       "maxLength": 120
     },
+    "keyCenter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tonic",
+        "mode"
+      ],
+      "properties": {
+        "tonic": {
+          "type": "string",
+          "pattern": "^[A-G](#|b)?$"
+        },
+        "mode": {
+          "enum": [
+            "major",
+            "minor"
+          ]
+        }
+      }
+    },
+    "relativeKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "scales": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "root",
+          "scale"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "root": {
+            "type": "string",
+            "pattern": "^[A-G](#|b)?$"
+          },
+          "scale": {
+            "enum": [
+              "major",
+              "minor",
+              "dorian",
+              "phrygian",
+              "lydian",
+              "mixolydian",
+              "locrian",
+              "harmonicMinor",
+              "melodicMinor",
+              "majorPent",
+              "minorPent",
+              "bluesMinor",
+              "bluesMajor"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
     "tempo": {
       "type": [
         "number",
@@ -70,14 +160,52 @@
       "minimum": 20,
       "maximum": 300
     },
+    "tempoNote": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
     "timeSignature": {
       "type": "string",
-      "maxLength": 20
+      "maxLength": 60
     },
     "tuning": {
       "type": "string",
       "minLength": 1,
       "maxLength": 120
+    },
+    "labTuning": {
+      "enum": [
+        "standard",
+        "dropD",
+        "halfStep",
+        "dropC",
+        "dadgad",
+        "openG",
+        "openD",
+        "openE",
+        "openC"
+      ]
+    },
+    "chordsUsed": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 16
+      }
+    },
+    "theory": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      }
     },
     "capo": {
       "type": "integer",

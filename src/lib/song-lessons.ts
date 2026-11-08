@@ -8,6 +8,8 @@
  * bank/scene keys from src/data/mc8.ts, real guitar ids. See docs/song-lessons.md.
  */
 import { BANKS, type PlanBank, type PlanPreset } from '../data/mc8.ts';
+import { SCALES } from '../lab/lib/theory.ts';
+import { circleUrl, labRoot } from './learn-theory.ts';
 import { GUITARS } from './tabs.ts';
 
 // ───────────────────────────── Queue ─────────────────────────────
@@ -189,6 +191,10 @@ export const SECTION_KINDS = ['intro', 'verse', 'pre', 'chorus', 'bridge', 'solo
 export const LINK_KINDS = ['tab', 'chords', 'lesson', 'video', 'playthrough', 'live', 'interview', 'rig', 'reference', 'search', 'other'] as const;
 export const SCENE_KEYS = 'ABCDEFGHIJKLMNOPQRST'.split('');
 export const SONG_BANKS = { first: 4, last: 28 } as const;
+/** /lab tuning ids (src/lab/lib/fretboard.ts TUNINGS; a test keeps them equal). */
+export const LAB_TUNINGS = ['standard', 'dropD', 'halfStep', 'dropC', 'dadgad', 'openG', 'openD', 'openE', 'openC'] as const;
+export const LAB_SCALES = SCALES.map((s) => s.id);
+const NOTE_PATTERN = '^[A-G](#|b)?$';
 
 export interface SceneRef {
   bank: number;
@@ -240,18 +246,44 @@ export interface Mc8Proposal {
   notes?: string;
 }
 
+/** A scale or mode to solo in, opened on /lab with `/lab?key=<root>&scale=<scale>`. */
+export interface ScaleSuggestion {
+  label: string;
+  root: string;
+  scale: string;
+  note?: string;
+}
+
 export interface SongLesson {
   schema: 1;
   title: string;
   artist: string;
   album?: string;
   year?: number;
+  label?: string;
+  /** Track length, "m:ss". */
+  length?: string;
   spotify?: string;
+  genre?: string;
+  /** One line on the groove, e.g. "half-time stoner groove". */
+  feel?: string;
   summary: string;
   key: string;
+  /** The key the circle of fifths opens on (/learn/circle?key=Eb-major). Modal songs use their parent major/minor key. */
+  keyCenter?: { tonic: string; mode: 'major' | 'minor' };
+  relativeKey?: string;
+  scales?: ScaleSuggestion[];
   tempo: number | null;
+  /** Tempo changes or half/double-time notes. */
+  tempoNote?: string;
   timeSignature?: string;
   tuning: string;
+  /** Tuning for the /lab fretboard. */
+  labTuning?: (typeof LAB_TUNINGS)[number];
+  /** Every chord the song uses, in order of appearance; the validator checks the sections use no others. */
+  chordsUsed?: string[];
+  /** Notable theory: modes, pedal points, key changes. */
+  theory?: string[];
   capo: number;
   guitar: string;
   altGuitars?: string[];
@@ -305,12 +337,43 @@ export const LESSON_JSON_SCHEMA = {
     artist: { type: 'string', minLength: 1, maxLength: 200 },
     album: { type: 'string', maxLength: 200 },
     year: { type: 'integer', minimum: 1900, maximum: 2100 },
+    label: { type: 'string', minLength: 1, maxLength: 120 },
+    length: { type: 'string', pattern: '^\\d{1,2}:[0-5]\\d$' },
     spotify: { type: 'string', pattern: '^https://open\\.spotify\\.com/track/[A-Za-z0-9]{22}$' },
+    genre: { type: 'string', minLength: 1, maxLength: 120 },
+    feel: { type: 'string', minLength: 1, maxLength: 160 },
     summary: { type: 'string', minLength: 1, maxLength: 900 },
     key: { type: 'string', minLength: 1, maxLength: 120 },
+    keyCenter: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['tonic', 'mode'],
+      properties: { tonic: { type: 'string', pattern: NOTE_PATTERN }, mode: { enum: ['major', 'minor'] } },
+    },
+    relativeKey: { type: 'string', minLength: 1, maxLength: 120 },
+    scales: {
+      type: 'array',
+      minItems: 1,
+      maxItems: 4,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['label', 'root', 'scale'],
+        properties: {
+          label: { type: 'string', minLength: 1, maxLength: 60 },
+          root: { type: 'string', pattern: NOTE_PATTERN },
+          scale: { enum: LAB_SCALES },
+          note: { type: 'string', maxLength: 200 },
+        },
+      },
+    },
     tempo: { type: ['number', 'null'], minimum: 20, maximum: 300 },
-    timeSignature: { type: 'string', maxLength: 20 },
+    tempoNote: { type: 'string', minLength: 1, maxLength: 200 },
+    timeSignature: { type: 'string', maxLength: 60 },
     tuning: { type: 'string', minLength: 1, maxLength: 120 },
+    labTuning: { enum: [...LAB_TUNINGS] },
+    chordsUsed: { type: 'array', minItems: 1, maxItems: 24, items: { type: 'string', minLength: 1, maxLength: 16 } },
+    theory: { type: 'array', minItems: 1, maxItems: 6, items: { type: 'string', minLength: 1, maxLength: 300 } },
     capo: { type: 'integer', minimum: 0, maximum: 12 },
     guitar: { enum: GUITARS.map((g) => g.id) },
     altGuitars: { type: 'array', items: { enum: GUITARS.map((g) => g.id) } },
@@ -398,6 +461,20 @@ export function chordsOnly(s: string): boolean {
       return ok(t) || ok(t.replace(/^\((?![^(]*\))/, '').replace(/(?<!\([^)]*)\)$/, ''));
     })
   );
+}
+
+/** The chord names in a chords string, without separators or repeat marks ("Eb5 G5 x3 → C5" → Eb5, G5, C5). */
+export function chordNames(s: string): string[] {
+  return s
+    .split(/\s+/)
+    .map((t) => t.replace(/[,;]$/, ''))
+    .map((t) => (CHORD.test(t) ? t : t.replace(/^\(/, '').replace(/\)$/, '')))
+    .filter((t) => CHORD.test(t));
+}
+
+/** Unique chords across all sections, in order of appearance. */
+export function sectionChords(sections: Pick<LessonSection, 'chords'>[]): string[] {
+  return [...new Set(sections.flatMap((s) => chordNames(s.chords)))];
 }
 
 /** Tab staff such as "e|--0--3--" or "D|-7-7-5-". */
@@ -506,6 +583,19 @@ export function validateLesson(input: unknown): ValidationResult {
     if (new Set(keys).size !== keys.length) err('lesson.mc8.scenes', 'scene keys must be unique');
     input.mc8.scenes.forEach((s, i) => isObj(s) && sceneOk(s.base, `lesson.mc8.scenes[${i}].base`));
   }
+  if (Array.isArray(input.chordsUsed)) {
+    const used = input.chordsUsed.filter((c): c is string => typeof c === 'string');
+    used.forEach((c, i) => {
+      if (!CHORD.test(c)) err(`lesson.chordsUsed[${i}]`, `not a chord name ("${c}")`);
+    });
+    if (new Set(used).size !== used.length) err('lesson.chordsUsed', 'chords must be unique');
+    if (Array.isArray(input.sections)) {
+      const missing = sectionChords(input.sections.filter(isObj).filter((s) => typeof s.chords === 'string') as { chords: string }[]).filter(
+        (c) => !used.includes(c),
+      );
+      if (missing.length) err('lesson.chordsUsed', `missing chords used in sections: ${missing.join(', ')}`);
+    }
+  }
   if (typeof input.researchedAt === 'string' && Number.isNaN(Date.parse(input.researchedAt))) err('lesson.researchedAt', 'not a real date');
 
   return { ok: errors.length === 0, errors, lesson: errors.length === 0 ? (input as unknown as SongLesson) : null };
@@ -526,6 +616,19 @@ export function freeSongBank(taken: Iterable<number | null | undefined>): number
   const used = new Set([...taken].filter((n): n is number => typeof n === 'number'));
   for (let b = SONG_BANKS.first + 1; b <= SONG_BANKS.last; b++) if (!used.has(b)) return b;
   return null;
+}
+
+/** Song facts fields the facts card shows; researched lessons should have all of them. */
+export const FACT_FIELDS = [
+  'album', 'year', 'label', 'length', 'genre', 'feel', 'keyCenter', 'relativeKey', 'scales', 'timeSignature', 'labTuning', 'chordsUsed', 'theory',
+] as const;
+
+export const lessonCircleUrl = (l: Pick<SongLesson, 'keyCenter'>) => (l.keyCenter ? circleUrl(l.keyCenter.tonic, l.keyCenter.mode) : null);
+
+export function lessonLabUrl(s: Pick<ScaleSuggestion, 'root' | 'scale'>, tuning?: SongLesson['labTuning']): string {
+  const p = new URLSearchParams({ key: labRoot(s.root), scale: s.scale });
+  if (tuning) p.set('tuning', tuning);
+  return `/lab?${p}`;
 }
 
 export const sceneLabel = (ref: SceneRef) => {

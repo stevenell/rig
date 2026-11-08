@@ -4,13 +4,30 @@
   "artist": "Thee Oh Sees",
   "album": "Floating Coffin",
   "year": 2013,
+  "label": "Castle Face Records",
+  "length": "3:32",
   "spotify": "https://open.spotify.com/track/4lZjHEJXzKCCTVPtgYcypv",
+  "genre": "Garage rock / psych punk",
+  "feel": "Relentless driving garage-punk chug: straight downpicks on one low riff",
   "summary": "Track 2 on Floating Coffin (Castle Face, 2013), recorded live-ish at The Hangar with Chris Woodhouse. One relentless low-string riff centred on Eb, two guitars (one chugging the riff palm-muted, one noodling high up with reverb), and a fuzz-heavy chorus with a descending bass line. Mostly a right-hand stamina song: the riff is simple, keeping it tight and driving at ~109 BPM for 3.5 minutes is the work.",
   "key": "Eb (mixolydian-ish riff; analysis sites say Ab major or Bb major)",
+  "keyCenter": { "tonic": "Eb", "mode": "major" },
+  "relativeKey": "C minor (relative of Eb major); Ab major if you read it as Eb Mixolydian",
+  "scales": [
+    { "label": "Eb minor pentatonic", "root": "Eb", "scale": "minorPent", "note": "Trashy lead noodles over the power-chord riff." },
+    { "label": "Eb Mixolydian", "root": "Eb", "scale": "mixolydian", "note": "The riff's major 3rd (G) with a flat 7th feel." }
+  ],
   "tempo": 109,
-  "timeSignature": "4/4",
+  "tempoNote": "Steady 109 all the way (double-time readings say 218)",
+  "timeSignature": "4/4 throughout",
   "tuning": "Eb standard (half step down)",
   "capo": 0,
+  "labTuning": "halfStep",
+  "chordsUsed": ["Eb5", "G5", "Bb5", "C5", "A5", "Ab5"],
+  "theory": [
+    "Power chords only (no 3rds in the chords), so the riff defines the key: Eb, G, Bb, C is an Eb major-pentatonic shape; analysis tools reading Ab major are hearing Eb Mixolydian.",
+    "Chorus B is a chromatic bass descent A – Ab – G under a held pedal note, resolving to Eb5. The A natural is a passing chromatic, not a key change."
+  ],
   "guitar": "schecter-avenger",
   "altGuitars": ["gretsch-g5191"],
   "difficulty": 3,
@@ -124,7 +141,10 @@
     { "label": "Songsterr tab (tuning metadata)", "url": "https://www.songsterr.com/a/wsa/thee-oh-sees-toe-cutter-thumb-buster-tab-s462072", "kind": "tab", "verified": true },
     { "label": "Guitar Tabs Explorer tab", "url": "https://www.guitartabsexplorer.com/thee-oh-sees/toe-cutter---thumb-buster-tab", "kind": "tab", "verified": true },
     { "label": "Tunebat (tempo, key)", "url": "https://tunebat.com/Info/Toe-Cutter-Thumb-Buster-Thee-Oh-Sees/4lZjHEJXzKCCTVPtgYcypv", "kind": "reference", "verified": false, "note": "109 BPM, Ab major. Bot-protected." },
-    { "label": "Discogs: Floating Coffin", "url": "https://www.discogs.com/release/17496979-Thee-Oh-Sees-Floating-Coffin", "kind": "reference", "verified": false, "note": "Credits, track listing. Bot-protected." }
+    { "label": "Discogs: Floating Coffin", "url": "https://www.discogs.com/release/17496979-Thee-Oh-Sees-Floating-Coffin", "kind": "reference", "verified": false, "note": "Credits, track listing. Bot-protected." },
+    { "label": "Bandcamp: Floating Coffin", "url": "https://ohsees.bandcamp.com/album/floating-coffin", "kind": "reference", "verified": true, "note": "3:32; Castle Face; recorded at The Hangar by Chris Woodhouse." },
+    { "label": "Wikipedia: Floating Coffin", "url": "https://en.wikipedia.org/wiki/Floating_Coffin", "kind": "reference", "verified": true, "note": "Garage rock / psychedelic rock; Castle Face Records, April 16, 2013." },
+    { "label": "Songdata (length, tempo, key)", "url": "https://songdata.io/track/4lZjHEJXzKCCTVPtgYcypv", "kind": "reference", "verified": false, "note": "3:32, 109 BPM, Ab major. Bot-protected." }
   ],
   "researchedAt": "2026-11-07"
 }

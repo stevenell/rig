@@ -4,13 +4,30 @@
   "artist": "Cat Clyde",
   "album": "Ivory Castanets",
   "year": 2017,
+  "label": "Cinematic Music Group",
+  "length": "3:33",
   "spotify": "https://open.spotify.com/track/3eiTlfmClIHJS7Vq4IwkBZ",
+  "genre": "Blues-folk / swampy folk rock",
+  "feel": "Lazy, swung half-time groove at about 70",
   "summary": "A swampy, bluesy folk-rock single from Cat Clyde's debut Ivory Castanets (2017). One four-chord loop runs the whole song, intro and solo included, in standard tuning with no capo. Rhythm feel is the lesson: a lazy half-time groove at about 70 BPM. On the record there is a band (guitar, bass and keys by Patrick Fockler, sax by Zac Sedlar), so there is room for a slide or overdriven lead on top.",
   "key": "E major (C#m relative; Spotify analysis says Db/C#)",
+  "keyCenter": { "tonic": "E", "mode": "major" },
+  "relativeKey": "C# minor",
+  "scales": [
+    { "label": "E major pentatonic", "root": "E", "scale": "majorPent", "note": "Sweet melodic lines over the loop." },
+    { "label": "E minor pentatonic", "root": "E", "scale": "minorPent", "note": "The bluesy slide licks (minor 3rd against the major chords)." }
+  ],
   "tempo": 70,
-  "timeSignature": "4/4",
+  "tempoNote": "Feels 70; analysis tools read 139 (double time)",
+  "timeSignature": "4/4 throughout",
   "tuning": "Standard",
   "capo": 0,
+  "labTuning": "standard",
+  "chordsUsed": ["E", "C#m", "G#m", "A"],
+  "theory": [
+    "One four-chord loop the whole song: I – vi – iii – IV in E major.",
+    "Blues colour from the melody, not the chords: minor-pentatonic slide licks (G natural against the G# in E major)."
+  ],
   "guitar": "taylor-gs-mini",
   "altGuitars": ["gretsch-g5191"],
   "difficulty": 2,
@@ -120,7 +137,9 @@
     { "label": "Altrevue: Cat Clyde", "url": "https://www.altrevue.com/post/2019/06/24/artist-spotlight-cat-clyde", "kind": "interview", "verified": true },
     { "label": "Songdata (tempo, key)", "url": "https://songdata.io/track/3eiTlfmClIHJS7Vq4IwkBZ/Mama-Said-by-Cat-Clyde", "kind": "reference", "verified": false, "note": "C#/Db, 139 BPM. Bot-protected." },
     { "label": "Ultimate Guitar chords", "url": "https://tabs.ultimate-guitar.com/tab/cat-clyde/mama-said-chords-2610972", "kind": "chords", "verified": true },
-    { "label": "Songsterr tab (tuning)", "url": "https://www.songsterr.com/a/wsa/cat-clyde-mama-said-tab-s1205649", "kind": "tab", "verified": true }
+    { "label": "Songsterr tab (tuning)", "url": "https://www.songsterr.com/a/wsa/cat-clyde-mama-said-tab-s1205649", "kind": "tab", "verified": true },
+    { "label": "Ultratop: Mama Said", "url": "https://ultratop.be/nl/song/175055/Cat-Clyde-Mama-Said", "kind": "reference", "verified": false, "note": "3:33; Cinematic, May 5, 2017. Bot-protected." },
+    { "label": "Bear Family: Ivory Castanets", "url": "https://www.bear-family.com/cat-clyde-ivory-castanets-cd.html", "kind": "reference", "verified": true, "note": "Cinematic Music Group; filed under blues." }
   ],
   "researchedAt": "2026-11-07"
 }

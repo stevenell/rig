@@ -8,9 +8,12 @@ import {
   SONG_BANKS,
   findPreset,
   freeSongBank,
+  lessonCircleUrl,
+  lessonLabUrl,
   readLesson,
   sceneLabel,
   searchLinks,
+  sectionChords,
   type LessonLink,
   type SceneRef,
 } from '../../../lib/song-lessons';
@@ -43,6 +46,13 @@ const GROUPS: { title: string; kinds: LessonLink['kind'][] }[] = [
 const groups = lesson
   ? GROUPS.map((g) => ({ ...g, links: lesson.links.filter((l) => g.kinds.includes(l.kind)) })).filter((g) => g.links.length)
   : [];
+
+const chordsUsed = lesson ? (lesson.chordsUsed ?? sectionChords(lesson.sections)) : [];
+const circleHref = lesson ? lessonCircleUrl(lesson) : null;
+const keyName = lesson?.keyCenter ? `${lesson.keyCenter.tonic} ${lesson.keyCenter.mode}` : '';
+const release = lesson
+  ? [lesson.album || row.album, lesson.year, lesson.label].filter(Boolean).join(' · ')
+  : '';
 
 // MC8 proposal: check the bank against /songs entries and other lessons; suggest a free one if it clashes.
 let bankNote = '';
@@ -103,15 +113,67 @@ if (lesson) {
       </section>
     ) : (
       <>
-        <div class="facts">
-          <span class="badge">Key {lesson.key}</span>
-          {lesson.tempo && <span class="badge">{lesson.tempo} BPM{lesson.timeSignature ? ` · ${lesson.timeSignature}` : ''}</span>}
-          <span class="badge">{lesson.tuning}</span>
-          {lesson.capo > 0 && <span class="badge">Capo {lesson.capo}</span>}
-          <span class="badge ch">{guitarName(lesson.guitar)}</span>
-          <span class="badge">{'●'.repeat(lesson.difficulty)}{'○'.repeat(5 - lesson.difficulty)} difficulty</span>
-        </div>
-        {lesson.altGuitars?.length ? <p class="muted small">Also works on: {lesson.altGuitars.map(guitarName).join(', ')}</p> : null}
+        <section class="card song-facts" aria-labelledby="facts-h">
+          <h2 id="facts-h">Song facts</h2>
+          <div class="facts-top">
+            <div class="big"><small>Key</small><strong>{lesson.key}</strong></div>
+            <div class="big"><small>Tempo</small><strong>{lesson.tempo ? `${lesson.tempo} BPM` : '—'}</strong></div>
+            <div class="big"><small>Time</small><strong>{lesson.timeSignature ?? '—'}</strong></div>
+            <div class="big"><small>Tuning</small><strong>{lesson.tuning}{lesson.capo > 0 ? ` · capo ${lesson.capo}` : ''}</strong></div>
+          </div>
+          <div class="facts-grid">
+            <div>
+              <h3>Basics</h3>
+              <dl class="kv">
+                {lesson.relativeKey && (<><dt>Relative</dt><dd>{lesson.relativeKey}</dd></>)}
+                {lesson.scales?.length ? (
+                  <>
+                    <dt>Solo in</dt>
+                    <dd>{lesson.scales.map((s, i) => <>{i > 0 && ' / '}<span title={s.note}>{s.label}</span></>)}</dd>
+                  </>
+                ) : null}
+                {lesson.tempoNote && (<><dt>Tempo</dt><dd>{lesson.tempoNote}</dd></>)}
+                <dt>Capo</dt><dd>{lesson.capo > 0 ? lesson.capo : 'none'}</dd>
+                {lesson.length && (<><dt>Length</dt><dd>{lesson.length}</dd></>)}
+              </dl>
+            </div>
+            <div>
+              <h3>Release</h3>
+              <dl class="kv">
+                {release && (<><dt>Album</dt><dd>{release}</dd></>)}
+                <dt>Artist</dt><dd>{row.artist}</dd>
+              </dl>
+              <h3>Style</h3>
+              <dl class="kv">
+                {lesson.genre && (<><dt>Genre</dt><dd>{lesson.genre}</dd></>)}
+                {lesson.feel && (<><dt>Feel</dt><dd>{lesson.feel}</dd></>)}
+              </dl>
+            </div>
+            <div>
+              <h3>Playing</h3>
+              <dl class="kv">
+                <dt>Guitar</dt>
+                <dd>
+                  <span class="badge ch">{guitarName(lesson.guitar)}</span>
+                  {lesson.altGuitars?.length ? <small class="muted"> or {lesson.altGuitars.map(guitarName).join(', ')}</small> : null}
+                </dd>
+                <dt>Difficulty</dt>
+                <dd><span class="dots" aria-label={`${lesson.difficulty} of 5`}>{'●'.repeat(lesson.difficulty)}{'○'.repeat(5 - lesson.difficulty)}</span></dd>
+              </dl>
+            </div>
+            <div class="theory">
+              <h3>Theory</h3>
+              <p class="chips" aria-label="Chords used">{chordsUsed.map((c) => <span class="chip">{c}</span>)}</p>
+              {lesson.theory?.length ? <ul class="tight">{lesson.theory.map((t) => <li>{t}</li>)}</ul> : null}
+            </div>
+          </div>
+          {(circleHref || lesson.scales?.length) && (
+            <p class="facts-links">
+              {circleHref && <a class="btn ghost" href={circleHref}>Circle of fifths: {keyName}</a>}
+              {lesson.scales?.map((s) => <a class="btn ghost" href={lessonLabUrl(s, lesson.labTuning)}>Lab: {s.label}</a>)}
+            </p>
+          )}
+        </section>
         <p>{lesson.summary}</p>
 
         <h2>Structure</h2>
@@ -302,7 +364,21 @@ if (lesson) {
   .status-seg { grid-auto-columns: 1fr; }
   .status-seg button { font-size: 0.85rem; padding: 10px 4px; }
   .status-seg button[aria-pressed='true'] { background: var(--accent); color: #1a1206; border-color: var(--accent); }
-  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .song-facts { border-color: rgba(255, 180, 84, 0.45); }
+  .song-facts h2 { margin: 0 0 10px; }
+  .song-facts h3 { margin: 0 0 4px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .song-facts .kv { margin: 0 0 10px; }
+  .facts-top { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom: 12px; }
+  .facts-top .big { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .facts-top small { display: block; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .facts-top strong { font-family: 'Space Grotesk', sans-serif; font-size: 1.05rem; color: var(--accent); }
+  .facts-grid { display: grid; gap: 4px 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+  .chip { font-family: 'Space Grotesk', sans-serif; font-weight: 600; border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
+  .facts-grid .theory { grid-column: 1 / -1; }
+  .theory ul { margin: 0 0 8px; padding-left: 18px; font-size: 0.93rem; }
+  .dots { color: var(--accent); letter-spacing: 1px; }
+  .facts-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
   .small { font-size: 0.85rem; }
   .overview td { vertical-align: top; }
   .chords-cell, .chords-line { font-family: 'Space Grotesk', sans-serif; font-weight: 600; }

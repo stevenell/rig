@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "title": "Illusory Motion",
+  "artist": "Elder",
+  "album": "The Gold & Silver Sessions",
+  "year": 2019,
+  "label": "Blues Funeral Recordings (BFR 003; Stickman in Europe)",
+  "length": "9:53",
+  "spotify": "https://open.spotify.com/track/0gMYjcuAwOcCBGruZqj14t",
+  "genre": "Psychedelic / krautrock jam from a stoner-prog band",
+  "feel": "Hypnotic mid-tempo groove on a Bb pedal; clean and ringing until a heavy riff at 7:30",
+  "summary": "Opener of The Gold & Silver Sessions (July 2019), an instrumental side-step recorded on tour in 2018: krautrock-style jams built on simple pedal-point motifs, mostly improvised in the studio. Nearly ten minutes on a Bb pedal: two clean, ringing guitars plus synth and electric piano, a fusion-style bridge around 3:00, a guitar-only breakdown, a long rebuild, and the only real riff at 7:30, slightly faster and dirtier. No vocals. Easy chords; the lesson is patience, time-feel and layering, which suits the RC-505.",
+  "key": "Bb Mixolydian (Bb pedal; Spotify reads Eb major), Bb minor for the closing riff",
+  "keyCenter": { "tonic": "Eb", "mode": "major" },
+  "relativeKey": "C minor (relative of Eb major, the parent of Bb Mixolydian); the closing riff is Bb minor, relative Db major",
+  "scales": [
+    { "label": "Bb Mixolydian", "root": "Bb", "scale": "mixolydian", "note": "0:00–7:30: major 3rd (D) with the flat 7th (Ab)." },
+    { "label": "Bb minor pentatonic", "root": "Bb", "scale": "minorPent", "note": "The closing riff from 7:30 (Db, Eb, Ab)." }
+  ],
+  "tempo": 80,
+  "tempoNote": "80 BPM, then about 85 for the closing riff at 7:30",
+  "timeSignature": "4/4 throughout",
+  "tuning": "Standard",
+  "capo": 0,
+  "labTuning": "standard",
+  "guitar": "schecter-avenger",
+  "altGuitars": ["gretsch-g5191"],
+  "difficulty": 3,
+  "chordsUsed": ["Bb5", "Eb", "Ab", "Bb7", "Ab5", "Db5", "Eb5", "Gm7", "Bb", "B5", "C5", "Gm(add9)", "Bbsus2"],
+  "theory": [
+    "Pedal point: almost everything sits on a low Bb. Chords and melodies move over it rather than the harmony changing.",
+    "Bb Mixolydian: the Ab (flat 7th) over Bb, as in the Bb7 shape, is the colour. That's why Spotify reads Eb major: same notes, different home.",
+    "Fusion bridge (about 3:18–4:36) is the only place the pedal lets go: Ab – Eb – Gm7 – Bb, then a chromatic push B5 – C5 back home.",
+    "At 7:30 the mode flips to minor (Db instead of D): a Db5 Eb5 | Ab5 Bb5 riff in Bb minor, and the tempo nudges up to about 85."
+  ],
+  "sections": [
+    {
+      "name": "Intro groove",
+      "kind": "intro",
+      "bars": "1–18 · 0:00–0:54",
+      "chords": "Bb5",
+      "technique": "A clean Bb pedal: open-ish ringing figures around Bb and F, picked lightly so notes overlap. Lock to the drums; it's a groove, not a riff. Two guitars weave on the record.",
+      "scene": { "bank": 1, "key": "A" },
+      "manual": "Pitch Fork+ and HM300 off (standard tuning). Avenger middle or neck pickup, guitar volume about 8.",
+      "tweak": "If it's too dry, 33 D CLEAN adds the Elipse Classic Chorus; Elder's sound here is crystalline, not wobbly, so keep the depth low.",
+      "loop": "MC8 clock at 80 first. Record 4 bars of the Bb figure on TRK1 (2 A): the first half of the song sits on it."
+    },
+    {
+      "name": "Theme A",
+      "kind": "verse",
+      "bars": "19–30 · 0:54–1:30",
+      "chords": "Bb5 → Eb Ab → Bb7",
+      "technique": "A melodic two-guitar theme. The Eb and Ab pass by, then land on Bb7 played as a partial shape up the neck, letting the Ab ring against the pedal.",
+      "scene": { "bank": 1, "key": "A" },
+      "loop": "Over TRK1, practise the theme live; don't loop it yet."
+    },
+    {
+      "name": "Groove + layers",
+      "kind": "riff",
+      "bars": "31–54 · 1:30–2:42",
+      "chords": "Bb5 Ab5",
+      "technique": "Back on the pedal with Bb5–Ab5 moves while synth and electric piano layers come in. Answer the other guitar: short Mixolydian phrases, lots of space.",
+      "scene": { "bank": 1, "key": "E" },
+      "manual": "Guitar volume down to about 6 so the POG3 organ layer sits behind like the keys on the record.",
+      "tweak": "1 S ORGAN (slow attack, filtered) is closer to a synth pad than 1 E if you want the layer to swell.",
+      "loop": "Overdub the keys-style layer on TRK2 (2 B) with 1 E OCTAVE, then go back to 1 A and play over both."
+    },
+    {
+      "name": "Minor turn",
+      "kind": "pre",
+      "bars": "55–66 · 2:42–3:18",
+      "chords": "Bb5 Ab5 Db5 Eb5",
+      "technique": "The Db (minor 3rd) appears for the first time: a darker shade before the bridge. Same picking, slightly more weight.",
+      "scene": { "bank": 1, "key": "B" },
+      "manual": "Guitar volume about 6: just on the edge of break-up.",
+      "loop": "Stop TRK1/TRK2 (2 F ALL PLAY) at the end of this section: the bridge leaves the pedal."
+    },
+    {
+      "name": "Fusion bridge",
+      "kind": "bridge",
+      "bars": "67–92 · 3:18–4:36",
+      "chords": "Ab Eb Gm7 Bb B5 C5",
+      "technique": "The chords finally move: Ab, Eb, Gm7, Bb, then a chromatic push up through B5 and C5. Over it, a clean but singing lead; the bass carries a melody of its own here.",
+      "scene": { "bank": 1, "key": "A" },
+      "manual": "Sustainiac ON (switch down), MODE middle (Mix) for the long lead notes; it forces the bridge pickup. Volume full.",
+      "tweak": "If the clean lead needs more push, 1 O BOOST adds the ACS1 Mako boost on top of 1 A. 1 C LEAD is too dirty for this part.",
+      "loop": "Record the four-chord cycle on TRK3 (2 C) and practise the lead over it."
+    },
+    {
+      "name": "Breakdown",
+      "kind": "break",
+      "bars": "93–105 · 4:36–5:15",
+      "chords": "Gm(add9)",
+      "technique": "The band drops out apart from guitar: one ringing Gm(add9)-type chord (D, G, A, Bb) left to bloom and fade.",
+      "scene": { "bank": 1, "key": "F" },
+      "manual": "Sustainiac off again. Bank 1 expression → NightSky morph for the swell.",
+      "tweak": "3 A HOLD (Tensor) can hold the chord while you start the rebuild figure.",
+      "loop": "Clear the bridge loop (2 K CLR3) during the breakdown."
+    },
+    {
+      "name": "Rebuild",
+      "kind": "build",
+      "bars": "106–150 · 5:15–7:30",
+      "chords": "Bbsus2 Bb5 Eb Bb",
+      "technique": "Back to the Bb pedal (Bbsus2 colour) and a two-minute crescendo: same figure, more drums, the guitars getting dirtier. Build with your right hand and the volume knob, not new notes.",
+      "scene": { "bank": 1, "key": "B" },
+      "manual": "Start at guitar volume 5 and roll up to full by 7:20.",
+      "loop": "TRK1 (the Bb figure) back on with 2 F; play the crescendo over it."
+    },
+    {
+      "name": "Heavy riff",
+      "kind": "riff",
+      "bars": "151–198 · 7:30–9:48",
+      "chords": "Db5 Eb5 Ab5 Bb5",
+      "technique": "The riff: Db5–Eb5 then Ab5–Bb5, both guitars doubling, about 85 BPM. Downstrokes, palm mutes off, let the fuzz bloom. Short Bb5 vamps between passes.",
+      "scene": { "bank": 1, "key": "D" },
+      "manual": "Tap the new tempo on 1 H TAP (about 85) on the first bar.",
+      "tweak": "Moho gain a little lower than its 1 D setting: Elder's fuzz here is thick but defined. For more weight try 34 A RIFF.",
+      "loop": "Loops recorded at 80 won't follow. Stop all (2 N), clear, and record the riff fresh on TRK1 at 85."
+    },
+    {
+      "name": "Lead over the riff",
+      "kind": "solo",
+      "bars": "within 151–198",
+      "chords": "Bb5",
+      "technique": "Over the looped riff, Bb minor pentatonic phrases, mostly around the 6th fret (Bb on the low E string). Elder leads are melodic: repeat a motif and develop it.",
+      "scene": { "bank": 1, "key": "C" },
+      "tweak": "Roll the guitar tone back a touch so 1 C LEAD stays warm.",
+      "loop": "Solo over the TRK1 riff; undo (2 G) and retry."
+    },
+    {
+      "name": "End",
+      "kind": "outro",
+      "bars": "199–200 · 9:48–9:53",
+      "chords": "Bb5",
+      "technique": "Last Bb5 hit, ringing out.",
+      "scene": { "bank": 1, "key": "D" },
+      "tweak": "1 P FREEZE holds the last chord if you want a longer tail.",
+      "loop": "Stop all (2 N) on the final hit."
+    }
+  ],
+  "tone": {
+    "artist": "Nick DiSalvo (guitar, keys) and Mike Risberg (guitar, keys), with Jack Donovan on bass and Matt Couto on drums. The gear for this session isn't documented. In 2018 interviews DiSalvo used a Sound City 120 modded to Hiwatt DR103 specs (US) or a Hiwatt DR504 (Europe), a Gibson SG '61 reissue with '57 Classics plus Dunable guitars, and a Black Arts Toneworks Pharaoh fuzz for rhythm fuzz. Reviewers describe this track as crystalline clean guitars with synth and electric piano, getting dirtier only in the last third. Today he runs a clean Hiwatt as a pedal platform with a Cali76 compressor and a Chase Bliss Automatone preamp.",
+    "rig": "Avenger in standard (no Pitch Fork+, no Floyd retune): the clean Hiwatt sound is 1 A HOME, with the Sustainiac for the bridge lead's long notes. The synth and electric piano layer comes from the POG3 organ (1 E or 1 S) on a loop. The rebuild is Ridge crunch (1 B) ridden on the volume knob. The Pharaoh-style fuzz over a crunchy amp for the 7:30 riff is 1 D FUZZ (Moho over the driven ACS1). The C-7 in drop A isn't needed: nothing goes below Bb, and a low Bb sits on the 6th fret of the Avenger's low E. The Gretsch suits the clean half if you're not doing the riff."
+  },
+  "links": [
+    { "label": "Songsterr guitar tab (AI-generated)", "url": "https://www.songsterr.com/a/wsa/elder-illusory-motion-tab-s3761712", "kind": "tab", "verified": true, "note": "Lead and rhythm parts, standard tuning, tempo map 80 → 85. AI-made, so check by ear." },
+    { "label": "Songsterr bass tab", "url": "https://www.songsterr.com/a/wsa/elder-illusory-motion-bass-tab-s3761712", "kind": "tab", "verified": true, "note": "Shows the Bb pedal clearly." },
+    { "label": "Ultimate Guitar search", "url": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Elder%20Illusory%20Motion", "kind": "search", "verified": false, "note": "No UG tab found." },
+    { "label": "Official audio (Elder – Topic)", "url": "https://www.youtube.com/watch?v=yE-Jcq2LQ0U", "kind": "video", "verified": true },
+    { "label": "Bandcamp: Illusory Motion", "url": "https://beholdtheelder.bandcamp.com/track/illusory-motion", "kind": "video", "verified": true, "note": "Official stream." },
+    { "label": "YouTube: lessons and playthroughs", "url": "https://www.youtube.com/results?search_query=elder+illusory+motion+guitar", "kind": "search", "verified": false, "note": "No dedicated lesson video found." },
+    { "label": "YouTube: live", "url": "https://www.youtube.com/results?search_query=elder+illusory+motion+live", "kind": "search", "verified": false, "note": "No live footage known as of late 2025 (r/Elder)." },
+    { "label": "Premier Guitar: Rig Rundown (Omens era)", "url": "https://www.premierguitar.com/gear/rig-rundown-elder", "kind": "rig", "verified": true },
+    { "label": "Gear and Loathing: Nick DiSalvo (2018)", "url": "https://gearandloathinginsandiego.com/2018/08/17/nick-disalvo-elder/", "kind": "interview", "verified": true, "note": "Sound City / Hiwatt, Pharaoh fuzz: closest to this era." },
+    { "label": "Kevy Metal: DiSalvo on his rig (2026)", "url": "https://kevy-metal.com/2026/06/10/artikel-nick-disalvo-elder-we-are-a-very-rhythmic-band/", "kind": "interview", "verified": true, "note": "Clean Hiwatt platform, Cali76, Automatone, Dunables." }
+  ],
+  "practice": [
+    "Set the MC8 clock to 80. Play only the Bb pedal figure with the official audio for 5 minutes on 1 A HOME: even, ringing, in the pocket.",
+    "Learn the Theme A move (Eb, Ab, Bb7 shapes up the neck) and the Bb5–Ab5 groove slowly; let open notes overlap.",
+    "Loop the Bb figure on TRK1, add a 1 E OCTAVE layer on TRK2, and improvise Bb Mixolydian phrases over both for 10 minutes. Leave space.",
+    "Bridge: learn the Ab – Eb – Gm7 – Bb – B5 – C5 cycle, loop it on TRK3, and try the Sustainiac (Mix mode) for long lead notes.",
+    "Dynamics run: rebuild from guitar volume 5 to full over two minutes on 1 B CRUNCH.",
+    "Riff at 85 BPM on 1 D FUZZ: Db5 Eb5 | Ab5 Bb5 with downstrokes, then loop it and solo in Bb minor pentatonic with 1 C LEAD.",
+    "Play the whole 9:53 with the record, switching scenes at the times in the structure table."
+  ],
+  "mc8": {
+    "bank": 8,
+    "name": "ILLUSORY MOTION",
+    "bpm": 80,
+    "tuning": "Standard, no Pitch Fork+ (Avenger)",
+    "rc505Memory": null,
+    "scenes": [
+      { "key": "A", "name": "CLEAN", "section": "Intro, theme, bridge", "base": { "bank": 1, "key": "A" }, "changes": "Copy; a little more NightSky decay. Sustainiac by hand for the bridge." },
+      { "key": "B", "name": "LAYER", "section": "Groove + keys layer", "base": { "bank": 1, "key": "E" }, "changes": "Copy as is (POG3 organ/12-string standing in for synth and Rhodes)." },
+      { "key": "C", "name": "CRUNCH", "section": "Minor turn, rebuild", "base": { "bank": 1, "key": "B" }, "changes": "Copy as is; ride the guitar volume." },
+      { "key": "D", "name": "SPACE", "section": "Breakdown", "base": { "bank": 1, "key": "F" }, "changes": "Copy as is (expression → NightSky morph)." },
+      { "key": "E", "name": "RIFF 85", "section": "Heavy riff", "base": { "bank": 1, "key": "D" }, "changes": "Copy; lower Moho gain a little if you save a slot. Tap 85 when you enter." },
+      { "key": "F", "name": "LEAD", "section": "Lead over the riff", "base": { "bank": 1, "key": "C" }, "changes": "Copy as is." },
+      { "key": "G", "name": "TRK1", "section": "Loop the pedal / riff", "base": { "bank": 2, "key": "A" }, "changes": "Copy as is." },
+      { "key": "H", "name": "ALL PLAY", "section": "Loops on/off", "base": { "bank": 2, "key": "F" }, "changes": "Copy as is." }
+    ],
+    "notes": "Proposal only. MC8 clock 80 for the first 7:30, about 85 for the riff (tap it, or a second clock preset). Long-form: think of it as a set of loops rather than a song to memorise."
+  },
+  "uncertain": [
+    "Chords and bar counts come from analysing the AI-generated Songsterr tab's notes. Its length (about 9:51) and its changes at about 3:18 and 7:30 match the record and two reviews, but chord names are approximate, especially in the fusion bridge.",
+    "Key label: Spotify-based tools say Eb major at 80 BPM. By the tab the home is a Bb pedal (Bb Mixolydian has the same notes as Eb major), turning Bb minor at 7:30. Check by ear.",
+    "The 85 BPM closing riff is only in the Songsterr tempo map; reviews just say the pace picks up.",
+    "Tuning: standard per Songsterr (AI-generated); nothing from the band confirms it for this track.",
+    "Who plays which guitar part (DiSalvo or Risberg) and the exact gear on this session are not documented; the tone notes come from 2018-era interviews.",
+    "No live performance found (r/Elder, December 2025)."
+  ],
+  "sources": [
+    { "label": "Bandcamp: The Gold & Silver Sessions", "url": "https://beholdtheelder.bandcamp.com/track/illusory-motion", "kind": "reference", "verified": true, "note": "Released July 12, 2019; 9:53." },
+    { "label": "Stickman Records: The Gold & Silver Sessions", "url": "https://www.stickman-records.com/shop/elder-the-gold-silver-sessions/", "kind": "reference", "verified": true, "note": "BFR 003 / Blues Funeral; recorded on tour in 2018; krautrock jams." },
+    { "label": "The Progressive Aspect review", "url": "https://theprogressiveaspect.net/blog/2019/07/16/elder-the-gold-silver-sessions/", "kind": "reference", "verified": true, "note": "Improvised, pedal-point motifs; fusion bridge around 3:00; line-up; label." },
+    { "label": "Hellbound review", "url": "https://hellbound.ca/2019/10/elder-the-gold-silver-sessions/", "kind": "reference", "verified": true, "note": "Clean soaring section around 3:30; the riff at 7:30." },
+    { "label": "r/stonermetal: heavier part at 7:29", "url": "https://www.reddit.com/r/stonermetal/comments/c3b9i6/elder_illusory_motion/", "kind": "reference", "verified": false },
+    { "label": "Songsterr tab (tuning, tempo map)", "url": "https://www.songsterr.com/a/wsa/elder-illusory-motion-tab-s3761712", "kind": "tab", "verified": true },
+    { "label": "Tunebat (tempo, key)", "url": "https://tunebat.com/Info/Illusory-Motion-Elder/0gMYjcuAwOcCBGruZqj14t", "kind": "reference", "verified": false, "note": "Eb major, 80 BPM, 9:53. Bot-protected." },
+    { "label": "Songdata (tempo, key)", "url": "https://songdata.io/track/0gMYjcuAwOcCBGruZqj14t/Illusory-Motion-by-Elder", "kind": "reference", "verified": false, "note": "Eb major, 80 BPM. Bot-protected." },
+    { "label": "Gear and Loathing: Nick DiSalvo", "url": "https://gearandloathinginsandiego.com/2018/08/17/nick-disalvo-elder/", "kind": "interview", "verified": true },
+    { "label": "Equipboard: Nick DiSalvo", "url": "https://equipboard.com/pros/nick-disalvo", "kind": "rig", "verified": false, "note": "SG '61 reissue quote, Sound City, Hiwatt. Bot-protected." },
+    { "label": "Guitar World: DiSalvo on his gear", "url": "https://www.guitarworld.com/features/elders-nick-disalvo-we-anticipated-spending-more-time-jamming-and-recording-actual-songs-but-we-just-got-completely-lost-in-all-the-gear", "kind": "interview", "verified": true, "note": "Later album; Dunable Yeti, ES-335, Hiwatt Custom 50s." },
+    { "label": "Kevy Metal interview (2026)", "url": "https://kevy-metal.com/2026/06/10/artikel-nick-disalvo-elder-we-are-a-very-rhythmic-band/", "kind": "interview", "verified": true }
+  ],
+  "researchedAt": "2026-11-07"
+}

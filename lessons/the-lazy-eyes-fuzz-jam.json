@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "title": "Fuzz Jam",
+  "artist": "The Lazy Eyes",
+  "album": "SongBook",
+  "year": 2022,
+  "label": "Self-released in Australia (Lunatic / The Orchard in the UK)",
+  "length": "4:27",
+  "spotify": "https://open.spotify.com/track/3Pk8ZaUsbzUt4UaCuBh9Mc",
+  "genre": "Australian psych rock (neo-psychedelia)",
+  "feel": "Strutting, hypnotic bass-led groove at 119: a four-line mantra over a riff that never changes",
+  "summary": "First single (November 2021) from the Sydney band's self-produced debut SongBook (April 2022). It grew out of Harvey Geraghty beatboxing in the bathroom: the bass line came first and the whole song is built on it. An A bass ostinato with Bb and G neighbour notes runs almost the whole way while clean chords (D, Am) clash over it, a chromatic lift (F, F#m, Dm, G) resolves to A major, and a fuzz guitar doubles the riff. Itay Shachar also plays a Hohner Pianet T through his pedals on it. Simple shapes in standard tuning; the work is locking to the bass groove and switching cleanly between the clean, crunch and fuzz parts.",
+  "key": "A (A Dorian over an A pedal riff; Tunebat says E minor, Songdata Ab major)",
+  "keyCenter": { "tonic": "A", "mode": "minor" },
+  "relativeKey": "C major (relative of A minor); A Dorian's parent key is G major",
+  "scales": [
+    { "label": "A minor pentatonic", "root": "A", "scale": "minorPent", "note": "Safe over the riff and the verses." },
+    { "label": "A Dorian", "root": "A", "scale": "dorian", "note": "F# fits the D chord; switch to A major notes on the A chord at the end of each lift." }
+  ],
+  "tempo": 119,
+  "tempoNote": "Steady 119 throughout (Songdata's 141 is a misread)",
+  "timeSignature": "4/4 throughout",
+  "tuning": "Standard",
+  "capo": 0,
+  "labTuning": "standard",
+  "guitar": "schecter-avenger",
+  "altGuitars": ["gretsch-g5191"],
+  "difficulty": 2,
+  "chordsUsed": ["A5", "Bb5", "G5", "D", "Am", "F", "F#m", "Dm", "G", "A", "Gadd9", "E5", "Fmaj7", "F#m7", "Dm(add9)", "Asus2"],
+  "theory": [
+    "Pedal-point groove: the bass ostinato (A with Bb and G neighbour notes) stays put while the chords move over it. That's the 'dissonant moments' the band describes.",
+    "A Dorian: Am to D major is i–IV in Dorian (the F# is the Dorian 6th).",
+    "The lift is chromatic: F → F#m (bVI to vi), then Dm – G (borrowed iv and bVII), landing on A major, a major I after a minor-sounding phrase.",
+    "The riff's Bb is a b2 neighbour note (a Phrygian flash). Use it as a passing note, not a scale tone, over the Dorian chords."
+  ],
+  "sections": [
+    {
+      "name": "Intro riff",
+      "kind": "intro",
+      "bars": "1–8 · 0:00–0:16",
+      "chords": "A5 Bb5 G5",
+      "technique": "A guitar doubles the bass riff with power chords around the 5th fret, then leaves the bass alone. Short, syncopated, with a muted hit at the end of each phrase. Groove beats volume.",
+      "scene": { "bank": 33, "key": "D" },
+      "manual": "Pitch Fork+ and HM300 off. Elipse MOOD by hand toward the phaser zone, slow SPEED (the MP-1 wash).",
+      "loop": "The song is built on the bass line: record it on TRK1 with 36 A FAKE BASS (neck pickup, tone off), 2 or 4 bars."
+    },
+    {
+      "name": "Verse 1",
+      "kind": "verse",
+      "bars": "9–16 · 0:16–0:32",
+      "chords": "D Am D Am",
+      "technique": "Clean open D and Am, two bars each, over the unchanging bass riff. Let the D rub against the bass's Bb; that clash is the sound. Light, even strums.",
+      "scene": { "bank": 33, "key": "D" },
+      "tweak": "Ride the Elipse SPEED knob between slow and fast warble, as Itay does with the Maestro's foot-roll knobs.",
+      "loop": "Over the TRK1 bass, play the verse chords on TRK2 (2 B)."
+    },
+    {
+      "name": "Lift",
+      "kind": "pre",
+      "bars": "17–24 · 0:32–0:48",
+      "chords": "F F#m Dm G A",
+      "technique": "Barre chords: F and F#m (two bars each, a half-step climb), then Dm and G, landing on A major for two bars. The bass follows the chords here, the only place it leaves the riff.",
+      "scene": { "bank": 1, "key": "B" },
+      "manual": "Neck pickup, guitar volume about 8 for a DOD-style light drive.",
+      "loop": "Don't loop the lift over the bass loop: the bass changes. Play it live, or stop the loop (2 N) for these bars."
+    },
+    {
+      "name": "Fuzz riff",
+      "kind": "riff",
+      "bars": "25–38 · 0:48–1:16",
+      "chords": "A5 Bb5 G5",
+      "technique": "The fuzz guitar doubles the bass riff note for note: A, Bb, G with the dead-note hit. Tight right hand, palm-muted between hits.",
+      "scene": { "bank": 1, "key": "D" },
+      "manual": "Guitar volume full; roll it back to 7 to clean the fuzz up between passes, Fuzz Face style.",
+      "tweak": "A Fuzz Face has less gain than the Moho: lower Moho gain and raise its tone so the riff stays articulate.",
+      "loop": "Overdub the fuzz riff on TRK3 (2 C) over the bass."
+    },
+    {
+      "name": "Verse 2",
+      "kind": "verse",
+      "bars": "39–46 · 1:16–1:32",
+      "chords": "D Am D Am",
+      "technique": "As verse 1, with small fills on the 2nd and 4th bars.",
+      "scene": { "bank": 33, "key": "D" }
+    },
+    {
+      "name": "Lift 2",
+      "kind": "pre",
+      "bars": "47–56 · 1:32–1:53",
+      "chords": "F F#m Dm G A Gadd9",
+      "technique": "The lift again, then two bars of a ringing Gadd9 as a turnaround into the jam.",
+      "scene": { "bank": 1, "key": "B" }
+    },
+    {
+      "name": "Fuzz jam",
+      "kind": "chorus",
+      "bars": "57–75 · 1:53–2:32",
+      "chords": "A5 Bb5 G5 E5",
+      "technique": "The main jam: the fuzz riff with an E5 stab added, while the other guitar plays a rising single-note line (roughly C#, D, E, F) in the middle bars. Pick one part and stay tight.",
+      "scene": { "bank": 1, "key": "D" },
+      "tweak": "For the rising line, 1 C LEAD over the looped riff.",
+      "loop": "Riff on TRK3 plus bass on TRK1: play the rising line live over both."
+    },
+    {
+      "name": "Breakdown",
+      "kind": "break",
+      "bars": "77–85 · 2:34–2:52",
+      "chords": "A",
+      "technique": "A held clean A major with the phaser swirling: nine bars of space before the riff returns.",
+      "scene": { "bank": 33, "key": "D" },
+      "manual": "Elipse to the phaser zone, SPEED from slow to fast across the bars.",
+      "tweak": "1 S ORGAN under the A is a fair stand-in for the Pianet T layer.",
+      "loop": "Mute the bass loop (2 F ALL PLAY) for the breakdown, back on for the riff."
+    },
+    {
+      "name": "Riff + lift 3",
+      "kind": "build",
+      "bars": "86–100 · 2:52–3:22",
+      "chords": "A5 Bb5 G5 → F F#m A Dm G A",
+      "technique": "The riff, then a lift variant that adds an extra A before Dm – G – A.",
+      "scene": { "bank": 1, "key": "B" },
+      "manual": "Step from 1 D (riff) to 1 B for the lift."
+    },
+    {
+      "name": "Bridge",
+      "kind": "bridge",
+      "bars": "101–116 · 3:22–3:54",
+      "chords": "D Am D Am Fmaj7 F#m7 Dm(add9) G",
+      "technique": "Verse chords, then the lift with extensions: Fmaj7, F#m7, Dm(add9), G. Let the added top notes ring; same shapes with one finger lifted.",
+      "scene": { "bank": 1, "key": "B" }
+    },
+    {
+      "name": "Build",
+      "kind": "build",
+      "bars": "117–120 · 3:54–4:02",
+      "chords": "A",
+      "technique": "Four bars of A major, building into the last riff. Strum harder each bar.",
+      "scene": { "bank": 1, "key": "B" },
+      "manual": "Guitar volume up to full."
+    },
+    {
+      "name": "Outro riff",
+      "kind": "outro",
+      "bars": "121–130 · 4:02–4:27",
+      "chords": "A5 Bb5 G5 → Asus2",
+      "technique": "The riff to the end, last chord an open Asus2 left ringing.",
+      "scene": { "bank": 1, "key": "D" },
+      "loop": "Stop all (2 N) on the Asus2."
+    }
+  ],
+  "tone": {
+    "artist": "Itay Shachar plays a red 1960s Goya Rangemaster 116SB on the studio recordings (Equipboard). His board has a Fuzz Face (visible in the Fuzz Jam live videos), a Maestro MP-1 phaser (the band's 'most prized' pedals are their phasers), a DOD overdrive, an MXR Dyna Comp, a Caroline Météore reverb (no delay), a Boss PS-6 and a Korg multi-effects. Harvey Geraghty uses a Pearl phaser, a Z.Vex Instant Lo-Fi Junky, a Mr Black Supermoon and a Boss DD-20. On Fuzz Jam Itay also plays a Hohner Pianet T straight into his pedals. Self-recorded into Ableton at Lindfield Studios (drums at Main Street Studios); amps are not documented.",
+    "rig": "Avenger in standard. Fuzz riff: 1 D FUZZ with less Moho gain and the guitar volume doing the Fuzz Face clean-up. Clean verses: 33 D CLEAN with the Elipse turned toward its phaser (factory 7 '90° Phaser' is the closest to the MP-1; the bank proposal recalls it). Lift: Ridge crunch (1 B) for the DOD drive. Only a NightSky room, no delay, like Itay. The Pianet T part: 1 S ORGAN or the Gretsch neck pickup through the phaser. The whole song sits on the bass line, so build it on the RC-505 with 36 A FAKE BASS."
+  },
+  "links": [
+    { "label": "Songsterr guitar tab (AI-generated)", "url": "https://www.songsterr.com/a/wsa/lazy-eyes-fuzz-jam-tab-s1930781", "kind": "tab", "verified": true, "note": "Two guitars, standard tuning, 119 BPM. AI-made, so check by ear." },
+    { "label": "Songsterr bass tab", "url": "https://www.songsterr.com/a/wsa/lazy-eyes-fuzz-jam-bass-tab-s1930781", "kind": "tab", "verified": true, "note": "The riff everything is built on." },
+    { "label": "Ultimate Guitar search", "url": "https://www.ultimate-guitar.com/search.php?search_type=title&value=The%20Lazy%20Eyes%20Fuzz%20Jam", "kind": "search", "verified": false, "note": "No UG tab found." },
+    { "label": "Official video", "url": "https://www.youtube.com/watch?v=GFyNk8w1opw", "kind": "video", "verified": true },
+    { "label": "Official audio", "url": "https://www.youtube.com/watch?v=llsxHC7Gi2Q", "kind": "video", "verified": true },
+    { "label": "Live at Marrickville Bowling Club 2021", "url": "https://www.youtube.com/watch?v=idaG8-TJtwc", "kind": "live", "verified": true, "note": "Maestro phaser and Fuzz Face visible around 2:53." },
+    { "label": "triple j Like A Version (live)", "url": "https://www.youtube.com/watch?v=CYD4BMpiiAI", "kind": "live", "verified": true, "note": "Fuzz Face visible around 3:02." },
+    { "label": "YouTube: lessons", "url": "https://www.youtube.com/results?search_query=the+lazy+eyes+fuzz+jam+guitar+lesson", "kind": "search", "verified": false, "note": "No dedicated lesson video found." },
+    { "label": "Guitar World: Geraghty and Shachar on gear", "url": "https://www.guitarworld.com/features/the-lazy-eyes-harvey-geraghty-itay-shachar", "kind": "interview", "verified": true },
+    { "label": "Happy Mag: how Fuzz Jam started", "url": "https://happymag.tv/the-lazy-eyes-interview/", "kind": "interview", "verified": true, "note": "Bass line first; Pianet T." }
+  ],
+  "practice": [
+    "Learn the bass riff on the guitar first (A with Bb and G neighbours, muted hit at the end) along with the official audio at 119.",
+    "Record it on TRK1 with 36 A FAKE BASS; everything else sits on top.",
+    "Verse: D and Am, two bars each, over the loop on 33 D CLEAN. Hear the clash and keep strumming.",
+    "Lift slowly: F, F#m, Dm, G, A. Practise the F to F#m half-step barre shift until it's clean, then at 119 on 1 B CRUNCH.",
+    "Fuzz riff on 1 D FUZZ, doubling the TRK1 bass exactly; use the volume knob for clean-up.",
+    "Switching drill: verse (33 D) → lift (1 B) → fuzz riff (1 D) → verse, four times without stopping.",
+    "Play the whole song with the record, then with the Marrickville live video."
+  ],
+  "mc8": {
+    "bank": 9,
+    "name": "FUZZ JAM",
+    "bpm": 119,
+    "tuning": "Standard, no Pitch Fork+ (Avenger)",
+    "rc505Memory": null,
+    "scenes": [
+      { "key": "A", "name": "PHASE CLN", "section": "Intro, verses, breakdown", "base": { "bank": 33, "key": "D" }, "changes": "Copy; Elipse PC 7 (factory 90° Phaser) instead of PC 4 (chorus)." },
+      { "key": "B", "name": "LIFT", "section": "Lifts, bridge, build", "base": { "bank": 1, "key": "B" }, "changes": "Copy as is." },
+      { "key": "C", "name": "FUZZ RIFF", "section": "Fuzz riff, jam, outro", "base": { "bank": 1, "key": "D" }, "changes": "Copy; lower Moho gain if you save a slot (Fuzz Face is lower gain)." },
+      { "key": "D", "name": "LINE", "section": "Rising line in the jam", "base": { "bank": 1, "key": "C" }, "changes": "Copy as is." },
+      { "key": "E", "name": "PIANET", "section": "Keys layer in the breakdown", "base": { "bank": 1, "key": "S" }, "changes": "Copy; shorter POG3 attack if you save a slot (the Pianet is percussive)." },
+      { "key": "F", "name": "FAKE BASS", "section": "Record the bass riff", "base": { "bank": 36, "key": "A" }, "changes": "Copy as is." },
+      { "key": "G", "name": "TRK1", "section": "Loop the bass", "base": { "bank": 2, "key": "A" }, "changes": "Copy as is." },
+      { "key": "H", "name": "ALL PLAY", "section": "Loops on/off", "base": { "bank": 2, "key": "F" }, "changes": "Copy as is." }
+    ],
+    "notes": "Proposal only. MC8 clock 119. The lift breaks the bass loop (the real bass follows the chords there), so mute the loop for those bars or play it all live."
+  },
+  "uncertain": [
+    "Chords and structure come from analysing the AI-generated Songsterr tab's notes (its 130 bars at 119 BPM match the 4:27 length). Chord names, especially the extensions in the bridge, are approximate.",
+    "Key: Tunebat says E minor at 119, Songdata Ab major at 141. The tab and a bassist on r/basstabs (user 'leonisthename', possibly bassist Leon Karagic, unconfirmed) both put the riff on A, so this lesson uses A. Check by ear.",
+    "Which guitarist plays which part on the record, and the amps, are not documented.",
+    "The Goya Rangemaster on the studio recordings comes from Equipboard, not an interview.",
+    "Tuning: standard per Songsterr (AI-generated); the band hasn't said."
+  ],
+  "sources": [
+    { "label": "NME: Fuzz Jam single, SongBook announced", "url": "https://www.nme.com/news/music/the-lazy-eyes-drop-new-single-fuzz-jam-announce-debut-album-songbook-3085940", "kind": "reference", "verified": true, "note": "November 3, 2021." },
+    { "label": "Bandcamp: Fuzz Jam (credits)", "url": "https://thelazyeyes.bandcamp.com/track/fuzz-jam", "kind": "reference", "verified": true, "note": "Recorded and mixed by the band at Lindfield Studios; drums at Main Street Studios." },
+    { "label": "NME: SongBook review", "url": "https://www.nme.com/reviews/album/the-lazy-eyes-songbook-review-radar-3209702", "kind": "reference", "verified": true, "note": "Released April 2022; label The Lazy Eyes." },
+    { "label": "Discogs: SongBook", "url": "https://www.discogs.com/master/2618393-The-Lazy-Eyes-Songbook", "kind": "reference", "verified": false, "note": "Self-released in Australia (TLE008). Bot-protected." },
+    { "label": "Happy Mag interview", "url": "https://happymag.tv/the-lazy-eyes-interview/", "kind": "interview", "verified": true },
+    { "label": "Guitar World interview (2022)", "url": "https://www.guitarworld.com/features/the-lazy-eyes-harvey-geraghty-itay-shachar", "kind": "interview", "verified": true },
+    { "label": "Guitar.com: phasers and textures", "url": "https://guitar.com/features/interviews/the-lazy-eyes-ep2-australia-indie-rockers/", "kind": "interview", "verified": true },
+    { "label": "Equipboard: Itay Shachar", "url": "https://equipboard.com/pros/itay-shachar", "kind": "rig", "verified": false, "note": "Goya Rangemaster, Fuzz Face, MP-1 in live videos. Bot-protected." },
+    { "label": "r/basstabs: Fuzz Jam riff", "url": "https://www.reddit.com/r/basstabs/comments/yep9w4/fuzz_jam_the_lazy_eyes/", "kind": "reference", "verified": false, "note": "Riff on the E string around the 5th fret (A)." },
+    { "label": "Songsterr tab (tuning, tempo)", "url": "https://www.songsterr.com/a/wsa/lazy-eyes-fuzz-jam-tab-s1930781", "kind": "tab", "verified": true },
+    { "label": "Tunebat (tempo, key)", "url": "https://tunebat.com/Info/Fuzz-Jam-The-Lazy-Eyes/3Pk8ZaUsbzUt4UaCuBh9Mc", "kind": "reference", "verified": false, "note": "E minor, 119 BPM, 4:27. Bot-protected." },
+    { "label": "Songdata (tempo, key)", "url": "https://songdata.io/track/3Pk8ZaUsbzUt4UaCuBh9Mc/Fuzz-Jam-by-The-Lazy-Eyes", "kind": "reference", "verified": false, "note": "Ab major, 141 BPM, 4:26. Bot-protected." }
+  ],
+  "researchedAt": "2026-11-07"
+}

@@ -49,6 +49,7 @@ The site does not research songs itself. In a Cursor agent session in this repo:
    - Lesson videos and playthroughs: YouTube. Check a video exists (oEmbed `https://www.youtube.com/oembed?url=…` works without a key) before marking `verified: true`; otherwise use a YouTube search link with `kind: "search"`.
    - Gear/tone: interviews (Premier Guitar, MusicRadar, Guitar World…), rig rundowns, reviews.
    - Key/tempo: Tunebat/songdata etc., cross-checked by ear or a second source. Analysis sites often double/halve tempo or give the relative key; say so in `uncertain`.
+   - Song facts: label and length from Bandcamp/Discogs/the label, genre and feel from reviews. Fill the facts fields (see "Song facts" below).
 3. Map sections to existing scenes in `src/data/mc8.ts` (`{ "bank": 1, "key": "D" }`). The validator rejects scenes that don't exist. Pitch Fork+ and HM300 have no MIDI: put them in `manual`.
 4. Propose a song bank (5–28; 4 is the SONG template) with up to 8 scenes A–H, each copied from an existing scene plus changes. **Proposal only**: never edit `src/data/mc8.ts` or regenerate MC8 restore files for a lesson.
 5. Write `lessons/<artist>-<title>.json` (schema below) and run `npm run lessons:import -- lessons/<file>.json --dry-run`, then without `--dry-run`. If the researched title differs from what was queued (e.g. "Thumb Buster" → "Toe Cutter - Thumb Buster"), the Spotify id usually matches; otherwise pass `--id <queue row id>` (shown on the lesson page).
@@ -70,10 +71,16 @@ Full schema: `docs/song-lesson.schema.json` (`npm run lessons:import -- --schema
 {
   "schema": 1,
   "title": "Mama Said", "artist": "Cat Clyde", "album": "Ivory Castanets", "year": 2017,
+  "label": "Cinematic Music Group", "length": "3:33",
   "spotify": "https://open.spotify.com/track/3eiTlfmClIHJS7Vq4IwkBZ",
   "summary": "…",
-  "key": "E major", "tempo": 70, "timeSignature": "4/4",
-  "tuning": "Standard", "capo": 0,
+  "genre": "Blues-folk", "feel": "Lazy half-time swing",
+  "key": "E major", "keyCenter": { "tonic": "E", "mode": "major" }, "relativeKey": "C# minor",
+  "scales": [{ "label": "E major pentatonic", "root": "E", "scale": "majorPent", "note": "…" }],
+  "tempo": 70, "tempoNote": "…", "timeSignature": "4/4 throughout",
+  "tuning": "Standard", "labTuning": "standard", "capo": 0,
+  "chordsUsed": ["E", "C#m", "G#m", "A"],
+  "theory": ["I–vi–iii–IV: …"],
   "guitar": "taylor-gs-mini", "altGuitars": ["gretsch-g5191"],
   "difficulty": 2,
   "sections": [
@@ -91,6 +98,21 @@ Full schema: `docs/song-lesson.schema.json` (`npm run lessons:import -- --schema
   "researchedAt": "2026-11-07"
 }
 ```
+
+### Song facts
+
+The "Song facts" card at the top of each lesson shows key, tempo, time and tuning/capo, then Basics (relative key, scales to solo in, tempo note, length), Release (album · year · label), Style (genre, feel), Playing (guitar, difficulty) and Theory (chord chips, theory notes), with buttons to the circle of fifths and the lab. The fields are optional so old lessons still import, but every researched lesson should have all of them (a test checks the files in `lessons/`).
+
+| Field | Rule |
+| --- | --- |
+| `label`, `genre`, `feel`, `relativeKey`, `tempoNote` | Short text. Say when label differs by territory. |
+| `length` | `m:ss` from Spotify/Bandcamp. |
+| `keyCenter` | `{ tonic, mode: "major" \| "minor" }`, the parent major/minor key (a Mixolydian song uses its parent major). Drives `/learn/circle?key=Eb-major`. |
+| `scales` | 1–4 of `{ label, root, scale, note? }`. `scale` is a lab id from `SCALES` in `src/lab/lib/theory.ts` (`major`, `minor`, `dorian`, `mixolydian`, `majorPent`, `minorPent`, `bluesMinor`…). Each becomes `/lab?key=<root>&scale=<id>&tuning=<labTuning>`; roots are respelled to the lab's key buttons (Db → C#, Eb stays Eb). |
+| `labTuning` | One of `LAB_TUNINGS` (`standard`, `dropD`, `halfStep`, `dropC`, `dadgad`, `openG`, `openD`, `openE`, `openC`), mirroring `src/lab/lib/fretboard.ts`. |
+| `chordsUsed` | ≤ 24 unique chord names. Must include every chord named in `sections[].chords` (the validator lists any missing); order of first appearance reads best. |
+| `theory` | ≤ 6 short notes: progression in numerals, modes, borrowed chords, pedal points. |
+| `timeSignature` | ≤ 60 chars, e.g. `4/4 throughout`, `4/4, half-time feel`. |
 
 `guitar` ids come from `GUITARS` in `src/lib/tabs.ts`. MC8 names: scenes ≤ 10 ASCII characters, bank ≤ 24 (the MC8's limits). If a proposed bank is already claimed by a `/songs` entry or another lesson, the lesson page says so and shows the next free one.
 

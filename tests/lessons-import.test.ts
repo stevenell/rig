@@ -56,6 +56,7 @@ test('planImport matches by Spotify id, then artist|title, else inserts', () => 
   assert.match(p.sql[0], /^UPDATE rig_song_lessons SET title = 'Toe Cutter - Thumb Buster'/);
   assert.match(p.sql[0], /WHERE id = 'r1';$/);
   assert.match(p.sql[2], /^INSERT INTO rig_song_lessons/);
+  for (const s of p.sql) assert.match(s, /"chordsUsed":\[.*"keyCenter":|"keyCenter":.*"chordsUsed":\[/, 'song facts travel in the lesson JSON');
   for (const s of p.sql) assert.ok(!/\b(DROP|DELETE)\b/i.test(s.replace(/'(?:[^']|'')*'/g, "''")), 'no destructive SQL');
   for (const s of p.sql) assert.ok(/rig_song_lessons/.test(s));
 });
