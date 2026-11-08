@@ -457,6 +457,19 @@ export const LOOPER_TROUBLE: { id: string; problem: string; checks: string[] }[]
       'The clock travels MC8 MIDI Out → POG3 → NightSky → RC-505 through each pedal’s Thru: check each link.',
       'The tempo cannot change while a track is recording or overdubbing.',
       'You may be off the play screen: press [EXIT] until you are back.',
+      'The MC8 editor’s MIDI Monitor never shows clock: it hides clock bytes, and the MC8 sends clock only to the ports ticked in Controller Settings → General Configuration → MIDI Clock Port Settings (the plan: DIN MIDI only, so not USB). A MIDI Clock Tap press sends no MIDI message of its own either, so TAP looks silent there even when it works. Test on the units instead.',
+      `Test: ${btn(30, 'C')} starts the clock at 90 BPM (the BPM on the MC8 screen blinks while it sends clock); the RC-505 play screen should then read 90. Then tap ${btn(1, 'H')} at least three times, evenly: the MC8 averages the last three taps and forgets them after 5 seconds.`,
+      'The MC8 BPM blinks but the RC-505 does not follow: the clock stops on the way. POG3 MIDI Thru ON, NightSky globals PRESET 6 red (Through). A KeyStep plugged straight into the RC-505 MIDI IN only proves the RC-505 end.',
+    ],
+  },
+  {
+    id: 't-assign',
+    problem: 'The ASSIGNs are gone (bank 2 stopped working)',
+    checks: [
+      'Read the memory number on the play screen first. ASSIGNs are stored per memory, so on another memory they look gone.',
+      `The MC8 changes the RC-505 memory only from banks that send a PC on ch 8 on enter: the song banks ${BANKS.filter((b) => b.onEnter?.some((m) => m.device === 'rc505' && m.type === 'PC')).map((b) => b.n).join(', ')} (PC = memory − 1). The bank 4 template still sends PC 0, so entering bank 4 loads memory 01. No other bank sends one, and with Load Last Used Bank on Power Up off the MC8 starts on bank 1, so switching the MC8 on does not change the memory.`,
+      'Fix: build the template in memory 01 and WRITE it (/setup#rc505-assign), then WRITE-copy 01 into each song memory before you record there (/setup#rc505-copy).',
+      'Unwritten ASSIGNs are lost on any memory change, including one the MC8 sends: WRITE before you change MC8 banks.',
     ],
   },
   {
