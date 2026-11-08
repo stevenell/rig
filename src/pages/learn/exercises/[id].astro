@@ -1,0 +1,223 @@
+---
+import RigLayout from '../../../layouts/RigLayout.astro';
+import LearnNav from '../../../components/LearnNav.astro';
+import KeyText from '../../../components/KeyText.astro';
+import { EX_STORE, exercisesFor, exerciseById, neighbours } from '../../../data/exercises';
+
+const ex = exerciseById(Astro.params.id!);
+if (!ex) return new Response('Not found', { status: 404 });
+const n = exercisesFor(ex.track).indexOf(ex) + 1;
+const { prev, next } = neighbours(ex.id);
+---
+
+<RigLayout title={`Exercise ${n}: ${ex.title}`}>
+  <LearnNav />
+  <p style="margin:0"><a href="/learn/exercises">← Exercises</a></p>
+  <h1><span class="muted">{n}.</span> {ex.title}</h1>
+  <p class="lede">{ex.goal} <span class="badge">{ex.minutes} min</span></p>
+
+  <div class="flag tip start-from"><strong>Start from:</strong> {ex.startFrom}</div>
+
+  <section class="steps" data-ex={ex.id}>
+    {
+      ex.steps.map((s, i) => (
+        <article class="card step" id={`s-${s.id}`} data-step={s.id}>
+          <div class="step-head">
+            <input type="checkbox" class="tick" aria-label={`Done: step ${i + 1}`} />
+            <button type="button" class="step-toggle" aria-expanded="false">
+              <span class="step-on">
+                <span class="step-n">{i + 1}</span>
+                {s.on}
+              </span>
+              <span class="step-do"><KeyText text={s.do} /></span>
+            </button>
+          </div>
+          {(s.hear || s.why || s.branches) && (
+            <div class="step-body">
+              {s.hear && (
+                <p class="hear">
+                  <span class="lbl">Expect</span>
+                  <KeyText text={s.hear} />
+                </p>
+              )}
+              {s.why && (
+                <p class="why">
+                  <span class="lbl">Why</span>
+                  <KeyText text={s.why} />
+                </p>
+              )}
+              {s.branches && (
+                <ul class="branches">
+                  {s.branches.map((b) => (
+                    <li>
+                      <strong>{b.when}:</strong> <KeyText text={b.then} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </article>
+      ))
+    }
+  </section>
+
+  <div class="card done-when">
+    <p><strong>Done when:</strong> {ex.done}</p>
+    {
+      ex.verify && (
+        <div class="flag">
+          <span class="badge warn">verify on the unit</span>
+          <ul class="tight">{ex.verify.map((v) => <li>{v}</li>)}</ul>
+        </div>
+      )
+    }
+    {ex.links && <p class="step-links">{ex.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
+    <button type="button" class="ghost" id="reset">Reset this exercise</button>
+  </div>
+
+  <nav class="pager">
+    {prev ? <a href={`/learn/exercises/${prev.id}`}>← {prev.title}</a> : <a href="/learn/exercises">← All exercises</a>}
+    {next ? <a href={`/learn/exercises/${next.id}`}>{next.title} →</a> : <a href="/learn/exercises">All exercises →</a>}
+  </nav>
+
+  <div class="go-spacer"></div>
+  <div class="go-bar">
+    <span class="go-pos"><span id="go-step">1</span> / {ex.steps.length}</span>
+    <button type="button" id="go">Done → next step</button>
+    <a class="btn" id="go-next" hidden href={next ? `/learn/exercises/${next.id}` : '/learn/exercises'}>
+      {next ? `Next: ${next.title} →` : 'All exercises ✓'}
+    </a>
+  </div>
+
+  <style>
+    .start-from { margin: 0 0 12px; }
+    .step { padding: 0; margin-bottom: 10px; scroll-margin-top: 110px; transition: border-color 150ms ease; }
+    .step-head { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; }
+    .tick { width: 32px; height: 32px; flex: none; margin: 2px 0 0; accent-color: var(--good); }
+    .step-toggle {
+      flex: 1; min-width: 0; text-align: left; background: none; color: var(--text); padding: 0; border-radius: 0;
+      font-weight: 400; display: block; -webkit-tap-highlight-color: transparent;
+    }
+    .step-on {
+      display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; margin-bottom: 3px;
+    }
+    .step-n {
+      display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--surface-2); color: var(--muted); font-size: 0.78rem;
+    }
+    .step-do { display: block; font-size: 1.12rem; line-height: 1.45; }
+    .step-body { display: none; padding: 0 14px 12px 58px; }
+    .step.open .step-body { display: block; }
+    .step-body p { margin: 0 0 8px; font-size: 0.98rem; }
+    .lbl {
+      display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1px;
+    }
+    .hear { color: var(--text); }
+    .step :global(.k) {
+      font-weight: 600; font-family: "Space Grotesk", sans-serif; white-space: nowrap; color: var(--accent);
+      background: rgba(255, 180, 84, 0.1); border: 1px solid rgba(255, 180, 84, 0.35); border-radius: 6px; padding: 0 5px;
+    }
+    .step.is-done :global(.k) { color: var(--muted); background: none; border-color: var(--line); }
+    .why { color: var(--muted); }
+    .branches { list-style: none; margin: 4px 0 0; padding: 0; }
+    .branches li {
+      border-left: 3px solid var(--accent-2); background: rgba(106, 208, 255, 0.07); padding: 7px 10px;
+      border-radius: 0 8px 8px 0; margin: 6px 0; font-size: 0.95rem;
+    }
+    .branches strong { color: var(--accent-2); font-weight: 600; }
+    .step.current { border-color: var(--accent); }
+    .step.current .step-n { background: var(--accent); color: #1a1206; }
+    .step.is-done .step-do { color: var(--muted); font-size: 1rem; }
+    .step.is-done .step-n { background: var(--good); color: #06160c; }
+    .done-when { margin-top: 16px; }
+    .step-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .step-links a {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 4px 12px; border-radius: 99px;
+      border: 1px solid var(--line); font-size: 0.88rem;
+    }
+    .pager { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+    .pager a { display: inline-flex; align-items: center; min-height: 44px; }
+    .go-spacer { height: 76px; }
+    .go-bar {
+      position: fixed; z-index: 25; left: 0; right: 0; bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
+      display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+      background: rgba(18, 22, 32, 0.97); border-top: 1px solid var(--line); backdrop-filter: blur(10px);
+    }
+    @media (min-width: 820px) {
+      .go-bar { bottom: 0; padding: 10px max(24px, calc((100vw - 980px) / 2 + 24px)); }
+    }
+    .go-pos { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; font-family: "Space Grotesk", sans-serif; }
+    #go, #go-next { flex: 1; min-height: 52px; font-size: 1.05rem; text-align: center; display: grid; place-items: center; }
+  </style>
+
+  <script define:vars={{ KEY: EX_STORE, EX: ex.id }}>
+    const load = () => {
+      try {
+        return JSON.parse(localStorage.getItem(KEY) || '{}');
+      } catch {
+        return {};
+      }
+    };
+    const save = (s) => localStorage.setItem(KEY, JSON.stringify(s));
+    let state = load();
+    const steps = [...document.querySelectorAll('.step')];
+    const key = (el) => `${EX}/${el.dataset.step}`;
+    const go = document.getElementById('go');
+    const goNext = document.getElementById('go-next');
+    let current = null;
+
+    const setOpen = (el, on) => {
+      el.classList.toggle('open', on);
+      el.querySelector('.step-toggle').setAttribute('aria-expanded', String(on));
+    };
+
+    const render = (scroll) => {
+      current = steps.find((el) => !state[key(el)]) || null;
+      for (const el of steps) {
+        const done = !!state[key(el)];
+        el.querySelector('.tick').checked = done;
+        el.classList.toggle('is-done', done);
+        el.classList.toggle('current', el === current);
+      }
+      if (current) setOpen(current, true);
+      const pos = current ? steps.indexOf(current) + 1 : steps.length;
+      document.getElementById('go-step').textContent = String(pos);
+      go.hidden = !current;
+      goNext.hidden = !!current;
+      if (scroll && current) current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    for (const el of steps) {
+      el.querySelector('.tick').addEventListener('change', (e) => {
+        if (e.target.checked) {
+          state[key(el)] = true;
+          setOpen(el, false);
+        } else delete state[key(el)];
+        save(state);
+        render(false);
+      });
+      el.querySelector('.step-toggle').addEventListener('click', () => setOpen(el, !el.classList.contains('open')));
+    }
+
+    go.addEventListener('click', () => {
+      if (!current) return;
+      state[key(current)] = true;
+      setOpen(current, false);
+      save(state);
+      render(true);
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      if (!confirm('Clear the ticks for this exercise, in this browser?')) return;
+      for (const el of steps) delete state[key(el)];
+      save(state);
+      for (const el of steps) setOpen(el, false);
+      render(true);
+    });
+
+    render(false);
+    if (current && steps.indexOf(current) > 0) current.scrollIntoView({ block: 'start' });
+  </script>
+</RigLayout>

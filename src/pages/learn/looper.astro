@@ -12,10 +12,11 @@ import { LOOPER_EXERCISES, LOOPER_SECTIONS, LOOPER_TROUBLE, LOOPER_VERIFY } from
     From the first loop to a saved five-track song, by hand and from the MC8. Written from the Boss Owner’s Manual and Parameter Guide;
     anything they do not settle is marked <span class="badge warn">verify on the unit</span>.
   </p>
+  <p class="flag tip"><a href="/learn/exercises"><strong>Rather do than read? Start the exercises →</strong></a> A loop built step by step: fake bass, tempo, rhythm, lead, ambience, glitches, arrangement.</p>
 
   <nav class="filters">
     {LOOPER_SECTIONS.map((s, i) => <a href={`#${s.id}`}>{i + 1}. {s.title}</a>)}
-    <a href="#exercises">7. Exercises</a>
+    <a href="#exercises">7. Quick drills</a>
     <a href="#trouble">8. Troubleshooting</a>
     <a href="#verify">Verify list</a>
   </nav>
@@ -68,7 +69,7 @@ import { LOOPER_EXERCISES, LOOPER_SECTIONS, LOOPER_TROUBLE, LOOPER_VERIFY } from
   }
 
   <section id="exercises">
-    <h2>7. Exercises</h2>
+    <h2>7. Quick drills</h2>
     <div class="card ex-bar">
       <div class="row" style="justify-content:space-between">
         <strong style="flex:none"><span id="done-count">0</span> / {LOOPER_EXERCISES.length} done</strong>
@@ -76,7 +77,7 @@ import { LOOPER_EXERCISES, LOOPER_SECTIONS, LOOPER_TROUBLE, LOOPER_VERIFY } from
       </div>
       <div class="bar"><i id="done-bar"></i></div>
     </div>
-    <p class="muted">Roughly in order; one or two per session. Ticks are saved in this browser only.</p>
+    <p class="muted">Short checklists, roughly in order. For guided walkthroughs see <a href="/learn/exercises">Exercises</a>. Ticks are saved in this browser only.</p>
     {
       LOOPER_EXERCISES.map((e, i) => (
         <article class="card ex" id={e.id} data-id={e.id}>

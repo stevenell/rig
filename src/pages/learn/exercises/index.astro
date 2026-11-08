@@ -1,0 +1,116 @@
+---
+import RigLayout from '../../../layouts/RigLayout.astro';
+import LearnNav from '../../../components/LearnNav.astro';
+import { EX_STORE, TRACKS, exercisesFor } from '../../../data/exercises';
+
+const guitar = exercisesFor('guitar');
+const totalMin = guitar.reduce((t, e) => t + e.minutes, 0);
+---
+
+<RigLayout title="Exercises">
+  <LearnNav />
+  <h1>Exercises</h1>
+  <p class="lede">
+    Do, don’t read. Each exercise is a walkthrough at the board: press this, play something like that, listen for this, and a few
+    “try this instead” branches. No notation, no quizzes. One or two per session.
+  </p>
+
+  <nav class="filters" aria-label="Tracks">
+    {TRACKS.map((t) => (t.ready ? <a href="#guitar" aria-current="true">{t.label}</a> : <a href={`#${t.id}`}>{t.label} · later</a>))}
+  </nav>
+
+  <section id="guitar">
+    <div class="card ex-bar">
+      <div class="row" style="justify-content:space-between">
+        <strong style="flex:none"><span id="done-count">0</span> / {guitar.length} done</strong>
+        <a class="btn" id="continue" href={`/learn/exercises/${guitar[0].id}`} style="flex:1 1 auto;text-align:center;max-width:100%">Start →</a>
+      </div>
+      <div class="bar"><i id="done-bar"></i></div>
+      <p class="muted" style="margin:6px 0 0">{TRACKS[0].blurb} About {Math.round(totalMin / 5) * 5} minutes in all. Ticks are saved in this browser only.</p>
+    </div>
+
+    {
+      guitar.map((e, i) => (
+        <a class="card ex-row" href={`/learn/exercises/${e.id}`} data-id={e.id} data-steps={e.steps.map((s) => s.id).join(' ')}>
+          <span class="ex-n">{i + 1}</span>
+          <span class="ex-main">
+            <strong>{e.title}</strong>
+            <small>{e.goal}</small>
+          </span>
+          <span class="ex-meta">
+            <span class="badge">{e.minutes} min</span>
+            <span class="badge ex-prog">0 / {e.steps.length}</span>
+          </span>
+        </a>
+      ))
+    }
+  </section>
+
+  {
+    TRACKS.filter((t) => !t.ready).map((t) => (
+      <section class="card later" id={t.id}>
+        <h2 style="margin-top:0">{t.label} <span class="badge">coming later</span></h2>
+        <p class="muted">{t.blurb}</p>
+        {t.meanwhile && <p class="step-links">{t.meanwhile.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
+      </section>
+    ))
+  }
+
+  <p class="step-links">
+    <a href="/learn/looper">Looping guide (reference)</a>
+    <a href="/learn/rig">Learn your rig (reference)</a>
+    <a href="/mc8">MC8 plan</a>
+  </p>
+
+  <style>
+    .ex-bar { padding: 10px 14px; }
+    .bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin: 8px 0 4px; }
+    .bar > i { display: block; height: 100%; width: 0; background: var(--good); transition: width 150ms ease; }
+    .ex-row { display: flex; gap: 12px; align-items: center; color: var(--text); min-height: 64px; }
+    .ex-row:hover { border-color: var(--accent); text-decoration: none; }
+    .ex-n {
+      flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+      background: var(--surface-2); color: var(--accent); font-weight: 700; font-family: "Space Grotesk", sans-serif;
+    }
+    .ex-main { flex: 1; min-width: 0; }
+    .ex-main strong { display: block; font-family: "Space Grotesk", sans-serif; font-size: 1.05rem; }
+    .ex-main small { display: block; margin-top: 2px; }
+    .ex-meta { flex: none; display: grid; gap: 4px; justify-items: end; }
+    .ex-row.is-done .ex-n { background: var(--good); color: #06160c; }
+    .ex-row.is-done .ex-prog { color: var(--good); border-color: rgba(74, 222, 128, 0.4); }
+    .later { opacity: 0.8; }
+    .step-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .step-links a {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 4px 12px; border-radius: 99px;
+      border: 1px solid var(--line); font-size: 0.88rem;
+    }
+  </style>
+
+  <script define:vars={{ KEY: EX_STORE }}>
+    let state = {};
+    try {
+      state = JSON.parse(localStorage.getItem(KEY) || '{}');
+    } catch {}
+    const rows = [...document.querySelectorAll('.ex-row')];
+    let done = 0;
+    let next = null;
+    for (const el of rows) {
+      const steps = el.dataset.steps.split(' ');
+      const n = steps.filter((s) => state[`${el.dataset.id}/${s}`]).length;
+      el.querySelector('.ex-prog').textContent = `${n} / ${steps.length}`;
+      const all = n === steps.length;
+      el.classList.toggle('is-done', all);
+      if (all) done++;
+      else if (!next) next = { el, started: n > 0 };
+    }
+    document.getElementById('done-count').textContent = String(done);
+    document.getElementById('done-bar').style.width = `${(100 * done) / rows.length}%`;
+    const btn = document.getElementById('continue');
+    if (next) {
+      btn.href = next.el.getAttribute('href');
+      if (done > 0 || next.started) btn.textContent = `Continue: ${next.el.querySelector('strong').textContent} →`;
+    } else {
+      btn.textContent = 'All done ✓';
+    }
+  </script>
+</RigLayout>

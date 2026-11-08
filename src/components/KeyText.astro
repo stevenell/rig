@@ -1,0 +1,11 @@
+---
+import { splitButtons } from '../data/exercises';
+
+/** Text with MC8 button labels ("36 A FAKE BASS") shown as keys. */
+interface Props {
+  text: string;
+}
+const parts = splitButtons(Astro.props.text);
+---
+
+{parts.map((p) => (p.key ? <b class="k">{p.text}</b> : p.text))}

@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { editorFor } from '../src/data/editors.ts';
+import { exerciseById } from '../src/data/exercises.ts';
 import { gearById } from '../src/data/gear.ts';
+import { LOOPER_SECTIONS } from '../src/data/looper.ts';
 import { BANKS } from '../src/data/mc8.ts';
 import { BUILD_BANKS, BUILD_TARGETS } from '../src/data/mc8-build.ts';
 import { ACS1_PRESETS, PEDAL_PRESETS } from '../src/data/pedal-presets.ts';
@@ -20,6 +22,8 @@ export const readPage = (f: string) => readFileSync(new URL(f, PAGES), 'utf8');
 export function pageFile(path: string): string | null {
   const gear = path.match(/^\/gear\/([\w-]+)$/);
   if (gear && !existsSync(new URL(`gear/${gear[1]}.astro`, PAGES))) return gearById(gear[1]) ? 'gear/[id].astro' : null;
+  const ex = path.match(/^\/learn\/exercises\/([\w-]+)$/);
+  if (ex) return exerciseById(ex[1]) ? 'learn/exercises/[id].astro' : null;
   const p = path === '/' ? '/index' : path.replace(/\/$/, '');
   for (const f of [`${p.slice(1)}.astro`, `${p.slice(1)}/index.astro`]) if (existsSync(new URL(f, PAGES))) return f;
   return null;
@@ -35,6 +39,8 @@ const DYNAMIC: Record<string, (a: string) => boolean> = {
   'genres.astro': (a) => ACS1_PRESETS.some((p) => a === `acs1-${p.pc}`) || PEDAL_PRESETS.some((p) => a === `preset-${p.gear}-${p.n}`),
   'gear/[id].astro': (a) => /^used-/.test(a) && readFileSync(new URL('../src/components/NightSkyUsed.astro', import.meta.url), 'utf8').includes(`id="${a}"`),
   'setup.astro': (a) => SETUP_SECTIONS.some((s) => s.id === a) || SETUP_STEPS.some((s) => s.id === a),
+  'learn/exercises/[id].astro': (a) => /^s-/.test(a),
+  'learn/looper.astro': (a) => LOOPER_SECTIONS.some((s) => s.id === a),
   'learn/rig.astro': (a) => LESSONS.some((l) => a === `l-${l.id}`) || MC8_OVERVIEW.some((o) => o.id === a),
 };
 

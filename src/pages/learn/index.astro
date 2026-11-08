@@ -48,6 +48,11 @@ const fmtDay = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-
 
   {dbError && <div class="flag">Database not ready: <code>{dbError}</code>. Run <code>npm run db:local</code> once.</div>}
 
+  <a class="card ex-cta" href="/learn/exercises">
+    <strong>Exercises: build a loop at the board →</strong>
+    <small>Rather do than read? Step-by-step walkthroughs: fake bass, tempo, rhythm, lead, ambience, modulation, glitches, arrangement.</small>
+  </a>
+
   <section class="card" id="start">
     <h2 style="margin-top:0">Start practicing</h2>
     <div class="seg">
@@ -94,6 +99,7 @@ const fmtDay = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-
   </section>
 
   <div class="tiles">
+    <a class="tile" href="/learn/exercises"><strong>Exercises</strong><small>Hands-on looping walkthroughs</small></a>
     <a class="tile" href="/learn/songs"><strong>Song lessons</strong><small>Songs you liked, mapped to the rig</small></a>
     <a class="tile" href="/learn/circle"><strong>Circle of fifths</strong><small>Keys, chords, progressions</small></a>
     <a class="tile" href="/learn/progressions"><strong>Progressions</strong><small>Voicings + genre riffs</small></a>
@@ -139,4 +145,11 @@ const fmtDay = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-
     <p style="margin:10px 0 0"><a href="/learn/log">Full log →</a></p>
   </section>
   <LocalDate />
+
+  <style>
+    .ex-cta { display: block; color: var(--text); border-color: rgba(255, 180, 84, 0.55); }
+    .ex-cta:hover { border-color: var(--accent); text-decoration: none; }
+    .ex-cta strong { display: block; font-family: "Space Grotesk", sans-serif; font-size: 1.1rem; color: var(--accent); }
+    .ex-cta small { display: block; margin-top: 2px; }
+  </style>
 </RigLayout>
