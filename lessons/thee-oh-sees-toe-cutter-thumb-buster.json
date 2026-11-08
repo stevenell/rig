@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "title": "Toe Cutter - Thumb Buster",
+  "artist": "Thee Oh Sees",
+  "album": "Floating Coffin",
+  "year": 2013,
+  "spotify": "https://open.spotify.com/track/4lZjHEJXzKCCTVPtgYcypv",
+  "summary": "Track 2 on Floating Coffin (Castle Face, 2013), recorded live-ish at The Hangar with Chris Woodhouse. One relentless low-string riff centred on Eb, two guitars (one chugging the riff palm-muted, one noodling high up with reverb), and a fuzz-heavy chorus with a descending bass line. Mostly a right-hand stamina song: the riff is simple, keeping it tight and driving at ~109 BPM for 3.5 minutes is the work.",
+  "key": "Eb (mixolydian-ish riff; analysis sites say Ab major or Bb major)",
+  "tempo": 109,
+  "timeSignature": "4/4",
+  "tuning": "Eb standard (half step down)",
+  "capo": 0,
+  "guitar": "schecter-avenger",
+  "altGuitars": ["gretsch-g5191"],
+  "difficulty": 3,
+  "sections": [
+    {
+      "name": "Intro / main riff",
+      "kind": "riff",
+      "chords": "Eb5 G5 Bb5 C5",
+      "technique": "The main riff lives on the open low string (Eb in Eb standard) with quick hammer-ons up to the G, Bb and C. Downpicks, open string ringing between notes. A single-note lead line on the 4th string answers it in the intro.",
+      "scene": { "bank": 1, "key": "D" },
+      "manual": "Pitch Fork+ preset 11 (−1/2) on for the whole song, so you play Eb-standard shapes in standard tuning. Neck pickup.",
+      "tweak": "Moho POST TONE lower and guitar tone rolled back a bit: Dwyer likes fuzz on the neck pickup with the highs off.",
+      "loop": "Record 4 bars of the riff on TRK1 (bank 2 A) as the bed for everything else."
+    },
+    {
+      "name": "Verse",
+      "kind": "verse",
+      "chords": "Eb5 G5 Bb5 C5",
+      "technique": "Same riff, palm-muted and tighter under the vocal. On the record the second guitar plays high-fret noodles with reverb over it; on your own, stay on the riff.",
+      "scene": { "bank": 1, "key": "B" },
+      "manual": "Pitch Fork+ still on (11).",
+      "tweak": "If 1 B CRUNCH is too polite, use 33 A CRUNCH (Ridge grunge slot into ACS1 GRUNGE) for a rawer cranked-amp edge.",
+      "loop": "Over the TRK1 riff, play the high noodle part on TRK3 with 1 C LEAD for the two-guitar sound."
+    },
+    {
+      "name": "Chorus A",
+      "kind": "chorus",
+      "chords": "Eb5 G5 Bb5 x3 → C5",
+      "technique": "The low riff three times, then the 4th time ends on a bend up to the C. Hit it harder; let the fuzz bloom.",
+      "scene": { "bank": 1, "key": "D" },
+      "manual": "Pitch Fork+ still on (11)."
+    },
+    {
+      "name": "Chorus B / descent",
+      "kind": "chorus",
+      "chords": "A5 Ab5 G5 → Eb5",
+      "technique": "Bass-led descent A, Ab, G under a held higher pedal note, resolving back to Eb5. Let the pedal note ring over the moving low notes.",
+      "scene": { "bank": 1, "key": "D" },
+      "loop": "Good bass-loop material: play the descent in 36 A FAKE BASS on TRK2."
+    },
+    {
+      "name": "Lead / noodle break",
+      "kind": "solo",
+      "chords": "Eb5",
+      "technique": "Loose high-fret noodling and stabs over the riff rather than a composed solo. Short phrases, lots of reverb tail, then back to the riff.",
+      "scene": { "bank": 1, "key": "C" },
+      "tweak": "Back the ACS1 boost off a touch if 1 C LEAD gets too smooth; this should stay trashy.",
+      "loop": "Solo over TRK1 + TRK2; undo (bank 2 G) and retry until you like a take."
+    },
+    {
+      "name": "Outro",
+      "kind": "outro",
+      "chords": "Eb5 G5 Bb5 C5 → Eb5",
+      "technique": "Riff until it stops; end on a big open Eb.",
+      "scene": { "bank": 1, "key": "D" },
+      "loop": "Stop all (bank 2 N) on the last hit."
+    }
+  ],
+  "tone": {
+    "artist": "John Dwyer: cranked amp (a Music Man in the Floating Coffin era per fans; later Fender Dual Showman/Showman), DBA Fuzz War Overload (Muff-type fuzz with a treble boost), a Boss DD-3 delay and amp reverb, played on an aluminium-neck Electrical Guitar Co guitar with heavy strings, tuned down. Petey Dammit played the bass parts on a guitar through a bass amp with EQ, no octave pedal.",
+    "rig": "Avenger neck pickup into Moho fuzz over the driven ACS1 (1 D FUZZ) for riff and chorus, Ridge crunch (1 B) for verses. Pitch Fork+ −1/2 instead of retuning the Floyd. Amp treble up a little, Moho tone down, so the fuzz is round, not fizzy. For the DD-3 slapback, a short NightSky room or the RC-505 delay FX is close enough. For the bass part, 36 A FAKE BASS (POG3 −1 oct into ACS1 BASS) is the nearest to Petey's guitar-as-bass."
+  },
+  "links": [
+    { "label": "Songsterr guitar tab", "url": "https://www.songsterr.com/a/wsa/thee-oh-sees-toe-cutter-thumb-buster-tab-s462072", "kind": "tab", "verified": true, "note": "Playable tab with playback; written in a drop C tuning (see uncertain)." },
+    { "label": "Songsterr bass tab", "url": "https://www.songsterr.com/a/wsa/thee-oh-sees-toe-cutter-thumb-buster-bass-tab-s462072", "kind": "tab", "verified": true },
+    { "label": "Guitar Tabs Explorer (Eb standard)", "url": "https://www.guitartabsexplorer.com/thee-oh-sees/toe-cutter---thumb-buster-tab", "kind": "tab", "verified": true, "note": "Fan tab in Eb standard; matches the Pitch Fork+ −1/2 plan." },
+    { "label": "Ultimate Guitar tab", "url": "https://tabs.ultimate-guitar.com/tab/thee-oh-sees/toe-cutter-thumb-buster-tabs-1471234", "kind": "tab", "verified": true },
+    { "label": "Chordify", "url": "https://chordify.net/chords/thee-oh-sees-songs/toe-cutter-thumb-buster-2-chords", "kind": "chords", "verified": false, "note": "Auto-detected chords; site blocks automated checks." },
+    { "label": "Official video", "url": "https://www.youtube.com/watch?v=R44Qh2P7wo0", "kind": "video", "verified": true },
+    { "label": "YouTube: guitar lessons", "url": "https://www.youtube.com/results?search_query=thee+oh+sees+toe+cutter+thumb+buster+guitar+lesson", "kind": "search", "verified": false, "note": "No dedicated lesson video found." },
+    { "label": "YouTube: live (KEXP, Endless Daze)", "url": "https://www.youtube.com/results?search_query=thee+oh+sees+toe+cutter+thumb+buster+live", "kind": "search", "verified": false, "note": "Good for watching Dwyer's right hand." },
+    { "label": "Premier Guitar: Dwyer interview", "url": "https://www.premierguitar.com/artists/oh-sees-john-dwyer-21st-century-renaissance-man", "kind": "interview", "verified": true }
+  ],
+  "practice": [
+    "Engage Pitch Fork+ preset 11 and check the open low string sounds Eb against the Songsterr playback.",
+    "Riff alone, clean (1 A HOME), at 85 BPM on the metronome: downpicks only, open string ringing. Move up 5 BPM at a time to 109.",
+    "Two minutes non-stop at 109 BPM with 1 D FUZZ. If your picking hand tightens, drop 10 BPM.",
+    "Chorus A: three times round then the bend to C. Count it out loud the first few times.",
+    "Chorus B descent slowly: hold the top note, walk A, Ab, G, land on Eb5.",
+    "Loop: riff on TRK1, bass descent on TRK2 with 36 A FAKE BASS, then practise switching 1 B CRUNCH and 1 D FUZZ over it.",
+    "Play along with the record start to finish."
+  ],
+  "mc8": {
+    "bank": 5,
+    "name": "TOE CUTTER -1/2",
+    "bpm": 109,
+    "tuning": "Standard + Pitch Fork+ preset 11 (−1/2) on by hand",
+    "rc505Memory": null,
+    "scenes": [
+      { "key": "A", "name": "RIFF FUZZ", "section": "Intro, chorus, outro", "base": { "bank": 1, "key": "D" }, "changes": "Copy as is; lower Moho POST TONE if you save a Moho slot for this song." },
+      { "key": "B", "name": "VERSE", "section": "Verse", "base": { "bank": 1, "key": "B" }, "changes": "Copy as is, or base it on 33 A CRUNCH for more grit." },
+      { "key": "C", "name": "NOODLE", "section": "Lead break", "base": { "bank": 1, "key": "C" }, "changes": "Copy; leave ACS1 boost off if it gets too smooth." },
+      { "key": "D", "name": "FAKE BASS", "section": "Bass loop", "base": { "bank": 36, "key": "A" }, "changes": "Copy as is for recording the descent on TRK2." },
+      { "key": "E", "name": "TRK1", "section": "Loop the riff", "base": { "bank": 2, "key": "A" }, "changes": "Copy as is." },
+      { "key": "F", "name": "TRK2", "section": "Loop the bass", "base": { "bank": 2, "key": "B" }, "changes": "Copy as is." },
+      { "key": "G", "name": "ALL PLAY", "section": "Play over loops", "base": { "bank": 2, "key": "F" }, "changes": "Copy as is." },
+      { "key": "H", "name": "HOME", "section": "Reset", "base": { "bank": 1, "key": "A" }, "changes": "Copy as is." }
+    ],
+    "notes": "Proposal only. Pick a free RC-505 memory and note it on the /songs entry. Remind yourself on the bank name that the Pitch Fork+ must be on."
+  },
+  "uncertain": [
+    "Tuning: the riff root is Eb in every source, but tabs disagree on how: Songsterr uses drop C (C G C F A D), one fan tab Eb standard, another drop D. Dwyer has said he plays down-tuned in a drop-D-type tuning with heavy strings. Eb standard via Pitch Fork+ is the practical choice; the true voicings may differ.",
+    "Key label: Spotify analysis says Ab major, Chordify Bb major; by ear the riff centres on Eb with a mixolydian feel.",
+    "Section order and repeat counts are approximate; check against the record.",
+    "Chorus B pedal note (G vs Gb) differs between tabs.",
+    "Floating Coffin-era amp (Music Man) is from fan discussion, not an interview."
+  ],
+  "sources": [
+    { "label": "Premier Guitar: Oh Sees' John Dwyer (2017)", "url": "https://www.premierguitar.com/artists/oh-sees-john-dwyer-21st-century-renaissance-man", "kind": "interview", "verified": true, "note": "Down-tuned drop-D-type tuning, heavy strings, fuzz and amps." },
+    { "label": "Reddit r/TheeOhSees: Dwyer's rhythm tone", "url": "https://www.reddit.com/r/TheeOhSees/comments/ian5m5/is_dwyers_rhythm_guitar_tone_mostly_just_dry_amps/", "kind": "rig", "verified": true, "note": "Fan gear discussion (Music Man amp, Fuzz War)." },
+    { "label": "Songsterr tab (tuning metadata)", "url": "https://www.songsterr.com/a/wsa/thee-oh-sees-toe-cutter-thumb-buster-tab-s462072", "kind": "tab", "verified": true },
+    { "label": "Guitar Tabs Explorer tab", "url": "https://www.guitartabsexplorer.com/thee-oh-sees/toe-cutter---thumb-buster-tab", "kind": "tab", "verified": true },
+    { "label": "Tunebat (tempo, key)", "url": "https://tunebat.com/Info/Toe-Cutter-Thumb-Buster-Thee-Oh-Sees/4lZjHEJXzKCCTVPtgYcypv", "kind": "reference", "verified": false, "note": "109 BPM, Ab major. Bot-protected." },
+    { "label": "Discogs: Floating Coffin", "url": "https://www.discogs.com/release/17496979-Thee-Oh-Sees-Floating-Coffin", "kind": "reference", "verified": false, "note": "Credits, track listing. Bot-protected." }
+  ],
+  "researchedAt": "2026-11-07"
+}

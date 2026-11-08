@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "title": "I Quit Girls",
+  "artist": "Japandroids",
+  "album": "Post-Nothing",
+  "year": 2009,
+  "spotify": "https://open.spotify.com/track/1Qyzarf9aRGvQOADYOay7e",
+  "summary": "The closer on Post-Nothing (Polyvinyl, 2009), recorded with Jesse Gander. Unlike the rest of the album it is a slow, droning power ballad: a long guitar-only stretch before the drums come in, very few words sung in falsetto, and an EQ'd, almost synthetic guitar wall. Reviewers hear Smashing Pumpkins' Mayonaise and a lo-fi My Bloody Valentine. Easy shapes; the lesson is in letting open strings drone and building from near-silence to a wall.",
+  "key": "A major / F#m (drone on open D and A strings)",
+  "tempo": 128,
+  "timeSignature": "4/4, half-time feel",
+  "tuning": "Drop D",
+  "capo": 0,
+  "guitar": "gretsch-g5191",
+  "altGuitars": ["schecter-avenger"],
+  "difficulty": 2,
+  "sections": [
+    {
+      "name": "Drone intro",
+      "kind": "intro",
+      "chords": "D5",
+      "technique": "No drums. Let the open low D and A strings ring as a drone while fretted notes high on the neck move over them. Slow, even strumming or picking; nothing is muted.",
+      "scene": { "bank": 1, "key": "B" },
+      "manual": "Guitar volume rolled back to about 5 so the crunch is a soft halo, not drive.",
+      "tweak": "If it feels too dry, 1 F AMBIENT works as the intro too: same drone, much bigger pad.",
+      "loop": "Record 8 bars of drone on TRK1 so you can practise the top line over it."
+    },
+    {
+      "name": "Verse (falsetto)",
+      "kind": "verse",
+      "chords": "Bm F#m A D",
+      "technique": "Open-string voicings: A with added 2nd/9th and an F#m shape, keeping the top strings ringing. Big, slow strums once per bar or so.",
+      "scene": { "bank": 1, "key": "B" },
+      "manual": "Volume up to about 7."
+    },
+    {
+      "name": "Build (drums in)",
+      "kind": "build",
+      "chords": "Bm F#m A D",
+      "technique": "Same cycle, strumming more and harder as the drums come in. Volume knob up as it grows.",
+      "scene": { "bank": 33, "key": "B" },
+      "manual": "Guitar volume up full.",
+      "tweak": "Gretsch hollow body plus fuzz feeds back: stand side-on to the speaker and keep the ACS1 gate in mind (33 B has it off).",
+      "loop": "Layer TRK2 with the cycle in 33 B FUZZ over the drone."
+    },
+    {
+      "name": "Wall / climax",
+      "kind": "chorus",
+      "chords": "Bm F#m A D",
+      "technique": "The big shoegaze wall: full strums, everything ringing. Stay simple; the sound is the point.",
+      "scene": { "bank": 1, "key": "T" },
+      "manual": "If you are on the Avenger in standard, this is where the POG3 SUB helps (34 B SUB RIFF) to fake the missing low D.",
+      "tweak": "Japandroids split the guitar into a guitar amp and a bass amp. 1 T WASH gets the width; for more low end try 34 B SUB RIFF instead.",
+      "loop": "Overdub TRK3 here, then play over all three."
+    },
+    {
+      "name": "Outro ring-out",
+      "kind": "outro",
+      "chords": "A",
+      "technique": "Last chord left to feed back and decay.",
+      "scene": { "bank": 1, "key": "P" },
+      "manual": "Bank 1 expression pedal is the swell: pull it back for a slow fade.",
+      "tweak": "3 E FREEZE does the same NightSky freeze from the TEXTURE bank if you are there.",
+      "loop": "Stop the looper (bank 2 N) and let the frozen chord hang."
+    }
+  ],
+  "tone": {
+    "artist": "Brian King on Post-Nothing: a Telecaster-style guitar (he has talked about a Mexican Telecaster from that era) split into a guitar amp and a bass amp for low end, fuzz for the wall. Later rigs: '70s Tele Deluxe, Big Muff, clean JC-120 side plus a Hiwatt 4x12 and an Ampeg SVT with the highs and mids cut. Reviewers call the tone on this track an almost-synthetic EQ'd drone.",
+    "rig": "Gretsch in true drop D (no Floyd to fight) into 1 B CRUNCH with the guitar volume down for the drone, 33 B FUZZ (Moho into ACS1 GRUNGE) for the build, and 1 T WASH (Moho, POG3 WASH, huge pad) for the wall. On the Avenger in standard, skip the low D and let POG3 SUB (34 B / 34 F) supply the octave below, which also stands in for King's bass-amp half. Tensor hold or NightSky freeze for the ending."
+  },
+  "links": [
+    { "label": "GoTabs: I Quit Girls tab", "url": "https://www.gotabs.com/japandroids/i-quit-girls-tab", "kind": "tab", "verified": true, "note": "Fan tab in drop D; voicings with the drone." },
+    { "label": "Guitartabs.cc tab", "url": "https://www.guitartabs.cc/tabs/j/japandroids/i_quit_girls_tab.html", "kind": "tab", "verified": true },
+    { "label": "Chordify", "url": "https://chordify.net/chords/japandroids-songs/i-quit-girls-chords", "kind": "chords", "verified": false, "note": "Auto-detected Bm F#m A D. Bot-protected." },
+    { "label": "Ultimate Guitar search", "url": "https://www.ultimate-guitar.com/search.php?search_type=title&value=Japandroids%20I%20Quit%20Girls", "kind": "search", "verified": false },
+    { "label": "Album audio on YouTube", "url": "https://www.youtube.com/watch?v=pF6s-b9UWIk", "kind": "video", "verified": true, "note": "Fan upload, not official; use Spotify if it goes." },
+    { "label": "YouTube: lessons", "url": "https://www.youtube.com/results?search_query=japandroids+i+quit+girls+guitar+lesson", "kind": "search", "verified": false, "note": "No dedicated lesson video found." },
+    { "label": "YouTube: live", "url": "https://www.youtube.com/results?search_query=japandroids+i+quit+girls+live", "kind": "search", "verified": false },
+    { "label": "MusicRadar: Brian King's rig", "url": "https://www.musicradar.com/news/guitars/japandroids-brian-king-talks-telecasters-his-almighty-4-amp-guitar-rig-and-the-bands-surprise-return-645429", "kind": "interview", "verified": true }
+  ],
+  "practice": [
+    "Tune the Gretsch to drop D (or keep the Avenger in standard and skip the low string).",
+    "Drone only: low D and A open, add one fretted high note at a time. Listen for the beating between strings.",
+    "Learn the four shapes of the cycle from the tab with all open strings ringing, clean (1 A HOME).",
+    "Play the cycle with one strum per bar at 64 BPM (the half-time feel), then two strums.",
+    "Dynamics run: drone at volume 5 in 1 B, verse at 7, 33 B for the build, 1 T for the wall, freeze at the end.",
+    "Loop: drone on TRK1, cycle in fuzz on TRK2, then play the wall over both.",
+    "Play along with the album version start to finish."
+  ],
+  "mc8": {
+    "bank": 6,
+    "name": "I QUIT GIRLS DROP D",
+    "bpm": 128,
+    "tuning": "Drop D on the Gretsch (or standard on the Avenger + POG3 SUB)",
+    "rc505Memory": null,
+    "scenes": [
+      { "key": "A", "name": "DRONE", "section": "Intro, verse", "base": { "bank": 1, "key": "B" }, "changes": "Copy; add a longer NightSky decay if you save a slot for it." },
+      { "key": "B", "name": "BUILD", "section": "Build", "base": { "bank": 33, "key": "B" }, "changes": "Copy as is." },
+      { "key": "C", "name": "WALL", "section": "Climax", "base": { "bank": 1, "key": "T" }, "changes": "Copy as is." },
+      { "key": "D", "name": "SUB WALL", "section": "Climax on the Avenger", "base": { "bank": 34, "key": "B" }, "changes": "Copy as is: fakes the low D and the bass-amp half." },
+      { "key": "E", "name": "FREEZE", "section": "Outro", "base": { "bank": 1, "key": "P" }, "changes": "Copy as is (toggle)." },
+      { "key": "F", "name": "TRK1", "section": "Loop the drone", "base": { "bank": 2, "key": "A" }, "changes": "Copy as is." },
+      { "key": "G", "name": "TRK2", "section": "Loop the cycle", "base": { "bank": 2, "key": "B" }, "changes": "Copy as is." },
+      { "key": "H", "name": "HOME", "section": "Reset", "base": { "bank": 1, "key": "A" }, "changes": "Copy as is." }
+    ],
+    "notes": "Proposal only. Set the MC8 clock to 128; the feel is half of that. Keep bank 1's expression swell on this bank for the fade."
+  },
+  "uncertain": [
+    "Chord names come from auto-detection (Chordify: Bm F#m A D) and fan tabs; the real voicings are open-string shapes over a drone, so the chord labels are approximate.",
+    "Section order and lengths are from listening descriptions, not a full transcription; check the record.",
+    "Tuning: fan tab says drop D; King split Post-Nothing between standard and drop D, so this is likely but not confirmed.",
+    "Which guitar and amps were used on this specific track is not documented; the Telecaster and split guitar/bass amp setup is from interviews about the era."
+  ],
+  "sources": [
+    { "label": "Pitchfork: Post-Nothing review", "url": "https://pitchfork.com/reviews/albums/12965-post-nothing/", "kind": "reference", "verified": true, "note": "Power ballad, falsetto, almost-synthetic guitar EQ, long stretch without drums." },
+    { "label": "Treble: Post-Nothing", "url": "https://www.treblezine.com/japandroids-post-nothing/", "kind": "reference", "verified": true, "note": "Mayonaise and MBV comparisons." },
+    { "label": "MusicRadar: Brian King", "url": "https://www.musicradar.com/news/guitars/japandroids-brian-king-talks-telecasters-his-almighty-4-amp-guitar-rig-and-the-bands-surprise-return-645429", "kind": "interview", "verified": true, "note": "Telecasters, standard vs drop D, multi-amp rig." },
+    { "label": "Guitar.com: Japandroids", "url": "https://guitar.com/features/interviews/japandroids-massey-hall-live-album/", "kind": "interview", "verified": true },
+    { "label": "Pitchfork: Japandroids guest list", "url": "https://pitchfork.com/features/guest-lists/7673-japandroids/", "kind": "interview", "verified": true },
+    { "label": "Tunebat (tempo, key)", "url": "https://tunebat.com/Info/I-Quit-Girls-Japandroids/1Qyzarf9aRGvQOADYOay7e", "kind": "reference", "verified": false, "note": "A major, 128 BPM. Bot-protected." },
+    { "label": "GoTabs tab", "url": "https://www.gotabs.com/japandroids/i-quit-girls-tab", "kind": "tab", "verified": true }
+  ],
+  "researchedAt": "2026-11-07"
+}

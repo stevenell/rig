@@ -15,7 +15,9 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "mc8:export": "node --experimental-strip-types scripts/mc8-export.ts",
     "kernom:export": "node --experimental-strip-types scripts/kernom-export.ts",
-    "manuals:sync": "node --experimental-strip-types scripts/manuals-sync.ts"
+    "manuals:sync": "node --experimental-strip-types scripts/manuals-sync.ts",
+    "lessons:queue": "node --experimental-strip-types scripts/lessons-queue.ts",
+    "lessons:import": "node --experimental-strip-types scripts/lessons-import.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^13.7.0",

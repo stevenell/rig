@@ -19,6 +19,7 @@ const refHref = (r: string) => {
   if (kind === 'backup') return `/mc8/backups/${rest}`;
   if (kind === 'mc8') return `/mc8#p-${rest}`;
   if (kind === 'book') return `/learn/books#${rest}`;
+  if (kind === 'lesson') return `/learn/songs/${rest}`;
   if (kind === 'synth-patch') {
     const i = rest.lastIndexOf(':');
     return i < 0 ? `/learn/synth/patches?role=${rest}` : `/learn/synth/patches?instrument=${rest.slice(0, i)}&role=${rest.slice(i + 1)}`;

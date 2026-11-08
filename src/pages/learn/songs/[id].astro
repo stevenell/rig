@@ -1,0 +1,322 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../../layouts/RigLayout.astro';
+import LearnNav from '../../../components/LearnNav.astro';
+import Notes from '../../../components/Notes.astro';
+import {
+  LESSON_STATUSES,
+  SONG_BANKS,
+  findPreset,
+  freeSongBank,
+  readLesson,
+  sceneLabel,
+  searchLinks,
+  type LessonLink,
+  type SceneRef,
+} from '../../../lib/song-lessons';
+import { getLesson, proposedBanks, songBanksTaken } from '../../../lib/song-lessons-db';
+import { guitarLabel } from '../../../lib/tabs';
+import { trackUrl } from '../../../lib/spotify';
+import { listNotes } from '../../../lib/db';
+
+const { id = '' } = Astro.params;
+const row = await getLesson(env.DB, id);
+if (!row) return new Response('Not found', { status: 404 });
+const lesson = readLesson(row.lesson);
+const dup = Astro.url.searchParams.has('dup');
+const noteRef = `lesson:${row.id}`;
+const notes = await listNotes(env.DB, noteRef).catch(() => []);
+
+const guitarName = (gid: string) => guitarLabel(gid) || gid;
+const spotify = lesson?.spotify ?? (row.spotify_id ? trackUrl(row.spotify_id) : '');
+const search = searchLinks(row.artist, row.title);
+const sceneHref = (s: SceneRef) => `/mc8#bank-${s.bank}`;
+const scenePurpose = (s: SceneRef) => findPreset(s)?.preset.purpose ?? '';
+
+const GROUPS: { title: string; kinds: LessonLink['kind'][] }[] = [
+  { title: 'Tabs & chords', kinds: ['tab', 'chords'] },
+  { title: 'Lessons', kinds: ['lesson'] },
+  { title: 'Videos & live', kinds: ['video', 'playthrough', 'live'] },
+  { title: 'Gear & interviews', kinds: ['interview', 'rig', 'reference'] },
+  { title: 'Search', kinds: ['search', 'other'] },
+];
+const groups = lesson
+  ? GROUPS.map((g) => ({ ...g, links: lesson.links.filter((l) => g.kinds.includes(l.kind)) })).filter((g) => g.links.length)
+  : [];
+
+// MC8 proposal: check the bank against /songs entries and other lessons; suggest a free one if it clashes.
+let bankNote = '';
+let bank: number | null = null;
+if (lesson) {
+  const songBanks = await songBanksTaken(env.DB);
+  const others = await proposedBanks(env.DB, row.id);
+  const clash = lesson.mc8.bank != null && (songBanks.includes(lesson.mc8.bank) || others.some((o) => o.bank === lesson.mc8.bank));
+  const free = freeSongBank([...songBanks, ...others.map((o) => o.bank)]);
+  bank = lesson.mc8.bank != null && !clash ? lesson.mc8.bank : free;
+  if (clash) {
+    const who = songBanks.includes(lesson.mc8.bank!) ? 'a /songs entry' : `“${others.find((o) => o.bank === lesson.mc8.bank)?.title}” (lesson)`;
+    bankNote = `Bank ${lesson.mc8.bank} is already claimed by ${who}; next free song bank is ${free ?? 'none'}.`;
+  }
+}
+---
+
+<RigLayout title={`${row.title} · lesson`}>
+  <LearnNav />
+  <p><a href="/learn/songs">← Song lessons</a></p>
+  <h1 style="margin-bottom:2px">{row.title}</h1>
+  <p class="muted" style="margin-top:0">
+    {row.artist}{lesson?.album || row.album ? ` · ${lesson?.album || row.album}` : ''}{lesson?.year ? ` · ${lesson.year}` : ''}
+    {spotify && <> · <a href={spotify} target="_blank" rel="noopener noreferrer">Spotify ↗</a></>}
+  </p>
+  {dup && <div class="flag tip">Already in your list, so here it is (and it’s queued for research if it wasn’t).</div>}
+  {row.why && <p class="why">“{row.why}”</p>}
+
+  <form method="post" action="/api/lessons" class="seg status-seg">
+    <input type="hidden" name="_action" value="status" />
+    <input type="hidden" name="id" value={row.id} />
+    {LESSON_STATUSES.map((s) => (
+      <button type="submit" name="status" value={s.id} aria-pressed={row.status === s.id ? 'true' : 'false'}>{s.label}</button>
+    ))}
+  </form>
+
+  {
+    !lesson ? (
+      <section class="card">
+        <h2 style="margin-top:0">Not researched yet</h2>
+        <p>
+          {row.pick ? 'It’s in the research queue.' : 'It’s in your library but not queued.'} An agent session picks it up with{' '}
+          <code>npm run lessons:queue</code> and imports the lesson with <code>npm run lessons:import -- lessons/&lt;file&gt;.json --id {row.id}</code>.
+        </p>
+        {!row.pick && (
+          <form method="post" action="/api/lessons">
+            <input type="hidden" name="id" value={row.id} />
+            <input type="hidden" name="return" value={`/learn/songs/${row.id}`} />
+            <button type="submit" name="_action" value="pick">Queue for research</button>
+          </form>
+        )}
+        <h3>Look it up yourself</h3>
+        <ul class="tight">
+          {search.map((l) => (
+            <li><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a></li>
+          ))}
+        </ul>
+      </section>
+    ) : (
+      <>
+        <div class="facts">
+          <span class="badge">Key {lesson.key}</span>
+          {lesson.tempo && <span class="badge">{lesson.tempo} BPM{lesson.timeSignature ? ` · ${lesson.timeSignature}` : ''}</span>}
+          <span class="badge">{lesson.tuning}</span>
+          {lesson.capo > 0 && <span class="badge">Capo {lesson.capo}</span>}
+          <span class="badge ch">{guitarName(lesson.guitar)}</span>
+          <span class="badge">{'●'.repeat(lesson.difficulty)}{'○'.repeat(5 - lesson.difficulty)} difficulty</span>
+        </div>
+        {lesson.altGuitars?.length ? <p class="muted small">Also works on: {lesson.altGuitars.map(guitarName).join(', ')}</p> : null}
+        <p>{lesson.summary}</p>
+
+        <h2>Structure</h2>
+        <div class="table-wrap">
+          <table class="overview">
+            <thead>
+              <tr><th>Section</th><th>Chords</th><th>Press</th></tr>
+            </thead>
+            <tbody>
+              {lesson.sections.map((s, i) => (
+                <tr>
+                  <td><a href={`#s-${i}`}>{s.name}</a>{s.bars && <small class="muted"> {s.bars}</small>}</td>
+                  <td class="chords-cell">{s.chords}</td>
+                  <td>{s.scene ? <a href={sceneHref(s.scene)}>{s.scene.bank} {s.scene.key} {findPreset(s.scene)?.preset.name}</a> : <span class="muted">direct</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sections">
+          {lesson.sections.map((s, i) => (
+            <section class="card section" id={`s-${i}`}>
+              <h3>{s.name}{s.bars && <small class="muted"> · {s.bars}</small>}</h3>
+              <p class="chords-line">{s.chords}</p>
+              <p>{s.technique}</p>
+              <dl class="kv">
+                <dt>MC8</dt>
+                <dd>
+                  {s.scene ? (
+                    <>
+                      <a href={sceneHref(s.scene)}>{sceneLabel(s.scene)}</a>
+                      {scenePurpose(s.scene) && <small class="muted"> — {scenePurpose(s.scene)}</small>}
+                    </>
+                  ) : (
+                    <span class="muted">Not through the board</span>
+                  )}
+                </dd>
+                {s.manual && (<><dt>By hand</dt><dd>{s.manual}</dd></>)}
+                {s.tweak && (<><dt>Tweak</dt><dd>{s.tweak}</dd></>)}
+                {s.loop && (<><dt>RC-505</dt><dd>{s.loop}</dd></>)}
+              </dl>
+            </section>
+          ))}
+        </div>
+
+        <h2>Tone</h2>
+        <section class="card">
+          <h3 style="margin-top:0">On the record</h3>
+          <p>{lesson.tone.artist}</p>
+          <h3>On your rig</h3>
+          <p>{lesson.tone.rig}</p>
+        </section>
+
+        <h2>Links</h2>
+        <section class="card">
+          {groups.map((g) => (
+            <>
+              <h3 class="link-h">{g.title}</h3>
+              <ul class="links">
+                {g.links.map((l) => (
+                  <li>
+                    <a href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>
+                    {!l.verified && <span class="badge warn" title="Search link or not opened">search</span>}
+                    {l.note && <small class="muted"> — {l.note}</small>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ))}
+          <details>
+            <summary>More searches</summary>
+            <ul class="links">
+              {search.map((l) => (
+                <li><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a></li>
+              ))}
+            </ul>
+          </details>
+        </section>
+
+        <h2>Practice</h2>
+        <section class="card">
+          <ol class="practice">
+            {lesson.practice.map((p) => <li>{p}</li>)}
+          </ol>
+        </section>
+
+        <h2>MC8 song bank (proposal)</h2>
+        <section class="card">
+          <p class="muted" style="margin-top:0">
+            A suggestion only: nothing on <a href="/mc8">/mc8</a> or in the restore files changes. Copy the base scene in MC8 Editor, rename it, make the changes.
+          </p>
+          {bankNote && <div class="flag">{bankNote}</div>}
+          <dl class="kv">
+            <dt>Bank</dt>
+            <dd>{bank ?? 'none free'} <small class="muted">(song banks {SONG_BANKS.first + 1}–{SONG_BANKS.last}; {SONG_BANKS.first} is the template)</small></dd>
+            <dt>Name</dt>
+            <dd><code>{lesson.mc8.name}</code></dd>
+            {lesson.mc8.bpm && (<><dt>Tempo</dt><dd>{lesson.mc8.bpm} BPM (MIDI clock to the RC-505 and delays)</dd></>)}
+            <dt>Tuning</dt>
+            <dd>{lesson.mc8.tuning}</dd>
+            {lesson.mc8.rc505Memory && (<><dt>RC-505</dt><dd>Memory {lesson.mc8.rc505Memory}</dd></>)}
+          </dl>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Key</th><th>Name</th><th>For</th><th>Start from</th><th>Changes</th></tr>
+              </thead>
+              <tbody>
+                {lesson.mc8.scenes.map((sc) => (
+                  <tr>
+                    <td><span class="key">{sc.key}</span></td>
+                    <td><code>{sc.name}</code></td>
+                    <td>{sc.section}</td>
+                    <td>{sc.base ? <a href={sceneHref(sc.base)}>{sceneLabel(sc.base)}</a> : '—'}</td>
+                    <td>{sc.changes}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {lesson.mc8.notes && <p class="small">{lesson.mc8.notes}</p>}
+        </section>
+
+        {lesson.uncertain.length > 0 && (
+          <>
+            <h2>Not sure about</h2>
+            <section class="card">
+              <ul class="tight">
+                {lesson.uncertain.map((u) => <li>{u}</li>)}
+              </ul>
+            </section>
+          </>
+        )}
+
+        <details class="card">
+          <summary>Sources ({lesson.sources.length}) · researched {lesson.researchedAt}</summary>
+          <ul class="links">
+            {lesson.sources.map((l) => (
+              <li>
+                <a href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>
+                {l.note && <small class="muted"> — {l.note}</small>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </>
+    )
+  }
+
+  <h2>Use it</h2>
+  <section class="card">
+    <form method="post" action="/api/lessons" class="row">
+      <input type="hidden" name="id" value={row.id} />
+      {row.tab_id ? <a class="btn ghost" href={`/tabs/${row.tab_id}`}>Open tab entry</a> : <button type="submit" name="_action" value="make_tab" class="ghost">Create /tabs entry</button>}
+      {row.song_id ? <a class="btn ghost" href={`/songs/${row.song_id}`}>Open song entry</a> : <button type="submit" name="_action" value="make_song" class="ghost">Create /songs entry</button>}
+    </form>
+    <p class="muted small" style="margin-bottom:0">
+      The tab entry gets the tab/chord links, tuning, key and per-section chords; the song entry gets key and BPM (set its MC8 bank once you’ve built it).
+    </p>
+  </section>
+
+  <Notes ref={noteRef} notes={notes} heading="My notes" />
+
+  <details class="card">
+    <summary>Edit details</summary>
+    <form class="stack" method="post" action="/api/lessons">
+      <input type="hidden" name="_action" value="edit" />
+      <input type="hidden" name="id" value={row.id} />
+      <div class="row">
+        <label>Title<input type="text" name="title" value={row.title} required /></label>
+        <label>Artist<input type="text" name="artist" value={row.artist} /></label>
+      </div>
+      <label>Album<input type="text" name="album" value={row.album} /></label>
+      <label>Why I liked it<textarea name="why" rows="2">{row.why}</textarea></label>
+      <button type="submit">Save</button>
+    </form>
+    <form method="post" action="/api/lessons" style="margin-top:12px" onsubmit="return confirm('Delete this song and its lesson?')">
+      <input type="hidden" name="_action" value="delete" />
+      <input type="hidden" name="id" value={row.id} />
+      <button type="submit" class="danger">Delete</button>
+    </form>
+  </details>
+</RigLayout>
+
+<style>
+  .why { font-style: italic; color: var(--muted); }
+  .status-seg { grid-auto-columns: 1fr; }
+  .status-seg button { font-size: 0.85rem; padding: 10px 4px; }
+  .status-seg button[aria-pressed='true'] { background: var(--accent); color: #1a1206; border-color: var(--accent); }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .small { font-size: 0.85rem; }
+  .overview td { vertical-align: top; }
+  .chords-cell, .chords-line { font-family: 'Space Grotesk', sans-serif; font-weight: 600; }
+  .chords-line { font-size: 1.05rem; color: var(--accent); margin: 0 0 6px; }
+  .sections { display: grid; gap: 10px; margin-top: 10px; }
+  @media (min-width: 820px) { .sections { grid-template-columns: 1fr 1fr; } }
+  .section { margin: 0; }
+  .section h3 { margin: 0 0 4px; }
+  .section p { margin: 0 0 8px; }
+  .section .kv { margin: 0; }
+  .links { list-style: none; margin: 0 0 8px; padding: 0; }
+  .links li { padding: 5px 0; border-top: 1px solid var(--line); }
+  .links li:first-child { border-top: 0; }
+  .link-h { margin: 10px 0 2px; font-size: 0.9rem; color: var(--muted); }
+  .link-h:first-child { margin-top: 0; }
+  .practice li { margin: 6px 0; }
+</style>

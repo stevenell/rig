@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "title": "Mama Said",
+  "artist": "Cat Clyde",
+  "album": "Ivory Castanets",
+  "year": 2017,
+  "spotify": "https://open.spotify.com/track/3eiTlfmClIHJS7Vq4IwkBZ",
+  "summary": "A swampy, bluesy folk-rock single from Cat Clyde's debut Ivory Castanets (2017). One four-chord loop runs the whole song, intro and solo included, in standard tuning with no capo. Rhythm feel is the lesson: a lazy half-time groove at about 70 BPM. On the record there is a band (guitar, bass and keys by Patrick Fockler, sax by Zac Sedlar), so there is room for a slide or overdriven lead on top.",
+  "key": "E major (C#m relative; Spotify analysis says Db/C#)",
+  "tempo": 70,
+  "timeSignature": "4/4",
+  "tuning": "Standard",
+  "capo": 0,
+  "guitar": "taylor-gs-mini",
+  "altGuitars": ["gretsch-g5191"],
+  "difficulty": 2,
+  "sections": [
+    {
+      "name": "Intro",
+      "kind": "intro",
+      "chords": "E C#m G#m A",
+      "technique": "The loop the whole song uses. Open E and C#m, barre G#m (or a G# major; sources disagree), open A or A5. Slow strums with a lazy swing.",
+      "scene": null,
+      "manual": "GS Mini-e straight into the RC-505 INST 2 (GAIN set to INST), so no MC8 scene. Through the board instead: 1 A HOME, and try 36 L ACS BYPASS to drop the guitar cab sim.",
+      "loop": "Record the 4-bar loop on TRK1 with the GS Mini; this is the backing for the whole song."
+    },
+    {
+      "name": "Verse",
+      "kind": "verse",
+      "chords": "E C#m G#m A",
+      "technique": "Same loop, quieter: thumb on the bass notes, light strums on the top strings. Leave space for the voice.",
+      "scene": null
+    },
+    {
+      "name": "Chorus",
+      "kind": "chorus",
+      "chords": "E C#m G#m A",
+      "technique": "Same chords, fuller: strum all six strings, dig in on beats 2 and 4.",
+      "scene": null,
+      "loop": "Add a bass line on TRK2 with 36 A FAKE BASS (electric through the board), root notes on 1 and 3."
+    },
+    {
+      "name": "Slide / lead lick",
+      "kind": "riff",
+      "chords": "E",
+      "technique": "Short slide or bent-note blues licks around the E minor pentatonic over the loop, answering the vocal. Keep it sparse.",
+      "scene": { "bank": 1, "key": "B" },
+      "manual": "Gretsch for this part, pickup selector to the neck, guitar volume around 7 so 1 B CRUNCH only just breaks up.",
+      "tweak": "If 1 B is too gainy on the Gretsch, start from 1 A HOME and add the ACS1 drive by hand."
+    },
+    {
+      "name": "Instrumental / solo",
+      "kind": "solo",
+      "chords": "E C#m G#m A",
+      "technique": "The loop under a solo (sax on the record). Play a simple melodic solo or slide line; this is where an overdriven guitar can step forward.",
+      "scene": { "bank": 1, "key": "C" },
+      "tweak": "1 C LEAD adds the ACS1 boost and plate: roll the guitar volume back so it stays warm, not metal.",
+      "loop": "Solo over TRK1 + TRK2; undo (bank 2 G) and retry."
+    },
+    {
+      "name": "Outro",
+      "kind": "outro",
+      "chords": "E C#m G#m A → E",
+      "technique": "Loop round and end on E.",
+      "scene": null,
+      "loop": "Stop all (bank 2 N) on the last E."
+    }
+  ],
+  "tone": {
+    "artist": "Cat Clyde plays vintage guitars (a 1955 Kay, a 1950s Harmony tenor that is her go-to, an early orange Ibanez); the record pairs her rhythm guitar with Patrick Fockler's guitar, bass and keys, sax by Zac Sedlar and drums by Andrew Fockler. Songsterr's arrangement has an overdriven electric part; the Good Bones-era live version opens with a slide lick over slow rhythm guitar. Amp details are not documented.",
+    "rig": "Rhythm on the GS Mini-e direct into the RC-505 (INST 2), or through the board on 1 A HOME with 36 L ACS BYPASS so the acoustic skips the guitar cab sim. Lead and slide on the Gretsch: 1 B CRUNCH with the guitar volume down for a light break-up, 1 C LEAD for the solo. Bass from 36 A FAKE BASS on the electric if you want a fuller loop."
+  },
+  "links": [
+    { "label": "Ultimate Guitar chords", "url": "https://tabs.ultimate-guitar.com/tab/cat-clyde/mama-said-chords-2610972", "kind": "chords", "verified": true },
+    { "label": "vChords", "url": "https://vchords.com/en/chords/cat-clyde/mama-said-15049", "kind": "chords", "verified": true },
+    { "label": "Cifra Club", "url": "https://www.cifraclub.com/cat-clyde/mama-said/", "kind": "chords", "verified": false, "note": "Bot-protected." },
+    { "label": "Songsterr (overdriven guitar)", "url": "https://www.songsterr.com/a/wsa/cat-clyde-mama-said-tab-s1205649", "kind": "tab", "verified": true },
+    { "label": "Official video", "url": "https://www.youtube.com/watch?v=gqXdU1IK2JI", "kind": "video", "verified": true },
+    { "label": "Live AF session", "url": "https://www.youtube.com/watch?v=IEosHO-VVVw", "kind": "live", "verified": true, "note": "Good view of the rhythm hand." },
+    { "label": "Under the Radar: live in NYC", "url": "https://www.undertheradarmag.com/media/premiere_cat_clyde_mama_said_live_video_in_nyc", "kind": "live", "verified": false, "note": "Bot-protected." },
+    { "label": "YouTube: lessons", "url": "https://www.youtube.com/results?search_query=cat+clyde+mama+said+guitar+lesson", "kind": "search", "verified": false, "note": "No dedicated lesson video found." }
+  ],
+  "practice": [
+    "Learn the four shapes: E, C#m, G#m (barre at the 4th fret), A. Check G#m against G# major by ear with the record.",
+    "Loop the changes slowly, one strum per chord, until the G#m barre is clean.",
+    "Groove at 70 BPM: swing the strums, accent beats 2 and 4. Play along with the Live AF video.",
+    "Record the loop on the RC-505 TRK1 with the GS Mini, then add a FAKE BASS root line on TRK2.",
+    "Over the loop, play short E minor pentatonic phrases on the Gretsch with 1 B CRUNCH, volume around 7.",
+    "Try the solo section with 1 C LEAD; keep it melodic and sparse.",
+    "Play the whole song along with the record."
+  ],
+  "mc8": {
+    "bank": 7,
+    "name": "MAMA SAID",
+    "bpm": 70,
+    "tuning": "Standard, no capo",
+    "rc505Memory": null,
+    "scenes": [
+      { "key": "A", "name": "ACOUSTIC", "section": "GS Mini through the board", "base": { "bank": 1, "key": "A" }, "changes": "Copy; bypass the ACS1 cab (like 36 L) if the acoustic sounds boxy." },
+      { "key": "B", "name": "SLIDE", "section": "Lead lick", "base": { "bank": 1, "key": "B" }, "changes": "Copy; lower Ridge gain for the Gretsch if you save a slot." },
+      { "key": "C", "name": "SOLO", "section": "Instrumental", "base": { "bank": 1, "key": "C" }, "changes": "Copy as is." },
+      { "key": "D", "name": "FAKE BASS", "section": "Bass loop", "base": { "bank": 36, "key": "A" }, "changes": "Copy as is." },
+      { "key": "E", "name": "TRK1", "section": "Loop the chords", "base": { "bank": 2, "key": "A" }, "changes": "Copy as is." },
+      { "key": "F", "name": "TRK2", "section": "Loop the bass", "base": { "bank": 2, "key": "B" }, "changes": "Copy as is." },
+      { "key": "G", "name": "ALL PLAY", "section": "Play over loops", "base": { "bank": 2, "key": "F" }, "changes": "Copy as is." },
+      { "key": "H", "name": "HOME", "section": "Reset", "base": { "bank": 1, "key": "A" }, "changes": "Copy as is." }
+    ],
+    "notes": "Proposal only. MC8 clock at 70 (half of the 139 analysis tools report)."
+  },
+  "uncertain": [
+    "Third chord: chord sites list G#m, some G# major. Check by ear.",
+    "Tempo: analysis tools report ~139 BPM; it feels like 70, which is what the lesson uses.",
+    "Key label: E major by the chords; Spotify analysis says Db/C#, which is likely the relative minor or a pitch-detection slip.",
+    "Section layout is approximate: the same loop runs throughout, so sections differ by dynamics and the lead, not chords.",
+    "Which guitar Cat plays on the record and her amp are not documented."
+  ],
+  "sources": [
+    { "label": "SoundCloud: Mama Said (credits)", "url": "https://soundcloud.com/catclyde/06-mama-said", "kind": "reference", "verified": true, "note": "Players and instruments." },
+    { "label": "Guitar Girl Mag: Cat Clyde interview", "url": "https://guitargirlmag.com/interviews/country-folk-singer-cat-clyde-discusses-good-bones-influences-and-go-to-guitar/", "kind": "interview", "verified": true, "note": "Kay, Harmony tenor, Ibanez; slide intro live." },
+    { "label": "Altrevue: Cat Clyde", "url": "https://www.altrevue.com/post/2019/06/24/artist-spotlight-cat-clyde", "kind": "interview", "verified": true },
+    { "label": "Songdata (tempo, key)", "url": "https://songdata.io/track/3eiTlfmClIHJS7Vq4IwkBZ/Mama-Said-by-Cat-Clyde", "kind": "reference", "verified": false, "note": "C#/Db, 139 BPM. Bot-protected." },
+    { "label": "Ultimate Guitar chords", "url": "https://tabs.ultimate-guitar.com/tab/cat-clyde/mama-said-chords-2610972", "kind": "chords", "verified": true },
+    { "label": "Songsterr tab (tuning)", "url": "https://www.songsterr.com/a/wsa/cat-clyde-mama-said-tab-s1205649", "kind": "tab", "verified": true }
+  ],
+  "researchedAt": "2026-11-07"
+}

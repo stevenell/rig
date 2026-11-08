@@ -6,6 +6,7 @@ import { getSong, listNotes, listRecordings } from '../../lib/db';
 import { circleUrl, parseKey } from '../../lib/learn-theory';
 import { preferredSource } from '../../lib/tabs';
 import { tabsForSong } from '../../lib/tabs-db';
+import { lessonForSong } from '../../lib/song-lessons-db';
 
 const song = await getSong(env.DB, Astro.params.id!);
 if (!song) return new Response('Not found', { status: 404 });
@@ -14,6 +15,7 @@ const [notes, recordings, tabs] = await Promise.all([
   listRecordings(env.DB, song.id),
   tabsForSong(env.DB, song.id).catch(() => []),
 ]);
+const lesson = await lessonForSong(env.DB, song.id).catch(() => null);
 const fmt = (s: string) => new Date(s).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 const songKey = parseKey(song.song_key);
 ---
@@ -33,6 +35,7 @@ const songKey = parseKey(song.song_key);
     {song.bpm && <span class="badge" style="flex:none">{song.bpm} BPM</span>}
     {song.mc8_bank && <a class="badge ch" style="flex:none" href="/mc8#banks">MC8 bank {song.mc8_bank}</a>}
     {song.rc505_memory && <span class="badge" style="flex:none">RC-505 mem {song.rc505_memory} (PC {song.rc505_memory - 1}?)</span>}
+    {lesson && <a class="badge exp" style="flex:none" href={`/learn/songs/${lesson.id}`}>song lesson</a>}
   </div>
   {song.notes && <div class="card note-body">{song.notes}</div>}
 

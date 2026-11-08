@@ -1,0 +1,362 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../../layouts/RigLayout.astro';
+import LearnNav from '../../../components/LearnNav.astro';
+import { LESSON_STATUSES, baseArtist, guitarForward, lessonStatusLabel, rigScore, suggestNext } from '../../../lib/song-lessons';
+import { listLessons, type LessonRow } from '../../../lib/song-lessons-db';
+
+let rows: LessonRow[] = [];
+let dbError = '';
+try {
+  rows = await listLessons(env.DB);
+} catch (e: any) {
+  dbError = String(e?.message || e);
+}
+
+const p = Astro.url.searchParams;
+const prefill = p.get('url') ?? p.get('text') ?? '';
+const added = p.get('added');
+const error = p.get('error');
+const imported = p.get('imported');
+
+const lessons = rows.filter((r) => r.has_lesson || r.status !== 'queued');
+const picked = rows.filter((r) => r.status === 'queued' && r.pick && !r.has_lesson);
+const library = rows.filter((r) => r.status === 'queued' && !r.pick && !r.has_lesson);
+const suggestions = suggestNext(library, 10);
+const statusOrder = (s: string) => ['learning', 'researched', 'can_play', 'queued'].indexOf(s);
+lessons.sort((a, b) => statusOrder(a.status) - statusOrder(b.status) || b.updated_at.localeCompare(a.updated_at));
+
+// Liked Songs library: server-side filters so a few thousand rows stay light on the phone.
+const fq = (p.get('q') ?? '').trim().toLowerCase();
+const fArtist = p.get('artist') ?? '';
+const fSort = p.get('sort') ?? 'score';
+const fGf = p.get('gf') ?? '';
+const page = Math.max(1, Number(p.get('page')) || 1);
+const PER = 40;
+const hasAf = library.some((r) => r.energy != null);
+const artistCounts = new Map<string, { name: string; n: number }>();
+for (const r of library) {
+  const k = baseArtist(r.artist);
+  const c = artistCounts.get(k) ?? { name: r.artist.split(',')[0].trim(), n: 0 };
+  c.n++;
+  artistCounts.set(k, c);
+}
+const topArtists = [...artistCounts.entries()].filter(([, c]) => c.n > 1).sort((a, b) => b[1].n - a[1].n).slice(0, 80);
+const scored = library
+  .filter((r) => !fq || `${r.title} ${r.artist} ${r.album} ${r.genres}`.toLowerCase().includes(fq))
+  .filter((r) => !fArtist || baseArtist(r.artist) === fArtist)
+  .filter((r) => fGf !== 'gf' || guitarForward(r) === true)
+  .filter((r) => fGf !== 'acoustic' || ((r.acousticness ?? 0) >= 0.6 && (r.speechiness ?? 0) < 0.15))
+  .map((r) => ({ ...r, ...rigScore(r) }));
+const sorters: Record<string, (a: (typeof scored)[number], b: (typeof scored)[number]) => number> = {
+  score: (a, b) => b.score - a.score || b.liked_at.localeCompare(a.liked_at),
+  liked: (a, b) => b.liked_at.localeCompare(a.liked_at),
+  artist: (a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title),
+  energy: (a, b) => (b.energy ?? -1) - (a.energy ?? -1),
+  slow: (a, b) => (a.tempo ?? 999) - (b.tempo ?? 999),
+  fast: (a, b) => (b.tempo ?? -1) - (a.tempo ?? -1),
+};
+scored.sort(sorters[fSort] ?? sorters.score);
+const pages = Math.max(1, Math.ceil(scored.length / PER));
+const shown = scored.slice((page - 1) * PER, page * PER);
+const pageHref = (n: number) => {
+  const u = new URLSearchParams(p);
+  u.set('page', String(n));
+  u.delete('added');
+  return `/learn/songs?${u}#library`;
+};
+const filtered = !!(fq || fArtist || fGf || fSort !== 'score');
+const pct = (v: number | null) => (v == null ? '' : `${Math.round(v * 100)}`);
+---
+
+<RigLayout title="Song lessons">
+  <LearnNav />
+  <h1>Song lessons</h1>
+  <p class="lede">
+    Hear something, add it here, and it becomes a lesson: chords per section, which MC8 scene to press, links to the good tab and videos.
+    Your <a href="/tabs">tabs</a> and <a href="/songs">songs</a> link back here.
+  </p>
+
+  {dbError && <div class="flag">Lessons table not ready: <code>{dbError}</code>. Run <code>npx wrangler d1 execute dustandstars --local --file db/song-lessons.sql</code>.</div>}
+  {error && <div class="flag">{error}</div>}
+  {
+    imported && (
+      <div class="flag tip">
+        Imported {imported} song{imported === '1' ? '' : 's'} from Liked Songs; {p.get('dups') ?? 0} already here{Number(p.get('bad')) ? `, ${p.get('bad')} rows without a title skipped` : ''}.
+        {p.get('af') !== '1' && ' No audio features in this file, so energy/tempo sorting is off; genres and artists still drive the suggestions.'}
+      </div>
+    )
+  }
+
+  <section class="card" id="add">
+    <h2 style="margin-top:0">+ Add a song</h2>
+    <form class="stack" method="post" action="/api/lessons" data-add>
+      <input type="hidden" name="_action" value="add" />
+      <label>Spotify link <small>(Share → Copy link), or type “Artist – Title”</small>
+        <input type="text" name="link" value={prefill} placeholder="https://open.spotify.com/track/…" autocomplete="off" inputmode="url" data-link />
+      </label>
+      <div class="row" style="gap:6px">
+        <button type="button" class="ghost" data-paste style="flex:none">Paste link</button>
+        <small class="muted" data-resolve-msg></small>
+      </div>
+      <div class="row">
+        <label>Title<input type="text" name="title" placeholder="Filled from the link" data-title /></label>
+        <label>Artist<input type="text" name="artist" data-artist /></label>
+      </div>
+      <input type="hidden" name="album" data-album />
+      <label>Why I liked it <small>(optional)</small><textarea name="why" rows="2" placeholder="That fuzz tone in the chorus, the drone…"></textarea></label>
+      <button type="submit">Add to lesson queue</button>
+    </form>
+  </section>
+
+  {
+    lessons.length > 0 && (
+      <>
+        <h2>Lessons</h2>
+        <div class="lesson-list">
+          {lessons.map((r) => (
+            <a class:list={['card', 'lesson-row', { added: r.id === added }]} href={`/learn/songs/${r.id}`}>
+              <span class="lr-main">
+                <strong>{r.title}</strong>
+                <small>{r.artist}</small>
+              </span>
+              <span class={`badge st-${r.status}`}>{lessonStatusLabel(r.status)}</span>
+            </a>
+          ))}
+        </div>
+      </>
+    )
+  }
+
+  <h2 id="queue">Research queue <small>({picked.length})</small></h2>
+  <section class="card">
+    {picked.length === 0 && <p class="muted">Nothing waiting. Add a song above, or queue some suggestions from your Liked Songs below.</p>}
+    <ul class="queue">
+      {
+        picked.map((r) => (
+          <li class:list={{ added: r.id === added }}>
+            <a href={`/learn/songs/${r.id}`}>
+              <strong>{r.title}</strong> <small>{r.artist}</small>
+            </a>
+            {r.why && <small class="why">“{r.why}”</small>}
+            <form method="post" action="/api/lessons">
+              <input type="hidden" name="id" value={r.id} />
+              <input type="hidden" name="return" value="/learn/songs#queue" />
+              <button type="submit" name="_action" value="unpick" class="ghost mini" title="Back to the library">×</button>
+            </form>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="muted small-print">
+      The site cannot research songs itself. An agent session runs <code>npm run lessons:queue</code>, researches each song (tabs, lesson videos,
+      interviews), and imports the lesson; it then shows up as <em>Researched</em>.
+    </p>
+  </section>
+
+  {
+    suggestions.length > 0 && (
+      <>
+        <h2 id="suggest">Suggest next 10</h2>
+        <section class="card">
+          <p class="muted" style="margin-top:0">From your Liked Songs, favouring the rig’s genres (shoegaze, noise/garage/punk, grunge, post-rock, ambient, experimental, metal / Swedish death).</p>
+          <form method="post" action="/api/lessons">
+            <input type="hidden" name="_action" value="pick" />
+            <input type="hidden" name="return" value="/learn/songs#queue" />
+            <ul class="suggest">
+              {suggestions.map((r) => (
+                <li>
+                  <label class="check">
+                    <input type="checkbox" name="ids" value={r.id} checked />
+                    <span>
+                      <strong>{r.title}</strong> <small>{r.artist}</small>
+                      <span class="why-tags">{r.why.slice(0, 3).map((w) => <span class="badge">{w}</span>)}</span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <button type="submit">Queue the ticked songs for research</button>
+          </form>
+        </section>
+      </>
+    )
+  }
+
+  <h2 id="library">Liked Songs <small>({library.length} not yet queued)</small></h2>
+  {
+    library.length === 0 ? (
+      <p class="muted">Import your Liked Songs below to browse them here.</p>
+    ) : (
+      <>
+        <form class="card lib-filters" method="get" action="/learn/songs#library">
+          <input type="search" name="q" value={p.get('q') ?? ''} placeholder="Search title, artist, album, genre" />
+          <div class="row">
+            <select name="sort" aria-label="Sort">
+              <option value="score" selected={fSort === 'score'}>Best fit for the rig</option>
+              <option value="liked" selected={fSort === 'liked'}>Recently liked</option>
+              <option value="artist" selected={fSort === 'artist'}>Artist A–Z</option>
+              {hasAf && <option value="energy" selected={fSort === 'energy'}>Energy, high first</option>}
+              {hasAf && <option value="slow" selected={fSort === 'slow'}>Tempo, slow first</option>}
+              {hasAf && <option value="fast" selected={fSort === 'fast'}>Tempo, fast first</option>}
+            </select>
+            {topArtists.length > 0 && (
+              <select name="artist" aria-label="Artist">
+                <option value="">Any artist</option>
+                {topArtists.map(([k, c]) => <option value={k} selected={fArtist === k}>{c.name} ({c.n})</option>)}
+              </select>
+            )}
+            {hasAf && (
+              <select name="gf" aria-label="Type">
+                <option value="">Any type</option>
+                <option value="gf" selected={fGf === 'gf'}>Guitar-forward (energy, not rap/dance)</option>
+                <option value="acoustic" selected={fGf === 'acoustic'}>Acoustic</option>
+              </select>
+            )}
+          </div>
+          <div class="row">
+            <button type="submit">Filter</button>
+            {filtered && <a class="btn ghost" href="/learn/songs#library">Clear</a>}
+          </div>
+        </form>
+        <ul class="card library">
+          {shown.map((r) => (
+            <li>
+              <span class="lib-main">
+                <strong>{r.title}</strong> <small>{r.artist}</small>
+                <small class="lib-meta">
+                  {[r.score > 0 && `fit ${r.score}`, r.energy != null && `energy ${pct(r.energy)}`, r.tempo && `${Math.round(r.tempo)} BPM`, r.spotify_key, r.genres && r.genres.split(',').slice(0, 2).join(', ')]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </small>
+              </span>
+              <form method="post" action="/api/lessons">
+                <input type="hidden" name="id" value={r.id} />
+                <input type="hidden" name="return" value={`/learn/songs?${p}#library`} />
+                <button type="submit" name="_action" value="pick" class="ghost mini">Research</button>
+              </form>
+            </li>
+          ))}
+          {shown.length === 0 && <li class="muted">No songs match.</li>}
+        </ul>
+        {pages > 1 && (
+          <p class="row pager">
+            {page > 1 && <a class="btn ghost" href={pageHref(page - 1)}>← Prev</a>}
+            <small class="muted">Page {page} of {pages} · {scored.length} songs</small>
+            {page < pages && <a class="btn ghost" href={pageHref(page + 1)}>Next →</a>}
+          </p>
+        )}
+      </>
+    )
+  }
+
+  <section class="card" id="import">
+    <h2 style="margin-top:0">Import Liked Songs</h2>
+    <form class="stack" method="post" action="/api/lessons" enctype="multipart/form-data">
+      <input type="hidden" name="_action" value="import_csv" />
+      <label>Exportify CSV<input type="file" name="csv" accept=".csv,text/csv" required /></label>
+      <button type="submit">Import (skips songs already here)</button>
+    </form>
+    <details style="margin-top:10px">
+      <summary>How to export from Exportify</summary>
+      <ol class="tight steps">
+        <li>On a computer, open <a href="https://exportify.net" target="_blank" rel="noopener noreferrer">exportify.net</a> and choose <strong>Get Started</strong>. Log in to Spotify there; Exportify runs in your browser and only reads your library.</li>
+        <li>Optional, before exporting: the settings (cog) let you add <strong>artist genres</strong> and <strong>audio features</strong> (tempo, key, energy). Genres make the suggestions much better. Audio features may come back empty: Spotify stopped giving them to new apps in late 2024.</li>
+        <li>Find <strong>Liked Songs</strong> at the top of the playlist list and press <strong>Export</strong>. You get <code>liked_songs.csv</code>.</li>
+        <li>Upload it here. Re-importing later only adds the new likes; nothing already here is touched.</li>
+      </ol>
+      <p class="muted">Later option: a Spotify developer app with OAuth could sync Liked Songs live instead of the CSV. Not built; say the word if you want it.</p>
+    </details>
+  </section>
+
+  <details class="card">
+    <summary>Adding from the phone</summary>
+    <ul class="tight">
+      <li>In Spotify: <strong>⋯ → Share → Copy link</strong>. Here: <strong>Paste link</strong>; the title and artist fill in from Spotify. Add a note, then <strong>Add to lesson queue</strong>.</li>
+      <li>Shortcut: <code>/learn/songs?url=&lt;spotify link&gt;</code> opens this form with the link filled in.</li>
+      <li>No link? Type <em>Artist – Title</em> in the link box, or fill the two fields.</li>
+    </ul>
+  </details>
+</RigLayout>
+
+<style>
+  .lesson-list { display: grid; gap: 8px; margin-bottom: 8px; }
+  .lesson-row { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--text); padding: 12px; }
+  .lesson-row:hover { border-color: var(--accent); text-decoration: none; }
+  .lr-main { flex: 1; min-width: 0; }
+  .lr-main strong { display: block; font-family: 'Space Grotesk', sans-serif; }
+  .lr-main small { display: block; }
+  .added { border-color: var(--accent) !important; }
+  .st-learning { color: var(--accent); border-color: rgba(255, 180, 84, 0.45); }
+  .st-can_play { color: var(--good); border-color: rgba(74, 222, 128, 0.4); }
+  .st-researched { color: var(--accent-2); border-color: rgba(106, 208, 255, 0.4); }
+  .queue, .suggest, .library { list-style: none; margin: 0; padding: 0; }
+  .queue li, .library li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .queue li:first-child, .library li:first-child { border-top: 0; }
+  .queue li > a { flex: 1; min-width: 0; color: var(--text); }
+  .queue .why { flex-basis: 100%; order: 3; }
+  .queue form, .library form { flex: none; }
+  .mini { padding: 5px 10px; font-size: 0.82rem; }
+  .suggest li { border-top: 1px solid var(--line); padding: 6px 0; }
+  .suggest li:first-child { border-top: 0; }
+  .check { display: flex; gap: 10px; align-items: flex-start; color: var(--text); font-size: 0.95rem; }
+  .check input { margin-top: 5px; width: 18px; height: 18px; flex: none; }
+  .why-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+  .suggest + button, form > button[type='submit'] { margin-top: 8px; }
+  .lib-filters { display: grid; gap: 8px; }
+  .lib-filters select { flex: 1 1 140px; padding: 7px 8px; }
+  .lib-main { flex: 1; min-width: 0; }
+  .lib-meta { display: block; font-size: 0.75rem; }
+  .pager { justify-content: space-between; }
+  .pager > * { flex: none; }
+  .small-print { font-size: 0.82rem; margin: 10px 0 0; }
+  .steps li { margin: 6px 0; }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-add]');
+  const link = form?.querySelector<HTMLInputElement>('[data-link]');
+  const title = form?.querySelector<HTMLInputElement>('[data-title]');
+  const artist = form?.querySelector<HTMLInputElement>('[data-artist]');
+  const album = form?.querySelector<HTMLInputElement>('[data-album]');
+  const msg = form?.querySelector<HTMLElement>('[data-resolve-msg]');
+  let last = '';
+
+  async function resolve() {
+    const v = link?.value.trim() || '';
+    if (!v || v === last || !/spotify|spoti\.fi/i.test(v)) return;
+    last = v;
+    if (msg) msg.textContent = 'Looking it up…';
+    try {
+      const r = await fetch(`/api/lessons/resolve?url=${encodeURIComponent(v)}`);
+      const j = await r.json();
+      if (!j.ok) {
+        if (msg) msg.textContent = j.error;
+        return;
+      }
+      const t = j.track;
+      if (title && t.title) title.value = t.title;
+      if (artist && t.artist) artist.value = t.artist;
+      if (album) album.value = t.album || '';
+      if (msg) msg.textContent = t.artist ? `${t.title} · ${t.artist}${t.album ? ` · ${t.album}` : ''}` : 'Got the title; type the artist.';
+    } catch {
+      if (msg) msg.textContent = 'Lookup failed; type the title and artist.';
+    }
+  }
+
+  link?.addEventListener('change', resolve);
+  link?.addEventListener('paste', () => setTimeout(resolve, 0));
+  form?.querySelector('[data-paste]')?.addEventListener('click', async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (link && text) {
+        link.value = text.trim();
+        resolve();
+      }
+    } catch {
+      link?.focus();
+    }
+  });
+  if (link?.value) resolve();
+  document.querySelector('.added')?.scrollIntoView({ block: 'center' });
+</script>

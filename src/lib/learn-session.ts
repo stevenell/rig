@@ -30,6 +30,7 @@ export function learnRefHref(ref: string): string | null {
   if (i < 0) return null;
   const [kind, rest] = [ref.slice(0, i), ref.slice(i + 1)];
   if (kind === 'pickup') return `/learn/pickup#l-${rest}`;
+  if (kind === 'lesson') return `/learn/songs/${rest}`;
   if (kind === 'prog') return `/learn/progressions?p=${encodeURIComponent(rest)}`;
   if (kind === 'key') return `/learn/circle?key=${encodeURIComponent(rest)}`;
   if (kind === 'book') {

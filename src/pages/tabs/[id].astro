@@ -6,10 +6,12 @@ import { campfireSong } from '../../data/campfire';
 import { listSongs } from '../../lib/db';
 import { DIFFICULTIES, STATUSES, guitarLabel, preferredSource, statusLabel } from '../../lib/tabs';
 import { getTab } from '../../lib/tabs-db';
+import { lessonForTab } from '../../lib/song-lessons-db';
 
 const tab = await getTab(env.DB, Astro.params.id!);
 if (!tab) return new Response('Not found', { status: 404 });
 const songs = await listSongs(env.DB).catch(() => []);
+const lesson = await lessonForTab(env.DB, tab.id).catch(() => null);
 const pref = preferredSource(tab.sources);
 const camp = tab.campfire_id ? campfireSong(tab.campfire_id) : undefined;
 const error = Astro.url.searchParams.get('error');
@@ -44,6 +46,7 @@ const fmtSize = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math
     {tab.campfire ? <span class="badge exp">campfire</span> : null}
     {tab.genre && <span class="badge">{tab.genre}</span>}
     {tab.moods.split(',').map((m) => m.trim()).filter(Boolean).map((m) => <span class="badge">{m}</span>)}
+    {lesson && <a class="badge exp" href={`/learn/songs/${lesson.id}`}>song lesson</a>}
   </div>
 
   <form class="row status-row" method="post" action="/api/tabs">
