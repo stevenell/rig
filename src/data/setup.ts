@@ -171,6 +171,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
           'Board powered first, then laptop USB → Tensor mini-USB.',
           'Open the Red Panda Tensor web editor in Chrome 153+ or Firefox 144+.',
           `Config tab: Ctrl Port = MIDI In (TRS) → Save (LED blinks green). MIDI channel ${ch('tensor')} → Save. It ships on 1; unsaved changes are lost at power-off.`,
+          'Config tab: Input/Output Configuration = Mono In / Stereo Out, Bypass Mode = Auto → Save. A used unit may arrive on a stereo-input mode, which drops the right side with the mono feed.',
           'No MIDI clock on the Tensor: nothing to set.',
           'Firmware: serial 075309 takes 1.2.5 (1.2.7 is only for S/N 158000+). Update only if it shows something older.',
         ],

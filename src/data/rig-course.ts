@@ -663,7 +663,7 @@ export const LESSONS: Lesson[] = [
     },
     pitfalls: [
       'Whether PC 0 is preset 1 is not confirmed in the manual: check that 1 F loads what you saved.',
-      'Stereo halves the hold time (about 4.7 s instead of 9.4 s).',
+      'Hold time is about 9.4 s in the rig’s Mono In / Stereo Out mode; only Stereo In / Stereo Out halves it to about 4.7 s (per Red Panda; not measured).',
       'Its CTRL jack does one job at a time. It is set to MIDI In for the MC8, so it cannot also take an expression pedal.',
     ],
     mastery: ['Capture, reverse and clear a hold from bank 3.', 'Save a tweak into preset 1.'],

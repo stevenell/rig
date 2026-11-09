@@ -492,6 +492,15 @@ export const LOOPER_TROUBLE: { id: string; problem: string; checks: string[] }[]
     ],
   },
   {
+    id: 't-balance',
+    problem: 'One side much louder (left/right imbalance)',
+    checks: [
+      'Isolate it: swap L and R at one stage at a time (Tensor out Y-cable, NightSky outs, ACS1 outs, RC-505 inputs). If the quiet side follows the swap, the problem is upstream of that point; if it stays put, it is downstream.',
+      'Rule out the cables and pedals with a known-stereo source: PC stereo audio through the same TRS → 2× TS Y into the NightSky should come out balanced.',
+      'Tensor (the usual cause): web editor (Chrome, USB) → Config → Input/Output Configuration = Mono In / Stereo Out, Bypass Mode = Auto → Save. A stereo-input mode with the mono POG3 feed grounds the right input, so the right side loses signal. Steven’s used unit arrived set that way.',
+    ],
+  },
+  {
     id: 't-start',
     problem: 'A track will not start or record',
     checks: [
