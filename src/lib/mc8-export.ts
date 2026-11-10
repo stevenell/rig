@@ -41,7 +41,23 @@ export const MC8_LAYOUT: Layout = LIMITS;
 export const PRO_LAYOUT: Layout = PRO_LIMITS;
 
 /** Preset message types (editor enum `xr`). */
-const PRESET_TYPE: Record<string, number> = { PC: 1, CC: 2, 'Real Time': 5, 'MIDI Clock': 7, 'Bank Jump': 13, 'MIDI Clock Tap': 24 };
+const PRESET_TYPE: Record<string, number> = { PC: 1, CC: 2, 'Real Time': 5, 'MIDI Clock': 7, 'Bank Jump': 13, 'Set Toggle': 15, 'MIDI Clock Tap': 24 };
+/** Set Toggle "Toggle Position" options (editor `u$e`): Dis-engage = Pos 1, Engage = Pos 2. */
+const SET_TOGGLE_POS: Record<string, number> = { 'Pos 1': 0, 'Pos 2': 1 };
+
+/**
+ * Set Toggle data bytes (editor GC/HC/qC/$C/KC). Pro: A–G in d1, H–N in d2,
+ * O–U in d3, V–X in d4 bits 0–2, channel = position + 1. MC8: position bit 0
+ * in d1 bit 0, A–F in d1 bits 1–6, G–M in d2, N–P in d3 bits 0–2 (bit 3 =
+ * position bit 1), Q–S in d3 bits 4–6, T–V in channel − 1 bits 0–2.
+ */
+export function setToggleBytes(keys: string, pos: number, pro: boolean): { d: number[]; c: number } {
+  const bit = (i: number) => (keys.includes(String.fromCharCode(65 + i)) ? 1 : 0);
+  const bits = (from: number, n: number) => Array.from({ length: n }, (_, k) => bit(from + k) << k).reduce((a, b) => a | b, 0);
+  if (pro) return { d: [bits(0, 7), bits(7, 7), bits(14, 7), bits(21, 3)], c: pos + 1 };
+  const d3 = bits(13, 3) | (((pos & 2) >> 1) << 3) | (bits(16, 3) << 4);
+  return { d: [(bits(0, 6) << 1) | (pos & 1), bits(6, 7), d3, 0], c: (((pos >> 2) & 1) << 3 | bits(19, 3)) + 1 };
+}
 /** Bank enter/exit message types (editor enum `$l`). */
 const BANK_TYPE: Record<string, number> = { PC: 1, CC: 2, 'Real Time': 5, 'MIDI Clock': 18, 'Bank Jump': 22 };
 const EXP_CC_LINEAR = 1;
@@ -235,7 +251,7 @@ const firstInt = (v: unknown): number | null => {
 };
 
 /** Returns null for plan placeholders (type '…') that have no MC8 equivalent. */
-export function encodeMsg(p: PlanMsg, ctx: 'preset' | 'bank', where: string): Omit<RawMsg, 'm'> | null {
+export function encodeMsg(p: PlanMsg, ctx: 'preset' | 'bank', where: string, pro = true): Omit<RawMsg, 'm'> | null {
   if (p.type === '…') return null;
   const table = ctx === 'bank' ? BANK_TYPE : PRESET_TYPE;
   const t = table[p.type];
@@ -298,6 +314,18 @@ export function encodeMsg(p: PlanMsg, ctx: 'preset' | 'bank', where: string): Om
       d = [bank - 1, 0, JUMP_RUN_BANK_MSGS, 0];
       break;
     }
+    case 'Set Toggle': {
+      if (ctx === 'bank') throw new Error(`${where}: Set Toggle is only encoded for presets`);
+      const pos = SET_TOGGLE_POS[String(p.v)];
+      const keys = p.keys ?? '';
+      if (pos == null) throw new Error(`${where}: Set Toggle position "${p.v}" (expected Pos 1 / Pos 2)`);
+      const max = pro ? PRO_LIMITS.presets : LIMITS.presets;
+      if (!keys || [...keys].some((k) => k.charCodeAt(0) - 65 < 0 || k.charCodeAt(0) - 65 >= max)) throw new Error(`${where}: Set Toggle presets "${keys}"`);
+      const st = setToggleBytes(keys, pos, pro);
+      d = st.d;
+      c = st.c;
+      break;
+    }
   }
   return { d1: d[0], d2: d[1], d3: d[2], d4: d[3], c, t, a, tg, mi };
 }
@@ -327,7 +355,11 @@ function presetJson(bank: number, i: number, p: PlanPreset | undefined, layout: 
   }
   const name = mc8Name(p.name, LIMITS.shortName, `${where} name`);
   const on = `${name} ON`;
-  const msgs = p.msgs.map((m) => encodeMsg(m, 'preset', where)).filter((m): m is Omit<RawMsg, 'm'> => !!m);
+  const pro = layout.presets === PRO_LIMITS.presets;
+  // A plain MC8 has 16 slots: where a scene does not fit, its stomp sync is the part to lose.
+  const real = p.msgs.filter((m) => m.type !== '…');
+  const fit = !pro && real.length > layout.msgs ? real.filter((m) => m.group !== 'stomp sync') : real;
+  const msgs = fit.map((m) => encodeMsg(m, 'preset', where, pro)).filter((m): m is Omit<RawMsg, 'm'> => !!m);
   return {
     presetNum: i,
     bankNum: bank,

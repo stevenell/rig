@@ -169,6 +169,8 @@ export interface Msg {
   channel: number;
   d: number[];
   info: string;
+  /** Set on v3 (Pro) Set Toggle messages, which pack their data differently from the MC8. */
+  pro?: boolean;
 }
 
 export interface Preset {
@@ -231,6 +233,7 @@ export function parseMsg(raw: Raw, fallbackSlot: number, formats?: Set<string>, 
     channel: num(raw.channel ?? raw.c),
     d,
     info: str(raw.msgInfo ?? raw.mi),
+    ...(fmt === 'v3' && ctx === 'preset' && type === 15 ? { pro: true } : {}),
   };
 }
 
@@ -372,6 +375,34 @@ export function actionName(m: Pick<Msg, 'action' | 'ctx'>): string {
 /** Editor "Scaling Factor" option value → signed curve (-20…+20). */
 export const curveOf = (v: number) => (v === 0 ? 0 : v <= 20 ? v - 21 : v - 20);
 
+/** Set Toggle "Toggle Position" options (editor `u$e`). */
+export const SET_TOGGLE_NAMES: Record<number, string> = {
+  0: 'Pos 1 (Dis-engage Toggle)',
+  1: 'Pos 2 (Engage Toggle)',
+  2: 'Toggle',
+  3: 'Shift',
+  4: 'Unshift',
+  5: 'Shift+',
+  6: 'Set Toggle',
+  7: 'Shift Hold',
+};
+
+/** Presets and position a Set Toggle message targets (inverse of the editor's packing, see mc8-export setToggleBytes). */
+export function setToggleOf(m: Pick<Msg, 'd' | 'channel' | 'pro'>): { keys: string[]; pos: number } {
+  const [d1, d2, d3, d4] = m.d;
+  const ch = m.channel - 1;
+  const bits = m.pro
+    ? [d1, d2, d3].flatMap((b) => Array.from({ length: 7 }, (_, k) => (b >> k) & 1)).concat([0, 1, 2].map((k) => (d4 >> k) & 1))
+    : [
+        ...Array.from({ length: 6 }, (_, k) => (d1 >> (k + 1)) & 1),
+        ...Array.from({ length: 7 }, (_, k) => (d2 >> k) & 1),
+        ...[0, 1, 2, 4, 5, 6].map((k) => (d3 >> k) & 1),
+        ...[0, 1, 2].map((k) => (ch >> k) & 1),
+      ];
+  const pos = m.pro ? ch & 15 : (((ch >> 3) & 1) << 2) | (((d3 >> 3) & 1) << 1) | (d1 & 1);
+  return { keys: bits.flatMap((b, i) => (b ? [LETTERS[i]] : [])), pos };
+}
+
 export function describe(m: Msg): string {
   const t = typeName(m);
   const [d1, d2, d3, d4] = m.d;
@@ -408,6 +439,11 @@ export function describe(m: Msg): string {
       case 'Bank Jump':
         if (!bank && d2 >= 125) return `Bank Jump → last used${d2 === 127 ? ' bank' : ' bank/page'}`;
         return `Bank Jump → bank ${d1 + 1}${(d3 & 6) !== 6 ? ' (skips bank messages)' : ''}`;
+      case 'Set Toggle': {
+        if (bank) break;
+        const { keys, pos } = setToggleOf(m);
+        return `Set Toggle ${keys.join(', ') || '(none)'} → ${SET_TOGGLE_NAMES[pos] ?? `position ${pos}`}`;
+      }
     }
   }
   const nonZero = m.d.some((x) => x !== 0);

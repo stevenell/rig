@@ -54,6 +54,9 @@ function expected(m: PlanMsg, bank: boolean): string {
     case 'Bank Jump':
       body = `Bank Jump → bank ${String(m.v).replace(/\D/g, '')}`;
       break;
+    case 'Set Toggle':
+      body = `Set Toggle ${[...m.keys!].join(', ')} → ${m.v === 'Pos 2' ? 'Pos 2 (Engage Toggle)' : 'Pos 1 (Dis-engage Toggle)'}`;
+      return `${act} | ${body} | ch ${m.v === 'Pos 2' ? 2 : 1}`;
     default:
       body = m.type;
   }
@@ -211,6 +214,9 @@ test('real Pro backup: every bank equals the factory bank the encoder builds on'
   });
 });
 
+/** The v2-shaped reference has no Pro flag; the Set Toggle bytes are already Pro-packed in both. */
+const unflag = (ms: Msg[]) => ms.map(({ pro, ...m }) => m);
+
 test('Pro full backup replaces banks 1-4, 30 and 31-36 and keeps everything else byte-identical', () => {
   const t = fixture();
   const m = mergeIntoBackup(t, DATE);
@@ -244,7 +250,7 @@ test('Pro full backup replaces banks 1-4, 30 and 31-36 and keeps everything else
     const mc8 = mc8Ref(b);
     const pro = snap.banks[b.index];
     assert.deepEqual(pro.bankMsgs, mc8.bankMsgs, `bank ${b.index + 1} enter`);
-    assert.deepEqual(pro.presets.map((p) => p.messages), mc8.presets.map((p) => p.messages), `bank ${b.index + 1} presets`);
+    assert.deepEqual(pro.presets.map((p) => unflag(p.messages)), mc8.presets.map((p) => p.messages), `bank ${b.index + 1} presets`);
     assert.deepEqual(pro.expPresets.map((p) => p.messages), mc8.expPresets.map((p) => p.messages), `bank ${b.index + 1} exp`);
   }
 });
@@ -259,7 +265,7 @@ test('Pro single-bank files use the Pro layout and decode to the same messages',
     assert.equal(bank.presetArray.length, PRO_LIMITS.presets);
     const pro = parseBackup(f).banks[0];
     const mc8 = mc8Ref(b);
-    assert.deepEqual(pro.presets.map((p) => p.messages), mc8.presets.map((p) => p.messages));
+    assert.deepEqual(pro.presets.map((p) => unflag(p.messages)), mc8.presets.map((p) => p.messages));
   }
 });
 
@@ -348,7 +354,9 @@ test('METAL M SWEDEATH: HM300 is manual, everything else off, ACS1 PC 5 with the
     'Press | PC 5 | ch 7',
     'Press | CC 31 = 0 | ch 7',
     `Press | CC ${GATE.cc} = 97 | ch 7`,
+    'Press | CC 30 = 127 | ch 7',
     'Press | CC 102 = 0 | ch 6',
+    'Press | Set Toggle E, F, G, I, J, O → Pos 1 (Dis-engage Toggle) | ch 1',
   ]);
   assert.ok(!m.messages.some((x) => x.channel === 1 && x.type === 1), 'no Ridge PC: the Ridge stays off');
 });

@@ -31,6 +31,8 @@ export interface PlanMsg {
   note?: string;
   /** Messages sharing a group render as one collapsible line. */
   group?: string;
+  /** Set Toggle: preset letters in this bank whose toggle position `v` ('Pos 1' | 'Pos 2') is set. */
+  keys?: string;
 }
 
 export interface PlanPreset {
@@ -67,6 +69,7 @@ export function msgText(m: PlanMsg): string {
   const target = m.device ? ` → ${nameOf(m.device)} (ch ${chOf(m.device)})` : '';
   if (m.type === 'CC') return `CC ${m.n} = ${m.v}${target}`;
   if (m.type === 'PC') return `PC ${m.n}${target}`;
+  if (m.type === 'Set Toggle') return `Set Toggle ${[...(m.keys ?? '')].join(', ')} → ${m.v}`;
   return `${m.type}${m.v != null ? ` ${m.v}` : ''}${target}`;
 }
 
@@ -151,7 +154,8 @@ const tap = (key: string): PlanPreset => ({
 /**
  * ACS1 preset, then boost and gate sent explicitly. The ACS1 sits after the
  * NightSky/Tensor, so a gate left on would cut their tails, and the manual
- * does not say whether the gate is stored per preset.
+ * does not say whether the gate is stored per preset. CC30 = 127 last: bank 36
+ * L ACS BYPASS can leave the ACS1 bypassed, and a PC is not known to engage it.
  */
 const amp = (n: number, gate: boolean | { v: number; display: string }, boost = false, note = acs1Slot(n)): PlanMsg[] => {
   const g = gate === true ? { v: GATE.on, display: GATE.display } : gate;
@@ -159,6 +163,7 @@ const amp = (n: number, gate: boolean | { v: number; display: string }, boost = 
     pc('Press', 'acs1', n, note),
     cc('Press', 'acs1', 31, boost ? 127 : 0, boost ? 'boost on' : 'boost off'),
     cc('Press', 'acs1', GATE.cc, g ? g.v : GATE.off, g ? `gate on (threshold ${g.display})` : 'gate off (threshold 0)'),
+    cc('Press', 'acs1', 30, 127, 'ACS1 on'),
   ];
 };
 
@@ -274,6 +279,71 @@ export const PORTS: { port: string; mode: string; feeds: string; cable: string }
  */
 export const BUILD_BANK_NUMBERS = [37, 38] as const;
 
+export const setToggle = (pos: 'Pos 1' | 'Pos 2', keys: string, note?: string): PlanMsg => ({
+  action: 'Press',
+  type: 'Set Toggle',
+  v: pos,
+  keys,
+  note,
+  group: 'stomp sync',
+});
+
+/**
+ * The state a scene leaves the pedals in: `device:cc` → last value, `device:pc` → last PC.
+ * POG3 CC81 (load + on) also means CC79 = 127; CC82 (load + bypass) CC79 = 0.
+ */
+export function sceneState(msgs: PlanMsg[]): Map<string, number> {
+  const s = new Map<string, number>();
+  for (const m of msgs) {
+    if (!m.device || m.action !== 'Press') continue;
+    const v = Number(m.v);
+    if (m.type === 'PC') s.set(`${m.device}:pc`, m.n!);
+    if (m.type !== 'CC') continue;
+    s.set(`${m.device}:${m.n}`, v);
+    if (m.device === 'pog3' && m.n === 81) s.set('pog3:79', 127);
+    if (m.device === 'pog3' && m.n === 82) s.set('pog3:79', 0);
+  }
+  return s;
+}
+
+const stateKey = (m: PlanMsg) => `${m.device}:${m.type === 'PC' ? 'pc' : m.n}`;
+
+/**
+ * Where a scene leaves a toggle preset: 'Pos 2' when the state already holds
+ * everything its Pos 1 press would send (so the next press sends Pos 2), 'Pos 1'
+ * otherwise, or null when the scene touches none of what the toggle controls.
+ */
+export function togglePosAfter(scene: Map<string, number>, t: PlanPreset): 'Pos 1' | 'Pos 2' | null {
+  const own = t.msgs.filter((m) => m.device && (m.type === 'CC' || m.type === 'PC'));
+  if (!own.some((m) => m.type === 'CC' && scene.has(stateKey(m)))) return null;
+  const pos1 = own.filter((m) => m.action === 'Pos 1');
+  return pos1.length && pos1.every((m) => scene.get(stateKey(m)) === (m.type === 'PC' ? m.n : Number(m.v))) ? 'Pos 2' : 'Pos 1';
+}
+
+/**
+ * Scenes set the toggle position of the stomp toggles in their bank (MC8 Set
+ * Toggle), so the first stomp press after a scene flips the pedal instead of
+ * re-sending the state the scene already set.
+ */
+function syncToggles(bank: PlanBank): PlanBank {
+  const toggles = bank.presets.filter((p) => p.toggle);
+  if (!toggles.length) return bank;
+  return {
+    ...bank,
+    presets: bank.presets.map((p) => {
+      if (p.toggle) return p;
+      const state = sceneState(p.msgs);
+      const at = { 'Pos 1': '', 'Pos 2': '' };
+      for (const t of toggles) {
+        const pos = togglePosAfter(state, t);
+        if (pos) at[pos] += t.key;
+      }
+      const sync = (['Pos 2', 'Pos 1'] as const).filter((pos) => at[pos]).map((pos) => setToggle(pos, at[pos], `stomp sync: next press sends ${pos}`));
+      return sync.length ? { ...p, msgs: [...p.msgs, ...sync] } : p;
+    }),
+  };
+}
+
 const homeScene: PlanMsg[] = [
   ...allOff(),
   ...amp(ACS1.clean, false, false, 'Bank A Red = clean amp'),
@@ -288,7 +358,7 @@ const clean = (elipse?: number): PlanPreset => ({
   msgs: [...allOff(), ...(elipse ? [...kernom('Press', 'elipse', elipse)] : []), ...amp(ACS1.clean, false), ...verb(NIGHTSKY.room)],
 });
 
-export const BANKS: PlanBank[] = [
+const PLAN_BANKS: PlanBank[] = [
   {
     n: 1,
     name: 'HOME',
@@ -910,7 +980,7 @@ export const BANKS: PlanBank[] = [
         key: 'B',
         name: 'GUITAR',
         purpose: 'Back to guitar: POG3 bypassed, ACS1 on and clean, gate off, room verb.',
-        msgs: [...allOff(), cc('Press', 'acs1', 30, 127, 'ACS1 on'), ...amp(ACS1.clean, false), ...verb(NIGHTSKY.room)],
+        msgs: [...allOff(), ...amp(ACS1.clean, false), ...verb(NIGHTSKY.room)],
       },
       {
         key: 'C',
@@ -942,7 +1012,7 @@ export const BANKS: PlanBank[] = [
         key: 'M',
         name: 'REAL BASS',
         purpose: `An actual bass through the board (miKro or Stiletto into the patch bay): Ridge, Moho, Elipse, POG3 and Tensor off, ACS1 on with BASS (PC ${ACS1.bass}), boost off, gate off, NightSky off. Pitch Fork+ and HM300 off (by hand). N BASS OCT+ adds a POG3 octave-up course. For a fuzz-bass part, bank 1 J MOHO. B GUITAR returns.`,
-        msgs: [...allOff(), cc('Press', 'acs1', 30, 127, 'ACS1 on'), ...amp(ACS1.bass, false), ...verb(null)],
+        msgs: [...allOff(), ...amp(ACS1.bass, false), ...verb(null)],
       },
       toggle(
         'N',
@@ -963,6 +1033,8 @@ export const BANKS: PlanBank[] = [
     exp: [swell],
   },
 ];
+
+export const BANKS: PlanBank[] = PLAN_BANKS.map(syncToggles);
 
 /** How the 128 MC8 Pro banks are used. */
 export const BANK_LAYOUT: { banks: string; use: string }[] = [

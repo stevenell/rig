@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { ccLabel, describeFull, diffSnapshots, msgCount, parseBackup } from '../src/lib/mc8.ts';
 import { backupV1, backupV2Bank, backupV3 } from './fixtures.ts';
 import { readFileSync } from 'node:fs';
-import { EXPORT_BANKS, bankFile, mergeIntoBackup } from '../src/lib/mc8-export.ts';
-import { BANKS, type PlanMsg } from '../src/data/mc8.ts';
+import { EXPORT_BANKS, bankFile, mergeIntoBackup, setToggleBytes } from '../src/lib/mc8-export.ts';
+import { BANKS, sceneState, togglePosAfter, type PlanMsg } from '../src/data/mc8.ts';
+import { setToggleOf } from '../src/lib/mc8.ts';
 
 test('parses a v1 All Banks backup and skips empty messages', () => {
   const s = parseBackup(JSON.stringify(backupV1('a')));
@@ -113,6 +114,7 @@ const ENGAGE: Record<string, { cc: number; min: number }> = {
   elipse: { cc: 28, min: 127 },
   tensor: { cc: 88, min: 64 },
   nightsky: { cc: 102, min: 1 },
+  acs1: { cc: 30, min: 127 },
 };
 /** Bank 30: G is the NightSky channel learn, Q–T the Kernom slot-save helpers; both must send the PC alone. */
 const PC_ONLY = new Set(['30G', '30Q', '30R', '30S', '30T']);
@@ -142,13 +144,65 @@ test('every preset that loads a Kernom (or Tensor/NightSky) preset by PC also se
 test('bank 1 D FUZZ: Moho PC 1 then CC28 = 127 on ch 2, after the all-off CC28 = 0', () => {
   const bank = parseBackup(JSON.stringify(bankFile(EXPORT_BANKS[0]))).banks[0];
   const fuzz = bank.presets.find((p) => p.letter === 'D')!;
-  const moho = fuzz.messages.filter((m) => m.channel === 2).map((m) => [m.type, m.d[0], m.d[1], m.action]);
+  const moho = fuzz.messages.filter((m) => m.channel === 2 && m.type !== 15).map((m) => [m.type, m.d[0], m.d[1], m.action]);
   assert.deepEqual(moho, [
     [2, 28, 0, 1],
     [1, 1, 0, 1],
     [2, 28, 127, 1],
   ]);
   assert.equal(fuzz.toToggle, false);
+});
+
+test('Set Toggle packs presets and position like the editor (Pro and MC8) and decodes back', () => {
+  assert.deepEqual(setToggleBytes('J', 1, true), { d: [0, 4, 0, 0], c: 2 });
+  assert.deepEqual(setToggleBytes('AX', 0, true), { d: [1, 0, 0, 4], c: 1 });
+  assert.deepEqual(setToggleBytes('A', 1, false), { d: [3, 0, 0, 0], c: 1 });
+  assert.deepEqual(setToggleBytes('NQV', 0, false), { d: [0, 0, 0b10001, 0], c: 5 });
+  for (const pro of [true, false])
+    for (const [keys, pos] of [['IJKLMO', 0], ['N', 1], ['EG', 1]] as const) {
+      const { d, c } = setToggleBytes(keys, pos, pro);
+      const back = setToggleOf({ d, channel: c, pro });
+      assert.deepEqual([back.keys.join(''), back.pos], [keys, pos], `${pro ? 'Pro' : 'MC8'} ${keys}`);
+    }
+});
+
+const toggleSets = (msgs: PlanMsg[]) => {
+  const at = new Map<string, string>();
+  for (const m of msgs) if (m.type === 'Set Toggle') for (const k of m.keys!) at.set(k, String(m.v));
+  return at;
+};
+
+test('scenes sync the stomp toggles: bank 1 D FUZZ leaves J MOHO on Pos 2, HOME puts it back on Pos 1', () => {
+  const home = BANKS[0];
+  const fuzz = toggleSets(home.presets.find((p) => p.key === 'D')!.msgs);
+  assert.equal(fuzz.get('J'), 'Pos 2', 'next J press bypasses the Moho');
+  assert.equal(fuzz.get('N'), 'Pos 2', 'NightSky is on');
+  for (const k of 'IKLMO') assert.equal(fuzz.get(k), 'Pos 1', `${k} off`);
+  assert.equal(fuzz.has('P'), false, 'FREEZE: the scene does not touch CC35');
+  const a = toggleSets(home.presets.find((p) => p.key === 'A')!.msgs);
+  for (const k of 'IJKLMO') assert.equal(a.get(k), 'Pos 1', `HOME: ${k}`);
+  const doom = toggleSets(BANKS.find((b) => b.n === 34)!.presets.find((p) => p.key === 'D')!.msgs);
+  assert.equal(doom.get('I'), 'Pos 2', 'DOOM D CLEAN loads the 60s Vibe, so I VIBE turns it off next');
+});
+
+test('after any scene, the first press of every stomp toggle it syncs changes something', () => {
+  let checked = 0;
+  for (const b of BANKS) {
+    const toggles = b.presets.filter((p) => p.toggle);
+    for (const s of b.presets.filter((p) => !p.toggle)) {
+      const state = sceneState(s.msgs);
+      for (const [key, pos] of toggleSets(s.msgs)) {
+        const t = toggles.find((p) => p.key === key);
+        assert.ok(t, `${b.n}${s.key}: Set Toggle ${key} is a toggle preset`);
+        assert.equal(pos, togglePosAfter(state, t));
+        const press = t.msgs.filter((m) => m.action === pos && m.device);
+        const after = sceneState([...s.msgs, ...press.map((m) => ({ ...m, action: 'Press' as const }))]);
+        assert.ok([...after].some(([k, v]) => state.get(k) !== v), `${b.n}${s.key} then ${key} (${pos}) must change a pedal`);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked > 100, `checked ${checked}`);
 });
 
 test('identical snapshots have no changes; garbage is rejected', () => {

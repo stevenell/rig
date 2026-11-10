@@ -4,7 +4,7 @@ import { POG3, POG3_NEW, POG3_RECIPES, PITCH_RULE, pog3Load, pog3NoteRef, pog3Su
 import { PF_RECIPES, PF_USES } from '../src/data/pitchfork.ts';
 import { PEDAL_PRESETS } from '../src/data/pedal-presets.ts';
 import { BANKS } from '../src/data/mc8.ts';
-import { LIMITS } from '../src/lib/mc8-export.ts';
+import { LIMITS, PRO_LIMITS } from '../src/lib/mc8-export.ts';
 import { BUILD_TARGETS } from '../src/data/mc8-build.ts';
 import { GENRES } from '../src/data/genres.ts';
 import { gearById } from '../src/data/gear.ts';
@@ -49,7 +49,8 @@ test('Each recipe names real MC8 buttons, and those buttons really load its pres
       const p = preset(m.bank, m.key);
       assert.ok(p, `${r.id}: bank ${m.bank} ${m.key}`);
       assert.ok(p.name.length <= LIMITS.shortName, `${p.name} fits`);
-      assert.ok(p.msgs.length <= LIMITS.msgs, `${m.bank} ${m.key} fits in ${LIMITS.msgs} messages`);
+      const max = Number(m.bank) > 30 ? PRO_LIMITS.msgs : LIMITS.msgs;
+      assert.ok(p.msgs.length <= max, `${m.bank} ${m.key} fits in ${max} messages`);
       const n = Number(/\bloads (\d+)/.exec(m.note)?.[1] ?? r.preset);
       assert.ok(n === r.preset || n === POG3.fakeBass, `${r.id}: ${m.bank} ${m.key} note names a preset of this recipe`);
       assert.ok(loads(m.bank, m.key).includes(n), `${m.bank} ${m.key} sends CC81 = ${pog3Load(n)}`);

@@ -70,7 +70,7 @@ const setup = [
     </p>
     <ol class="tight">
       <li>Controller Backup → Backup your controller → <strong>All Banks</strong>: save your own full backup (and import it under <a href="/mc8/history">History</a>). Restoring it is the undo.</li>
-      <li>Upload that backup below (the ready-made v8 file would also restore its old Nov 1 controller settings). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
+      <li>Upload that backup below (the ready-made plan files on <a href="/backups#mc8">Backups</a> restore the controller settings of the backup they were built from: Nov 8 for v9/v10, Nov 1 for v7/v8). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
       <li>Desktop editor → <strong>Controller Backup</strong> tab → <strong>Restore your data</strong> → <strong>Choose backup file</strong> → pick the file → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
       <li>Check the banks on the controller (1 HOME, 30 SETUP, 31–36 genres, 37–38 BUILD), then back up All Banks again and import it under History.</li>
     </ol>

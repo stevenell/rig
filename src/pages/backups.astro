@@ -1,0 +1,47 @@
+---
+import RigLayout from '../layouts/RigLayout.astro';
+import { BACKUPS, DEVICE_LABEL, RESTORE, backupHref, fmtSize } from '../data/backups';
+
+const ORDER = ['mc8', 'rc505', 'kernom'];
+const devices = [...new Set(BACKUPS.map((b) => b.device))].sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
+const total = BACKUPS.reduce((s, b) => s + b.bytes, 0);
+---
+
+<RigLayout title="Backups">
+  <h1>Backups</h1>
+  <p class="lede">
+    {BACKUPS.length} files ({fmtSize(total)}) stored privately and served behind Access, so any signed-in computer can
+    restore a device. Newest first per device. Add one with <code>npm run backups:upload</code> (docs/backups.md).
+  </p>
+  <nav class="filters">
+    {devices.map((d) => <a href={`#${d}`}>{DEVICE_LABEL[d] ?? d}</a>)}
+    <a href="/mc8/history">MC8 history →</a>
+  </nav>
+
+  {
+    devices.map((d) => (
+      <>
+        <h2 id={d}>{DEVICE_LABEL[d] ?? d}</h2>
+        {BACKUPS.filter((b) => b.device === d).map((b) => {
+          const r = RESTORE[b.restore];
+          return (
+            <div class="card" id={b.id}>
+              <p>
+                <a href={backupHref(b)} download={b.file}><strong>{b.name}</strong></a>{' '}
+                <small>{b.date} · {fmtSize(b.bytes)}</small>
+              </p>
+              <p>{b.what}</p>
+              <details>
+                <summary>Restore</summary>
+                <ol class="tight">{r.steps.map((s) => <li>{s}</li>)}</ol>
+                {r.warning && <p class="muted"><strong>Warning:</strong> {r.warning}</p>}
+              </details>
+              <p class="muted"><small>{b.file} · sha256 <code>{b.sha256.slice(0, 16)}…</code></small></p>
+            </div>
+          );
+        })}
+      </>
+    ))
+  }
+  {BACKUPS.length === 0 && <p class="muted">Nothing uploaded yet.</p>}
+</RigLayout>

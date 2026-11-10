@@ -23,6 +23,14 @@ exports/mc8/*.json
 docs/manuals/*/
 !docs/manuals/research/
 
+# Device backups served on /backups live in R2 under backups/ (npm run backups:upload).
+# Git keeps docs/backups/manifest.json only; never commit the files.
+docs/backups/*
+!docs/backups/manifest.json
+*.RC0
+Morningstar_*Backup*.json
+MC8_All_Banks_Plan*.json
+
 # D1 exports and other recovery dumps (contain books data)
 recovery/
 *.sqlite
