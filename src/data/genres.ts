@@ -193,7 +193,7 @@ export const GENRES: Genre[] = [
     ],
     tips: [
       'Play slower than feels right and let each chord ring into the pad.',
-      'The sub-octave is felt more than heard; the FRFR-GO cannot reproduce much of it, so check on headphones.',
+      'The sub-octave is felt more than heard; the Kali monitors roll off below about 45 Hz, so check on headphones too.',
       'Use the EX-P swell for drones: heel down, hit the chord, swell in.',
       'Set a slow tempo with TAP (L) if anything is clocked; the NightSky only follows the clock in presets with CC63 on.',
     ],

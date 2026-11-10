@@ -17,11 +17,14 @@ test('One Beat strip: 6 AC + 2 USB-C + 2 USB-A ports, each listed once', () => {
 
 test('no device is double-booked on the strip, and every device is real gear', () => {
   const devices = ports.filter((p) => p.device).map((p) => p.device!);
-  assert.equal(new Set(devices).size, devices.length, `double-booked: ${devices.join(', ')}`);
+  const single = devices.filter((d) => d !== 'kali-lp8');
+  assert.equal(new Set(single).size, single.length, `double-booked: ${devices.join(', ')}`);
+  assert.equal(devices.filter((d) => d === 'kali-lp8').length, 2, 'one outlet per Kali speaker');
   for (const d of devices) assert.ok(gearById(d), `unknown gear ${d}`);
   assert.ok(!devices.includes(ORAIMO_SPARE.device), 'the oraimo is never plugged into the strip');
   assert.ok(!devices.includes(STRIP.device));
-  for (const d of ['truetone-cs11', 'rc505', 'frfr-go', 'volca-mix', 'keystep37', 'midi-thru5']) {
+  assert.ok(!devices.includes('frfr-go'), 'the FRFR-GO is being sold');
+  for (const d of ['truetone-cs11', 'rc505', 'kali-lp8', 'volca-mix', 'rolls-mx28', 'keystep37', 'midi-thru5']) {
     assert.ok(devices.includes(d), `${d} has a strip port`);
   }
 });
@@ -43,7 +46,7 @@ test('strip loads fit: USB under the shared 3.1 A and each port maximum, AC well
 
 test('loads point at the strip, the oraimo is spare and grounded', () => {
   assert.match(loadFor('rc505')!.supply, /One Beat/);
-  assert.match(loadFor('frfr-go')!.supply, /One Beat/);
+  assert.match(loadFor('kali-lp8')!.supply, /One Beat/);
   assert.match(loadFor('keystep37')!.supply, /One Beat/);
   assert.match(loadFor('oraimo-s120')!.supply, /Spare/i);
   assert.ok(gearById('one-beat-strip'));

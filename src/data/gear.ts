@@ -90,7 +90,7 @@ export interface Gear {
   maker: string;
   category: Category;
   role: string;
-  status?: 'owned' | 'incoming' | 'planned' | 'placeholder';
+  status?: 'owned' | 'incoming' | 'planned' | 'placeholder' | 'selling';
   chainOrder?: number;
   io?: string;
   stereo?: string;
@@ -170,7 +170,7 @@ export const GEAR: Gear[] = [
       'Intonation: after the new strings, rod and action. Tune each string to drop-A pitch, compare the 12th-fret harmonic with the fretted note; fretted sharp → move that saddle back (away from the neck), flat → forward. Expect the low A saddle to end up furthest back.',
       'Pickups: lower the bass side of the bridge pickup a little (try 3 mm from the low string, fretted at the last fret) so the low A does not get flubby or pulled by the magnet. Treble side about 2 mm.',
       'EQ for low A (55 Hz fundamental): keep the ACS1 Out EQ HPF at 40–50 Hz, not 80+, or the low A loses its body; go to ~60 Hz only for a tighter chug. Keep Resonance (90 Hz bump) low (0–20%) and Bass 35–45%. Tighten with the Ridge as a low-gain boost (PRE TONE up cuts lows before the amp) rather than by cutting the amp\u2019s bass. Mud lives at 200–300 Hz: RC-505 INPUT EQ on INST 1, LO MID 250 Hz, −2…−4 dB. LPF 8–10 kHz to remove fizz.',
-      'Leave the POG3 sub-octave off on the low strings: −1 octave of low A is 27.5 Hz, which is mud on the FRFR and inaudible on headphones.',
+      'Leave the POG3 sub-octave off on the low strings: −1 octave of low A is 27.5 Hz, which is mud on the speakers and inaudible on headphones.',
       'Cleans: neck pickup with the volume knob pulled up (coil split).',
     ],
     unverified: [
@@ -1140,7 +1140,7 @@ export const GEAR: Gear[] = [
     name: 'RC-505mkII',
     maker: 'Boss',
     category: 'pedals',
-    role: 'Tabletop 5-track loop station + mixer hub: guitar, vocal mic and synth all land here; drives the FRFR and headphones.',
+    role: 'Tabletop 5-track loop station + mixer hub: guitar, vocal mic and synth all land here; drives the Kali LP-8 monitors and headphones.',
     chainOrder: 11,
     io: '2× XLR mic (48 V phantom), INST 1 L/R + INST 2 L/R (1/4"), MAIN L/R, SUB 1 L/R, SUB 2 L/R, PHONES, 2× CTL/EXP (TRS)',
     stereo: 'stereo',
@@ -1167,6 +1167,7 @@ export const GEAR: Gear[] = [
       'Guitar: ACS1 L/R → INST 1 L/MONO + R. MENU → INPUT → SETUP → INST1 GAIN: start at INST (factory, +7 dBu max); LINE (+20 dBu max) if the INST 1 meter on the mixer screen peaks.',
       'Vocal (mic stand, off the board): Pyle PDMIC58 → Echo Master → XLR → MIC 1 with phantom power OFF. The Echo Master output is close to mic level, so a MIC input is the right place; +48 V would go into the Echo Master output, which needs none.',
       'INST 2 = the Rolls MX28 submix: Volca Mix (CH1), Alesis drum module (CH2), PC (CH3). MX28 OUT L/R → INST 2 L/MONO + R (2× 1/4" TS). MENU → INPUT → SETUP: INST2 GAIN = LINE, STEREO LINK INST2 ON (factory). MENU → INPUT → DYNAMICS: INST 2 NS = 0. Steven\u2019s own bass goes through the board into INST 1 like the guitar (see /bass#main); INST 2 (GAIN = INST) is the board-free alternative.',
+      'Outputs: MAIN L/MONO → left Kali LP-8, MAIN R → right Kali (2× 1/4" TS, about 3 m). PHONES → headphones. SUB 1 and SUB 2 are unused. MAIN, SUB and PHONES are unbalanced 1/4" (Boss: −10 dBu nominal, +7 dBu max, 1 kΩ), so TS cables are the right fit; a TRS cable works too but gains nothing.',
       'MENU → INPUT → DYNAMICS → INST 1 NS / INST 2 NS (noise suppressor while loop recording) default to 40. Set INST 1 NS to 0 so recorded loops keep the NightSky/Tensor tails; the ACS1 gate already cleans up the heavy presets.',
       'Per track (press the TRACK button): INPUT turns MIC 1/2, INST1 L/R, INST2 L/R and RHYTHM on/off for that track\u2019s recording, so a bass track can record only INST 2.',
       'Build one "template" memory (01) with ASSIGN 1–16 (see MC8 → RC-505 ASSIGN template) and WRITE it. There is no separate memory copy: copy by writing 01 to another memory number, which only works while that memory is empty (else NOT EMPTY). Steps on /setup.',
@@ -1231,8 +1232,8 @@ export const GEAR: Gear[] = [
     name: 'FRFR-GO',
     maker: 'HeadRush',
     category: 'monitoring',
-    role: 'Battery FRFR monitor — the "amp speaker" for the board.',
-    chainOrder: 12,
+    status: 'selling',
+    role: 'Selling: replaced by the Kali LP-8 pair on RC-505 MAIN L/R. Was the battery FRFR "amp speaker" for the board; kept here until it is sold.',
     io: '1× 1/4" MONO line in (not for a bare guitar), 1/8" stereo aux in, Bluetooth 5.0 in, 1/8" headphone out (mutes speakers)',
     stereo: 'mono 1/4" input; stereo only via 1/8" aux (narrow image)',
     power: 'Mains via a C7 (figure-8) cable, 100–240 V, 45 W; internal Li-ion up to 13 h, recharge up to 3 h. 30 W peak on AC / 24 W battery. No DC input: not on the pedal supply.',
@@ -1259,6 +1260,41 @@ export const GEAR: Gear[] = [
     sources: [{ label: 'HeadRush FRFR-GO page', url: 'https://www.headrushfx.com/products/frfr-go/index.html' }],
   },
   {
+    id: 'kali-lp8',
+    name: 'LP-8 V2 (2nd Wave) studio monitors (pair)',
+    maker: 'Kali Audio',
+    category: 'monitoring',
+    status: 'owned',
+    role: 'The rig\u2019s room speakers: a stereo pair on RC-505 MAIN L/R, so the Tensor → NightSky → ACS1 stereo image and the synths are heard in the room, not only on headphones.',
+    chainOrder: 12,
+    io: 'Per speaker: XLR and 1/4" TRS balanced inputs (+4 dBu sensitivity: 94 dB SPL at 1 m for +4 dBu), RCA unbalanced input (−10 dBV sensitivity; off until DIP switch 8 is up), volume knob (−∞ to +6 dB, centre detent at 0 dB), 8 DIP switches, IEC mains inlet, power switch. Never XLR and TRS on one speaker at once.',
+    stereo: 'stereo pair',
+    power: 'IEC mains cord each (included), internal switch-mode supply 100–240 V. On One Beat strip AC 4 (left) and AC 6 (right). Mains draw is not published.',
+    midi: null,
+    settings: [
+      'Specs (Kali, 2nd Wave): 8" paper woofer + 1" textile dome tweeter in a waveguide, bi-amped Class D 60 W + 40 W, crossover 1800 Hz, 37 Hz–25 kHz (−10 dB), 45 Hz–21 kHz (±3 dB), 117 dB max SPL, front port. 419 H × 254 W × 286 D mm, 9 kg each.',
+      'Cables: RC-505 MAIN L/MONO → left speaker TRS input, MAIN R → right TRS input, two 1/4" TS–TS cables (about 3 m; measure). The RC-505 outputs are unbalanced, and Kali allows TS into the TRS jack. Leave DIP 8 down (RCA off).',
+      'Level: speaker volume knobs at the 0 dB centre detent; set the level with the RC-505 OUTPUT LEVEL knob. The RC-505 runs at −10 dBu nominal into a +4 dBu input, so it will play about 14 dB quieter than a pro-level source: plenty for a home room. If it is too quiet with the RC-505 near the top, raise both knobs toward +6 by the same amount, or switch to 1/4" TS → RCA cables with DIP 8 up (the RCA input is −10 dBV, a better match).',
+      'Boundary EQ (DIP 1–3) for where they stand: stands at least 50 cm from walls = 1 down, 2 down, 3 down; stands close to a wall = up, down, down; on a desk close to a wall = up, down, up; on a desk against the wall = down, up, up; desk-top stands = up, up, up. Set both speakers the same.',
+      'LF trim (DIP 4 engages, 5 sets ±2 dB) and HF trim (DIP 6 engages, 7 sets ±2 dB): leave off to start. If bass booms in the room, engage LF trim at −2 dB.',
+      'Placement: tweeters at ear height (about 110–120 cm seated, higher standing with the guitar), or tilt them to point at your ears. Speakers and listening spot in an equilateral triangle, about 1–1.5 m per side, each toed in toward your head. At least 20–50 cm from the wall behind (match the boundary EQ to what you get), and not in a corner. Isolation pads or stands help on a desk or shelf (optional).',
+      'Power-up order: everything else first, the Kalis last; off first when packing up.',
+    ],
+    gotchas: [
+      'The RC-505mkII outputs are unbalanced: keep the runs to about 3 m and away from mains leads. A user report notes noise on long unbalanced RC-505 runs.',
+      'Do not connect XLR and TRS to the same speaker at once.',
+    ],
+    unverified: [
+      'Model: Steven said "Kali MP 8"; Kali makes no MP-8, so this assumes the LP-8 V2 (2nd Wave) the research recommended. Check the label on the back (LP-8, IN-8 or other) and that it says 2nd Wave.',
+      'Mains draw per speaker: not published; the strip plan budgets 60 W each.',
+    ],
+    manual: { label: 'Kali LP-6 / LP-8 2nd Wave user manual (PDF)', url: 'https://www.klangfarbe.com/files/Kali-Audio-LP6-LP8-V2-Users-Manual-Oct-2021.pdf' },
+    sources: [
+      { label: 'Kali Audio: LP Series (2nd Wave specs)', url: 'https://www.kaliaudio.com/lone-pine-studio-monitors' },
+      { label: 'Boss: RC-505mkII specs (output levels)', url: 'https://www.boss.info/global/products/rc-505mk2/specifications/' },
+    ],
+  },
+  {
     id: 'headphones',
     name: 'Headphones',
     maker: '(fill in)',
@@ -1267,20 +1303,21 @@ export const GEAR: Gear[] = [
     io: 'RC-505 PHONES (1/4" stereo)',
     stereo: 'stereo',
     midi: null,
-    settings: ['Use the RC-505 PHONES jack for the full stereo image. The FRFR-GO phones out mutes its speakers and follows MAIN VOLUME; with the mono 1/4" input feeding it, it is mono.'],
+    settings: ['RC-505 PHONES: the full stereo image, for late nights. The Kali pair on MAIN L/R gives the stereo image in the room.'],
   },
   {
     id: 'tribit',
-    name: 'StormBox Blast 2 (×2)',
+    name: 'StormBox Blast 2',
     maker: 'Tribit',
     category: 'speakers',
-    role: 'Room playback / a wide stereo pair fed from the RC-505 SUB outs. 200 W Bluetooth party speakers.',
+    status: 'owned',
+    role: 'One kept, one being sold. A 200 W Bluetooth party speaker for standalone use: Bluetooth, the drum kit\u2019s PHONES out, a Pyle mic for karaoke. Not part of the rig any more: the Kali LP-8 pair on RC-505 MAIN replaced the SUB 1 Tribit pair.',
     io: 'Under the rubber rear cover: 3.5 mm AUX in, 2× 1/4" (6.35 mm) mic inputs with their own volume + reverb knobs, USB-C (charging), USB-A out (power bank), AC in. No XLR and no instrument input. Bluetooth 5.4.',
     stereo: 'each speaker is internally 2.1 (stereo tweeters/mids + sub)',
     power: 'Built-in AC supply (cable included) or 79.92 Wh battery (up to 30 h at 50% volume); charges in about 5 h on AC, about 12 h on USB-C',
     midi: null,
     settings: [
-      'RC-505 SUB 1 L → speaker A AUX, SUB 1 R → speaker B AUX. Use 1/4" TS → 3.5 mm TRS cables with tip+ring bridged (mono to both drivers) or each speaker only plays one side.',
+      'Selling one of the two. The kept speaker is not fed from the RC-505 SUB outs; if it ever is, use a 1/4" TS → 3.5 mm TRS cable with tip and ring bridged so both drivers play.',
       'Output 200 W on AC / 180 W on battery; 40 Hz–20 kHz. XBass, X-3D and EQ in the Tribit app.',
       'The 1/4" mic inputs take a Pyle PDMIC58 with its included XLR→1/4" cable (karaoke reverb path). Not meant for a guitar.',
       'Drum kit: one speaker takes the Alesis Command module PHONES out on AUX (3.5 mm TRS–TRS aux cable).',
@@ -1290,15 +1327,11 @@ export const GEAR: Gear[] = [
       setup: [
         'Bluetooth: press BT once = pairing; hold 2 s = disconnect. Connect to "Tribit StormBox Blast 2", not "LE-Tribit…". Up to two phones at once.',
         'With BT and an AUX cable both connected, double-press BT to switch source.',
-        'TWS stereo (Bluetooth only): connect A to the phone, press A\u2019s TWS, then B\u2019s TWS (B not connected to anything). A = left, B = right. Press TWS again for Party mode (both play the same). Hold TWS 2 s to unpair.',
         'Power: hold 8 s = force off. Hold + and − together 5 s = reset. Auto-off after 30 min with no audio.',
       ],
     },
-    gotchas: [
-      'Do not TWS-pair them while feeding each one from the RC-505 over AUX: TWS is for Bluetooth and could collapse the L/R split.',
-      'Auto-off after 30 min of silence also applies on AUX.',
-    ],
-    unverified: ['USB-C input wattage (not published).', 'Whether AUX audio is relayed over TWS.'],
+    gotchas: ['Auto-off after 30 min of silence also applies on AUX.'],
+    unverified: ['USB-C input wattage (not published).'],
     sources: [{ label: 'Tribit StormBox Blast 2', url: 'https://tribit.com/products/tribit-stormbox-blast-2-portable-bluetooth-speaker' }],
   },
 
@@ -1396,21 +1429,21 @@ export const GEAR: Gear[] = [
     maker: 'One Beat',
     category: 'power',
     status: 'owned',
-    role: 'The rig\u2019s single mains + USB hub, replacing the oraimo: six grounded AC outlets for the CS11, RC-505, FRFR-GO, Volca Mix and Rolls MX28 adapters, plus USB for the KeyStep, the Thru5 WC and Spark LINK charging. Mounted on the synth desk\u2019s board-side leg. See /power#strip.',
+    role: 'The rig\u2019s single mains + USB hub, replacing the oraimo: six grounded AC outlets for the CS11, RC-505, Volca Mix and Rolls MX28 adapters and the two Kali LP-8 monitors, plus USB for the KeyStep, the Thru5 WC and Spark LINK charging. Mounted on the synth desk\u2019s board-side leg. See /power#strip.',
     io: '6 AC outlets (3-pin, on three faces, 1.6" apart), 2× USB-C, 2× USB-A, lighted on/off switch with a circuit breaker, 5 ft (1.5 m) flat cord with a 45° flat plug, 2 keyholes on the back.',
     power: 'Mains in 125 V, 15 A, 1875 W (the cord bullet says 13 A: treat 13 A as the limit). 900 J surge protection. USB is plain 5 V: USB-C up to 3 A, USB-A up to 2.4 A, but all four ports share 5 V / 3.1 A (about 15.5 W). No USB-C PD or PPS.',
     midi: null,
     settings: [
       'Model OB6W3C (Amazon B0B1DKN9HG), 5 ft cord, white. Size 5.0 × 1.9 × 1.8" (127 × 48 × 46 mm).',
-      'AC: 1 → CS11 IEC lead (straight into the CS11 inlet at the board\u2019s rear edge) · 2 → RC-505 PSB-1U · 3 → Volca Mix adapter · 4 → FRFR-GO C7 cord · 5 → Rolls MX28 12 V adapter · 6 spare (laptop charger or lamp).',
+      'AC: 1 → CS11 IEC lead (straight into the CS11 inlet at the board\u2019s rear edge) · 2 → RC-505 PSB-1U · 3 → Volca Mix adapter · 4 → left Kali LP-8 (IEC) · 5 → Rolls MX28 12 V adapter · 6 → right Kali LP-8 (IEC). All six used: a laptop charger or lamp goes on another outlet.',
       'USB: C1 → KeyStep 37 mk2 · A1 → Thru5 WC · C2 → Spark LINK charging · A2 → spare, short top-ups only. See /power#strip.',
-      'Bricks (PSB-1U, Volca Mix and MX28 adapters) go on outlets on different faces so they do not block a neighbour; slim plugs (the IEC and C7 cords) fill the rest.',
+      'Bricks (PSB-1U, Volca Mix and MX28 adapters) go on outlets on different faces so they do not block a neighbour; slim plugs (the CS11 and Kali IEC cords) fill the rest.',
       'Mounting: two keyhole screws on the inside of the synth desk\u2019s left leg (the board side), outlets facing the board, about 30 cm off the floor, so the cord runs up the wall to the outlet behind the desk.',
     ],
     gotchas: [
       'USB is shared: 3.1 A for all four ports together. KeyStep + Thru5 + one Spark LINK set is about 1.5 A; add the JOYO case (2 A) and it is over, which may make the strip cut or sag every USB port, the KeyStep included. Charge the JOYO case and the phone on the oraimo instead.',
       'The USB ports do no USB-C PD, so they have no voltage renegotiation to reset ports when something is plugged in (the oraimo\u2019s risk). One Beat does not document what happens on overload, so test once: KeyStep running a sequence, then plug a phone into A2.',
-      'One switch kills everything. Leave the strip on and power the rig up in order (Volca Mix and Volcas, then the board, RC-505 volume down, FRFR-GO last).',
+      'One switch kills everything. Leave the strip on and power the rig up in order (Volca Mix and Volcas, then the board, RC-505 volume down, Kalis last).',
       'Some buyers report USB ports dying after months. If the KeyStep ever goes dark, try its USB-A cable on A2, then a separate 5 V charger.',
       '900 J is modest surge protection: fine at home; for gigs on unknown mains it is still better than the oraimo, which had none.',
     ],
@@ -2150,7 +2183,6 @@ export const GEAR: Gear[] = [
     gotchas: [
       'Steven\u2019s note said a 1/4" stereo/phones jack: per the manual PHONES is 3.5 mm and the main outs are 1/4". PHONES → aux needs no adapter.',
       'The Tribit turns itself off after 30 min of silence, also on AUX.',
-      'That Tribit is one of the RC-505 SUB 1 pair. Unplug the RC-505 cable from its AUX while the kit uses it.',
     ],
     unverified: [
       'Retail listings say 74 kits (54 + 20) and 671 sounds; the v1.2 module guide says 70 (50 + 20) and 629. Newer firmware or a module revision.',

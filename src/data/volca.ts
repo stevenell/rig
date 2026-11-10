@@ -26,7 +26,7 @@ export const BASS_RECIPES: BassRecipe[] = [
     seq: ['Long notes: step-record the root on step 1 and a rest-free line of the same note, with slides on so it never re-attacks.'],
     play: ['Roots only, one note per chord, under the guitar.', 'Hold notes for the whole bar; the sustain keeps them full.'],
     why: 'Two square waves an octave apart with the filter half closed leave almost only the fundamental: felt more than heard. The tiny attack takes the click off each note.',
-    tips: ['Check it on headphones: the FRFR-GO and the Tribits will not reproduce much of it.', 'On the Volca Mix, keep the Bass channel filter flat and low-cut the Keys and Drum instead.'],
+    tips: ['Check it on headphones as well as the Kalis: the 8" woofers go down to about 45 Hz (±3 dB), headphones lower.', 'On the Volca Mix, keep the Bass channel filter flat and low-cut the Keys and Drum instead.'],
     search: ['volca bass sub bass patch', 'sub bass synth tutorial'],
   },
   {

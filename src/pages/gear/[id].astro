@@ -41,6 +41,7 @@ const lesson = lessonForGear(g.id);
       {g.power && (<><dt>Power</dt><dd>{g.power}{load?.output && <> · <a href="/power">{outputLabel(load.output)}</a></>}</dd></>)}
       {g.status === 'incoming' && (<><dt>Status</dt><dd><span class="badge warn">on the way</span></dd></>)}
       {g.status === 'planned' && (<><dt>Status</dt><dd><span class="badge warn">to buy</span></dd></>)}
+      {g.status === 'selling' && (<><dt>Status</dt><dd><span class="badge warn">selling</span></dd></>)}
     </dl>
     <div class="row" style="margin-top:10px">
       {stored.length > 0 && <a class="btn" style="flex:none" href="#manuals">Manuals ({stored.length})</a>}

@@ -99,7 +99,7 @@ const allSources = Object.values(BOARD_SOURCES);
       <dt>Board</dt><dd>{BOARD.name} ({BOARD.w} × {BOARD.d} mm), model PW-XPNDPB-02</dd>
       <dt>Supply</dt><dd><strong>{SUPPLY.name}</strong> · {SUPPLY.status} · {SUPPLY.outputs}</dd>
       <dt>Load</dt><dd>CS11 {load.cs11} of {load.cs11Limit} mA · XP5 {load.xp5} of {load.xp5Limit} mA · {load.total} mA together ({totalPct}% of the CS11 alone){loadAll.total !== load.total && <> · {loadAll.total} mA with the optional Volca</>}</dd>
-      <dt>Mains &amp; USB</dt><dd><a href="/power#strip">One Beat surge-protector strip</a> (owned) on the synth desk leg: CS11, RC-505, FRFR-GO and Volca Mix on AC, KeyStep and Thru5 on USB. The oraimo is spare.</dd>
+      <dt>Mains &amp; USB</dt><dd><a href="/power#strip">One Beat surge-protector strip</a> (owned) on the synth desk leg: CS11, RC-505, Volca Mix, MX28 and both Kali monitors on AC, KeyStep and Thru5 on USB. The oraimo is spare.</dd>
       <dt>Rough cost</dt><dd><strong>{money(costLo)}–{money(costHi)}</strong> <small class="muted">cables + mounting (the CS11, XP5, MOD 2 patch bay, Velcro and strip are owned); the low end assumes you already own the "maybe own" cables and skips the optional Dual Lock</small></dd>
     </dl>
     <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, totalPct)}%`} /></div>
@@ -135,7 +135,7 @@ const allSources = Object.values(BOARD_SOURCES);
   <p class="muted">Top view, to scale in mm, front edge at the bottom. Numbers are signal order. Dashed orange = under the board, as built (positions estimated from a photo). The shaded band is the fixed section's end bracket, where the telescoping joint is: the CS11 and MOD 2 are right of it on the fixed section, the XP5 left of it on the telescoping section. The MOD 2 is drawn above the board so it does not hide the Ridge.</p>
   <div class="card" style="padding:8px">
     <svg viewBox={viewBox} role="img" aria-label={`Pedalboard layout on an ${BOARD.name}`} style="width:100%;height:auto;display:block;font-family:inherit">
-      <text x={BOARD.w / 2} y={TOP + 2} fill="var(--muted)" font-size="13" text-anchor="middle" dominant-baseline="hanging">rear (cables to the RC-505 / FRFR)</text>
+      <text x={BOARD.w / 2} y={TOP + 2} fill="var(--muted)" font-size="13" text-anchor="middle" dominant-baseline="hanging">rear (cables to the RC-505)</text>
       <rect x="0" y="0" width={BOARD.w} height={BOARD.d} rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="3" />
       {[0.2, 0.4, 0.6, 0.8].map((f) => <line x1="0" x2={BOARD.w} y1={BOARD.d * f} y2={BOARD.d * f} stroke="var(--line)" stroke-width="1" stroke-dasharray="2 6" />)}
       <rect x={XPND_JOINT.fromX} y="0" width={XPND_JOINT.toX - XPND_JOINT.fromX} height={BOARD.d} fill="var(--warn)" fill-opacity="0.08" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 5">

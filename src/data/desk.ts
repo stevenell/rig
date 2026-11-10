@@ -52,6 +52,7 @@ export const DESK_LAYOUT: DeskItem[] = [
 export const DESK_PLACEMENT = [
   'The desk stands against the wall to the right of the board, its left end 20–30 cm from the board\u2019s rear-right corner, where the MOD 2 patch bay is. Turn right from the board and the RC-505 is in front of you.',
   'The One Beat strip is screwed to the inside of the desk\u2019s left leg (board side), with the wall outlet behind the desk: the 5 ft cord reaches, and the CS11 lead to the MOD 2 is about 1 m.',
+  'Kali LP-8 monitors (254 × 286 mm each, 42 cm tall): off the desk top, on stands or shelves to the left and right of where you sit or stand, forming an equilateral triangle with your head (about 1–1.5 m a side), tweeters at ear height. Set the boundary EQ for the spot (see the Kali gear page).',
   'Height: a normal 73–76 cm (29–30") desk for seated synth sessions. If you want to work the RC-505 standing with the guitar on, a 90–100 cm standing desk (or a riser under the RC-505) is easier on the back.',
   'Size from the footprints: the volca rack 3x3 (about 604 × 285 mm, unverified) sits behind the KeyStep; the RC-505 (420 × 234) and the KeyStep (547 × 148) make a 99 cm front row. 120 × 50 cm leaves a free corner behind the RC-505; 100 × 45 cm is the tight minimum.',
   'Rack slots (bottom tier = front): bottom Rolls MX28 · Volca Mix · Volca Drum; middle Volca Keys · Volca Bass · Thru5 WC; top three spare. The two mixers sit lowest and nearest your hands, the MX28 on the RC-505 side.',
@@ -78,6 +79,8 @@ export const DESK_CABLES: DeskCable[] = [
   { from: 'Alesis Command module MAIN L/R', to: 'Rolls MX28 CH2 L/R', cable: '2× 1/4" TS', length: 'kit to desk, about 3 m', note: 'Measure the run from the drum module to the rack first.' },
   { from: 'PC 3.5 mm out', to: 'Rolls MX28 CH3 L/R', cable: '3.5 mm TRS → 2× 1/4" TS', length: '2–3 m', note: 'Or the PC into the Alesis AUX IN (3.5 mm) and leave CH3 free.' },
   { from: 'Rolls MX28 OUT L/R', to: 'RC-505 INST 2 L/MONO + R', cable: '2× 1/4" TS', length: '1–1.5 m', note: 'INST2 GAIN = LINE, STEREO LINK INST2 ON.' },
+  { from: 'RC-505 MAIN L/MONO / R', to: 'Kali LP-8 left / right TRS input', cable: '2× 1/4" TS–TS', length: 'about 3 m', note: 'Measure to where the speakers stand. Unbalanced: keep the runs short and away from mains leads.' },
+  { from: 'One Beat AC 4 / AC 6 (desk leg)', to: 'Kali LP-8 left / right', cable: 'Included IEC mains cords', length: 'included' },
   { from: 'One Beat AC 5 (desk leg)', to: 'Rolls MX28 DC IN', cable: 'Included 12 V adapter', length: 'included', note: 'Center-negative: not interchangeable with the Volca Mix adapter.' },
   { from: 'One Beat USB-C 1 (desk leg)', to: 'KeyStep 37 mk2', cable: 'USB-C ↔ USB-C', length: '2 m' },
   { from: 'One Beat USB-A 1 (desk leg)', to: 'Thru5 WC', cable: 'Included USB cable', length: 'included', note: 'If it does not reach the desk top: 1.5–2 m USB-A → USB-C.' },

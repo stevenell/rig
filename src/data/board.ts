@@ -192,7 +192,7 @@ export const SUPPLY = {
     'The XP5 has no adapter of its own: the included 20" DCLINK runs from the CS11\u2019s rear 12 V (center-positive) expansion jack into either of the XP5\u2019s two linked input jacks. One mains lead for the whole board.',
     'The Kernoms get the 300 mA Kernom recommends: Ridge and Moho on CS11 outputs 11 and 10 (500 mA, right under them), the Elipse on XP5 output 5 (500 mA). That retires the "Ridge/Moho on 250 mA" warning.',
     'Load: about 1270 mA on the CS11 (of 3450) and 1320 mA on the XP5 (of 2500), so each runs at about a third to a half of its label. Even counted together, 2590 mA is under the CS11\u2019s own 3450 mA, so it works whichever way Truetone counts the rear jack.',
-    'USB was the one thing the CS11 lacked; the One Beat strip Steven owns covers it (KeyStep 37 mk2, Thru5 WC, Spark LINK charging) and feeds the CS11, RC-505, Volca Mix and FRFR-GO from its six grounded AC outlets. The oraimo is now spare.',
+    'USB was the one thing the CS11 lacked; the One Beat strip Steven owns covers it (KeyStep 37 mk2, Thru5 WC, Spark LINK charging) and feeds the CS11, RC-505, Volca Mix, MX28 and both Kali monitors from its six grounded AC outlets. The oraimo is now spare.',
   ],
   cautions: [
     'Leave CS11 DIP switches 1–4 OFF (9 V) before plugging anything in: the NightSky and Ridge are 9 V maximum. The XP5 is 9 V only.',
@@ -445,7 +445,7 @@ export const PATCH_BAY = {
   why: 'Small (160 × 60 × 33 mm, 420 g) and it carries everything that leaves the board: audio, 5-pin MIDI, USB, DC and IEC mains. The front plate comes off so it can mount on top or underneath. As built: under the rear right corner with the front plate on and at the rear edge, so the outer jacks face out the back and the inner jacks face into the board (heavy-duty hook-and-loop, see Mounting).',
   jacks: [
     { jack: 'TRS A', use: 'Guitar in (or the JW-06 / Spark LINK receiver plugged in directly)' },
-    { jack: 'TRS B / C', use: 'ACS1 L / R out → RC-505 INST 1 L/MONO / R (the RC-505 then feeds the FRFR-GO)' },
+    { jack: 'TRS B / C', use: 'ACS1 L / R out → RC-505 INST 1 L/MONO / R (the RC-505 then feeds the Kali monitors)' },
     { jack: 'TRS D', use: 'Spare' },
     { jack: 'MIDI 1', use: 'MC8 DIN chain out to the RC-505 → KeyStep → Thru5 WC → three Volcas' },
     { jack: 'MIDI 2', use: 'Spare (the synth desk needs nothing from the board beyond MIDI 1)' },
@@ -510,7 +510,7 @@ export const TIPS = [
 export const STRIP_MOUNTING = [
   'The strip is screwed (two keyholes) to the inside of the synth desk\u2019s left leg, the leg nearest the board\u2019s rear-right corner and the MOD 2 patch bay. The 5 ft cord goes up the wall to the outlet behind the desk.',
   'From the board, only one mains lead: the CS11 IEC cord from AC 1 straight into the CS11 inlet at the rear edge (beside the MOD 2), about 1–1.3 m along the floor behind the board, with a strain-relief loop tied to the rear rail 5–10 cm from the inlet.',
-  'The RC-505 PSB-1U, FRFR-GO, Volca Mix adapter and the USB leads go up the desk leg, not across the board.',
+  'The RC-505 PSB-1U, the Volca Mix and MX28 adapters, the Kali mains cords and the USB leads go up the desk leg, not across the board.',
   'Mains away from signal: nothing crosses the front of the board where you stand. If a mains lead has to cross audio or MIDI, cross at 90°.',
   'The oraimo is spare: do not plug it into the strip (a power strip into a power strip). Use it to charge the phone, JOYO case and the second Spark LINK set elsewhere.',
 ];

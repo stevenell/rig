@@ -100,7 +100,7 @@ export const ROUTES: Route[] = [
           'MENU → INPUT → SETUP: INST2 GAIN = INST. STEREO LINK INST2 = ON.',
           'MENU → INPUT → EQ → INST2: SW ON, LO CUT 30–40 Hz, LO-MID 250 Hz −2 dB (Q 2), HI CUT ~5 kHz to taste.',
           'MENU → INPUT → DYNAMICS → INST 2 NS = 0–10 (the default 40 shortens sustain).',
-          'MENU → OUTPUT → ROUTING → INPUT/RHYTHM: INST 2 ON for MAIN and PHONES (and SUB 1 if the Tribits are in use).',
+          'MENU → OUTPUT → ROUTING → INPUT/RHYTHM: INST 2 ON for MAIN (the Kalis) and PHONES.',
         ],
       },
       {

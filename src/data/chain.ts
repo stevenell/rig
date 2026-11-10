@@ -47,8 +47,7 @@ export const AUDIO_LANES: Lane[] = [
     nodes: [
       { label: 'Boss RC-505mkII', gear: 'rc505' },
       { label: 'Headphones', sub: 'PHONES — best stereo', gear: 'headphones', link: '1/4" TRS stereo', signal: 'stereo' },
-      { label: 'HeadRush FRFR-GO', sub: 'MAIN L/MONO → 1/4" in (or L/R → 1/8" aux)', gear: 'frfr-go', link: 'TS (mono)', signal: 'mono' },
-      { label: 'Tribit ×2', sub: 'SUB 1 L → A, SUB 1 R → B', gear: 'tribit', link: 'TS → 3.5 mm', signal: 'stereo' },
+      { label: 'Kali LP-8 pair', sub: 'MAIN L/MONO → left, MAIN R → right · TRS inputs · volume at 0 dB detent', gear: 'kali-lp8', link: '2× 1/4" TS–TS (about 3 m)', signal: 'stereo' },
     ],
   },
   {
@@ -208,7 +207,7 @@ export const CONTROL_LANES: Lane[] = [
 export const STEREO_NOTES = [
   'Stereo starts at the Tensor output, with its Input/Output Configuration on Mono In / Stereo Out (the default; set in the web editor Config tab). Everything after it — NightSky, ACS1, RC-505 — is run stereo.',
   'Steven\u2019s Tensor is serial 075309 (above 067000), so its stereo output is there. The POG3 also has stereo outs; the plan keeps POG3 LEFT → Tensor mono in, one cable, and lets the Tensor make the stereo.',
-  'The FRFR-GO 1/4" input is mono. For real stereo use headphones (RC-505 PHONES) or the two Tribits on SUB 1 L/R.',
+  'The room is stereo now: RC-505 MAIN L/R → the Kali LP-8 pair. Headphones on RC-505 PHONES are the other stereo listen. Check the RC-505 MAIN output is set to stereo (STEREO LINK MAIN on, L and R both routed) so the image is not folded to the left speaker.',
   'The EHX Pitch Fork+ (right after the tuner) and the Behringer HM300 have no MIDI: the MC8 cannot switch them, so step on them by hand. No MC8 scene turns them off. The Pitch Fork+ has buffered bypass, so it is the first buffer in the chain; only its MAIN output is wired (keep its AUX mode on ALL).',
   'Kernom Elipse, POG3 and Pitch Fork+ add digital latency (~1.2 ms Elipse; the Pitch Fork+ figure is not published). Not an issue in series; avoid parallel dry blends.',
 ];
@@ -259,7 +258,7 @@ export const SHOPPING: { item: string; qty: number; why: string; have?: boolean 
   { item: '1/4" TS cables, 1–1.5 m', qty: 2, why: 'Rolls MX28 OUT L/R → RC-505 INST 2 L/MONO + R' },
   { item: '1/4" TS cables, about 3 m (measure kit to rack)', qty: 2, why: 'Alesis Command module MAIN L/R → Rolls MX28 CH2' },
   { item: '3.5 mm TRS (M) → 2× 1/4" TS (M) Y cable, 2–3 m', qty: 1, why: 'PC audio out → Rolls MX28 CH3 (skip it if the PC goes into the Alesis AUX IN instead)' },  { item: '3.5 mm (M) → 1/4" TS cable', qty: 1, why: 'Spare: one Volca straight into RC-505 INST 2 without the Mix (the Mix comes with its own 3.5 mm cables)', have: true },
-  { item: '1/4" TS → 3.5 mm TRS (mono-bridged) cables', qty: 2, why: 'RC-505 SUB 1 L/R → Tribits' },
+  { item: '1/4" TS–TS cables, about 3 m (measure RC-505 to each speaker)', qty: 2, why: 'RC-505 MAIN L/MONO → left Kali LP-8 TRS input, MAIN R → right Kali (the RC-505 outputs are unbalanced, so TS is right)' },
   { item: 'XLR cables (long enough to follow the mic stand)', qty: 2, why: 'Vocal: mic → Echo Master (on the stand) → RC-505 MIC 1' },
   { item: 'Second M-Audio EX-P (on the way)', qty: 1, why: 'EX-P #2 → Pitch Fork+ EXP jack for bends (preset 14); hard-wired cable, nothing else to buy', have: true },
   { item: '1/4" TS instrument cable + 2× 1/4" TS patch', qty: 1, why: 'Bass corner (separate): Stiletto → GTP7000 → Fig Fumb → Rumble 25' },
