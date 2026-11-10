@@ -11,7 +11,7 @@
  * the scenes, not trusted to the saved preset, and the buttons do the same.
  */
 import { gearById } from './gear.ts';
-import { BANKS, BUILD_BANK_NUMBERS, allOff, cc, jump, jumpHome, nameOf, pc, type PlanBank, type PlanMsg, type PlanPreset } from './mc8.ts';
+import { BANKS, BUILD_BANK_NUMBERS, KERNOM_DEVICES, allOff, cc, jump, jumpHome, nameOf, pc, type PlanBank, type PlanMsg, type PlanPreset } from './mc8.ts';
 import { ACS1_PRESETS, ELIPSE, GATE, MOHO, NIGHTSKY, PEDAL_PRESETS, POG3, RIDGE, TENSOR, acs1Slot, pog3Load } from './pedal-presets.ts';
 import { POG3_NEW } from './pog3.ts';
 import { asciiText } from '../lib/ascii.ts';
@@ -196,7 +196,8 @@ function contextFor(uses: Use[]): { use?: Use; amp: PlanMsg[] } {
 
 /** Messages the scene sends to the target pedal (its recall and anything that shapes it, e.g. POG3 voice levels). */
 function targetPart(r: Recall, use?: Use): PlanMsg[] {
-  const own = (use?.msgs ?? []).filter((m) => m.device === r.device && m.group !== 'all off' && m.action !== 'Pos 2').map(press);
+  const kernomEngage = (m: PlanMsg) => (KERNOM_DEVICES as readonly string[]).includes(m.device ?? '') && m.type === 'CC' && m.n === 28;
+  const own = (use?.msgs ?? []).filter((m) => m.device === r.device && m.group !== 'all off' && m.action !== 'Pos 2' && !kernomEngage(m)).map(press);
   const recall = own.length ? own : [r.device === 'pog3' ? cc('Press', 'pog3', 81, pog3Load(r.slot)) : pc('Press', r.device, r.slot)];
   if (r.device === 'tensor' && !recall.some((m) => m.type === 'CC' && m.n === 88)) recall.push(cc('Press', 'tensor', 88, 127));
   if (r.device === 'nightsky') {
@@ -230,7 +231,7 @@ const KERNOM_SAVE_NEW = (n: number) => [
 ];
 
 const KERNOM_TWEAK = (n: number) => [
-  `Press: PC ${n} recalls the slot and turns the pedal on.`,
+  `Press: PC ${n} recalls the slot and turns the pedal on (if the slot was already loaded and the pedal is off, press its ON/OFF instead).`,
   'Tweak: turn each knob past its stored value (solid purple = live), then hold ON/OFF to save into the same slot.',
 ];
 

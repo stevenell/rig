@@ -511,7 +511,7 @@ export const GEAR: Gear[] = [
         'Unplug. Hold PRESET while plugging in DC (both LEDs blink blue), release. DRIVE picks ch 1/2/3 or learn (send any message on the wanted channel). VOLUME in the same menu: green = THRU, red = OUT. Hold both footswitches to confirm.',
       thru: 'Thru by default. Out mode instead sends knob/exp positions as CC (VOLUME knob in the same power-up menu).',
       bypass: 'CC28 "FS on/off" (manual p.25, range 0–127). The rig sends 127 = on / 0 = off (value meaning per Morningstar).',
-      pc: '128 presets. Raw PC0 = internal favorite, PC1–127 = MIDI slots (the manual labels them "PC 1 to 128", favorite = 1). A PC also turns the pedal ON.',
+      pc: '128 presets. Raw PC0 = internal favorite, PC1–127 = MIDI slots (the manual labels them "PC 1 to 128", favorite = 1). A PC that loads a different slot also turns the pedal ON. A PC for the slot already loaded does nothing, so it does not un-bypass after CC28 = 0 (seen on the Moho, Nov 2026): MC8 scenes send CC28 = 127 after the PC.',
       clock: 'n/a',
       ccs: [
         { cc: 20, param: 'MID', values: '0–127' },
@@ -549,7 +549,7 @@ export const GEAR: Gear[] = [
       exp: 'TRS ("stereo cable"). Tip/wiper and pot value not published; Kernom says "any traditional guitar or keyboard expression pedal".',
     },
     gotchas: [
-      'A PC turns the pedal on — add CC28=0 in MC8 presets where the Ridge should be off.',
+      'A PC that changes slot turns the pedal on (add CC28 = 0 where the Ridge should be off); a PC for the slot already loaded does not, so scenes send CC28 = 127 after it.',
       'User report: can ignore PCs while the internal favorite is lit.',
       'Factory reset also resets the MIDI channel to 1 and Thru/Out to Thru.',
     ],
@@ -588,7 +588,7 @@ export const GEAR: Gear[] = [
       setChannel: 'Unplug. Hold PRESET while plugging in (LEDs blink blue) → FUZZ picks ch 1/2/3 or learn → hold both footswitches.',
       thru: 'Thru by default (VOLUME knob in the same power-up menu: green Thru / red Out).',
       bypass: 'CC28 "FS on/off" (manual p.23, 0–127); the rig sends 127 / 0.',
-      pc: 'Raw PC0 = favorite, PC1–127 = MIDI slots (manual labels "PC 1 to 128"). A PC turns it on.',
+      pc: 'Raw PC0 = favorite, PC1–127 = MIDI slots (manual labels "PC 1 to 128"). A PC that loads a different slot turns it on. A PC for the slot already loaded does nothing, so it does not un-bypass after CC28 = 0 (seen on the Moho, Nov 2026): MC8 scenes send CC28 = 127 after the PC.',
       clock: 'n/a',
       ccs: [
         { cc: 20, param: 'ELECTRICITY (octave / ring-mod freq)', values: '0–127' },
@@ -649,7 +649,7 @@ export const GEAR: Gear[] = [
         'Unplug. Hold PRESET while plugging in (LEDs blink blue). SWIRL picks ch 1/2/3; for 4–16 put SWIRL in the fourth quadrant and send any message on the wanted channel. Hold both footswitches to confirm.',
       thru: 'Thru by default (SPEED knob in the same PRESET power-up menu: green Thru / red Out). In Out mode incoming MIDI is NOT passed on — keep Thru if chaining past it.',
       bypass: 'CC28 "FS ON/OFF" (in the manual\u2019s CC table, values not given); the rig sends 127 / 0.',
-      pc: 'PC0 = favorite, PC1–127 MIDI slots; PC1–10 hold factory presets (1 Harm Trem … 10 Full Vibrato).',
+      pc: 'PC0 = favorite, PC1–127 MIDI slots; PC1–10 hold factory presets (1 Harm Trem … 10 Full Vibrato). Scenes send CC28 = 127 after the PC, as for the Ridge and Moho (a PC for the slot already loaded does not un-bypass).',
       clock: 'Tap mode (CC85) by default; clock mode is a power-up setting (hold ON/OFF, SWIRL max = clock). Mutually exclusive.',
       ccs: [
         { cc: 20, param: 'SHAPE', values: '1–127' },
@@ -1036,7 +1036,7 @@ export const GEAR: Gear[] = [
     ],
     unverified: [
       'How clock maps to step length.',
-      'Whether a PC engages a bypassed NightSky (the plan sends CC102 = 127 after every PC anyway).',
+      'Whether a PC engages a bypassed NightSky (the plan sends CC102 = 127 after every scene PC anyway; tests enforce it).',
       'TRS-MIDI Type A and EXP tip = wiper are not stated by Strymon.',
     ],
     manual: { label: 'NightSky manual Rev F (PDF)', url: 'https://www.strymon.net/manuals/Nightsky_UserManual_RevF.pdf' },

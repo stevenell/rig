@@ -219,7 +219,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
   },
 ];
 
-/** Kernom MIDI slots (PC n; a PC also turns the pedal on). Elipse numbers are its factory presets. */
+/** Kernom MIDI slots (PC n; scenes follow it with CC28 = 127, since a PC for the slot already loaded does not engage the pedal). Elipse numbers are its factory presets. */
 export const RIDGE = { crunch: 1, lead: 2, tight: 3, grunge: 4, punk: 5 } as const;
 export const MOHO = { fuzz: 1, doom: 2 } as const;
 export const ELIPSE = { chorus: 4, vibe: 8 } as const;

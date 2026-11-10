@@ -86,6 +86,18 @@ export const pc = (action: Action, device: string, n: number, note?: string): Pl
   note,
 });
 
+export const KERNOM_DEVICES = ['ridge', 'moho', 'elipse'] as const;
+
+/**
+ * Kernom slot + explicit engage. A PC only turns the pedal on when it loads a
+ * different slot: after allOff (CC28 = 0) a PC for the slot already loaded
+ * leaves it bypassed (seen on the Moho, bank 1 D after A).
+ */
+export const kernom = (action: Action, device: (typeof KERNOM_DEVICES)[number], n: number, note?: string): PlanMsg[] => [
+  pc(action, device, n, note),
+  cc(action, device, 28, 127, 'engage'),
+];
+
 /** Turn every on/off pedal off; scenes add back what they need. */
 export const allOff = (a: Action = 'Press'): PlanMsg[] =>
   [cc(a, 'ridge', 28, 0), cc(a, 'moho', 28, 0), cc(a, 'elipse', 28, 0), cc(a, 'pog3', 79, 0), cc(a, 'tensor', 88, 0)].map(
@@ -273,7 +285,7 @@ const clean = (elipse?: number): PlanPreset => ({
   key: 'D',
   name: 'CLEAN',
   purpose: `Clean amp (ACS1 PC 0), gate off, room verb${elipse ? ', Elipse factory preset ' + elipse : ''}.`,
-  msgs: [...allOff(), ...(elipse ? [pc('Press', 'elipse', elipse)] : []), ...amp(ACS1.clean, false), ...verb(NIGHTSKY.room)],
+  msgs: [...allOff(), ...(elipse ? [...kernom('Press', 'elipse', elipse)] : []), ...amp(ACS1.clean, false), ...verb(NIGHTSKY.room)],
 });
 
 export const BANKS: PlanBank[] = [
@@ -291,22 +303,22 @@ export const BANKS: PlanBank[] = [
         purpose: 'Ridge on a saved crunch, driven amp channel.',
         msgs: [
           ...allOff(),
-          pc('Press', 'ridge', RIDGE.crunch, 'slot 1 = crunch (PC turns it on)'),
+          ...kernom('Press', 'ridge', RIDGE.crunch, 'slot 1 = crunch'),
           ...amp(ACS1.driven, false, false, 'Bank A Green = driven amp'),
-          pc('Press', 'nightsky', 0),
+          ...verb(0),
         ],
       },
       {
         key: 'C',
         name: 'LEAD',
         purpose: 'Ridge lead preset + ACS1 boost + lead verb.',
-        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.lead, 'slot 2 = lead'), ...amp(ACS1.driven, false, true), pc('Press', 'nightsky', 1, 'onboard 2 = lead plate')],
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.lead, 'slot 2 = lead'), ...amp(ACS1.driven, false, true), ...verb(1, 'onboard 2 = lead plate')],
       },
       {
         key: 'D',
         name: 'FUZZ',
         purpose: 'Moho fuzz over the driven amp.',
-        msgs: [...allOff(), pc('Press', 'moho', MOHO.fuzz, 'slot 1 = fuzz'), ...amp(ACS1.driven, false), pc('Press', 'nightsky', 0)],
+        msgs: [...allOff(), ...kernom('Press', 'moho', MOHO.fuzz, 'slot 1 = fuzz'), ...amp(ACS1.driven, false), ...verb(0)],
       },
       {
         key: 'E',
@@ -315,9 +327,9 @@ export const BANKS: PlanBank[] = [
         msgs: [
           ...allOff(),
           cc('Press', 'pog3', 81, pog3Load(POG3.organ), 'load preset 1 + ON'),
-          pc('Press', 'elipse', ELIPSE.chorus, 'factory Classic Chorus'),
+          ...kernom('Press', 'elipse', ELIPSE.chorus, 'factory Classic Chorus'),
           ...amp(ACS1.clean, false),
-          pc('Press', 'nightsky', 2, 'onboard 3 = shimmer'),
+          ...verb(2, 'onboard 3 = shimmer'),
         ],
       },
       {
@@ -326,18 +338,18 @@ export const BANKS: PlanBank[] = [
         purpose: 'Big NightSky pad, slow vibe, Tensor ready for holds. Expression → NightSky morph.',
         msgs: [
           ...allOff(),
-          pc('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'),
+          ...kernom('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'),
           pc('Press', 'tensor', TENSOR.stretch, 'preset 1 = gentle stretch'),
           cc('Press', 'tensor', 88, 127),
           ...amp(ACS1.clean, false),
-          pc('Press', 'nightsky', 3, 'onboard 4 = huge pad'),
+          ...verb(3, 'onboard 4 = huge pad'),
         ],
       },
       {
         key: 'G',
         name: 'GLITCH',
         purpose: 'Tensor random/reverse preset into a dark NightSky.',
-        msgs: [...allOff(), pc('Press', 'tensor', TENSOR.random, 'preset 2 = random'), cc('Press', 'tensor', 88, 127), ...amp(ACS1.clean, false), pc('Press', 'nightsky', 4)],
+        msgs: [...allOff(), pc('Press', 'tensor', TENSOR.random, 'preset 2 = random'), cc('Press', 'tensor', 88, 127), ...amp(ACS1.clean, false), ...verb(4)],
       },
       {
         key: 'H',
@@ -363,7 +375,7 @@ export const BANKS: PlanBank[] = [
         purpose: `POG3 SHIMMER (preset ${POG3.shim}: +1 and +2 octaves with a slow attack) into the huge pad, 60s Vibe before it. Was a Pitch Fork+ shimmer slot.`,
         msgs: [
           ...allOff(),
-          pc('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'),
+          ...kernom('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'),
           cc('Press', 'pog3', 81, pog3Load(POG3.shim), `load preset ${POG3.shim} SHIMMER + ON`),
           ...amp(ACS1.clean, false),
           ...verb(NIGHTSKY.pad, 'onboard 4 = huge pad'),
@@ -375,7 +387,7 @@ export const BANKS: PlanBank[] = [
         purpose: `POG3 12 STRING (preset ${POG3.twelve}: dry + a quieter, slightly detuned octave up) with Classic Chorus and a room. Was a Pitch Fork+ 12-string slot.`,
         msgs: [
           ...allOff(),
-          pc('Press', 'elipse', ELIPSE.chorus, 'factory Classic Chorus'),
+          ...kernom('Press', 'elipse', ELIPSE.chorus, 'factory Classic Chorus'),
           cc('Press', 'pog3', 81, pog3Load(POG3.twelve), `load preset ${POG3.twelve} 12 STRING + ON`),
           ...amp(ACS1.clean, false),
           ...verb(NIGHTSKY.room),
@@ -387,7 +399,7 @@ export const BANKS: PlanBank[] = [
         purpose: `POG3 ORGAN PAD (preset ${POG3.organPad}: fifth + octaves, slow attack, filtered) with vibe and the huge pad. Was a Pitch Fork+ organ slot.`,
         msgs: [
           ...allOff(),
-          pc('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'),
+          ...kernom('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'),
           cc('Press', 'pog3', 81, pog3Load(POG3.organPad), `load preset ${POG3.organPad} ORGAN PAD + ON`),
           ...amp(ACS1.clean, false),
           ...verb(NIGHTSKY.pad),
@@ -399,7 +411,7 @@ export const BANKS: PlanBank[] = [
         purpose: `Moho fuzz → POG3 WASH (preset ${POG3.wash}: detuned dry + octave up) → driven amp → huge pad. Shoegaze wall; was a Pitch Fork+ wash slot.`,
         msgs: [
           ...allOff(),
-          pc('Press', 'moho', MOHO.fuzz, 'slot 1 = fuzz'),
+          ...kernom('Press', 'moho', MOHO.fuzz, 'slot 1 = fuzz'),
           cc('Press', 'pog3', 81, pog3Load(POG3.wash), `load preset ${POG3.wash} WASH + ON`),
           ...amp(ACS1.driven, false),
           ...verb(NIGHTSKY.pad),
@@ -619,19 +631,19 @@ export const BANKS: PlanBank[] = [
         key: 'A',
         name: 'RHYTHM',
         purpose: 'Ridge tight boost → ACS1 METAL RHY (Red), gate on, reverb off.',
-        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight, 'slot 3 = tight boost'), ...amp(ACS1.metal, true), ...verb(null)],
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight, 'slot 3 = tight boost'), ...amp(ACS1.metal, true), ...verb(null)],
       },
       {
         key: 'B',
         name: 'TIGHT',
         purpose: 'Ridge tight boost → ACS1 METAL TGT (Tread), gate on, reverb off.',
-        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight), ...amp(ACS1.metalTight, true), ...verb(null)],
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight), ...amp(ACS1.metalTight, true), ...verb(null)],
       },
       {
         key: 'C',
         name: 'LEAD',
         purpose: 'Rhythm sound + ACS1 boost + lead plate. Gate stays on.',
-        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight), ...amp(ACS1.metal, true, true), ...verb(NIGHTSKY.plate, 'onboard 2 = lead plate')],
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight), ...amp(ACS1.metal, true, true), ...verb(NIGHTSKY.plate, 'onboard 2 = lead plate')],
       },
       clean(),
       stomp('E', 'ridge', 28, 'RIDGE'),
@@ -660,7 +672,7 @@ export const BANKS: PlanBank[] = [
         purpose: `Harmony lead: the LEAD sound (tight boost, METAL RHY, boost, gate on, lead plate) + POG3 HARM 5 (preset ${POG3.harm5}: a fifth under the dry). For a third instead, Pitch Fork+ preset ${PF_EXTRA.thirds} by hand.`,
         msgs: [
           ...allOff(),
-          pc('Press', 'ridge', RIDGE.tight),
+          ...kernom('Press', 'ridge', RIDGE.tight),
           cc('Press', 'pog3', 81, pog3Load(POG3.harm5), `load preset ${POG3.harm5} HARM 5 + ON`),
           ...amp(ACS1.metal, true, true),
           ...verb(NIGHTSKY.plate, 'onboard 2 = lead plate'),
@@ -691,19 +703,19 @@ export const BANKS: PlanBank[] = [
         key: 'A',
         name: 'RHYTHM',
         purpose: 'Ridge tight boost → ACS1 HC RHY (mid-forward Red), gate on, room verb (NightSky on so FREEZE is ready).',
-        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight), ...amp(ACS1.hardcore, true), ...verb(NIGHTSKY.room)],
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight), ...amp(ACS1.hardcore, true), ...verb(NIGHTSKY.room)],
       },
       {
         key: 'B',
         name: 'BREAKDOWN',
         purpose: 'ACS1 HC BRKDWN (Tread, more low end), gate on, NightSky huge pad loaded for FREEZE.',
-        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight), ...amp(ACS1.breakdown, true), ...verb(NIGHTSKY.pad, 'onboard 4 = huge pad')],
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight), ...amp(ACS1.breakdown, true), ...verb(NIGHTSKY.pad, 'onboard 4 = huge pad')],
       },
       {
         key: 'C',
         name: 'LEAD',
         purpose: 'Rhythm sound + ACS1 boost + lead plate.',
-        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.tight), ...amp(ACS1.hardcore, true, true), ...verb(NIGHTSKY.plate)],
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight), ...amp(ACS1.hardcore, true, true), ...verb(NIGHTSKY.plate)],
       },
       clean(),
       stomp('E', 'ridge', 28, 'RIDGE'),
@@ -726,7 +738,7 @@ export const BANKS: PlanBank[] = [
         purpose: `Metalcore harmony lead: HC RHY + boost + lead plate, gate on, + POG3 HARM 5 (preset ${POG3.harm5}: a fifth under the dry).`,
         msgs: [
           ...allOff(),
-          pc('Press', 'ridge', RIDGE.tight),
+          ...kernom('Press', 'ridge', RIDGE.tight),
           cc('Press', 'pog3', 81, pog3Load(POG3.harm5), `load preset ${POG3.harm5} HARM 5 + ON`),
           ...amp(ACS1.hardcore, true, true),
           ...verb(NIGHTSKY.plate),
@@ -745,13 +757,13 @@ export const BANKS: PlanBank[] = [
         key: 'A',
         name: 'CRUNCH',
         purpose: 'Ridge grunge slot → ACS1 GRUNGE (London), gate off, room verb.',
-        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.grunge, 'slot 4 = grunge'), ...amp(ACS1.grunge, false), ...verb(NIGHTSKY.room)],
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.grunge, 'slot 4 = grunge'), ...amp(ACS1.grunge, false), ...verb(NIGHTSKY.room)],
       },
       {
         key: 'B',
         name: 'FUZZ',
         purpose: 'Moho fuzz → ACS1 GRUNGE, gate off.',
-        msgs: [...allOff(), pc('Press', 'moho', MOHO.fuzz, 'slot 1 = fuzz'), ...amp(ACS1.grunge, false), ...verb(NIGHTSKY.room)],
+        msgs: [...allOff(), ...kernom('Press', 'moho', MOHO.fuzz, 'slot 1 = fuzz'), ...amp(ACS1.grunge, false), ...verb(NIGHTSKY.room)],
       },
       {
         key: 'C',
@@ -759,7 +771,7 @@ export const BANKS: PlanBank[] = [
         purpose: 'Ridge grunge + POG3 OCT UP (90) + ACS1 boost + lead plate.',
         msgs: [
           ...allOff(),
-          pc('Press', 'ridge', RIDGE.grunge),
+          ...kernom('Press', 'ridge', RIDGE.grunge),
           cc('Press', 'pog3', 81, pog3Load(POG3.octUp), 'load preset 90 OCT UP + ON'),
           ...amp(ACS1.grunge, false, true),
           ...verb(NIGHTSKY.plate),
@@ -768,7 +780,7 @@ export const BANKS: PlanBank[] = [
       clean(ELIPSE.chorus),
       stomp('E', 'ridge', 28, 'RIDGE'),
       stomp('F', 'moho', 28, 'MOHO'),
-      toggle('G', 'CHORUS', 'Elipse factory Classic Chorus on / off.', [pc('Press', 'elipse', ELIPSE.chorus, 'factory Classic Chorus')], [cc('Press', 'elipse', 28, 0)]),
+      toggle('G', 'CHORUS', 'Elipse factory Classic Chorus on / off.', [...kernom('Press', 'elipse', ELIPSE.chorus, 'factory Classic Chorus')], [cc('Press', 'elipse', 28, 0)]),
       jumpHome('H'),
       toggle('I', 'OCT UP', 'POG3 OCT UP (90) on / bypass.', [cc('Press', 'pog3', 81, pog3Load(POG3.octUp))], [cc('Press', 'pog3', 79, 0)]),
       stomp('J', 'acs1', 31, 'BOOST'),
@@ -778,7 +790,7 @@ export const BANKS: PlanBank[] = [
         key: 'M',
         name: 'DOUBLE',
         purpose: `Tight double-tracked crunch: Ridge grunge → ACS1 GRUNGE, gate off, room verb. ${byHand(PITCH_FORK.double, 'detune double, ±8 cents')} For a half-step-down song use preset ${PITCH_FORK.halfDown} instead.`,
-        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.grunge), ...amp(ACS1.grunge, false), ...verb(NIGHTSKY.room)],
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.grunge), ...amp(ACS1.grunge, false), ...verb(NIGHTSKY.room)],
       },
     ],
     exp: [swell],
@@ -793,7 +805,7 @@ export const BANKS: PlanBank[] = [
         key: 'A',
         name: 'RIFF',
         purpose: 'Moho doom fuzz → ACS1 DOOM (Citrus), gate off, huge pad.',
-        msgs: [...allOff(), pc('Press', 'moho', MOHO.doom, 'slot 2 = doom fuzz'), ...amp(ACS1.doom, false), ...verb(NIGHTSKY.pad, 'onboard 4 = huge pad')],
+        msgs: [...allOff(), ...kernom('Press', 'moho', MOHO.doom, 'slot 2 = doom fuzz'), ...amp(ACS1.doom, false), ...verb(NIGHTSKY.pad, 'onboard 4 = huge pad')],
       },
       {
         key: 'B',
@@ -801,7 +813,7 @@ export const BANKS: PlanBank[] = [
         purpose: `RIFF + POG3 SUB (91) for the extra octave down. For the full doom spread add Pitch Fork+ preset ${PF_EXTRA.doom4} (a fourth below), by hand.`,
         msgs: [
           ...allOff(),
-          pc('Press', 'moho', MOHO.doom),
+          ...kernom('Press', 'moho', MOHO.doom),
           cc('Press', 'pog3', 81, pog3Load(POG3.sub), 'load preset 91 SUB + ON'),
           ...amp(ACS1.doom, false),
           ...verb(NIGHTSKY.pad),
@@ -811,19 +823,19 @@ export const BANKS: PlanBank[] = [
         key: 'C',
         name: 'LEAD',
         purpose: 'Doom fuzz + ACS1 boost + huge pad.',
-        msgs: [...allOff(), pc('Press', 'moho', MOHO.doom), ...amp(ACS1.doom, false, true), ...verb(NIGHTSKY.pad)],
+        msgs: [...allOff(), ...kernom('Press', 'moho', MOHO.doom), ...amp(ACS1.doom, false, true), ...verb(NIGHTSKY.pad)],
       },
       {
         key: 'D',
         name: 'CLEAN',
         purpose: 'Clean amp, slow Elipse vibe, huge pad.',
-        msgs: [...allOff(), pc('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'), ...amp(ACS1.clean, false), ...verb(NIGHTSKY.pad)],
+        msgs: [...allOff(), ...kernom('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'), ...amp(ACS1.clean, false), ...verb(NIGHTSKY.pad)],
       },
       stomp('E', 'moho', 28, 'MOHO'),
       toggle('F', 'SUB', 'POG3 SUB (91) on / bypass.', [cc('Press', 'pog3', 81, pog3Load(POG3.sub))], [cc('Press', 'pog3', 79, 0)]),
       stomp('G', 'nightsky', 35, 'FREEZE'),
       jumpHome('H'),
-      toggle('I', 'VIBE', 'Elipse factory 60s Vibe on / off.', [pc('Press', 'elipse', ELIPSE.vibe)], [cc('Press', 'elipse', 28, 0)]),
+      toggle('I', 'VIBE', 'Elipse factory 60s Vibe on / off.', [...kernom('Press', 'elipse', ELIPSE.vibe)], [cc('Press', 'elipse', 28, 0)]),
       stomp('J', 'acs1', 31, 'BOOST'),
       toggle(
         'K',
@@ -846,7 +858,7 @@ export const BANKS: PlanBank[] = [
         key: 'A',
         name: 'RHYTHM',
         purpose: 'Ridge punk slot → ACS1 PUNK (Tread), gate on, reverb off.',
-        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.punk, 'slot 5 = punk'), ...amp(ACS1.punk, true), ...verb(null)],
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.punk, 'slot 5 = punk'), ...amp(ACS1.punk, true), ...verb(null)],
       },
       {
         key: 'B',
@@ -858,7 +870,7 @@ export const BANKS: PlanBank[] = [
         key: 'C',
         name: 'LEAD',
         purpose: 'Ridge punk + ACS1 boost + room verb.',
-        msgs: [...allOff(), pc('Press', 'ridge', RIDGE.punk), ...amp(ACS1.punk, true, true), ...verb(NIGHTSKY.room)],
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.punk), ...amp(ACS1.punk, true, true), ...verb(NIGHTSKY.room)],
       },
       clean(),
       stomp('E', 'ridge', 28, 'RIDGE'),

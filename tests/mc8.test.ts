@@ -4,6 +4,7 @@ import { ccLabel, describeFull, diffSnapshots, msgCount, parseBackup } from '../
 import { backupV1, backupV2Bank, backupV3 } from './fixtures.ts';
 import { readFileSync } from 'node:fs';
 import { EXPORT_BANKS, bankFile, mergeIntoBackup } from '../src/lib/mc8-export.ts';
+import { BANKS, type PlanMsg } from '../src/data/mc8.ts';
 
 test('parses a v1 All Banks backup and skips empty messages', () => {
   const s = parseBackup(JSON.stringify(backupV1('a')));
@@ -103,6 +104,51 @@ test('diff from the real factory backup to the plan reports the genre banks as r
     .filter((c) => c.field === 'bank name')
     .map((c) => c.after);
   for (const name of ['HOME', 'METAL', 'HARDCORE', 'GRUNGE', 'DOOM', 'PUNK', 'BASS']) assert.ok(renamed.includes(name), name);
+});
+
+/** Engage CC each pedal needs after its PC: a PC for the slot already loaded does not un-bypass it. */
+const ENGAGE: Record<string, { cc: number; min: number }> = {
+  ridge: { cc: 28, min: 127 },
+  moho: { cc: 28, min: 127 },
+  elipse: { cc: 28, min: 127 },
+  tensor: { cc: 88, min: 64 },
+  nightsky: { cc: 102, min: 1 },
+};
+/** Bank 30: G is the NightSky channel learn, Q–T the Kernom slot-save helpers; both must send the PC alone. */
+const PC_ONLY = new Set(['30G', '30Q', '30R', '30S', '30T']);
+
+test('every preset that loads a Kernom (or Tensor/NightSky) preset by PC also sends its engage CC after it', () => {
+  let checked = 0;
+  for (const b of BANKS) {
+    const sets: [string, PlanMsg[]][] = [[`${b.n} enter`, b.onEnter ?? []], ...b.presets.map((p): [string, PlanMsg[]] => [`${b.n}${p.key}`, p.msgs])];
+    for (const [where, msgs] of sets) {
+      if (PC_ONLY.has(where)) continue;
+      msgs.forEach((m, i) => {
+        const e = m.device && ENGAGE[m.device];
+        if (m.type !== 'PC' || !e) return;
+        checked++;
+        const later = msgs.slice(i + 1).filter((x) => x.device === m.device && x.action === m.action && x.type === 'CC' && x.n === e.cc);
+        assert.ok(later.length && Number(later[0].v) >= e.min, `${where}: PC ${m.n} → ${m.device} needs CC${e.cc} ≥ ${e.min} after it (${m.action})`);
+      });
+    }
+  }
+  assert.ok(checked > 40, `checked ${checked} PCs`);
+  for (const k of PC_ONLY) {
+    const p = BANKS.find((b) => b.n === 30)!.presets.find((x) => `30${x.key}` === k)!;
+    assert.deepEqual(p.msgs.map((m) => m.type), ['PC'], `${k} sends only its PC`);
+  }
+});
+
+test('bank 1 D FUZZ: Moho PC 1 then CC28 = 127 on ch 2, after the all-off CC28 = 0', () => {
+  const bank = parseBackup(JSON.stringify(bankFile(EXPORT_BANKS[0]))).banks[0];
+  const fuzz = bank.presets.find((p) => p.letter === 'D')!;
+  const moho = fuzz.messages.filter((m) => m.channel === 2).map((m) => [m.type, m.d[0], m.d[1], m.action]);
+  assert.deepEqual(moho, [
+    [2, 28, 0, 1],
+    [1, 1, 0, 1],
+    [2, 28, 127, 1],
+  ]);
+  assert.equal(fuzz.toToggle, false);
 });
 
 test('identical snapshots have no changes; garbage is rejected', () => {
