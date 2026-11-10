@@ -442,15 +442,25 @@ export const LOADS: Load[] = [
     supply: 'Its own included adapter on AC outlet 3 of the One Beat strip',
     note: 'One adapter for the mixer and all three Volcas.',
   },
+  {
+    device: 'rolls-mx28',
+    volts: '12 V',
+    polarity: CN,
+    plug: 'included Rolls 12 V adapter',
+    mA: 150,
+    basis: 'Rolls spec: 12 VDC 150 mA adapter (center negative); the jack takes 12–16 V',
+    supply: 'Its own included adapter on AC outlet 5 of the One Beat strip',
+    note: 'Center-NEGATIVE 12 V: the only one on the desk. Never swap it with the Volca Mix or Alesis adapters (9 V center-positive).',
+  },
 ];
 
-/** Synth desk: three Volcas, the Thru5 WC and the Volca Mix. Off the board supply, on their own mains strip. */
+/** Synth desk: three Volcas, the Thru5 WC, the Volca Mix and the Rolls MX28. Off the board supply, on their own mains strip. */
 export const SYNTH_POWER = {
-  devices: ['volca-keys', 'volca-bass', 'volca-drum', 'midi-thru5', 'volca-mix'],
+  devices: ['volca-keys', 'volca-bass', 'volca-drum', 'midi-thru5', 'volca-mix', 'rolls-mx28'],
   volcas: ['volca-keys', 'volca-bass', 'volca-drum'],
   /** Korg: the Volca Mix DC OUT jacks share 800 mA at 9 V. */
   dcOutLimit: 800,
-  why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. The desk shares the rig\u2019s One Beat strip, mounted on the desk\u2019s board-side leg: Volca Mix adapter on AC 3, Thru5 WC on USB-A 1, KeyStep on USB-C 1.',
+  why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. The desk shares the rig\u2019s One Beat strip, mounted on the desk\u2019s board-side leg: Volca Mix adapter on AC 3, Rolls MX28 adapter on AC 5, Thru5 WC on USB-A 1, KeyStep on USB-C 1.',
   pick: 'Korg Volca Mix (owned)',
   options: [
     {
@@ -475,7 +485,7 @@ export const SYNTH_POWER = {
     },
   ],
   parts: [
-    { item: '2× RCA → 2× 1/4" TS stereo cable, 1–1.5 m', qty: 1, price: [10, 15] as [number, number], note: 'Volca Mix main out → RC-505 INST 2 L/R; the Mix sits right behind the RC-505 on the desk (see "Synth desk layout")' },
+    { item: '2× 1/4" TS cables, 1–1.5 m', qty: 1, price: [10, 15] as [number, number], note: 'Rolls MX28 OUT L/R → RC-505 INST 2 L/R. The Volca Mix reaches MX28 CH1 on the existing 2× RCA → 2× 1/4" TS cable (see "Synth desk layout")' },
   ],
   notes: [
     'Never a CS11 or XP5 output: those are center-negative. Every Volca, the Volca Mix and the KA-350 are center-positive.',
@@ -575,15 +585,15 @@ export const STRIP_PLAN: { ports: StripPort[]; capacity: string[]; cautions: str
     { id: 'ac2', port: 'AC 2', kind: 'AC', device: 'rc505', what: 'Boss PSB-1U adapter (RC-505 on the synth desk)', watts: 10, note: '1.0 A at 9 V. A brick: put it on a face of its own.' },
     { id: 'ac3', port: 'AC 3', kind: 'AC', device: 'volca-mix', what: 'Volca Mix adapter: the Mix and, through its DC OUT, all three Volcas', watts: 10, note: '300 mA + up to 800 mA at 9 V.' },
     { id: 'ac4', port: 'AC 4', kind: 'AC', device: 'frfr-go', what: 'HeadRush FRFR-GO C7 mains cord (off the wall outlet now)', watts: 45 },
-    { id: 'ac5', port: 'AC 5', kind: 'AC', what: 'Spare: laptop charger for the editors, or a desk lamp' },
-    { id: 'ac6', port: 'AC 6', kind: 'AC', what: 'Spare' },
+    { id: 'ac5', port: 'AC 5', kind: 'AC', device: 'rolls-mx28', what: 'Rolls MX28 12 V adapter (submixer in front of RC-505 INST 2)', watts: 3, note: '150 mA at 12 V. A wall-wart: give it a face away from the PSB-1U and the Volca Mix adapter, or use a short 1 ft outlet extender if the bricks crowd it.' },
+    { id: 'ac6', port: 'AC 6', kind: 'AC', what: 'Spare: laptop charger for the editors, or a desk lamp' },
     { id: 'usbc1', port: 'USB-C 1', kind: 'USB-C', device: 'keystep37', what: 'KeyStep 37 mk2, 2 m USB-C ↔ USB-C cable', mA: 500, use: 'live', note: 'Arturia rates it 5 V 500 mA. If it stays dark on C-to-C, use its included USB-C → USB-A cable on USB-A 2.' },
     { id: 'usba1', port: 'USB-A 1', kind: 'USB-A', device: 'midi-thru5', what: 'CME Thru5 WC (its included cable)', mA: 4, use: 'live', note: '20 mW. If the included cable does not reach the desk top, a 1.5–2 m USB-A → USB-C cable.' },
     { id: 'usbc2', port: 'USB-C 2', kind: 'USB-C', device: 'spark-link', what: 'Spark LINK charging, one set at a time', mA: 1000, use: 'charging', note: '5 V / 1 A. The second set charges on the oraimo.' },
     { id: 'usba2', port: 'USB-A 2', kind: 'USB-A', what: 'Spare: short phone top-ups only while the KeyStep is running', note: 'Keep the shared total under 3.1 A: KeyStep + Thru5 + Spark LINK is about 1.5 A, a phone at 1 A still fits, the JOYO case (2 A) does not.' },
   ],
   capacity: [
-    'AC: about 95 W planned (CS11 30, RC-505 10, Volca Mix 10, FRFR-GO 45) of about 1560 W (13 A cord): about 6%.',
+    'AC: about 98 W planned (CS11 30, RC-505 10, Volca Mix 10, MX28 3, FRFR-GO 45) of about 1560 W (13 A cord): about 6%. One outlet (AC 6) is left.',
     'USB: about 1.5 A of the shared 3.1 A while playing and charging a Spark LINK set (KeyStep 0.5, Thru5 0.004, Spark LINK 1.0). The JOYO case and the phone charge on the oraimo instead.',
     'Every USB port is plain 5 V (no PD, no PPS). Everything on the rig\u2019s USB is a 5 V device, so nothing is lost.',
   ],
@@ -592,11 +602,11 @@ export const STRIP_PLAN: { ports: StripPort[]; capacity: string[]; cautions: str
     'Noise and ground: the KeyStep and Thru5 reach the Volcas only over 5-pin MIDI, which is opto-isolated at every receiver, so USB power cannot form a ground loop through them. Everything in the rig now hangs off one strip, one wall outlet and one ground point, the best case for avoiding hum.',
     'Cord reach: 5 ft (1.5 m) from the wall outlet. Put the synth desk against the wall with that outlet behind it, and the strip on the desk leg nearest the board. Do not add an extension cord in front of it, and never plug the oraimo (a power strip itself) into it.',
     'One switch kills the whole rig. Leave the strip on and use the power-up order: Volca Mix, Volcas, board, RC-505 (volume down), FRFR-GO last.',
-    'Spare-port caution: some buyers report the USB ports dying after months. If the KeyStep goes dark, try the USB-A cable on USB-A 2, then any 5 V phone charger on AC 5.',
+    'Spare-port caution: some buyers report the USB ports dying after months. If the KeyStep goes dark, try the USB-A cable on USB-A 2, then any 5 V phone charger on AC 6.',
   ],
   mounting: [
     'Two screws in the keyholes on the inside of the synth desk\u2019s left leg (the board side), about 30 cm off the floor, outlets facing the board. The mains cord runs up the wall behind the desk.',
-    'Bricks on different faces: the PSB-1U and the Volca Mix adapter on outlets that do not share a face, the slim IEC (CS11) and C7 (FRFR-GO) plugs beside them. The outlets are 1.6" apart; test-fit before screwing it up.',
+    'Bricks on different faces: the PSB-1U, the Volca Mix adapter and the MX28 adapter on outlets that do not share a face, the slim IEC (CS11) and C7 (FRFR-GO) plugs beside them. The outlets are 1.6" apart; test-fit before screwing it up.',
     'CS11 lead: from AC 1 along the floor behind the board straight into the CS11\u2019s IEC inlet, which faces out the rear edge next to the MOD 2, about 1–1.3 m. Tie it to the rear rail with a strain-relief loop 5–10 cm from the inlet. The MOD IEC thru is spare.',
     'Mains away from feet and signal: every mains lead runs behind the board and up the desk leg, never across the front where you stand. Cross audio/MIDI at 90° if you must.',
     'Unplug the strip cord from the wall when packing up, and never coil mains in with the guitar cables.',

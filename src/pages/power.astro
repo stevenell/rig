@@ -22,7 +22,7 @@ import {
   stripUsbLoad,
   synthDcLoad,
 } from '../data/power';
-import { DESK, DESK_CABLES, DESK_LAYOUT, DESK_PLACEMENT } from '../data/desk';
+import { DESK, DESK_CABLES, DESK_LAYOUT, DESK_PLACEMENT, DESK_RACK } from '../data/desk';
 
 const name = (id: string) => {
   const g = gearById(id);
@@ -201,13 +201,14 @@ const units = [
   <p><small>The three Volcas: about {synthDc} mA at 9 V, of the {SYNTH_POWER.dcOutLimit} mA the Volca Mix DC outputs share ({pct(synthDc, SYNTH_POWER.dcOutLimit)}%). * budgeted, not published.</small></p>
 
   <h3 id="desk">Synth desk layout <span class="badge exp">suggestion</span></h3>
-  <p class="muted">{DESK.name}, top view to scale, wall at the top, the board off to the left. Dashed = planned buy.</p>
+  <p class="muted">{DESK.name}, top view to scale, wall at the top, the board off to the left. The tinted block is the volca rack 3x3, its trays seen from above (bottom tier at the front); dashed = free space or spare slot.</p>
   <div class="card" style="padding:8px">
     <svg viewBox={`${-deskPad - 70} ${-deskPad - 18} ${DESK.w + deskPad * 2 + 70} ${DESK.d + deskPad * 2 + 18}`} role="img" aria-label="Synth desk layout" style="width:100%;height:auto;display:block;font-family:inherit">
       <text x={DESK.w / 2} y="-10" fill="var(--muted)" font-size="16" text-anchor="middle">wall (outlet behind the desk)</text>
       <rect x="0" y="0" width={DESK.w} height={DESK.d} rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="3" />
       <text x="-8" y={DESK.d / 2} fill="var(--muted)" font-size="15" text-anchor="end">← board</text>
       <rect x="-14" y={DESK.d - 140} width="12" height="127" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4"><title>One Beat strip on the inside of the left desk leg</title></rect>
+      <a href={`/gear/${DESK_RACK.gear}`}><rect x={DESK_RACK.x} y={DESK_RACK.y} width={DESK_RACK.w} height={DESK_RACK.d} rx="6" fill="var(--surface-2)" fill-opacity="0.45" stroke="var(--line)" stroke-width="2"><title>{`${DESK_RACK.label}: about ${DESK_RACK.w} × ${DESK_RACK.d} mm (unverified)`}</title></rect></a>
       {
         DESK_LAYOUT.map((i) => {
           const free = !i.gear;
