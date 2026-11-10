@@ -1278,6 +1278,7 @@ export const GEAR: Gear[] = [
       'Boundary EQ (DIP 1–3) for where they stand: stands at least 50 cm from walls = 1 down, 2 down, 3 down; stands close to a wall = up, down, down; on a desk close to a wall = up, down, up; on a desk against the wall = down, up, up; desk-top stands = up, up, up. Set both speakers the same.',
       'LF trim (DIP 4 engages, 5 sets ±2 dB) and HF trim (DIP 6 engages, 7 sets ±2 dB): leave off to start. If bass booms in the room, engage LF trim at −2 dB.',
       'Placement: tweeters at ear height (about 110–120 cm seated, higher standing with the guitar), or tilt them to point at your ears. Speakers and listening spot in an equilateral triangle, about 1–1.5 m per side, each toed in toward your head. At least 20–50 cm from the wall behind (match the boundary EQ to what you get), and not in a corner. Isolation pads or stands help on a desk or shelf (optional).',
+      'In this rig: on stands just clear of the synth desk\u2019s two rear corners, about 1.3–1.4 m apart, toed in about 30° toward where you play. The desk moves but the stands do not, so pick one height: tweeters about 120–130 cm favour playing standing with the guitar; seated (ears about 110–120 cm) they are a little high, so tilt them down slightly or lower the stands for long seated sessions. Close to the wall: boundary EQ up, down, down. Desk layout at /power#desk.',
       'Power-up order: everything else first, the Kalis last; off first when packing up.',
     ],
     gotchas: [
@@ -1429,7 +1430,7 @@ export const GEAR: Gear[] = [
     maker: 'One Beat',
     category: 'power',
     status: 'owned',
-    role: 'The rig\u2019s single mains + USB hub, replacing the oraimo: six grounded AC outlets for the CS11, RC-505, Volca Mix and Rolls MX28 adapters and the two Kali LP-8 monitors, plus USB for the KeyStep, the Thru5 WC and Spark LINK charging. Mounted on the synth desk\u2019s board-side leg. See /power#strip.',
+    role: 'The rig\u2019s single mains + USB hub, replacing the oraimo: six grounded AC outlets for the CS11, RC-505, Volca Mix and Rolls MX28 adapters and the two Kali LP-8 monitors, plus USB for the KeyStep, the Thru5 WC and Spark LINK charging. Mounted under the synth desk\u2019s top on the board side. See /power#strip.',
     io: '6 AC outlets (3-pin, on three faces, 1.6" apart), 2× USB-C, 2× USB-A, lighted on/off switch with a circuit breaker, 5 ft (1.5 m) flat cord with a 45° flat plug, 2 keyholes on the back.',
     power: 'Mains in 125 V, 15 A, 1875 W (the cord bullet says 13 A: treat 13 A as the limit). 900 J surge protection. USB is plain 5 V: USB-C up to 3 A, USB-A up to 2.4 A, but all four ports share 5 V / 3.1 A (about 15.5 W). No USB-C PD or PPS.',
     midi: null,
@@ -1438,7 +1439,7 @@ export const GEAR: Gear[] = [
       'AC: 1 → CS11 IEC lead (straight into the CS11 inlet at the board\u2019s rear edge) · 2 → RC-505 PSB-1U · 3 → Volca Mix adapter · 4 → left Kali LP-8 (IEC) · 5 → Rolls MX28 12 V adapter · 6 → right Kali LP-8 (IEC). All six used: a laptop charger or lamp goes on another outlet.',
       'USB: C1 → KeyStep 37 mk2 · A1 → Thru5 WC · C2 → Spark LINK charging · A2 → spare, short top-ups only. See /power#strip.',
       'Bricks (PSB-1U, Volca Mix and MX28 adapters) go on outlets on different faces so they do not block a neighbour; slim plugs (the CS11 and Kali IEC cords) fill the rest.',
-      'Mounting: two keyhole screws on the inside of the synth desk\u2019s left leg (the board side), outlets facing the board, about 30 cm off the floor, so the cord runs up the wall to the outlet behind the desk.',
+      'Mounting: two keyhole screws (16 mm max) under the FlexiSpot EN1 top at the left rear corner (the board side), so it rides up and down with the desk. Its 5 ft cord drops to the wall outlet behind the desk: check it still hangs loose at full height (121 cm).',
     ],
     gotchas: [
       'USB is shared: 3.1 A for all four ports together. KeyStep + Thru5 + one Spark LINK set is about 1.5 A; add the JOYO case (2 A) and it is over, which may make the strip cut or sag every USB port, the KeyStep included. Charge the JOYO case and the phone on the oraimo instead.',
@@ -2096,6 +2097,37 @@ export const GEAR: Gear[] = [
       { label: 'Korg US shop: volca rack 3x3', url: 'https://korgaudio.com/products/korg-sequenz-volca-rack-3x3-brand-new' },
       { label: 'Sequenz: volca rack', url: 'https://sequenzmusicgear.com/products/volca_rack/' },
       { label: 'Retailer listing with 3x3 dimensions', url: 'https://www.erreelleservicestore.it/en/dj-set/9/' },
+    ],
+    questions: ['Measure the rack as set up on the desk (width, depth, height and the clear height of each tier): the desk layout uses 604 × 285 mm from one retailer listing.'],
+  },
+  {
+    id: 'flexispot-en1',
+    name: 'EN1 electric standing desk, 40 × 24" one-piece top',
+    maker: 'FlexiSpot',
+    category: 'synth',
+    status: 'owned',
+    role: 'The synth desk: an electric sit/stand desk against the wall to the right of the board, holding the volca rack 3x3, the KeyStep 37 mk2 and the RC-505mkII, with the One Beat strip under the top. Sit for synth sessions, raise it to play the RC-505 standing with the guitar on. Layout at /power#desk.',
+    io: 'Top 40 × 24" (1016 × 610 mm), one piece, 1" (25 mm) thick engineered wood. Single-motor, 2-stage steel frame, two-button controller with 4 memory presets.',
+    power: 'Mains (100–240 V) for the motor control box. Not on the One Beat strip (all six outlets are used): give it its own wall outlet, or a free outlet if one opens up.',
+    midi: null,
+    settings: [
+      'Height: 27.9–47.6" (71–121 cm) to the top surface with the 1" top (FlexiSpot EN1 frame spec). Lift 1"/s, under 50 dB.',
+      'Capacity: 154 lb (70 kg) lifting, not counting the top. The desk load here (rack with three Volcas, the Mix, MX28 and Thru5, plus the KeyStep and RC-505) is well under 15 kg.',
+      'Memory presets: one for seated synth work (about 71–76 cm, KeyStep keys near elbow height) and one for standing with the guitar (start around 95–105 cm and adjust so the RC-505 faders are reachable over the guitar\u2019s upper bout).',
+      'Layout (top view at /power#desk): volca rack back right, 3–5 cm off the wall; RC-505 front left, nearest the board; KeyStep front right in front of the rack.',
+      'One Beat strip: screwed under the desktop at the left rear (board side), so it travels with everything on the desk. Screws no longer than about 16 mm (5/8") into the 25 mm top.',
+    ],
+    gotchas: [
+      'Everything that leaves the desk (patch bay leads, Kali cables and cords, the CS11 mains lead, the Alesis and PC leads, the wall cord) needs about 50 cm of slack for the height travel. Raise it slowly the first few times and watch for snags.',
+      'Single-motor frames get some front-to-back wobble near the top of the range (reviews, not FlexiSpot). Playing the KeyStep is light; do not lean on it at full height.',
+    ],
+    unverified: [
+      'Retail listings quote different ranges for the 40 × 24" EN1 (28.9–46.5", or 28.1–45.7" without the top) and 154 or 176 lb. The figures above are FlexiSpot\u2019s EN1 frame spec; check the label on the frame or the manual in the box.',
+      'Whether the controller can set an upper height limit (some FlexiSpot keypads can): useful if a cable is short at full height.',
+    ],
+    sources: [
+      { label: 'FlexiSpot: EN1 frame specs', url: 'https://www.flexispot.com/electric-height-adjustable-standing-desk-en1' },
+      { label: 'Amazon: FlexiSpot EN1 40 × 24" one-piece', url: 'https://www.amazon.com/dp/B09TZNF39N' },
     ],
   },
 

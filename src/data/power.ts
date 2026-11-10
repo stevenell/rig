@@ -470,7 +470,7 @@ export const SYNTH_POWER = {
   volcas: ['volca-keys', 'volca-bass', 'volca-drum'],
   /** Korg: the Volca Mix DC OUT jacks share 800 mA at 9 V. */
   dcOutLimit: 800,
-  why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. The desk shares the rig\u2019s One Beat strip, mounted on the desk\u2019s board-side leg: Volca Mix adapter on AC 3, Rolls MX28 adapter on AC 5, Thru5 WC on USB-A 1, KeyStep on USB-C 1.',
+  why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. The desk (Steven\u2019s FlexiSpot EN1 sit/stand) shares the rig\u2019s One Beat strip, mounted under the desk top on the board side: Volca Mix adapter on AC 3, Rolls MX28 adapter on AC 5, Thru5 WC on USB-A 1, KeyStep on USB-C 1.',
   pick: 'Korg Volca Mix (owned)',
   options: [
     {
@@ -495,7 +495,7 @@ export const SYNTH_POWER = {
     },
   ],
   parts: [
-    { item: '2× 1/4" TS cables, 1–1.5 m', qty: 1, price: [10, 15] as [number, number], note: 'Rolls MX28 OUT L/R → RC-505 INST 2 L/R. The Volca Mix reaches MX28 CH1 on the existing 2× RCA → 2× 1/4" TS cable (see "Synth desk layout")' },
+    { item: '2× 1/4" TS cables, 0.5–1 m', qty: 1, price: [8, 14] as [number, number], note: 'Rolls MX28 OUT L/R → RC-505 INST 2 L/R: the MX28 sits in the rack slot right behind the RC-505. The Volca Mix reaches MX28 CH1 on the existing 2× RCA → 2× 1/4" TS cable (see "Synth desk layout")' },
   ],
   notes: [
     'Never a CS11 or XP5 output: those are center-negative. Every Volca, the Volca Mix and the KA-350 are center-positive.',
@@ -610,15 +610,15 @@ export const STRIP_PLAN: { ports: StripPort[]; capacity: string[]; cautions: str
   cautions: [
     'Port resets: the oraimo\u2019s USB-C PD ports could cut every port for a moment while renegotiating power when something was plugged in. The One Beat\u2019s ports are plain 5 V with no negotiation, so that should not happen; what it does on overload is not documented. Test once: start a KeyStep sequence, then plug a phone into USB-A 2.',
     'Noise and ground: the KeyStep and Thru5 reach the Volcas only over 5-pin MIDI, which is opto-isolated at every receiver, so USB power cannot form a ground loop through them. Everything in the rig now hangs off one strip, one wall outlet and one ground point, the best case for avoiding hum.',
-    'Cord reach: 5 ft (1.5 m) from the wall outlet. Put the synth desk against the wall with that outlet behind it, and the strip on the desk leg nearest the board. Do not add an extension cord in front of it, and never plug the oraimo (a power strip itself) into it.',
+    'Cord reach: 5 ft (1.5 m) from the wall outlet. The synth desk stands against the wall with that outlet behind it (best behind the left, board end), and the strip is under the desk top there; the desk travels up to 121 cm, so check the cord still hangs loose at full height. Do not add an extension cord in front of it, and never plug the oraimo (a power strip itself) into it.',
     'One switch kills the whole rig. Leave the strip on and use the power-up order: Volca Mix, Volcas, board, RC-505 (volume down), Kalis last (and off first).',
     'Spare-port caution: some buyers report the USB ports dying after months. If the KeyStep goes dark, try the USB-A cable on USB-A 2, then any 5 V phone charger on a wall outlet.',
   ],
   mounting: [
-    'Two screws in the keyholes on the inside of the synth desk\u2019s left leg (the board side), about 30 cm off the floor, outlets facing the board. The mains cord runs up the wall behind the desk.',
+    'Two screws in the keyholes under the FlexiSpot EN1 top at the left rear corner (the board side), outlets facing the board; screws no longer than about 16 mm (5/8") in the 25 mm top. The strip rides with the desk; the mains cord drops to the wall outlet behind it.',
     'Bricks on different faces: the PSB-1U, the Volca Mix adapter and the MX28 adapter on outlets that do not share a face, the slim IEC cords (CS11 and the two Kalis) beside them. The outlets are 1.6" apart; test-fit before screwing it up.',
-    'CS11 lead: from AC 1 along the floor behind the board straight into the CS11\u2019s IEC inlet, which faces out the rear edge next to the MOD 2, about 1–1.3 m. Tie it to the rear rail with a strain-relief loop 5–10 cm from the inlet. The MOD IEC thru is spare.',
-    'Mains away from feet and signal: every mains lead runs behind the board and up the desk leg, never across the front where you stand. Cross audio/MIDI at 90° if you must.',
+    'CS11 lead: from AC 1 under the desk top down to the floor behind the board and straight into the CS11\u2019s IEC inlet, which faces out the rear edge next to the MOD 2: about 1.5–1.8 m with 50 cm of slack for the desk travel (a 6 ft grounded IEC cord if the CS11\u2019s is shorter). Tie it to the rear rail with a strain-relief loop 5–10 cm from the inlet. The MOD IEC thru is spare.',
+    'Mains away from feet and signal: every mains lead runs behind the board and the desk, never across the front where you stand. Leads that leave the moving desk (CS11, Kalis, wall cord) get about 50 cm of slack in one loose loop at the left rear. Cross audio/MIDI at 90° if you must.',
     'Unplug the strip cord from the wall when packing up, and never coil mains in with the guitar cables.',
   ],
 };

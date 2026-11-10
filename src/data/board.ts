@@ -384,12 +384,12 @@ export const CABLES: CableItem[] = [
   { group: 'Audio (on board)', item: 'TS patch / short instrument cable', qty: 2, length: '1.2 m (4 ft)', route: 'ACS1 L/R out → MOD jacks B/C (inner face): from the front-left corner down into the mid-board channel, right along it in front of the supplies, back to the MOD, about 92–94 cm (the 90 cm ones no longer reach, 1 m would leave only 6 cm)', each: [14, 22], run: 'acs1-mod' },
   // Audio off the board.
   { group: 'Audio (off board)', item: 'Instrument cable TS', qty: 1, length: '3–6 m', route: 'Guitar → MOD jack A (or plug the wireless receiver straight into jack A)', each: [15, 30], owned: 'maybe' },
-  { group: 'Audio (off board)', item: 'Instrument cable TS', qty: 2, length: '1.5 m (5 ft)', route: 'MOD B/C → RC-505 INST 1 L/MONO + R (RC-505 on the synth desk beside the board; 3 m cables also work)', each: [12, 20], owned: 'maybe' },
+  { group: 'Audio (off board)', item: 'Instrument cable TS', qty: 2, length: '3 m (10 ft)', route: 'MOD B/C → RC-505 INST 1 L/MONO + R (RC-505 front left on the sit/stand desk: about 1.4–1.6 m at standing height plus slack for the travel, so 1.5 m is too short)', each: [15, 25], owned: 'maybe' },
   // MIDI.
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '30 cm', route: 'MC8 MIDI Out → POG3 In', each: [6, 10], owned: 'maybe' },
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '50 cm', route: 'POG3 Thru → NightSky In: back row down across the channel to the NightSky\u2019s MIDI in, about 32 cm (30 cm is too tight)', each: [6, 10], owned: 'maybe', run: 'pog3-nightsky' },
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '1 m', route: 'NightSky Through → MOD MIDI 1 (inner face): the length of the board along the mid-board channel, about 80 cm now the NightSky sits further right (60 cm does not reach)', each: [7, 12], run: 'nightsky-mod-midi' },
-  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '1.5 m', route: 'MOD MIDI 1 (outside) → RC-505 MIDI IN (RC-505 on the synth desk; a 3 m cable also works)', each: [7, 12], owned: 'maybe' },
+  { group: 'MIDI', item: '5-pin DIN MIDI', qty: 1, length: '3 m', route: 'MOD MIDI 1 (outside) → RC-505 MIDI IN (RC-505 on the sit/stand desk: same run as the audio leads, with slack for the travel)', each: [8, 14], owned: 'maybe' },
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 2, length: '1 m', route: 'Synth desk: RC-505 MIDI OUT → KeyStep 37 mk2 MIDI IN; KeyStep MIDI OUT → CME Thru5 WC IN (the old KeyStep → Volca Keys cable; full-size 5-pin on the mk2: no TRS adapters)', each: [6, 10], owned: 'maybe' },
   { group: 'MIDI', item: '5-pin DIN MIDI', qty: 3, length: '30–50 cm', route: 'Synth desk: Thru5 WC THRU 1/2/3 → Volca Keys / Bass / Drum MIDI IN', each: [5, 9] },
   { group: 'MIDI', item: '1/4" TRS (M) → 3.5 mm TRS (M), straight-wired', qty: 1, length: '60 cm', route: 'MC8 Omniport 1 (Type A) → Ridge MIDI In', each: [8, 14], owned: 'maybe' },
@@ -403,8 +403,8 @@ export const CABLES: CableItem[] = [
   // Power.
   { group: 'Power', item: 'Truetone DC cables from the CS11 box (2× DC26, 2× DC22, 4× DC18, 3× DC12)', qty: 11, length: '12–26"', route: 'Pooled with the XP5 box\u2019s cables (identical): see the output plan for which goes where. The second DC26 now runs XP5 4 → ACS1 in the front-left corner. Spare after the plan: 1× DC18, 4× DC12', each: [0, 0], owned: 'included' },
   { group: 'Power', item: 'Truetone DC cables + DCLINK from the XP5 box (3× DC18, 2× DC12, DCLINK 20")', qty: 1, length: '12–20"', route: 'DC18s to the POG3 and CS11 runs (one is the spare); DCLINK: CS11 rear 12 V → XP5 input along the rear edge, under the end bracket (≈ 16–39 cm of its 51 cm)', each: [0, 0], owned: 'included' },
-  { group: 'Power', item: 'USB-C ↔ USB-C cable (USB 2.0 is enough)', qty: 1, length: '2 m', route: 'One Beat USB-C 1 (synth desk leg) → KeyStep 37 mk2 (USB-C only, no DC jack). Its box includes a USB-C → USB-A cable: fine on a USB-A port if C-to-C will not power it.', each: [8, 12] },
-  { group: 'Power', item: 'CS11 IEC mains cord (in the CS11 box)', qty: 1, length: '≈ 1–1.3 m needed', route: 'One Beat AC 1 → CS11 IEC inlet directly: its back panel faces out the rear edge beside the MOD 2, so no MOD jumper (the MOD IEC thru is spare)', each: [0, 0], owned: 'included' },
+  { group: 'Power', item: 'USB-C ↔ USB-C cable (USB 2.0 is enough)', qty: 1, length: '2 m', route: 'One Beat USB-C 1 (under the synth desk top) → KeyStep 37 mk2 (USB-C only, no DC jack). Its box includes a USB-C → USB-A cable: fine on a USB-A port if C-to-C will not power it.', each: [8, 12] },
+  { group: 'Power', item: 'CS11 IEC mains cord (in the CS11 box)', qty: 1, length: '≈ 1.5–1.8 m needed', route: 'One Beat AC 1 → CS11 IEC inlet directly: its back panel faces out the rear edge beside the MOD 2, so no MOD jumper (the MOD IEC thru is spare). The strip is under the sit/stand desk top, so the run drops from desk height with slack for the travel; if the CS11\u2019s cord is shorter, any 6 ft (1.8 m) grounded IEC cord', each: [0, 0], owned: 'included' },
   // Patch bay + mounting.
   { group: 'Patch bay & mounting', item: 'RockBoard MOD 2 V2 patch bay', qty: 1, length: '160 × 60 × 33 mm', route: 'Bought and mounted: 4× TRS thru, 2× MIDI thru, USB-A thru, DC thru, IEC thru, under the rear right corner', each: [0, 0], owned: 'owned' },
   { group: 'Patch bay & mounting', item: 'Hook-and-loop (Velcro) tape', qty: 1, length: 'roll', route: 'Pedals on top of the rails; heavy-duty grade for the CS11, XP5 and MOD 2 underneath; spare strips for shimming a pedal over the telescoping joint (see mounting)', each: [0, 0], owned: 'owned' },
@@ -506,11 +506,11 @@ export const TIPS = [
   'The rubber feet adjust: raise the rear slightly if the floor pedals sit too low next to the MC8. Raising the rear also lifts the CS11 corner off the floor; lowering it presses the CS11 harder into the floor.',
 ];
 
-/** The One Beat strip on the synth desk leg next to the board: see power.ts STRIP_PLAN for the port plan. */
+/** The One Beat strip under the synth desk top next to the board: see power.ts STRIP_PLAN for the port plan. */
 export const STRIP_MOUNTING = [
-  'The strip is screwed (two keyholes) to the inside of the synth desk\u2019s left leg, the leg nearest the board\u2019s rear-right corner and the MOD 2 patch bay. The 5 ft cord goes up the wall to the outlet behind the desk.',
-  'From the board, only one mains lead: the CS11 IEC cord from AC 1 straight into the CS11 inlet at the rear edge (beside the MOD 2), about 1–1.3 m along the floor behind the board, with a strain-relief loop tied to the rear rail 5–10 cm from the inlet.',
-  'The RC-505 PSB-1U, the Volca Mix and MX28 adapters, the Kali mains cords and the USB leads go up the desk leg, not across the board.',
+  'The strip is screwed (two keyholes, 16 mm screws max) under the FlexiSpot EN1 top at its left rear corner, nearest the board\u2019s rear-right corner and the MOD 2 patch bay, so it rides with the desk. The 5 ft cord drops to the wall outlet behind the desk: check it hangs loose at full height.',
+  'From the board, only one mains lead: the CS11 IEC cord from AC 1 straight into the CS11 inlet at the rear edge (beside the MOD 2), about 1.5–1.8 m from under the desk top down to the floor behind the board with 50 cm of slack for the height travel, and a strain-relief loop tied to the rear rail 5–10 cm from the inlet.',
+  'The RC-505 PSB-1U, the Volca Mix and MX28 adapters and the USB leads stay on the desk with the strip; only the CS11 lead, the Kali cords and the wall cord leave it, each with slack. None cross the board.',
   'Mains away from signal: nothing crosses the front of the board where you stand. If a mains lead has to cross audio or MIDI, cross at 90°.',
   'The oraimo is spare: do not plug it into the strip (a power strip into a power strip). Use it to charge the phone, JOYO case and the second Spark LINK set elsewhere.',
 ];

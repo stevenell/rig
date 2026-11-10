@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gearById } from '../src/data/gear.ts';
 import { LOADS, ORAIMO_SPARE, STRIP, STRIP_PLAN, loadFor, stripAcWatts, stripUsbLoad } from '../src/data/power.ts';
-import { DESK, DESK_LAYOUT } from '../src/data/desk.ts';
+import { DESK, DESK_CABLES, DESK_KALIS, DESK_LAYOUT, DESK_RACK } from '../src/data/desk.ts';
 
 const ports = STRIP_PLAN.ports;
 
@@ -78,4 +78,13 @@ test('synth desk layout: everything on the desk, nothing overlapping', () => {
   for (const g of ['rc505', 'keystep37', 'volca-keys', 'volca-bass', 'volca-drum', 'volca-mix', 'midi-thru5']) {
     assert.ok(DESK_LAYOUT.some((i) => i.gear === g), `${g} is on the desk`);
   }
+});
+
+test('synth desk is the owned FlexiSpot EN1: rack on the top, Kalis off it, 3 m patch bay leads to the RC-505', () => {
+  assert.equal(gearById(DESK.gear)?.status, 'owned');
+  assert.ok(DESK_RACK.x >= 0 && DESK_RACK.x + DESK_RACK.w <= DESK.w && DESK_RACK.y + DESK_RACK.d <= DESK.d);
+  for (const k of DESK_KALIS) assert.ok(k.x + k.w <= 0 || k.x >= DESK.w, `${k.label} stands off the desk`);
+  assert.equal(DESK_CABLES.find((c) => /MOD 2 TRS B/.test(c.from))?.length, '3 m (10 ft)');
+  assert.equal(DESK_CABLES.find((c) => /MOD 2 MIDI 1/.test(c.from))?.length, '3 m');
+  assert.equal(DESK_CABLES.find((c) => /MX28 OUT/.test(c.from))?.length, '0.5–1 m');
 });

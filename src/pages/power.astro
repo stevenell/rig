@@ -22,7 +22,7 @@ import {
   stripUsbLoad,
   synthDcLoad,
 } from '../data/power';
-import { DESK, DESK_CABLES, DESK_LAYOUT, DESK_PLACEMENT, DESK_RACK } from '../data/desk';
+import { DESK, DESK_CABLES, DESK_KALIS, DESK_LAYOUT, DESK_PLACEMENT, DESK_RACK, DESK_SIT_STAND, DESK_STRIP } from '../data/desk';
 
 const name = (id: string) => {
   const g = gearById(id);
@@ -47,6 +47,7 @@ const usbAll = stripUsbLoad();
 const usbLive = stripUsbLoad({ withCharging: false });
 const acW = stripAcWatts();
 const deskPad = 10;
+const kaliPad = 380;
 const units = [
   { unit: 'CS11', title: `${CS11.name} (outputs 1–11)`, outputs: CS11_OUTPUTS, used: sum.cs11, limit: CS11.labelTotal },
   { unit: 'XP5', title: `${XP5.name} (5 more, on the CS11 rear 12 V jack)`, outputs: XP5_OUTPUTS, used: sum.xp5, limit: XP5.labelTotal },
@@ -121,7 +122,7 @@ const units = [
   <h2 id="strip">Mains and USB: {name(STRIP.device)}</h2>
   <p class="muted">
     Steven’s surge-protector strip replaces the oraimo as the one hub for the board and the synth desk: 6 grounded AC outlets, 2× USB-C + 2× USB-A
-    (plain 5 V, {STRIP.usbSharedMA / 1000} A shared), 900 J, {STRIP.cordFt} ft cord. Screwed to the synth desk’s board-side leg.
+    (plain 5 V, {STRIP.usbSharedMA / 1000} A shared), 900 J, {STRIP.cordFt} ft cord. Screwed under the synth desk’s top on the board side, so it moves with the desk.
   </p>
   <div class="card">
     <dl class="kv">
@@ -200,14 +201,26 @@ const units = [
   </div>
   <p><small>The three Volcas: about {synthDc} mA at 9 V, of the {SYNTH_POWER.dcOutLimit} mA the Volca Mix DC outputs share ({pct(synthDc, SYNTH_POWER.dcOutLimit)}%). * budgeted, not published.</small></p>
 
-  <h3 id="desk">Synth desk layout <span class="badge exp">suggestion</span></h3>
-  <p class="muted">{DESK.name}, top view to scale, wall at the top, the board off to the left. The tinted block is the volca rack 3x3, its trays seen from above (bottom tier at the front); dashed = free space or spare slot.</p>
+  <h3 id="desk">Synth desk layout <span class="badge">owned desk</span></h3>
+  <p class="muted"><a href={`/gear/${DESK.gear}`}>{DESK.name}</a>, top view to scale, wall at the top, the board off to the left. The tinted block is the volca rack 3x3, its trays seen from above (bottom tier at the front); dashed = free space, spare slot, or under the desktop (the strip). The Kalis stand on their own stands off the rear corners.</p>
   <div class="card" style="padding:8px">
-    <svg viewBox={`${-deskPad - 70} ${-deskPad - 18} ${DESK.w + deskPad * 2 + 70} ${DESK.d + deskPad * 2 + 18}`} role="img" aria-label="Synth desk layout" style="width:100%;height:auto;display:block;font-family:inherit">
+    <svg viewBox={`${-deskPad - kaliPad} ${-deskPad - 18} ${DESK.w + deskPad * 2 + kaliPad * 2} ${DESK.d + deskPad * 2 + 18}`} role="img" aria-label="Synth desk layout" style="width:100%;height:auto;display:block;font-family:inherit">
       <text x={DESK.w / 2} y="-10" fill="var(--muted)" font-size="16" text-anchor="middle">wall (outlet behind the desk)</text>
       <rect x="0" y="0" width={DESK.w} height={DESK.d} rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="3" />
-      <text x="-8" y={DESK.d / 2} fill="var(--muted)" font-size="15" text-anchor="end">← board</text>
-      <rect x="-14" y={DESK.d - 140} width="12" height="127" fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4"><title>One Beat strip on the inside of the left desk leg</title></rect>
+      <text x="-8" y={DESK.d - 20} fill="var(--muted)" font-size="15" text-anchor="end">← board</text>
+      {
+        DESK_KALIS.map((k) => (
+          <a href="/gear/kali-lp8">
+            <g transform={`rotate(${k.toeIn} ${k.x + k.w / 2} ${k.y + k.d / 2})`}>
+              <title>{`${k.label}: Kali LP-8 on a stand (254 × 286 mm), toed in about 30°, tweeter about 120–130 cm`}</title>
+              <rect x={k.x} y={k.y} width={k.w} height={k.d} rx="8" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="2.5" />
+              <line x1={k.x + 12} y1={k.y + k.d - 6} x2={k.x + k.w - 12} y2={k.y + k.d - 6} stroke="var(--accent)" stroke-width="6" stroke-linecap="round"><title>front (drivers)</title></line>
+              <text x={k.x + k.w / 2} y={k.y + k.d / 2 - 10} fill="currentColor" font-size="20" font-weight="600" text-anchor="middle" dominant-baseline="middle">{k.label}</text>
+            </g>
+          </a>
+        ))
+      }
+      <rect x={DESK_STRIP.x} y={DESK_STRIP.y} width={DESK_STRIP.w} height={DESK_STRIP.d} fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4"><title>One Beat strip under the desktop, left rear (board side)</title></rect>
       <a href={`/gear/${DESK_RACK.gear}`}><rect x={DESK_RACK.x} y={DESK_RACK.y} width={DESK_RACK.w} height={DESK_RACK.d} rx="6" fill="var(--surface-2)" fill-opacity="0.45" stroke="var(--line)" stroke-width="2"><title>{`${DESK_RACK.label}: about ${DESK_RACK.w} × ${DESK_RACK.d} mm (unverified)`}</title></rect></a>
       {
         DESK_LAYOUT.map((i) => {
@@ -225,6 +238,10 @@ const units = [
     </svg>
   </div>
   <ul>{DESK_PLACEMENT.map((p) => <li>{p}</li>)}</ul>
+  <div class="flag">
+    <strong>Sit/stand</strong>
+    <ul>{DESK_SIT_STAND.map((s) => <li>{s}</li>)}</ul>
+  </div>
   <div class="table-wrap">
     <table class="tight">
       <thead><tr><th>From</th><th>To</th><th>Cable</th><th>Length</th></tr></thead>

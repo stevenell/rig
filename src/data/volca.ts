@@ -638,7 +638,7 @@ export const SETUP_STEPS: { title: string; steps: string[] }[] = [
       'Volca Keys: MEMORY held at power-on → key 11. Volca Bass: MEMORY held → step 12. Volca Drum: REC held → step 13 (single-channel). Update the Drum to system 1.14 first (/editors).',
       'Each Volca: FUNC held at power-on, step 6 (Clock Src Auto) and 7 (RX ShortMessage) lit, REC.',
       'KeyStep: Output 11, Input 16, Keyboard Play Auto, MIDI Thru Off; Sync: Clock Receive Auto, Clock Send, Transport Send and Receive On.',
-      'Thru5 WC: nothing to set. Its USB cable into USB-A 1 of the One Beat strip on the desk leg.',
+      'Thru5 WC: nothing to set. Its USB cable into USB-A 1 of the One Beat strip under the desk top.',
       'RC-505: INST2 GAIN = LINE, STEREO LINK INST2 on, INST 2 NS = 0.',
     ],
   },
