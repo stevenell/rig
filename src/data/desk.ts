@@ -24,7 +24,7 @@ export const DESK = { name: 'Small desk, 120 × 50 cm (about 47 × 20")', w: 120
 export const DESK_LAYOUT: DeskItem[] = [
   // Rear row along the wall: the Volca Mix second from the left, so its included audio and DC cables reach all three Volcas.
   { id: 'keys', label: 'Volca Keys', gear: 'volca-keys', x: 20, y: 20, w: 193, d: 115, note: 'Mono into Volca Mix channel 1.' },
-  { id: 'mix', label: 'Volca Mix', gear: 'volca-mix', x: 223, y: 20, w: 193, d: 115, planned: true, note: 'Right behind the RC-505: its RCA main out reaches INST 2 with a 1–1.5 m cable.' },
+  { id: 'mix', label: 'Volca Mix', gear: 'volca-mix', x: 223, y: 20, w: 193, d: 115, note: 'Right behind the RC-505: its RCA main out reaches INST 2 with a 1–1.5 m cable.' },
   { id: 'bass', label: 'Volca Bass', gear: 'volca-bass', x: 426, y: 20, w: 193, d: 115, note: 'Mono into Volca Mix channel 2.' },
   { id: 'drum', label: 'Volca Drum', gear: 'volca-drum', x: 629, y: 20, w: 193, d: 115, note: 'Stereo into Volca Mix channel 3.' },
   { id: 'free', label: 'Free (4th Volca, laptop)', x: 842, y: 20, w: 338, d: 115 },
@@ -56,7 +56,7 @@ export const DESK_CABLES: DeskCable[] = [
   { from: 'RC-505 MIDI OUT', to: 'KeyStep 37 mk2 MIDI IN', cable: '5-pin DIN', length: '1 m', note: 'Owned (the old KeyStep → Volca Keys cable).' },
   { from: 'KeyStep MIDI OUT', to: 'Thru5 WC IN', cable: '5-pin DIN', length: '1 m', note: 'Owned; 50 cm would do.' },
   { from: 'Thru5 WC THRU 1 / 2 / 3', to: 'Volca Keys / Bass / Drum MIDI IN', cable: '3× 5-pin DIN', length: '30–50 cm' },
-  { from: 'Volca Keys, Bass, Drum', to: 'Volca Mix channels 1, 2, 3', cable: '3.5 mm audio + DC-DC cables (included with the Mix)', length: 'included', note: 'Check the included lengths when it arrives; the Mix in the middle keeps every run to about 40 cm.' },
+  { from: 'Volca Keys, Bass, Drum', to: 'Volca Mix channels 1, 2, 3', cable: '3.5 mm audio + DC-DC cables (included with the Mix)', length: 'included', note: 'The Mix in the middle keeps every run to about 40 cm; check the included cables reach.' },
   { from: 'Volca Mix LINE OUT (RCA)', to: 'RC-505 INST 2 L/MONO + R', cable: '2× RCA → 2× 1/4" TS', length: '1–1.5 m' },
   { from: 'One Beat USB-C 1 (desk leg)', to: 'KeyStep 37 mk2', cable: 'USB-C ↔ USB-C', length: '2 m' },
   { from: 'One Beat USB-A 1 (desk leg)', to: 'Thru5 WC', cable: 'Included USB cable', length: 'included', note: 'If it does not reach the desk top: 1.5–2 m USB-A → USB-C.' },

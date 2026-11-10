@@ -396,7 +396,7 @@ export const LOADS: Load[] = [
     basis: 'no published draw; users report roughly 20–150 mA, so it is budgeted at the top of that',
     uncertain: true,
     cable: 'Volca Mix DC cable (included)',
-    supply: 'Volca Mix DC OUT (planned). Until then 6× AA (about 10 h) or its own Korg KA-350',
+    supply: 'Volca Mix DC OUT. Off the desk: 6× AA (about 10 h) or its own Korg KA-350',
     note: 'Center-positive: never a straight CS11 or XP5 cable.',
   },
   {
@@ -408,7 +408,7 @@ export const LOADS: Load[] = [
     basis: 'no published draw; users report roughly 20–150 mA, so it is budgeted at the top of that',
     uncertain: true,
     cable: 'Volca Mix DC cable (included)',
-    supply: 'Volca Mix DC OUT (planned). Until then 6× AA (about 10 h) or a Korg KA-350',
+    supply: 'Volca Mix DC OUT. Off the desk: 6× AA (about 10 h) or a Korg KA-350',
     note: 'Center-positive: never a straight CS11 or XP5 cable.',
   },
   {
@@ -419,7 +419,7 @@ export const LOADS: Load[] = [
     mA: 344,
     basis: 'Korg spec: current consumption 344 mA',
     cable: 'Volca Mix DC cable (included)',
-    supply: 'Volca Mix DC OUT (planned). Until then 6× AA (about 8 h) or a Korg KA-350',
+    supply: 'Volca Mix DC OUT. Off the desk: 6× AA (about 8 h) or a Korg KA-350',
     note: 'The hungriest Volca by far: more than the other two together.',
   },
   {
@@ -439,23 +439,22 @@ export const LOADS: Load[] = [
     plug: 'included Korg adapter',
     mA: 300,
     basis: 'Korg: 300 mA for the mixer itself; its three DC OUT jacks share 800 mA for the Volcas',
-    optional: true,
     supply: 'Its own included adapter on AC outlet 3 of the One Beat strip',
-    note: 'Planned buy. One adapter for the mixer and all three Volcas.',
+    note: 'One adapter for the mixer and all three Volcas.',
   },
 ];
 
-/** Synth desk: three Volcas, the Thru5 WC and the (planned) Volca Mix. Off the board supply, on their own mains strip. */
+/** Synth desk: three Volcas, the Thru5 WC and the Volca Mix. Off the board supply, on their own mains strip. */
 export const SYNTH_POWER = {
   devices: ['volca-keys', 'volca-bass', 'volca-drum', 'midi-thru5', 'volca-mix'],
   volcas: ['volca-keys', 'volca-bass', 'volca-drum'],
   /** Korg: the Volca Mix DC OUT jacks share 800 mA at 9 V. */
   dcOutLimit: 800,
   why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. The desk shares the rig\u2019s One Beat strip, mounted on the desk\u2019s board-side leg: Volca Mix adapter on AC 3, Thru5 WC on USB-A 1, KeyStep on USB-C 1.',
-  pick: 'Korg Volca Mix',
+  pick: 'Korg Volca Mix (owned)',
   options: [
     {
-      name: 'Recommended: Korg Volca Mix',
+      name: 'Owned: Korg Volca Mix',
       price: [130, 160] as [number, number],
       detail:
         'One adapter powers the mixer and, through its three DC OUT jacks, all three Volcas (DC cables included). It also solves the audio: Keys and Bass on the two mono channels, the Drum on the stereo channel, one stereo RCA out to the RC-505 INST 2 L/R. Three audio cables are included too.',
@@ -476,7 +475,6 @@ export const SYNTH_POWER = {
     },
   ],
   parts: [
-    { item: 'Korg Volca Mix (adapter, 3 DC cables, 3 audio cables included)', qty: 1, price: [130, 160] as [number, number] },
     { item: '2× RCA → 2× 1/4" TS stereo cable, 1–1.5 m', qty: 1, price: [10, 15] as [number, number], note: 'Volca Mix main out → RC-505 INST 2 L/R; the Mix sits right behind the RC-505 on the desk (see "Synth desk layout")' },
   ],
   notes: [
@@ -575,7 +573,7 @@ export const STRIP_PLAN: { ports: StripPort[]; capacity: string[]; cautions: str
   ports: [
     { id: 'ac1', port: 'AC 1', kind: 'AC', device: 'truetone-cs11', what: 'CS11 IEC mains cord → CS11 inlet (back panel, at the board\u2019s rear edge beside the MOD 2)', watts: 30, note: 'Estimate: 2.6 A × 9 V at about 85% efficiency. The only 3-pin (grounded) load: the strip\u2019s outlets are 3-pin, Steven to confirm the wall outlet is grounded.' },
     { id: 'ac2', port: 'AC 2', kind: 'AC', device: 'rc505', what: 'Boss PSB-1U adapter (RC-505 on the synth desk)', watts: 10, note: '1.0 A at 9 V. A brick: put it on a face of its own.' },
-    { id: 'ac3', port: 'AC 3', kind: 'AC', device: 'volca-mix', what: 'Volca Mix adapter (when bought): the Mix and, through its DC OUT, all three Volcas', watts: 10, note: '300 mA + up to 800 mA at 9 V. Until then, the Volcas on batteries or one KA-350 here.' },
+    { id: 'ac3', port: 'AC 3', kind: 'AC', device: 'volca-mix', what: 'Volca Mix adapter: the Mix and, through its DC OUT, all three Volcas', watts: 10, note: '300 mA + up to 800 mA at 9 V.' },
     { id: 'ac4', port: 'AC 4', kind: 'AC', device: 'frfr-go', what: 'HeadRush FRFR-GO C7 mains cord (off the wall outlet now)', watts: 45 },
     { id: 'ac5', port: 'AC 5', kind: 'AC', what: 'Spare: laptop charger for the editors, or a desk lamp' },
     { id: 'ac6', port: 'AC 6', kind: 'AC', what: 'Spare' },

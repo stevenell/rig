@@ -687,7 +687,7 @@ export const KEYSTEP_RECIPES: Howto[] = [
 export const ROUTES: { id: string; title: string; path: string[]; good: string; watch: string[] }[] = [
   {
     id: 'rc505',
-    title: 'Volca Mix into the RC-505 (the plan)',
+    title: 'Volca Mix into the RC-505',
     path: ['Volca Keys, Bass, Drum', 'Korg Volca Mix (mono 1, mono 2, stereo 3)', 'RCA L/R → RC-505 INST 2 L/MONO + R', 'MAIN → FRFR-GO / PHONES'],
     good: 'All three synths on one stereo input, mixed with real faders and mutes, and separate from the guitar: its own input EQ and loop tracks, nothing to repatch. The Mix also powers the Volcas.',
     watch: [
@@ -699,7 +699,7 @@ export const ROUTES: { id: string; title: string; path: string[]; good: string; 
   },
   {
     id: 'no-mixer',
-    title: 'Until the Mix arrives: two straight in',
+    title: 'Without the Mix: two straight in',
     path: ['Volca Keys → INST 2 L', 'Volca Bass → INST 2 R', 'STEREO LINK INST2 = OFF'],
     good: 'Two separate inputs with their own EQ and track INPUT switches. Record each onto its own track.',
     watch: [
@@ -733,7 +733,7 @@ export const LEVEL_CAUTIONS: string[] = [
   'Use a cable with a stereo (TRS) 3.5 mm plug on the Volca end. A mono (TS) 3.5 mm plug shorts the right channel to ground; most headphone outputs tolerate it, but TRS is cleaner.',
   'Plugging into the headphone jack mutes the Volca\u2019s speaker. Turn VOLUME down before plugging or unplugging: it pops.',
   'Hum or whine: check the Volca Mix adapter and the RCA cable to the RC-505 first; the KeyStep on the strip\u2019s USB port is unlikely to cause it (MIDI is opto-isolated), but see the KeyStep gear page. The Volca on batteries is the quietest option.',
-  'Power: the Volcas are center-positive. Never a straight board-supply cable; the plan is the Volca Mix DC outputs (see /power#synth).',
+  'Power: the Volcas are center-positive. Never a straight board-supply cable; they run from the Volca Mix DC outputs (see /power#synth).',
   'The Volca Drum is stereo (panned parts) and hits much harder than the Keys: start its fader lower than the others.',
   'Volca delay FEEDBACK past about 1:00, plus NightSky or Tensor feedback, can run away. Keep the RC-505 master low while experimenting.',
   'MC8 CCs and PCs do not reach the Volcas: with MIDI Thru Off (the rig setting) the KeyStep forwards only its own notes, CCs and the re-sent clock. Control the Volcas from the KeyStep CC knobs instead. MIDI Thru On would forward the chain but is untested with the clock (see KeyStep settings).',
@@ -788,7 +788,7 @@ export const GEAR_GROUPS: { id: GearGroup; label: string; blurb: string }[] = [
   { id: 'ambient', label: 'Small and good for ambient', blurb: 'Pads, textures and effects in a small footprint.' },
   { id: 'drums', label: 'Drums', blurb: 'Low priority: the Volca Drum, the RC-505 rhythm and the Alesis kit already cover beats. These add classic analog machine sounds the digital Drum does not imitate.' },
   { id: 'groovebox', label: 'Samplers / grooveboxes', blurb: 'Sample, resample and sequence loops.' },
-  { id: 'utility', label: 'Utility', blurb: 'For the synth desk: mixing, power and wireless MIDI for the three Volcas.' },
+  { id: 'utility', label: 'Utility', blurb: 'For the synth desk: wireless MIDI for the three Volcas.' },
 ];
 
 export type Budget = 'under-200' | '200-400' | '400-plus';
@@ -1027,17 +1027,6 @@ export const GEAR_IDEAS: GearIdea[] = [
     url: 'https://www.sweetwater.com/store/detail/PlayPlus--polyend-play-standalone-synthesizer-sampler-and-midi-workstation',
   },
   {
-    id: 'volca-mix',
-    name: 'Volca Mix',
-    maker: 'Korg',
-    group: 'utility',
-    price: [130, 160],
-    connects: 'Three Volca outputs in (2 mono + 1 stereo, cables included), stereo RCA out → RC-505 INST 2 L/R. Its DC OUT jacks power all three Volcas.',
-    why: 'The one buy that finishes the synth desk: it mixes the three Volcas onto the RC-505\u2019s single stereo synth input and replaces three adapters with one. See /power#synth.',
-    pick: true,
-    url: 'https://www.sweetwater.com/store/detail/VolcaMix--korg-volca-mix',
-  },
-  {
     id: 'widi-core',
     name: 'WIDI Core (for the Thru5 WC)',
     maker: 'CME',
@@ -1057,6 +1046,7 @@ export const SYNTH_OWNED: { id: string; note: string }[] = [
   { id: 'volca-bass', note: 'Sub, acid, plucks, drones. Channel 12. Recipes on /learn/synth/bass.' },
   { id: 'volca-drum', note: 'Synth drums and metallic percussion. Channel 13 (single-channel mode). Kits and beats on /learn/synth/drum.' },
   { id: 'midi-thru5', note: 'KeyStep MIDI Out → three Volcas; two outputs spare.' },
+  { id: 'volca-mix', note: 'Mixes the three Volcas onto RC-505 INST 2 L/R and powers them from its DC OUT jacks.' },
 ];
 
 export const GEAR_NOTES: string[] = [

@@ -1166,7 +1166,7 @@ export const GEAR: Gear[] = [
     settings: [
       'Guitar: ACS1 L/R → INST 1 L/MONO + R. MENU → INPUT → SETUP → INST1 GAIN: start at INST (factory, +7 dBu max); LINE (+20 dBu max) if the INST 1 meter on the mixer screen peaks.',
       'Vocal (mic stand, off the board): Pyle PDMIC58 → Echo Master → XLR → MIC 1 with phantom power OFF. The Echo Master output is close to mic level, so a MIC input is the right place; +48 V would go into the Echo Master output, which needs none.',
-      'Synths: Volca Mix main out (RCA) → INST 2 L/MONO + R. MENU → INPUT → SETUP: INST2 GAIN = LINE, STEREO LINK INST2 ON (factory). MENU → INPUT → DYNAMICS: INST 2 NS = 0. Until the Mix arrives: Volca Keys (3.5 mm) → INST 2 L/MONO. Steven\u2019s own bass goes through the board into INST 1 like the guitar (see /bass#main); INST 2 (GAIN = INST) is the board-free alternative.',
+      'Synths: Volca Mix main out (RCA) → INST 2 L/MONO + R. MENU → INPUT → SETUP: INST2 GAIN = LINE, STEREO LINK INST2 ON (factory). MENU → INPUT → DYNAMICS: INST 2 NS = 0. Steven\u2019s own bass goes through the board into INST 1 like the guitar (see /bass#main); INST 2 (GAIN = INST) is the board-free alternative.',
       'MENU → INPUT → DYNAMICS → INST 1 NS / INST 2 NS (noise suppressor while loop recording) default to 40. Set INST 1 NS to 0 so recorded loops keep the NightSky/Tensor tails; the ACS1 gate already cleans up the heavy presets.',
       'Per track (press the TRACK button): INPUT turns MIC 1/2, INST1 L/R, INST2 L/R and RHYTHM on/off for that track\u2019s recording, so a bass track can record only INST 2.',
       'Build one "template" memory (01) with ASSIGN 1–16 (see MC8 → RC-505 ASSIGN template) and WRITE it. There is no separate memory copy: copy by writing 01 to another memory number, which only works while that memory is empty (else NOT EMPTY). Steps on /setup.',
@@ -1402,7 +1402,7 @@ export const GEAR: Gear[] = [
     midi: null,
     settings: [
       'Model OB6W3C (Amazon B0B1DKN9HG), 5 ft cord, white. Size 5.0 × 1.9 × 1.8" (127 × 48 × 46 mm).',
-      'AC: 1 → CS11 IEC lead (straight into the CS11 inlet at the board\u2019s rear edge) · 2 → RC-505 PSB-1U · 3 → Volca Mix adapter (when bought) · 4 → FRFR-GO C7 cord · 5, 6 spare (laptop charger, lamp).',
+      'AC: 1 → CS11 IEC lead (straight into the CS11 inlet at the board\u2019s rear edge) · 2 → RC-505 PSB-1U · 3 → Volca Mix adapter · 4 → FRFR-GO C7 cord · 5, 6 spare (laptop charger, lamp).',
       'USB: C1 → KeyStep 37 mk2 · A1 → Thru5 WC · C2 → Spark LINK charging · A2 → spare, short top-ups only. See /power#strip.',
       'Bricks (PSB-1U, Volca Mix adapter) go on outlets on different faces so they do not block a neighbour; slim plugs (the IEC and C7 cords) fill the rest.',
       'Mounting: two keyhole screws on the inside of the synth desk\u2019s left leg (the board side), outlets facing the board, about 30 cm off the floor, so the cord runs up the wall to the outlet behind the desk.',
@@ -1734,7 +1734,7 @@ export const GEAR: Gear[] = [
     role: '3-voice analog poly synth with delay.',
     io: '5-pin MIDI In (no Out), 3.5 mm Sync In/Out, 3.5 mm headphone/line out',
     stereo: 'mono',
-    power: '6× AA (about 10 h alkaline) or the Korg KA-350 (9 V, center-POSITIVE). Rig plan: a Volca Mix DC OUT, shared with the Bass and Drum (see /power#synth). Never a straight CS11 cable.',
+    power: '6× AA (about 10 h alkaline) or the Korg KA-350 (9 V, center-POSITIVE). Rig: a Volca Mix DC OUT, shared with the Bass and Drum (see /power#synth). Never a straight CS11 cable.',
     midi: {
       connector: '5-pin DIN In only',
       defaultChannel: '1',
@@ -1764,7 +1764,7 @@ export const GEAR: Gear[] = [
     },
     settings: [
       'Channel 11 (hold MEMORY at power-on, key 11). Fed by Thru5 WC THRU 1; the KeyStep\u2019s default Output Channel plays it.',
-      'Audio: headphone out → Volca Mix mono channel 1. Until the Mix arrives: → RC-505 INST 2 L/MONO as before.',
+      'Audio: headphone out → Volca Mix mono channel 1.',
     ],
     quick: {
       save: ['8 sequence memories. Save: hold FUNC + MEMORY, press M1–M8. Load: MEMORY, then M1–M8.'],
@@ -1791,7 +1791,7 @@ export const GEAR: Gear[] = [
     role: 'Analog bass/lead: three VCOs (saw or square, each ±1 octave), one 12 dB/oct low-pass filter, one EG, one LFO, and a 16-step sequencer with slide. Mono out.',
     io: '5-pin MIDI In (no Out), 3.5 mm Sync In/Out, 3.5 mm headphone/line out (stereo jack, mono signal), built-in speaker',
     stereo: 'mono',
-    power: '6× AA (about 10 h alkaline) or DC 9 V center-POSITIVE (Korg KA-350, 4.75/1.7 mm pin). Korg publishes no current draw; plan about 150 mA. Rig plan: a Volca Mix DC OUT (see /power#synth). Never a CS11 cable.',
+    power: '6× AA (about 10 h alkaline) or DC 9 V center-POSITIVE (Korg KA-350, 4.75/1.7 mm pin). Korg publishes no current draw; plan about 150 mA. Rig: a Volca Mix DC OUT (see /power#synth). Never a CS11 cable.',
     midi: {
       connector: '5-pin DIN In only',
       defaultChannel: '1',
@@ -1863,7 +1863,7 @@ export const GEAR: Gear[] = [
     role: 'Digital drum synth: six parts, each two layers (sine/saw/noise source, pitch modulator, envelope) plus bit reduction, wavefolder and drive, a shared waveguide resonator, and a 16-step sequencer with motion, probability, slices and accents. Stereo out.',
     io: '5-pin MIDI In (no Out), 3.5 mm Sync In/Out, 3.5 mm stereo headphone/line out, built-in speaker',
     stereo: 'stereo (headphone out; parts can be panned)',
-    power: '6× AA (about 8 h alkaline) or DC 9 V center-POSITIVE (Korg KA-350, 4.75/1.7 mm pin). Current consumption 344 mA (Korg spec). Rig plan: a Volca Mix DC OUT (see /power#synth). Never a CS11 cable.',
+    power: '6× AA (about 8 h alkaline) or DC 9 V center-POSITIVE (Korg KA-350, 4.75/1.7 mm pin). Current consumption 344 mA (Korg spec). Rig: a Volca Mix DC OUT (see /power#synth). Never a CS11 cable.',
     midi: {
       connector: '5-pin DIN In only',
       defaultChannel: 'Split: parts 1–6 on channels 1–6',
@@ -1991,8 +1991,8 @@ export const GEAR: Gear[] = [
     name: 'Volca Mix',
     maker: 'Korg',
     category: 'synth',
-    status: 'planned',
-    role: 'Recommended buy, not owned: a Volca-sized analog mixer that also powers three Volcas from one adapter. Two mono channels + one stereo channel, each with a fader, a mute, a send and a low-/high-cut filter, plus an aux in, an effects send/return and built-in speakers.',
+    status: 'owned',
+    role: 'A Volca-sized analog mixer that also powers three Volcas from one adapter. Two mono channels + one stereo channel, each with a fader, a mute, a send and a low-/high-cut filter, plus an aux in, an effects send/return and built-in speakers.',
     io: 'Inputs: 2× mono 3.5 mm, 1× stereo 3.5 mm, aux in. Outputs: stereo RCA main out, 3.5 mm headphone, send. 3× DC OUT for Volcas, SYNC OUT.',
     stereo: 'stereo',
     power: 'Its own 9 V adapter (included). Consumption 300 mA for the mixer; its three Volca DC OUT jacks share 800 mA at 9 V. Includes 3 DC cables and 3 audio cables.',
@@ -2002,7 +2002,6 @@ export const GEAR: Gear[] = [
       'Main out (RCA) → RC-505mkII INST 2 L/R (2× RCA → 2× 1/4" TS), INST2 GAIN = LINE, STEREO LINK INST2 on.',
       'Channel filter toward low cut on the Keys and Drum when the bass needs room; leave the Bass channel\u2019s filter flat.',
     ],
-    unverified: ['Price ($130–160) and contents from Korg UK, Sweetwater and Guitar Center listings, November 2026.'],
     sources: [
       { label: 'Korg UK: volca mix', url: 'https://www.korg.co.uk/products/volca-mix' },
       { label: 'Sweetwater: Korg Volca Mix', url: 'https://www.sweetwater.com/store/detail/VolcaMix--korg-volca-mix' },

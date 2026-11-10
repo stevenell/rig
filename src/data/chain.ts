@@ -53,10 +53,10 @@ export const AUDIO_LANES: Lane[] = [
   },
   {
     title: 'Synths into the Volca Mix',
-    note: 'Three Volcas into one small mixer, which also powers them. Until the Mix is bought, the Volca Keys goes straight to RC-505 INST 2 L/MONO.',
+    note: 'Three Volcas into one small mixer, which also powers them.',
     fanout: true,
     nodes: [
-      { label: 'Korg Volca Mix', sub: 'planned buy · powers all three', gear: 'volca-mix' },
+      { label: 'Korg Volca Mix', sub: 'powers all three', gear: 'volca-mix' },
       { label: 'Volca Keys → mono 1', gear: 'volca-keys', link: '3.5 mm (included cable)', signal: 'mono' },
       { label: 'Volca Bass → mono 2', gear: 'volca-bass', link: '3.5 mm (included cable)', signal: 'mono' },
       { label: 'Volca Drum → stereo 3', gear: 'volca-drum', link: '3.5 mm stereo (included cable)', signal: 'stereo' },
@@ -245,7 +245,7 @@ export const SHOPPING: { item: string; qty: number; why: string; have?: boolean 
   { item: '1/4" TS patch cables', qty: 4, why: 'NightSky L/R → ACS1 L/R; ACS1 L/R → RC-505 INST 1 L/R' },
   { item: '1/4" TS short patch cable', qty: 1, why: 'GTP7000 → Pitch Fork+ (the old tuner → HM300 patch becomes Pitch Fork+ MAIN → HM300)' },
   { item: '2× RCA (M) → 2× 1/4" TS (M) stereo cable (about 1.5–3 m)', qty: 1, why: 'Volca Mix main out → RC-505 INST 2 L/R' },
-  { item: '3.5 mm (M) → 1/4" TS cable', qty: 1, why: 'Volca Keys out → RC-505 INST 2 until the Volca Mix arrives (the Mix comes with its own 3.5 mm cables)', have: true },
+  { item: '3.5 mm (M) → 1/4" TS cable', qty: 1, why: 'Spare: one Volca straight into RC-505 INST 2 without the Mix (the Mix comes with its own 3.5 mm cables)', have: true },
   { item: '1/4" TS → 3.5 mm TRS (mono-bridged) cables', qty: 2, why: 'RC-505 SUB 1 L/R → Tribits' },
   { item: 'XLR cables (long enough to follow the mic stand)', qty: 2, why: 'Vocal: mic → Echo Master (on the stand) → RC-505 MIC 1' },
   { item: 'Second M-Audio EX-P (on the way)', qty: 1, why: 'EX-P #2 → Pitch Fork+ EXP jack for bends (preset 14); hard-wired cable, nothing else to buy', have: true },
