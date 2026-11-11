@@ -75,7 +75,7 @@ test('synth desk layout: everything on the desk, nothing overlapping', () => {
       assert.ok(apart, `${a.id} overlaps ${b.id}`);
     }
   }
-  for (const g of ['rc505', 'keystep37', 'volca-keys', 'volca-bass', 'volca-drum', 'volca-mix', 'midi-thru5']) {
+  for (const g of ['rc505', 'nightsky', 'keystep37', 'volca-keys', 'volca-bass', 'volca-drum', 'volca-mix', 'midi-thru5']) {
     assert.ok(DESK_LAYOUT.some((i) => i.gear === g), `${g} is on the desk`);
   }
 });
@@ -86,5 +86,7 @@ test('synth desk is the owned FlexiSpot EN1: rack on the top, Kalis off it, 3 m 
   for (const k of DESK_KALIS) assert.ok(k.x + k.w <= 0 || k.x >= DESK.w, `${k.label} stands off the desk`);
   assert.equal(DESK_CABLES.find((c) => /MOD 2 TRS B/.test(c.from))?.length, '3 m (10 ft)');
   assert.equal(DESK_CABLES.find((c) => /MOD 2 MIDI 1/.test(c.from))?.length, '3 m');
+  for (const re of [/MOD 2 TRS B/, /MOD 2 MIDI 1/, /MOD 2 DC thru/]) assert.match(DESK_CABLES.find((c) => re.test(c.from))!.to, /^NightSky/, `${re} ends at the NightSky`);
+  for (const re of [/^RC-505 INST 1/, /^RC-505 MIDI IN/]) assert.match(DESK_CABLES.find((c) => re.test(c.to))!.from, /^NightSky/, `${re} comes from the NightSky`);
   assert.equal(DESK_CABLES.find((c) => /MX28 OUT/.test(c.from))?.length, '0.5–1 m');
 });

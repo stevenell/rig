@@ -26,6 +26,7 @@ const refHref = (r: string) => {
   }
   if (kind === 'pf') return `/gear/pitch-fork-plus/settings#slot-${rest}`;
   if (kind === 'pog3') return `/gear/pog3/settings#preset-${rest}`;
+  if (kind === 'lvx') return `/gear/lvx/presets#slot-${rest}`;
   return null;
 };
 ---

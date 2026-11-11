@@ -113,6 +113,7 @@ const ENGAGE: Record<string, { cc: number; min: number }> = {
   moho: { cc: 28, min: 127 },
   elipse: { cc: 28, min: 127 },
   tensor: { cc: 88, min: 64 },
+  lvx: { cc: 14, min: 64 },
   nightsky: { cc: 102, min: 1 },
   acs1: { cc: 30, min: 127 },
 };

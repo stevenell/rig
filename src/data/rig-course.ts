@@ -1,7 +1,7 @@
 /**
  * /learn/rig: a pedal-by-pedal course over the MC8 plan. The prose is written
  * here; every preset table, MC8 button list and expression table is computed
- * from the plan (mc8.ts, mc8-build.ts, pedal-presets.ts, pitchfork.ts), so it
+ * from the plan (mc8.ts, mc8-build.ts, pedal-presets.ts, pitchfork.ts, lvx.ts), so it
  * cannot drift from what the controller actually sends.
  */
 import { editorFor } from './editors.ts';
@@ -9,6 +9,7 @@ import { gearById } from './gear.ts';
 import { BANKS, BANK_LAYOUT, CHANNEL_PLAN, RC505_ASSIGNS, allOff, chOf, msgText, nameOf, type PlanMsg, type PlanPreset } from './mc8.ts';
 import { BUILD_TARGETS, recallOf } from './mc8-build.ts';
 import { PLAN_VERSIONS } from './kernom.ts';
+import { lvxBySlot } from './lvx.ts';
 import { ACS1_PRESETS, GATE } from './pedal-presets.ts';
 import { PF_RECIPES, PF_TWEAK_STEPS, pfSummary } from './pitchfork.ts';
 import { PITCH_RULE } from './pog3.ts';
@@ -65,10 +66,11 @@ export const MC8_OVERVIEW: OverviewPart[] = [
     id: 'ov-banks',
     title: 'Bank numbers',
     body: [
-      'The three banks you use every time sit at the bottom: 1 HOME (play), 2 LOOPER (RC-505 transport) and 3 TEXTURE (Tensor and NightSky by foot). Bank down from 2 or 3 is one step back to HOME, and every other bank has a HOME< button.',
+      'The three banks you use every time sit at the bottom: 1 HOME (play), 2 LOOPER (RC-505 transport) and 3 TEXTURE (Tensor and NightSky by foot, plus LVX hold and half speed). Bank down from 2 or 3 is one step back to HOME, and every other bank has a HOME< button.',
       'Songs get one bank each from 5 to 28, copied from the bank 4 template. On enter a song bank sets the tempo, loads an RC-505 memory and plays the HOME sound. The convention is song bank number = RC-505 memory number: when you copy bank 4 into bank 7, set its RC-505 PC to 6 (memory − 1) so it loads memory 07.',
+      'Bank 29 STEREO is the LVX bank: ping-pong, tremolo, auto-pan, tape, glitch, reverse and the LVX looper, each over the clean amp.',
       `Bank 30 SETUP holds the utilities and jumps to the genre banks on page 2: ${genreBanks.map((b) => `${b.n} ${b.name}`).join(', ')}. Bank 36 is called BASS in the plan: fake bass, real bass, synth start/stop and a few RC-505 track buttons.`,
-      'Banks 37 and 38 are BUILD: one button per preset slot, used only when you build or edit a pedal preset. They sit past everything so you never land on them by accident.',
+      'Banks 37–39 are BUILD: one button per preset slot, used only when you build or edit a pedal preset. They sit past everything so you never land on them by accident.',
     ],
     table: { head: ['Banks', 'Use'], rows: BANK_LAYOUT.map((r) => [r.banks, r.use]) },
   },
@@ -95,9 +97,9 @@ export const MC8_OVERVIEW: OverviewPart[] = [
     id: 'ov-all-off',
     title: 'The “all off” pattern',
     body: [
-      `Almost every scene starts with the same five messages: ${allOff().map((m) => `${nameOf(m.device!)} CC ${m.n} = 0`).join(', ')}. Then it turns on only what it needs, sends the ACS1 preset with boost and gate set explicitly, and finally loads a NightSky preset or switches the reverb off.`,
+      `Almost every scene starts with the same ${allOff().length} messages: ${allOff().map((m) => `${nameOf(m.device!)} CC ${m.n} = 0`).join(', ')}. Then it turns on only what it needs, sends the ACS1 preset with boost and gate set explicitly, loads an LVX preset if the scene has a delay, and finally loads a NightSky preset or switches the reverb off.`,
       'The result: a scene sounds the same no matter what you pressed before. If a stomp was left on, the next scene switches it off. That is why HOME (1 A) is the reset button.',
-      'What all-off does not cover: the pedals without MIDI (Pitch Fork+, HM300), NightSky FREEZE and INFINITE, and a Tensor loop. Glance at those LEDs when a scene sounds wrong.',
+      'What all-off does not cover: the pedals without MIDI (Pitch Fork+, HM300), NightSky FREEZE and INFINITE, a Tensor loop, and an LVX looper loop. Glance at those LEDs when a scene sounds wrong.',
       `Channels: ${CHANNEL_PLAN.filter((c) => c.device !== 'mc8').map((c) => `${c.ch} ${nameOf(c.device)}`).join(' · ')}.`,
     ],
   },
@@ -105,7 +107,7 @@ export const MC8_OVERVIEW: OverviewPart[] = [
     id: 'ov-exp',
     title: 'Expression per bank',
     body: [
-      'EX-P #1 on Omniport 3 changes its job with the bank. EX-P #2 never touches the MC8: it lives in the Pitch Fork+ EXP jack. The Hotone 25K goes straight to the NightSky EXP jack (heel/toe saved per NightSky preset).',
+      'EX-P #1 on Omniport 3 changes its job with the bank (in 29 STEREO it sends LVX CC4). EX-P #2 never touches the MC8: it lives in the Pitch Fork+ EXP jack. The Hotone 25K is on Omniport 4: the MC8 sends it to the desk NightSky as CC100 (heel/toe saved per NightSky preset).',
     ],
     table: {
       head: ['Bank', 'EXP', 'Sends'],
@@ -171,7 +173,7 @@ function buildRows(device: string): PresetRow[] {
       slot: t.slotLabel,
       mc8: t.usedIn,
       build: `${t.bank} ${t.key} ${t.button}`,
-      sound: acs?.use ?? SOUND[t.id] ?? '',
+      sound: acs?.use ?? SOUND[t.id] ?? (device === 'lvx' ? lvxBySlot(t.slot as number)?.job : undefined) ?? '',
       settings: settings + gate,
       href: t.settingsHref,
     };
@@ -211,6 +213,7 @@ export function presetRows(lesson: string): PresetRow[] {
     case 'elipse':
     case 'pog3':
     case 'tensor':
+    case 'lvx':
     case 'nightsky':
       return buildRows(lesson);
     case 'pitch-fork-plus':
@@ -315,11 +318,12 @@ export const LESSONS: Lesson[] = [
       { name: 'E+F / G+H', what: 'Page down / page up (B+C also pages up on the Pro).' },
       { name: 'E+H', what: 'Menu: expression calibration and controller settings.' },
       { name: 'Omniport 3', what: 'EX-P #1. Its job changes per bank (table above).' },
+      { name: 'Omniport 4', what: 'The Hotone 25K: NightSky morph (CC100) in most banks.' },
     ],
     practice: {
       minutes: 10,
       steps: [
-        `Press ${btn(1, 'A')}. Look along the board: the ACS1 and NightSky are on, every other MIDI pedal is off.`,
+        `Press ${btn(1, 'A')}. Look along the board: the ACS1 is on, every other MIDI pedal (LVX included) is off; on the desk the NightSky is on.`,
         `Press ${btn(1, 'B')}, then ${btn(1, 'D')}. Watch the Ridge LED go out as the Moho lights: that is the all-off pattern at work.`,
         `Page up to page 2 and press ${btn(1, 'I')} twice: on, then off. Page down again.`,
         `Bank up to 30 SETUP (the screen shows each bank name as you pass). On page 2 press ${btn(30, 'I')}: you jump to bank 31. Press ${btn(31, 'H')} to return to HOME.`,
@@ -330,8 +334,8 @@ export const LESSONS: Lesson[] = [
     save: {
       master: truth('mc8'),
       steps: [
-        'Plan banks (1–3, 30–38) come from the plan file. To change one, change the plan, download the new bank file from /mc8 and restore it in the Morningstar editor. An edit made only in the editor is overwritten by the next restore.',
-        'Song banks 5–28 and banks 39–128 are yours: edit them freely in the editor.',
+        'Plan banks (1–3, 29–39) come from the plan file. To change one, change the plan, download the new bank file from /mc8 and restore it in the Morningstar editor. An edit made only in the editor is overwritten by the next restore.',
+        'Song banks 5–28 and banks 40–128 are yours: edit them freely in the editor.',
       ],
       backup: 'After every editor session: Editor → Controller Backup → All Banks, then import the file under /mc8/history.',
     },
@@ -631,7 +635,7 @@ export const LESSONS: Lesson[] = [
     title: 'Red Panda Tensor',
     short: 'Reverse, stretch, hold',
     role: [
-      'Time and pitch: tape stop, reverse, stretch, hold and loop. Feeds the NightSky, so its loops get the reverb.',
+      'Time and pitch: tape stop, reverse, stretch, hold and loop. Feeds the ACS1, so its loops get the amp, the LVX echoes and the NightSky reverb, and it is the only time effect the ACS1 gate can cut.',
       'It does not follow the MIDI clock: play its loops by ear.',
     ],
     controls: [
@@ -664,6 +668,7 @@ export const LESSONS: Lesson[] = [
     pitfalls: [
       'Whether PC 0 is preset 1 is not confirmed in the manual: check that 1 F loads what you saved.',
       'Hold time is about 9.4 s in the rig’s Mono In / Stereo Out mode; only Stereo In / Stereo Out halves it to about 4.7 s (per Red Panda; not measured).',
+      `In gated scenes a quiet hold gets chopped by the ACS1 gate: open it with a GATE OFF button (${btn(31, 'I')}).`,
       'Its CTRL jack does one job at a time. It is set to MIDI In for the MC8, so it cannot also take an expression pedal.',
     ],
     mastery: ['Capture, reverse and clear a hold from bank 3.', 'Save a tweak into preset 1.'],
@@ -673,62 +678,13 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'nightsky',
-    gear: ['nightsky', 'ampero-press-25k'],
-    title: 'Strymon NightSky',
-    short: 'Reverb, freeze, morph',
-    role: [
-      'The space: a reverb synth after the Tensor and before the ACS1. Five onboard presets: room, lead plate, shimmer, huge pad, dark.',
-      'FREEZE, MORPH and the sequencer are on bank 3; the sequencer follows the MC8 clock. The Hotone 25K goes in its EXP jack for heel/toe sweeps.',
-    ],
-    controls: [
-      { name: 'MIX / DRY', what: 'Reverb level and dry level.' },
-      { name: 'DECAY', what: 'Length.' },
-      { name: 'SIZE/PITCH, LOW CUT, HIGH CUT, SHIMMER', what: 'Space size, tone and shimmer amount (the heel/toe table uses these names).' },
-      { name: 'PRESET 1–8', what: 'Onboard presets; press again for 9–16.' },
-      { name: 'FAVORITE', what: 'Preset vs the live knobs; hold to save.' },
-      { name: 'INFINITE, ON', what: 'Endless sustain; on/off.' },
-    ],
-    practice: {
-      minutes: 15,
-      steps: [
-        `Press ${btn(1, 'F')}, play a chord, press ${btn(1, 'P')}: the chord freezes. Play over it, then press ${btn(1, 'P')} again.`,
-        `Turn DECAY and MIX on the pedal, then press ${btn(1, 'F')}: the stored sound returns.`,
-        `Play a chord and press ${btn(1, 'N')} to switch the reverb off: the tail should ring out (Persist). If it cuts, Persist is off.`,
-        `Press ${btn(32, 'A')}, strum a chord and press ${btn(32, 'I')}: the gate stays on and chops the frozen chord. Release it, then try ${btn(32, 'F')}, which opens the gate as it freezes.`,
-        'When the Hotone arrives: rock it heel to toe on preset 4 and hear the pad change.',
-      ],
-    },
-    save: {
-      master: truth('nightsky'),
-      steps: [
-        'Hold FAVORITE until it flashes blue, release, press FAVORITE again: saved to the current preset.',
-        `BUILD buttons (${buildKeys('nightsky')}) also set MIDI expression and clock-follow so they save with the preset.`,
-        'Heel/toe: see the expression setup on the gear page.',
-      ],
-      backup: 'No backup tool exists. Write the knob positions and heel/toe settings on the NightSky gear page.',
-    },
-    pitfalls: [
-      'Persist must be on (a global setting), or every scene change cuts the tail.',
-      'The ACS1 gate sits after it: in gated scenes, tails and freezes get chopped. Use GATE OFF or the FRZ+OPEN button.',
-      'Loading a preset stops the sequencer.',
-      'FAVORITE lit = the preset; unlit = the live knobs.',
-    ],
-    mastery: ['Freeze, play over it, and release.', 'Explain why gated scenes cut the reverb.', 'Save a tweak into a preset.'],
-    links: [
-      { href: '/gear/nightsky#exp-setup', label: 'Heel/toe setup' },
-      { href: '/gear/nightsky#used-pedal', label: 'Globals' },
-      { href: '/setup#nightsky-midi', label: 'MIDI setup' },
-    ],
-  },
-  {
     id: 'acs1',
     gear: ['acs1'],
     title: 'Walrus ACS1',
     short: 'Amp, cab and the gate',
     role: [
       'The amp and cab: everything you hear goes through it, which is why the course starts with it after the MC8.',
-      'It sits after the NightSky. Its gate is the last thing before the RC-505, so the gate cleans up heavy presets but also chops reverb tails.',
+      'It sits after the Tensor and before the LVX and the desk NightSky. Its gate cleans up heavy presets and can chop a Tensor hold, but delay and reverb tails come after it and always ring out.',
       'Every scene sends its preset, boost and gate explicitly, so a stored gate setting never surprises you.',
     ],
     controls: [
@@ -760,15 +716,116 @@ export const LESSONS: Lesson[] = [
       backup: 'No preset backup. Note any change on the ACS1 gear page; user IR files live in exports/acs1/.',
     },
     pitfalls: [
-      'Gate on + reverb tails: the gate closes on a tail. GATE OFF buttons exist in the genre banks for that.',
+      'Gate on + a Tensor hold: the gate closes on a quiet hold. GATE OFF buttons exist in the genre banks for that. LVX and NightSky tails are after the gate and are never cut.',
       `${btn(36, 'L')} bypasses the amp, and HOME does not send “ACS1 on”. If the board sounds thin and fizzy after bank 36, press it again or ${btn(36, 'B')}.`,
       'Volume, gain and EQ are separate left/right CCs: anything sent by MIDI must go to both sides.',
       'A factory reset erases your presets.',
     ],
-    mastery: ['Read the gate threshold and say why it differs per scene.', 'Change one preset’s EQ and save it.', 'Explain why the gate cuts tails.'],
+    mastery: ['Read the gate threshold and say why it differs per scene.', 'Change one preset’s EQ and save it.', 'Explain what the gate can cut (Tensor holds) and what it cannot (LVX and NightSky tails).'],
     links: [
       { href: '/genres#presets', label: 'ACS1 presets' },
       { href: '/gear/acs1', label: 'Gear page' },
+    ],
+  },
+  {
+    id: 'lvx',
+    gear: ['lvx'],
+    title: 'Meris LVX',
+    short: 'Stereo delay, trem, pan, glitch',
+    role: [
+      'The delay, and the rig’s stereo effects: echoes, ping-pong, tremolo, auto-pan, glitch, reverse and a 60 s looper. After the ACS1 and before the desk NightSky, so its repeats are never gated and the reverb sits on top.',
+      'Fifteen plan presets (slots 82–96), each recalled by PC and turned on with CC14. Bank 29 STEREO holds most of them; the HOME, LEAD, AMBIENT, GLITCH and SHIMMER scenes and the genre CLEAN and LEAD scenes load the rest.',
+    ],
+    controls: [
+      { name: 'Footswitches 1–3', what: 'Pick a preset in the bank of three; 2+3 bank up, 1+2 bank down. Hold the lit one = quick save.' },
+      { name: 'TAP', what: 'Tap tempo (the MC8 clock usually sets it). Hold: the footswitches become the looper (1 rec/dub, 2 play/stop, 3 FX1, 4 FX2).' },
+      { name: 'C3', what: 'Preset knob: turn for 1–99, hold for SAVE AS.' },
+      { name: 'MIX', what: 'Wet level; the dry stays at unity in the analog mix.' },
+      { name: 'Six knobs in TEXT VIEW', what: 'The six parameters of the current page: DELAY, PREAMP, FILTER, MODULATE, PITCH, DYNAMICS, MODIFIERS, LOOPER. GLOBALS sit at the end.' },
+    ],
+    presetNote: 'Recipes for every slot: /gear/lvx/presets.',
+    practice: {
+      minutes: 15,
+      steps: [
+        `Bank up to 29 STEREO and press ${btn(29, 'A')}. Play a short phrase on headphones or both monitors: the echoes bounce left, right, left.`,
+        `Press ${btn(29, 'B')}, then ${btn(29, 'C')}: the same volume element, first pulsing (tremolo), then sweeping left to right (auto-pan). Rock EX-P #1: in bank 29 it drives each preset’s EXP assignments (CC4).`,
+        `Press ${btn(29, 'G')} while echoes ring: they drop an octave and slow down. Press it again.`,
+        `In bank 1, press ${btn(1, 'C')} for the lead delay, then ${btn(1, 'U')} to bypass the LVX: with DELAY TRAILS on, the echoes ring out.`,
+        `Press ${btn(32, 'A')} (gate on) and toggle ${btn(32, 'F')}: the repeats ring through the gated scene, because the LVX is after the ACS1.`,
+      ],
+    },
+    save: {
+      master: 'The pedal holds the presets; prEDITOR (USB-C) is the librarian and the backup. The recipes on /gear/lvx/presets are the written plan.',
+      steps: [
+        'Hold C3 → SAVE AS (name, number, favourite, heart) → hold C3 again. Quick save into the same slot: hold the lit footswitch.',
+        `BUILD buttons: ${buildKeys('lvx')}.`,
+        'After a session: prEDITOR RECEIVE ALL → SAVE TO LIBRARY → export the .json.',
+      ],
+      backup: 'prEDITOR RECEIVE ALL + SAVE TO LIBRARY, exported as .json. Never SEND ALL: it overwrites every slot on the pedal.',
+    },
+    pitfalls: [
+      'PC 0 is BYPASS, not a preset: the plan never sends it and bypasses with CC14 = 0.',
+      'MIDI OUT must stay on THRU: on "MIDI Out" the NightSky, RC-505, KeyStep and Volcas lose the MC8 and its clock.',
+      'Looper audio is lost at power-off; the RC-505 stays the main looper.',
+      `On the pedal the hold modifier needs the preset switch held 500 ms; shorter toggles the preset on/off. From the MC8: ${btn(3, 'Q')} or ${btn(29, 'R')}.`,
+      'Unverified until it arrives: that slots 82–96 are blank on a new unit, that CC4 works with no pedal in the EXP jack, and that one CC118 or looper press (127, no release) is one action.',
+    ],
+    mastery: ['Recall ping-pong, tremolo and auto-pan from bank 29 and say how each moves the sound.', 'Save a tweak into its slot and back up with prEDITOR.', 'Explain why its echoes survive a gated scene.'],
+    links: [
+      { href: '/gear/lvx/presets', label: 'Slot map + recipes' },
+      { href: '/gear/lvx/presets#globals', label: 'Globals' },
+      { href: '/gear/lvx', label: 'Gear page' },
+      { href: '/mc8#bank-29', label: 'Bank 29 STEREO' },
+    ],
+    waiting: 'lvx',
+  },
+  {
+    id: 'nightsky',
+    gear: ['nightsky', 'ampero-press-25k'],
+    title: 'Strymon NightSky',
+    short: 'Reverb, freeze, morph',
+    role: [
+      'The space: a reverb synth, last in the guitar chain. It sits on the synth desk beside the RC-505 (patch bay → NightSky → RC-505 INST 1), so its knobs are at hand. Five onboard presets: room, lead plate, shimmer, huge pad, dark.',
+      'It comes after the ACS1 gate and the LVX, so the gate never cuts its tails or freezes. FREEZE, MORPH and the sequencer are on bank 3; the sequencer follows the MC8 clock. The Hotone 25K on MC8 Omniport 4 morphs it by MIDI (CC100).',
+    ],
+    controls: [
+      { name: 'MIX / DRY', what: 'Reverb level and dry level.' },
+      { name: 'DECAY', what: 'Length.' },
+      { name: 'SIZE/PITCH, LOW CUT, HIGH CUT, SHIMMER', what: 'Space size, tone and shimmer amount (the heel/toe table uses these names).' },
+      { name: 'PRESET 1–8', what: 'Onboard presets; press again for 9–16.' },
+      { name: 'FAVORITE', what: 'Preset vs the live knobs; hold to save.' },
+      { name: 'INFINITE, ON', what: 'Endless sustain; on/off.' },
+    ],
+    practice: {
+      minutes: 15,
+      steps: [
+        `Press ${btn(1, 'F')}, play a chord, press ${btn(1, 'P')}: the chord freezes. Play over it, then press ${btn(1, 'P')} again.`,
+        `Turn DECAY and MIX on the pedal, then press ${btn(1, 'F')}: the stored sound returns.`,
+        `Play a chord and press ${btn(1, 'N')} to switch the reverb off: the tail should ring out (Persist). If it cuts, Persist is off.`,
+        `Press ${btn(32, 'A')} (gate on), strum a chord and press ${btn(32, 'I')}: the frozen chord holds, because the NightSky is after the gate. Mute the strings: the gate still cleans up the guitar. Press ${btn(32, 'I')} again to release.`,
+        `When the Hotone arrives: on ${btn(1, 'F')} rock it heel to toe and hear the pad change. If nothing moves, MIDI expression (CC60) is off in that preset.`,
+      ],
+    },
+    save: {
+      master: truth('nightsky'),
+      steps: [
+        'Hold FAVORITE until it flashes blue, release, press FAVORITE again: saved to the current preset.',
+        `BUILD buttons (${buildKeys('nightsky')}) also set MIDI expression and clock-follow so they save with the preset.`,
+        'Heel/toe: see the expression setup on the gear page.',
+      ],
+      backup: 'No backup tool exists. Write the knob positions and heel/toe settings on the NightSky gear page.',
+    },
+    pitfalls: [
+      'Persist must be on (a global setting), or every scene change cuts the tail.',
+      'INST/LINE switch: the ACS1 → LVX output is hotter than a guitar. If the input clips in the heavy scenes, switch to LINE.',
+      'Loading a preset stops the sequencer.',
+      'FAVORITE lit = the preset; unlit = the live knobs.',
+    ],
+    mastery: ['Freeze, play over it, and release.', 'Explain why a freeze survives a gated scene but a Tensor hold does not.', 'Save a tweak into a preset.'],
+    links: [
+      { href: '/gear/nightsky#exp-setup', label: 'Heel/toe setup' },
+      { href: '/gear/nightsky#used-pedal', label: 'Globals' },
+      { href: '/setup#nightsky-midi', label: 'MIDI setup' },
     ],
   },
   {
@@ -815,7 +872,7 @@ export const LESSONS: Lesson[] = [
     short: 'Three pedals, three jobs',
     overviewTable: 'ov-exp',
     role: [
-      'EX-P #1 → MC8 Omniport 3 (its job changes per bank). EX-P #2 → Pitch Fork+ EXP (bends). Hotone 25K → NightSky EXP (heel/toe per preset).',
+      'EX-P #1 → MC8 Omniport 3 (its job changes per bank). EX-P #2 → Pitch Fork+ EXP (bends). Hotone 25K → MC8 Omniport 4, sent to the desk NightSky as CC100 (heel/toe per NightSky preset; in bank 3 it also moves the Tensor blend, POG3 and LVX).',
     ],
     controls: [
       { name: 'EX-P polarity switch', what: '“M-Audio” (wiper on tip), as the MC8 needs.' },
@@ -828,12 +885,13 @@ export const LESSONS: Lesson[] = [
         `In bank 1, press ${btn(1, 'A')}, play a chord and swell in with EX-P #1 from heel.`,
         `In bank 2, rock EX-P #1 during a loop: it sets the current track level.`,
         'In bank 3, rock it on a Tensor hold: the morph.',
+        `In bank 29, press ${btn(29, 'A')} and rock it: LVX CC4 (each preset’s EXP assignments).`,
         `With Pitch Fork+ slot 14 on, rock EX-P #2.`,
       ],
     },
     save: {
       master: 'The MC8 expression settings are part of the plan; the Pitch Fork+ and NightSky store their expression setup per preset.',
-      steps: ['MC8: change the plan, re-download the bank, restore.', 'Calibration is stored in the MC8.', 'NightSky heel/toe saves with the preset.'],
+      steps: ['MC8: change the plan, re-download the bank, restore.', 'Calibration is stored in the MC8 (both Omniports).', 'NightSky heel/toe and MIDI expression (CC60) save with the preset.'],
       backup: 'Covered by the MC8 All Banks backup.',
     },
     pitfalls: [
@@ -893,7 +951,7 @@ export function lessonForGear(gearId: string): Lesson | undefined {
 }
 
 /** Chain order for the device lessons (as the brief lists them), then the extras. */
-export const CHAIN_LESSONS = ['tuner', 'pitch-fork-plus', 'hm300', 'ridge', 'moho', 'elipse', 'pog3', 'tensor', 'nightsky', 'acs1', 'rc505'];
+export const CHAIN_LESSONS = ['tuner', 'pitch-fork-plus', 'hm300', 'ridge', 'moho', 'elipse', 'pog3', 'tensor', 'acs1', 'lvx', 'nightsky', 'rc505'];
 export const EXTRA_LESSONS = ['mc8', 'expression', 'synth'];
 
 // ───────────────────────────── Order and pacing ─────────────────────────────
@@ -912,11 +970,12 @@ export const LEARNING_ORDER: { session: number; lessons: string[]; why: string }
   { session: 4, lessons: ['moho'], why: 'Same save routine as the Ridge, so you can focus on the sound.' },
   { session: 5, lessons: ['hm300'], why: 'Only once it arrives; skip until then.' },
   { session: 6, lessons: ['elipse'], why: 'Short lesson: two factory presets.' },
-  { session: 7, lessons: ['nightsky'], why: 'After the amp lesson, so the gate-vs-tail interplay makes sense.' },
+  { session: 7, lessons: ['nightsky'], why: 'After the amp lesson, so it is clear why the gate never cuts its tails.' },
   { session: 8, lessons: ['tensor'], why: 'Bank 3 controls both the Tensor and the NightSky, so learn them back to back.' },
-  { session: 9, lessons: ['pog3'], why: 'The first pitch pedal, recalled by MIDI.' },
-  { session: 10, lessons: ['pitch-fork-plus'], why: 'Right after the POG3, so the “which pitch pedal” rule clicks.' },
-  { session: 11, lessons: ['expression'], why: 'Pulls the per-bank expression jobs together once every target is familiar.' },
-  { session: 12, lessons: ['rc505'], why: 'Then work through the looping guide over several sessions.' },
-  { session: 13, lessons: ['synth'], why: 'Last: the synth pages go deeper than this course.' },
+  { session: 9, lessons: ['lvx'], why: 'Only once it arrives. After the Tensor: bank 3 holds its hold and half-speed buttons too, and bank 29 is all LVX.' },
+  { session: 10, lessons: ['pog3'], why: 'The first pitch pedal, recalled by MIDI.' },
+  { session: 11, lessons: ['pitch-fork-plus'], why: 'Right after the POG3, so the “which pitch pedal” rule clicks.' },
+  { session: 12, lessons: ['expression'], why: 'Pulls the per-bank expression jobs together once every target is familiar.' },
+  { session: 13, lessons: ['rc505'], why: 'Then work through the looping guide over several sessions.' },
+  { session: 14, lessons: ['synth'], why: 'Last: the synth pages go deeper than this course.' },
 ];

@@ -39,7 +39,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
   </nav>
 
   <div class="flag tip">
-    <strong>Gate rule.</strong> The ACS1 sits after the NightSky and Tensor, so its noise gate also cuts reverb tails, freezes and holds.
+    <strong>Gate rule.</strong> The ACS1 sits after the Tensor, so its noise gate can cut Tensor holds; the LVX and the desk NightSky come after it, so delay and reverb tails and freezes always ring out.
     Gate <strong>on</strong> (threshold {GATE.display}) in heavy presets, <strong>off</strong> in clean and ambient ones. Every MC8 scene sends
     the ACS1 preset, then boost, then CC{GATE.cc} ({GATE.on} = on, {GATE.off} = off), so a gate left on by a heavy bank never leaks into HOME.
   </div>
@@ -109,7 +109,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
   <h2 id="presets">Presets to store</h2>
   <p class="muted">
     The MC8 banks recall these by number. Existing HOME slots (ACS1 Bank A Red/Green = PC 0/1, Ridge 1–2, Moho 1, NightSky onboard 1–5, POG3 1)
-    stay as they are; everything new uses free slots. To create them at the board, use the MC8 BUILD banks 37–38 and the
+    stay as they are; everything new uses free slots (LVX 82–96: <a href="/gear/lvx/presets">slot map</a>). To create them at the board, use the MC8 BUILD banks 37–39 and the
     <a href="/mc8/build">build checklist</a>: one button per slot.
   </p>
 
@@ -153,7 +153,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
     }
   </div>
 
-  <h3>Kernom slots, POG3 and Pitch Fork+ presets</h3>
+  <h3>Kernom slots, POG3, LVX and Pitch Fork+ presets</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Pedal</th><th>Slot</th><th>Name</th><th>Used in</th><th>Settings</th></tr></thead>
@@ -175,6 +175,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
   <ul class="tight muted">
     <li>Kernom MIDI slot: preset LED off, hold ON/OFF until the slow blue blink, then send the PC. MC8 bank 30 SETUP, presets Q–T, send exactly those PCs and nothing else.</li>
     <li>POG3: set the sliders and buttons, then hold the NavCoder about 1 s and pick the preset number. The MC8 loads it with CC81 = preset − 1.</li>
+    <li>LVX: build each slot from its recipe on <a href="/gear/lvx/presets">the slot map</a>, then hold C3 → SAVE AS → hold C3. The MC8 loads it with PC = preset number and CC14 = 127 (PC 0 is bypass, never sent).</li>
     <li>
       Pitch Fork+ (no MIDI, so the MC8 never loads these): PRESET → turn VALUE to LIVE → press VALUE → set SHIFT 1/2 and the three level knobs →
       PRESET → turn VALUE to the slot (11–15, empty = no dot) → hold VALUE 2 s until the PRESET LED stops blinking. Slots 1–10 are the factory

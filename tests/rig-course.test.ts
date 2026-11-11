@@ -25,9 +25,9 @@ test('lesson and overview ids are unique slugs; every lesson is on the page once
 });
 
 test('device lessons follow the signal chain, tuner to RC-505', () => {
-  const chain = GEAR.filter((g) => g.category === 'pedals' && g.chainOrder != null && g.chainOrder <= 11).sort((a, b) => a.chainOrder! - b.chainOrder!);
+  const chain = GEAR.filter((g) => g.category === 'pedals' && g.chainOrder != null && g.chainOrder <= 12).sort((a, b) => a.chainOrder! - b.chainOrder!);
   assert.deepEqual(CHAIN_LESSONS, chain.map((g) => g.id));
-  assert.deepEqual(CHAIN_LESSONS, ['tuner', 'pitch-fork-plus', 'hm300', 'ridge', 'moho', 'elipse', 'pog3', 'tensor', 'nightsky', 'acs1', 'rc505']);
+  assert.deepEqual(CHAIN_LESSONS, ['tuner', 'pitch-fork-plus', 'hm300', 'ridge', 'moho', 'elipse', 'pog3', 'tensor', 'acs1', 'lvx', 'nightsky', 'rc505']);
 });
 
 test('every lesson has the full shape: role, controls, a 10–15 min practice, save + backup, pitfalls, mastery', () => {
@@ -71,7 +71,7 @@ test('every MC8 button the course names exists, with that name', () => {
 });
 
 test('preset tables come from the plan: one row per BUILD slot, each with a sound', () => {
-  for (const d of ['acs1', 'ridge', 'moho', 'elipse', 'pog3', 'tensor', 'nightsky']) {
+  for (const d of ['acs1', 'ridge', 'moho', 'elipse', 'pog3', 'tensor', 'lvx', 'nightsky']) {
     const rows = presetRows(d);
     const ts = BUILD_TARGETS.filter((t) => t.device === d);
     assert.equal(rows.length, ts.length, d);

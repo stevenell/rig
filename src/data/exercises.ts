@@ -9,6 +9,7 @@
  * Ticks are stored in the browser (localStorage, `rig:exercises`), keyed
  * `<exercise id>/<step id>`: renaming an id un-ticks it.
  */
+import { LVX } from './lvx.ts';
 import { BANKS } from './mc8.ts';
 import { btn, type CourseLink } from './rig-course.ts';
 
@@ -194,13 +195,13 @@ export const EXERCISES: Exercise[] = [
         on: 'MC8 · bank 1, then 3',
         do: `Press ${btn(1, 'F')}, bank up to 3 TEXTURE and press ${btn(3, 'H')}. Hold a chord.`,
         hear: 'The NightSky sequencer steps in time with the loop.',
-        branches: [{ when: 'Then', then: `Back in bank 1, tap ${btn(1, 'H')} a little faster: the sequencer and the RC-505 both follow. Press ${btn(3, 'H')} again to stop it.` }],
+        branches: [{ when: 'Then', then: `Back in bank 1, tap ${btn(1, 'H')} a little faster: the sequencer, the LVX tape echoes and the RC-505 all follow. Press ${btn(3, 'H')} again to stop it.` }],
       },
       {
         id: 'not-clocked',
         on: 'Ears',
         do: 'Notice what did not change: the Elipse speed and the Tensor.',
-        why: 'The Elipse is on tap mode and the Tensor ignores clock. Only the RC-505, the NightSky sequencer and the synths follow the MC8.',
+        why: 'The Elipse is on tap mode and the Tensor ignores clock. Only the RC-505, the LVX delay times, the NightSky sequencer and the synths follow the MC8.',
         branches: [{ when: 'If the Elipse suddenly runs double or half speed', then: `Press ${btn(30, 'B')}.` }],
       },
       {
@@ -346,7 +347,14 @@ export const EXERCISES: Exercise[] = [
         id: 'sound',
         on: 'MC8 · bank 1',
         do: `Press ${btn(1, 'F')}.`,
-        hear: 'A big NightSky pad with a slow vibe. The ACS1 gate is off, so tails ring.',
+        hear: 'A big NightSky pad with a slow vibe. The LVX and the desk NightSky come after the ACS1 gate, so their tails always ring.',
+      },
+      {
+        id: 'tape-echo',
+        on: 'MC8 · bank 1 + LVX',
+        do: `Still on ${btn(1, 'F')}: play a few sparse notes and leave space after each one. Toggle ${btn(1, 'U')} off and on to hear the LVX part alone.`,
+        hear: `Warm, wobbly tape repeats (LVX ${LVX.tape} TAPE ECHO) smearing into the pad. With the LVX off the pad is still there, but drier and less rhythmic.`,
+        why: 'The repeats follow the MC8 clock, so they land in time with the loop.',
       },
       {
         id: 'swell',
@@ -397,6 +405,7 @@ export const EXERCISES: Exercise[] = [
     done: 'Track 4 holds a pad that sits behind the rest, and you can build from bass alone to full in four loops.',
     links: [
       { href: '/gear/nightsky', label: 'NightSky' },
+      { href: '/gear/lvx/presets#slot-84', label: 'LVX TAPE ECHO' },
       { href: '/expression', label: 'Expression pedals' },
     ],
   },
@@ -445,10 +454,19 @@ export const EXERCISES: Exercise[] = [
         hear: 'The Tensor morphs between its preset’s heel and toe settings: warped, tape-like movement.',
       },
       {
+        id: 'stereo',
+        on: 'MC8 · bank 29 (headphones or both monitors)',
+        do: `Bank up to 29 STEREO. Play the phrase live over ${btn(29, 'A')}, then ${btn(29, 'B')}, then ${btn(29, 'C')}.`,
+        hear: 'Echoes bouncing left and right (ping-pong), then the whole guitar pulsing (tremolo), then sweeping from side to side (auto-pan). All three follow the MC8 clock.',
+        why: 'Stereo movement disappears in mono: listen on both sides, or it sounds like a plain delay and a plain tremolo.',
+        branches: [{ when: 'Found one you like?', then: 'Record it with track 5 REC/PLAY on the RC-505 by hand, so you stay in bank 29.' }],
+      },
+      {
         id: 'nightsky',
         on: 'MC8 · bank 3',
         do: `Still in bank 3: press ${btn(3, 'H')} (the NightSky sequencer, in time with the loop) or ${btn(3, 'G')}, and play the phrase into it.`,
         hear: 'The reverb itself moves: rhythmic steps with SEQ, a slow shift with MORPH.',
+        branches: [{ when: 'Hands free?', then: 'The NightSky sits on the desk beside the RC-505: turn its SIZE/PITCH or DECAY while the sequence runs. Re-pressing a scene puts the stored sound back.' }],
       },
       {
         id: 'keep',
@@ -460,6 +478,7 @@ export const EXERCISES: Exercise[] = [
     links: [
       { href: '/learn/rig#l-elipse', label: 'Elipse lesson' },
       { href: '/learn/rig#l-tensor', label: 'Tensor lesson' },
+      { href: '/learn/rig#l-lvx', label: 'LVX lesson' },
     ],
   },
   {
@@ -467,14 +486,21 @@ export const EXERCISES: Exercise[] = [
     track: 'guitar',
     title: 'Glitches elsewhere',
     minutes: 20,
-    goal: 'Tensor reverse, stutter and holds played over the loop and overdubbed onto one track, plus an RC-505 Track FX on another.',
+    goal: 'Tensor reverse, stutter and holds and LVX grain repeats played over the loop and overdubbed onto one track, plus an RC-505 Track FX on another.',
     startFrom: 'A loop with at least a rhythm (track 2) and a lead (track 3).',
     steps: [
       {
         id: 'random',
         on: 'MC8 · bank 1',
         do: `Press ${btn(1, 'G')} and play short stabs over the loop.`,
-        hear: 'Random, reversed fragments into a dark reverb.',
+        hear: `Random, reversed Tensor fragments, chopped into stuttering grains by LVX ${LVX.glitch} GLITCH, into a dark reverb.`,
+      },
+      {
+        id: 'grains',
+        on: 'MC8 · bank 29',
+        do: `Bank up to 29 STEREO and press ${btn(29, 'I')}: the same LVX ${LVX.glitch} GLITCH preset over the clean amp, no Tensor. Rock EX-P #1 while you play, then try ${btn(29, 'J')}.`,
+        hear: 'Grain repeats alone: more stuck-buffer repeats toward toe. REVERSE turns every note into a backwards swell.',
+        why: 'The LVX grains follow the MC8 clock; the Tensor does not. Together they glitch both in and out of time.',
       },
       {
         id: 'hold',
@@ -517,6 +543,7 @@ export const EXERCISES: Exercise[] = [
     verify: ['Which effects the factory TRACK FX banks hold on this unit, and which one works best as a stutter or slicer on a rhythm loop. Note it on the RC-505 gear page.'],
     links: [
       { href: '/learn/rig#l-tensor', label: 'Tensor lesson' },
+      { href: '/gear/lvx/presets#slot-89', label: 'LVX GLITCH recipe' },
       { href: '/learn/looper#adjust', label: 'Input FX or Track FX' },
     ],
   },

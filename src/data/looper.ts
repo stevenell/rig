@@ -454,12 +454,12 @@ export const LOOPER_TROUBLE: { id: string; problem: string; checks: string[] }[]
     id: 't-clock',
     problem: 'The RC-505 tempo does not follow the MC8',
     checks: [
-      'The clock travels MC8 MIDI Out → POG3 → NightSky → RC-505 through each pedal’s Thru: check each link.',
+      'The clock travels MC8 MIDI Out → POG3 → LVX → patch bay MIDI 1 → NightSky → RC-505 through each pedal’s Thru: check each link.',
       'The tempo cannot change while a track is recording or overdubbing.',
       'You may be off the play screen: press [EXIT] until you are back.',
       'The MC8 editor’s MIDI Monitor never shows clock: it hides clock bytes, and the MC8 sends clock only to the ports ticked in Controller Settings → General Configuration → MIDI Clock Port Settings (the plan: DIN MIDI only, so not USB). A MIDI Clock Tap press sends no MIDI message of its own either, so TAP looks silent there even when it works. Test on the units instead.',
       `Test: ${btn(30, 'C')} starts the clock at 90 BPM (the BPM on the MC8 screen blinks while it sends clock); the RC-505 play screen should then read 90. Then tap ${btn(1, 'H')} at least three times, evenly: the MC8 averages the last three taps and forgets them after 5 seconds.`,
-      'The MC8 BPM blinks but the RC-505 does not follow: the clock stops on the way. POG3 MIDI Thru ON, NightSky globals PRESET 6 red (Through). A KeyStep plugged straight into the RC-505 MIDI IN only proves the RC-505 end.',
+      'The MC8 BPM blinks but the RC-505 does not follow: the clock stops on the way. POG3 MIDI Thru ON, LVX GLOBALS MIDI OUT = THRU, NightSky globals PRESET 6 red (Through). A KeyStep plugged straight into the RC-505 MIDI IN only proves the RC-505 end.',
     ],
   },
   {
@@ -478,8 +478,8 @@ export const LOOPER_TROUBLE: { id: string; problem: string; checks: string[] }[]
     problem: 'Tails are cut at the loop seam or on scene changes',
     checks: [
       'The RC-505 fades the very start and end of a recording slightly: let a chord ring past the end and catch the tail on the next overdub pass (REC ACTION REC→DUB does this automatically).',
-      'NightSky Persist must be on, or scene changes cut the reverb before it reaches the looper.',
-      'The ACS1 gate sits before the RC-505: in gated scenes the tail is gone before it is recorded. Use GATE OFF or a non-gated scene for ambient tracks.',
+      'NightSky Persist and LVX DELAY TRAILS must be on, or scene changes cut the reverb and echoes before they reach the looper.',
+      'The ACS1 gate sits before the LVX and NightSky, so it never cuts their tails, but in gated scenes it does cut a quiet Tensor hold before it is recorded. Use GATE OFF or a non-gated scene for those.',
     ],
   },
   {
@@ -495,8 +495,8 @@ export const LOOPER_TROUBLE: { id: string; problem: string; checks: string[] }[]
     id: 't-balance',
     problem: 'One side much louder (left/right imbalance)',
     checks: [
-      'Isolate it: swap L and R at one stage at a time (Tensor out Y-cable, NightSky outs, ACS1 outs, RC-505 inputs). If the quiet side follows the swap, the problem is upstream of that point; if it stays put, it is downstream.',
-      'Rule out the cables and pedals with a known-stereo source: PC stereo audio through the same TRS → 2× TS Y into the NightSky should come out balanced.',
+      'Isolate it: swap L and R at one stage at a time (Tensor out Y-cable, ACS1 outs, LVX outs, NightSky outs, RC-505 inputs). If the quiet side follows the swap, the problem is upstream of that point; if it stays put, it is downstream.',
+      'Rule out the cables and pedals with a known-stereo source: PC stereo audio through the same TRS → 2× TS Y into the ACS1 should come out balanced.',
       'Tensor (the usual cause): web editor (Chrome, USB) → Config → Input/Output Configuration = Mono In / Stereo Out, Bypass Mode = Auto → Save. A stereo-input mode with the mono POG3 feed grounds the right input, so the right side loses signal. Steven’s used unit arrived set that way.',
     ],
   },

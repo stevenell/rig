@@ -223,7 +223,7 @@ export const RECIPES: Recipe[] = [
     knobs: { detune: 10.5, portamento: 9, cutoff: 1, lfoRate: 8, lfoPitch: 8, attack: 11, decay: 3, sustain: 5, volume: 10 },
     func: ['LFO wave: FUNC + TRI (a slow pitch warble like a worn tape).'],
     route: [
-      'Volca out → the board\u2019s patch-bay input (in place of the guitar). The whole chain is then yours: tuner → Pitch Fork+ → … → Moho → Elipse → POG3 → Tensor → NightSky → ACS1 → RC-505.',
+      'Volca out → the board\u2019s patch-bay input (in place of the guitar). The whole chain is then yours: tuner → Pitch Fork+ → … → Moho → Elipse → POG3 → Tensor → ACS1 → LVX → NightSky → RC-505.',
       'Start with Volca VOLUME around 10:00: it is hotter than a guitar.',
       'Moho fuzz at low gain (or off), Elipse on a slow chorus or vibrato, Tensor on reverse or hold, NightSky long and bright. Leave the Volca delay off and let the NightSky do the space.',
       'ACS1 on a clean preset; its cab simulation darkens the synth, which often suits shoegaze.',
@@ -712,8 +712,8 @@ export const ROUTES: { id: string; title: string; path: string[]; good: string; 
   {
     id: 'pedals',
     title: 'Through the pedal chain',
-    path: ['Volca Keys (or the Mix send)', 'board patch-bay input (instead of the guitar)', 'tuner → Pitch Fork+ → HM300 → Ridge → Moho → Elipse → POG3 → Tensor → NightSky → ACS1', 'RC-505 INST 1'],
-    good: 'Every MC8 scene, the NightSky, Tensor and Elipse all work on the synth. Best for the shoegaze/ambient wash. The Volca Mix send gives a mono feed of whichever channels you turn up, so the pedals can treat one Volca while the dry mix goes to INST 2.',
+    path: ['Volca Keys (or the Mix send)', 'board patch-bay input (instead of the guitar)', 'tuner → Pitch Fork+ → HM300 → Ridge → Moho → Elipse → POG3 → Tensor → ACS1 → LVX', 'patch bay → desk NightSky', 'RC-505 INST 1'],
+    good: 'Every MC8 scene, the NightSky, LVX, Tensor and Elipse all work on the synth (bank 29 STEREO for ping-pong, tremolo and auto-pan). Best for the shoegaze/ambient wash. The Volca Mix send gives a mono feed of whichever channels you turn up, so the pedals can treat one Volca while the dry mix goes to INST 2.',
     watch: [
       'You lose the guitar on INST 1 until you swap cables back. For both at once, loop one first.',
       'Start the Volca VOLUME (or the Mix send) at 9–10:00 and raise it: it is far hotter than a pickup and will slam the drives and the HM300.',
@@ -737,7 +737,7 @@ export const LEVEL_CAUTIONS: string[] = [
   'Hum or whine: check the Volca Mix adapter and the RCA cable to the RC-505 first; the KeyStep on the strip\u2019s USB port is unlikely to cause it (MIDI is opto-isolated), but see the KeyStep gear page. The Volca on batteries is the quietest option.',
   'Power: the Volcas are center-positive. Never a straight board-supply cable; they run from the Volca Mix DC outputs (see /power#synth).',
   'The Volca Drum is stereo (panned parts) and hits much harder than the Keys: start its fader lower than the others.',
-  'Volca delay FEEDBACK past about 1:00, plus NightSky or Tensor feedback, can run away. Keep the RC-505 master low while experimenting.',
+  'Volca delay FEEDBACK past about 1:00, plus NightSky, LVX or Tensor feedback, can run away. Keep the RC-505 master low while experimenting.',
   'MC8 CCs and PCs do not reach the Volcas: with MIDI Thru Off (the rig setting) the KeyStep forwards only its own notes, CCs and the re-sent clock. Control the Volcas from the KeyStep CC knobs instead. MIDI Thru On would forward the chain but is untested with the clock (see KeyStep settings).',
 ];
 
@@ -754,6 +754,7 @@ export const LOOPING: string[] = [
 export const TEMPO_DELAY: string[] = [
   'Volca: FUNC + TEMPO DELAY locks its delay time to the incoming MC8 clock; the TIME knob then works against the tempo. FEEDBACK under noon for clean repeats.',
   'KeyStep arp and patterns: on the MC8 tempo whenever its clock runs (Clock Receive = Auto or MIDI).',
+  'LVX: delay times follow the clock in presets on USE GLOBAL (global MIDI CLOCK = LISTEN); 95 SLAPBACK ignores it on purpose.',
   'NightSky: its sequencer follows the clock only in presets with CC 63 ON (see /chain).',
   'Elipse: only follows clock in its optional clock mode; otherwise tap it.',
   'Tensor: no clock; its loop length comes from your HOLD timing.',

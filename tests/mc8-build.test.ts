@@ -42,16 +42,16 @@ test('the only PCs without a build button go to the RC-505 (song memories, not p
   for (const b of BANKS) for (const m of planMsgs(b)) if (m.type === 'PC' && !ids.has(`${m.device}-${m.device === 'pog3' ? m.n! + 1 : m.n}`)) assert.equal(m.device, 'rc505');
 });
 
-test('BUILD banks are 37+, collide with nothing planned or reserved, and SETUP O/P jump to them', () => {
+test('BUILD banks are 37+, collide with nothing planned or reserved, and SETUP O/P/U jump to them', () => {
   const banks = BUILD_BANKS.map((b) => b.n);
   assert.deepEqual(banks, [...BUILD_BANK_NUMBERS].slice(0, banks.length));
-  const taken = new Set([1, 2, 3, ...Array.from({ length: 25 }, (_, i) => 4 + i), 30, 31, 32, 33, 34, 35, 36]);
+  const taken = new Set([1, 2, 3, ...Array.from({ length: 25 }, (_, i) => 4 + i), 29, 30, 31, 32, 33, 34, 35, 36]);
   for (const n of banks) assert.ok(typeof n === 'number' && n >= 37 && !taken.has(n), `bank ${n}`);
-  assert.ok(BANK_LAYOUT.some((l) => l.banks === '37–38' && /BUILD/.test(l.use)));
+  assert.ok(BANK_LAYOUT.some((l) => l.banks === '37–39' && /BUILD/.test(l.use)));
   const setup = merged().banks[29];
   assert.deepEqual(
-    [setup.presets[14], setup.presets[15]].map((p) => [p.shortName, line(p.messages[0])]),
-    [['BUILD 1', 'Bank Jump → bank 37 | ch 1'], ['BUILD 2', 'Bank Jump → bank 38 | ch 1']],
+    [setup.presets[14], setup.presets[15], setup.presets[20]].map((p) => [p.shortName, line(p.messages[0])]),
+    [['BUILD 1', 'Bank Jump → bank 37 | ch 1'], ['BUILD 2', 'Bank Jump → bank 38 | ch 1'], ['BUILD 3', 'Bank Jump → bank 39 | ch 1']],
   );
 });
 
@@ -82,10 +82,11 @@ test('the exported BUILD banks decode to the recall on the right channel, ACS1 o
     assert.ok(lines.includes('CC 30 = 127 | ch 7'), `${where}: ACS1 stays on`);
     assert.ok(lines.some((l) => /^PC \d+ \| ch 7$/.test(l)), `${where}: an ACS1 preset`);
     assert.ok(lines.includes(`CC ${GATE.cc} = ${t.gate} | ch 7`), `${where}: gate`);
-    const off: [string, string][] = [['ridge', 'CC 28 = 0 | ch 1'], ['moho', 'CC 28 = 0 | ch 2'], ['elipse', 'CC 28 = 0 | ch 3'], ['pog3', 'CC 79 = 0 | ch 4'], ['tensor', 'CC 88 = 0 | ch 5'], ['nightsky', 'CC 102 = 0 | ch 6']];
+    const off: [string, string][] = [['ridge', 'CC 28 = 0 | ch 1'], ['moho', 'CC 28 = 0 | ch 2'], ['elipse', 'CC 28 = 0 | ch 3'], ['pog3', 'CC 79 = 0 | ch 4'], ['tensor', 'CC 88 = 0 | ch 5'], ['lvx', 'CC 14 = 0 | ch 9'], ['nightsky', 'CC 102 = 0 | ch 6']];
     for (const [d, l] of off) assert.equal(lines.includes(l), d !== t.device, `${where}: ${d} ${d === t.device ? 'not bypassed' : 'bypassed'}`);
     if (t.device === 'ridge' || t.device === 'moho') assert.equal(lines.at(-1), recall, `${where}: Kernom PC last (it is the save trigger)`);
     if (t.device === 'tensor') assert.ok(lines.includes('CC 88 = 127 | ch 5'));
+    if (t.device === 'lvx') assert.ok(lines.includes('CC 14 = 127 | ch 9') && t.slot > 0, `${where}: LVX on, never PC 0`);
     if (t.device === 'nightsky') for (const l of ['CC 102 = 127 | ch 6', 'CC 60 = 127 | ch 6', 'CC 63 = 127 | ch 6']) assert.ok(lines.includes(l), `${where}: ${l}`);
     assert.ok(p.messages.length <= PRO_LIMITS.msgs);
   }

@@ -85,25 +85,33 @@ test('every DC run reaches with modest slack, and the DCLINK reaches the XP5', (
     assert.ok(r.slackMm >= 30, `${r.device} on ${r.output}: ${r.cable} is ${DC_CABLE_MM[r.cable]} mm for a ${r.runMm} mm run`);
     assert.ok(r.slackMm <= 220, `${r.device} on ${r.output}: ${r.slackMm} mm spare, use a shorter cable`);
   }
-  for (const d of ['tensor', 'nightsky', 'pog3', 'acs1', 'elipse']) assert.equal(loadFor(d)!.output![0], 'x', `${d} is on the XP5, nearest it`);
+  for (const d of ['tensor', 'lvx', 'pog3', 'acs1', 'elipse']) assert.equal(loadFor(d)!.output![0], 'x', `${d} is on the XP5, nearest it`);
   const link = dclinkReach();
   assert.ok(link.best < link.worst && link.slack >= 50, `DCLINK worst case ${link.worst} mm of ${link.cable}`);
 });
 
-test('as built: ACS1 front-left, NightSky beside it, signal order unchanged', () => {
+test('as built: ACS1 front-left, LVX beside it in the NightSky\u2019s old spot, NightSky off the board', () => {
   const front = LAYOUT.filter((i) => i.row === 'front').sort((a, b) => a.x - b.x).map((i) => i.id);
-  assert.deepEqual(front.slice(0, 3), ['acs1', 'nightsky', 'mc8']);
+  assert.deepEqual(front.slice(0, 3), ['acs1', 'lvx', 'mc8']);
   const at = (id: string) => LAYOUT.find((i) => i.id === id)!;
-  assert.ok(at('nightsky').chain! < at('acs1').chain!, 'NightSky still feeds the ACS1');
-  assert.deepEqual([at('acs1').w, at('acs1').d, at('nightsky').w, at('nightsky').d], [74, 124, 178, 114], 'own sizes kept');
-  for (const [a, b] of [['acs1', 'nightsky'], ['nightsky', 'mc8']]) assert.ok(at(a).x + at(a).w + 10 <= at(b).x, `${a} leaves a 10 mm gap to ${b}`);
+  assert.ok(at('acs1').chain! < at('lvx').chain!, 'ACS1 feeds the LVX');
+  assert.ok(!LAYOUT.some((i) => i.gear === 'nightsky'), 'NightSky is on the synth desk');
+  assert.deepEqual([at('acs1').w, at('acs1').d, at('lvx').w, at('lvx').d], [74, 124, 184, 114], 'own sizes kept');
+  for (const [a, b, gap] of [['acs1', 'lvx', 10], ['lvx', 'mc8', 4]] as const) assert.ok(at(a).x + at(a).w + gap <= at(b).x, `${a} leaves a ${gap} mm gap to ${b}`);
+  assert.match(at('lvx').uncertain!, /jack order/i);
   assert.equal(loadFor('acs1')!.output, 'x4');
-  assert.equal(loadFor('nightsky')!.output, 'x2');
+  assert.equal(loadFor('lvx')!.output, 'x2');
   assert.match(loadFor('acs1')!.cable!, /^DC26/, 'ACS1 takes the spare DC26 in the corner');
-  assert.match(loadFor('nightsky')!.cable!, /^DC22/);
+  assert.match(loadFor('lvx')!.cable!, /^DC22/, 'LVX takes the NightSky\u2019s old DC22');
+  const ns = loadFor('nightsky')!;
+  assert.equal(ns.output, 'o2');
+  assert.ok(ns.viaPatchBayDc && ns.uncertain);
+  assert.match(ns.cable!, /^DC18 \+ MOD 2 DC thru \+ 3 m/);
+  const run = powerRuns().find((r) => r.device === 'nightsky')!;
+  assert.equal(run.cable, 'DC18');
 });
 
-test('signal runs to the NightSky and ACS1 reach with modest slack, and the cable list uses them', () => {
+test('signal runs to the ACS1, LVX and MC8 reach with modest slack, and the cable list uses them', () => {
   const runs = signalRuns();
   for (const r of runs) assert.ok(r.slackMm >= 50, `${r.id}: ${r.cableMm} mm cable for a ${r.runMm} mm run`);
   for (const c of CABLES.filter((c) => c.run)) {
@@ -113,8 +121,9 @@ test('signal runs to the NightSky and ACS1 reach with modest slack, and the cabl
     assert.equal(Number(m[1]) * (m[2] === 'm' ? 1000 : 10), r!.cableMm, `${c.run}: list says ${c.length}`);
   }
   assert.deepEqual(new Set(CABLES.filter((c) => c.run).map((c) => c.run)), new Set(runs.map((r) => r.id)));
-  const acsMod = runs.find((r) => r.id === 'acs1-mod')!;
-  assert.ok(acsMod.runMm > 900, `ACS1 → MOD ${acsMod.runMm} mm: a 90 cm cable no longer reaches`);
+  const lvxMod = runs.find((r) => r.id === 'lvx-mod')!;
+  assert.equal(lvxMod.runMm, Math.max(...runs.map((r) => r.runMm)), 'LVX → MOD is the longest run');
+  assert.equal(lvxMod.cableMm, 1200, `LVX → MOD ${lvxMod.runMm} mm on the existing 1.2 m leads`);
 });
 
 test('board chain numbers are unique', () => {
@@ -172,8 +181,10 @@ test('MOD 2 V2 and Velcro are owned: out of the totals; Dual Lock is an optional
 
 test('patch bay runs from the MOD 2 inner face: lengths rechecked, CS11 mains direct, mounting marked done', () => {
   const route = (re: RegExp) => CABLES.find((c) => re.test(c.route))!;
-  assert.equal(route(/ACS1 L\/R out → MOD/).length, '1.2 m (4 ft)');
-  assert.equal(route(/NightSky Through → MOD MIDI 1/).length, '1 m');
+  assert.equal(route(/LVX L\/R out → MOD/).length, '1.2 m (4 ft)');
+  assert.equal(route(/LVX MIDI Out \(THRU\) → MOD MIDI 1/).length, '1 m');
+  assert.equal(route(/MOD MIDI 1 \(outside\) → NightSky/).length, '3 m');
+  assert.equal(route(/MOD 2 DC thru \(outside\) → NightSky/).length, '3 m');
   assert.equal(route(/MOD jack A/).length, '45 cm (18")');
   assert.ok(!CABLES.some((c) => /IEC C13 lead/.test(c.item)), 'no MOD → CS11 jumper to buy');
   assert.match(route(/One Beat AC 1/).route, /CS11 IEC inlet directly/);

@@ -12,7 +12,7 @@ const notes = await listNotesByPrefix(env.DB, 'mc8:').catch(() => []);
 const noteCount = (bank: number | string, key: string) => notes.filter((n) => n.ref === `mc8:${bank}${key}`).length;
 
 const setup = [
-  'MC8: Omniport 1 = MIDI Standard (Type A), 2 = MIDI Tip Active, 3 = Expression; restart; calibrate. Receive channel 15. Clock Persist ON, clock out on DIN only, Ignore MIDI Clock ON.',
+  'MC8: Omniport 1 = MIDI Standard (Type A), 2 = MIDI Tip Active, 3 = Expression (EX-P #1), 4 = Expression (Hotone, already set in the Nov 8 backup); restart; calibrate both. Receive channel 15. Clock Persist ON, clock out on DIN only, Ignore MIDI Clock ON.',
   'Back up "All Banks" from the editor and import it under History. Repeat after every editing session.',
 ];
 ---
@@ -60,8 +60,8 @@ const setup = [
       everything before it. New in v8: bank 30 G <strong>NS CH6</strong> sends only PC 0 on ch 6, for the NightSky channel learn on the
       <a href="/setup">setup checklist</a>, and bank 1 H's long-press label no longer claims to start the RC-505 rhythm (with SYNC START OFF it
       cannot: bank 2 O does). From v7: POG3 presets 94–98 (HOME Q–T, METAL N / HARDCORE M HARMONY), METAL O SWE SUB and BASS N BASS OCT+. From
-      v6: the BUILD banks {BUILD_BANKS.map((b) => b.n).join(' and ')} ({BUILD_BANKS.reduce((n, b) => n + b.presets.length - 2, 0)} buttons, one
-      per pedal preset slot; <a href="/mc8/build">checklist</a>) and SETUP page 2 O/P jumping to them. If you are on v7, only banks 1 and 30
+      v6: the BUILD banks (now {BUILD_BANKS.map((b) => b.n).join(', ')}: {BUILD_BANKS.reduce((n, b) => n + b.presets.length - 2, 0)} buttons, one
+      per pedal preset slot; <a href="/mc8/build">checklist</a>) and SETUP page 2 O/P (now also U = BUILD 3) jumping to them. If you are on v7, only banks 1 and 30
       differ. After restoring, check bank 30 shows NS CH6 on G and BUILD 1 / BUILD 2 on page 2 O/P, and bank 1 shows SHIMMER on Q.
     </div>
     <p class="muted">
@@ -72,7 +72,7 @@ const setup = [
       <li>Controller Backup → Backup your controller → <strong>All Banks</strong>: save your own full backup (and import it under <a href="/mc8/history">History</a>). Restoring it is the undo.</li>
       <li>Upload that backup below (the ready-made plan files on <a href="/backups#mc8">Backups</a> restore the controller settings of the backup they were built from: Nov 8 for v9/v10, Nov 1 for v7/v8). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
       <li>Desktop editor → <strong>Controller Backup</strong> tab → <strong>Restore your data</strong> → <strong>Choose backup file</strong> → pick the file → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
-      <li>Check the banks on the controller (1 HOME, 30 SETUP, 31–36 genres, 37–38 BUILD), then back up All Banks again and import it under History.</li>
+      <li>Check the banks on the controller (1 HOME, 29 STEREO, 30 SETUP, 31–36 genres, {BUILD_BANKS[0].n}–{BUILD_BANKS[BUILD_BANKS.length - 1].n} BUILD), then back up All Banks again and import it under History.</li>
     </ol>
     <form class="stack" method="post" action="/api/mc8/export/full" enctype="multipart/form-data">
       <input type="file" name="file" accept=".json,application/json" required />
@@ -174,7 +174,7 @@ const setup = [
     ))
   }
   <section class="card" id="bank-build">
-    <h3 style="margin-top:0">Banks {BUILD_BANKS.map((b) => b.n).join(' & ')} · BUILD</h3>
+    <h3 style="margin-top:0">Banks {BUILD_BANKS[0].n}–{BUILD_BANKS[BUILD_BANKS.length - 1].n} · BUILD</h3>
     <p class="muted">
       One button per pedal preset slot the banks above recall, derived from the plan. Each loads the slot with the other pedals off and the
       ACS1 on, as played. The full list, target settings and how to save each one: <a href="/mc8/build">Build presets</a>.

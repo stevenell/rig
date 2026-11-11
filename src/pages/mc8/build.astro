@@ -40,8 +40,8 @@ const pf = gearById('pitch-fork-plus');
     <strong>How the BUILD banks work.</strong>
     <ul>
       <li>
-        Banks {BUILD_BANKS.map((b) => b.n).join(' and ')} ({BUILD_TARGETS.length} buttons). Get there from bank 30 SETUP page 2: O = BUILD 1, P = BUILD 2.
-        On each BUILD bank, page 3 W jumps to the other one and X goes HOME.
+        Banks {BUILD_BANKS.map((b) => b.n).join(', ')} ({BUILD_TARGETS.length} buttons). Get there from bank 30 SETUP page 2: O = BUILD 1, P = BUILD 2, U = BUILD 3.
+        On each BUILD bank, page 3 W jumps to the next one (BUILD 3 back to BUILD 1) and X goes HOME.
       </li>
       <li>
         Each button turns the other MIDI pedals off and the NightSky off (so you hear the pedal alone), keeps the ACS1 on, and loads the amp the

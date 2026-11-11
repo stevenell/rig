@@ -30,7 +30,7 @@ export const ROUTES: Route[] = [
     id: 'main',
     name: 'Bass through the main rig (Steven)',
     lede: 'When Steven plays bass himself he uses the main rig, not the bass corner: the bass goes into the board like the guitar, lands on RC-505 INST 1 and gets looped there. MC8 bank 36 BASS → M REAL BASS sets the board.',
-    path: ['Ibanez miKro (or the Stiletto)', 'patch bay → GTP7000', 'Pitch Fork+ / HM300 off', 'Ridge · Moho · Elipse · POG3 · Tensor off', 'NightSky off', 'ACS1 BASS (PC 18)', 'RC-505 INST 1 → bass track'],
+    path: ['Ibanez miKro (or the Stiletto)', 'patch bay → GTP7000', 'Pitch Fork+ / HM300 off', 'Ridge · Moho · Elipse · POG3 · Tensor off', 'ACS1 BASS (PC 18)', 'LVX off', 'desk NightSky off', 'RC-505 INST 1 → bass track'],
     mc8: 'Bank 36 BASS → M REAL BASS (back with B GUITAR). Use bank 36 for this: its A FAKE BASS is the guitar-only trick, M is for an actual bass.',
     steps: [
       {
@@ -50,7 +50,7 @@ export const ROUTES: Route[] = [
           `Elipse and Tensor: off. POG3: off by default (no sub on a real bass; 41 Hz is already the low E). For an octave-up course (8-string-bass sheen) press N BASS OCT+: preset ${POG3.octUp} with the dry full and +1 at about 35%; recipe on /gear/pog3/settings#bass8.`,
           `ACS1: on, BASS (PC ${ACS1.bass}): Fullerton clean, cab 2, LPF 3.5 kHz. If L ACS BYPASS left it bypassed, REAL BASS turns it back on.`,
           'Gate: off. A bass rings and decays slowly, and threshold 7.3 would chop the tail.',
-          'NightSky: off (REAL BASS sends it off). A small room (bank 1 N NSKY) is fine for ambient bass lines; long tails blur the low end.',
+          'LVX and NightSky: off (REAL BASS sends both off). A small room (bank 1 N NSKY) or the LVX (bank 1 U LVX) is fine for ambient bass lines; long tails and echoes blur the low end.',
         ],
       },
       {
@@ -132,7 +132,7 @@ export const ROUTES: Route[] = [
       {
         title: 'Board (the MC8 scene does this)',
         items: [
-          'Ridge, Moho, Elipse and Tensor bypassed; NightSky off.',
+          'Ridge, Moho, Elipse, Tensor and LVX bypassed; NightSky off.',
           `POG3 preset ${POG3.fakeBass} loaded and on (CC81 = ${pog3Load(POG3.fakeBass)}), then DRY level 0 (CC111), −1 OCT 127 (CC113), −2 / +5th / +1 / +2 at 0 (CC112, 114–116). The explicit CCs make it work even before the preset is stored.`,
           `ACS1 BASS (PC ${ACS1.bass}): Fullerton clean, cab 2, LPF 3.5 kHz, gate off.`,
           'If it sounds thin, the guitar cab IR is cutting the lows: BASS → L ACS BYPASS takes the ACS1 out (B GUITAR turns it back on).',
@@ -155,7 +155,7 @@ export const ROUTES: Route[] = [
     id: 'volca',
     name: 'Volca Bass synth bass',
     lede: 'The Volca Bass on its own sequencer or played from the KeyStep, clocked by the MC8 like everything else, through the Volca Mix into INST 2.',
-    path: ['MC8 clock (DIN)', 'POG3 → NightSky → RC-505 thru', 'KeyStep 37 mk2', 'Thru5 WC THRU 2', 'Volca Bass (ch 12)', 'Volca Mix', 'Rolls MX28', 'RC-505 INST 2 L/R'],
+    path: ['MC8 clock (DIN)', 'POG3 → LVX → NightSky → RC-505 thru', 'KeyStep 37 mk2', 'Thru5 WC THRU 2', 'Volca Bass (ch 12)', 'Volca Mix', 'Rolls MX28', 'RC-505 INST 2 L/R'],
     mc8: 'Bank 36 BASS → C SYNTH GO (MIDI Start) / D SYNTH STOP. Tempo: TAP (G), a song bank, or SETUP C.',
     steps: [
       {

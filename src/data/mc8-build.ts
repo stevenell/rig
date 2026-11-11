@@ -12,12 +12,12 @@
  */
 import { gearById } from './gear.ts';
 import { BANKS, BUILD_BANK_NUMBERS, KERNOM_DEVICES, allOff, cc, jump, jumpHome, nameOf, pc, type PlanBank, type PlanMsg, type PlanPreset } from './mc8.ts';
-import { ACS1_PRESETS, ELIPSE, GATE, MOHO, NIGHTSKY, PEDAL_PRESETS, POG3, RIDGE, TENSOR, acs1Slot, pog3Load } from './pedal-presets.ts';
+import { ACS1_PRESETS, ELIPSE, GATE, LVX, MOHO, NIGHTSKY, PEDAL_PRESETS, POG3, RIDGE, TENSOR, acs1Slot, pog3Load } from './pedal-presets.ts';
 import { POG3_NEW } from './pog3.ts';
 import { asciiText } from '../lib/ascii.ts';
 
 /** Build order: the amp first (everything else is heard through it), then the chain. */
-export const BUILD_DEVICES = ['acs1', 'ridge', 'moho', 'elipse', 'pog3', 'tensor', 'nightsky'] as const;
+export const BUILD_DEVICES = ['acs1', 'ridge', 'moho', 'elipse', 'pog3', 'tensor', 'lvx', 'nightsky'] as const;
 export type BuildDevice = (typeof BUILD_DEVICES)[number];
 export const isBuildDevice = (d?: string): d is BuildDevice => BUILD_DEVICES.includes(d as BuildDevice);
 
@@ -72,7 +72,7 @@ export function planRecalls(banks: PlanBank[] = BANKS): Map<string, { recall: Re
 
 // ───────────────────────────── Names ─────────────────────────────
 
-const ROLES: Partial<Record<BuildDevice, Record<string, number>>> = { ridge: RIDGE, moho: MOHO, elipse: ELIPSE, pog3: POG3, tensor: TENSOR, nightsky: NIGHTSKY };
+const ROLES: Partial<Record<BuildDevice, Record<string, number>>> = { ridge: RIDGE, moho: MOHO, elipse: ELIPSE, pog3: POG3, tensor: TENSOR, lvx: LVX, nightsky: NIGHTSKY };
 const roleOf = (r: Recall) => Object.entries(ROLES[r.device] ?? {}).find(([, n]) => n === r.slot)?.[0];
 const ROLE_NAMES: Record<string, string> = { octUp: 'OCT UP', fakeBass: 'FAKE BASS', pad: 'HUGE PAD', plate: 'LEAD PLATE' };
 
@@ -117,9 +117,22 @@ const ABBR: Record<string, string> = {
   shimmer: 'SHIM',
   pad: 'PAD',
   dark: 'DARK',
+  // LVX roles (lead, doom and shimmer shared with the lines above)
+  home: 'HOME',
+  tape: 'TAPE',
+  pingPong: 'PONG',
+  trem: 'TREM',
+  pan: 'PAN',
+  wideTape: 'WIDE',
+  glitch: 'GLT',
+  reverse: 'REV',
+  looper: 'LOOP',
+  swell: 'SWL',
+  crush: 'CRSH',
+  slap: 'SLAP',
 };
 
-const PREFIX: Record<BuildDevice, string> = { acs1: 'ACS', ridge: 'RDG', moho: 'MHO', elipse: 'ELP', pog3: 'POG', tensor: 'TNS', nightsky: 'NS' };
+const PREFIX: Record<BuildDevice, string> = { acs1: 'ACS', ridge: 'RDG', moho: 'MHO', elipse: 'ELP', pog3: 'POG', tensor: 'TNS', lvx: 'LV', nightsky: 'NS' };
 
 /**
  * The number the pedal (or its manual) uses for the slot. Kernom pedals have no
@@ -145,6 +158,8 @@ export function slotLabel(r: Recall): string {
       return `Preset ${r.slot + 1} (PC ${r.slot})`;
     case 'nightsky':
       return `Onboard ${r.slot + 1} (PC ${r.slot})`;
+    case 'lvx':
+      return `Preset ${r.slot} (PC ${r.slot})`;
   }
 }
 
@@ -200,6 +215,7 @@ function targetPart(r: Recall, use?: Use): PlanMsg[] {
   const own = (use?.msgs ?? []).filter((m) => m.device === r.device && m.group !== 'all off' && m.action !== 'Pos 2' && !kernomEngage(m)).map(press);
   const recall = own.length ? own : [r.device === 'pog3' ? cc('Press', 'pog3', 81, pog3Load(r.slot)) : pc('Press', r.device, r.slot)];
   if (r.device === 'tensor' && !recall.some((m) => m.type === 'CC' && m.n === 88)) recall.push(cc('Press', 'tensor', 88, 127));
+  if (r.device === 'lvx' && !recall.some((m) => m.type === 'CC' && m.n === 14)) recall.push(cc('Press', 'lvx', 14, 127, 'LVX on'));
   if (r.device === 'nightsky') {
     if (!recall.some((m) => m.type === 'CC' && m.n === 102)) recall.push(cc('Press', 'nightsky', 102, 127));
     recall.push(cc('Press', 'nightsky', 60, 127, 'MIDI expression on (saves with the preset)'), cc('Press', 'nightsky', 63, 127, 'follow clock (saves with the preset)'));
@@ -272,6 +288,14 @@ function howTo(t: Recall, status: BuildTarget['status'], gate: number): string[]
         'Tweak; heel/toe for the Hotone: hold PRESET 1 + 8 (see the NightSky heel/toe guide).',
         'Save: hold FAVORITE until it flashes blue, release, press FAVORITE again (saves to the current location).',
       ];
+    case 'lvx':
+      return [
+        `Press: PC ${n} loads preset ${n}, CC14 = 127 turns it on (never PC 0: that bypasses the LVX).`,
+        status === 'new'
+          ? `Build it from the recipe (/gear/lvx/presets#slot-${n}): on the pedal in TEXT VIEW, or drag a library preset onto slot ${n} in prEDITOR (USB-C) and REPLACE.`
+          : 'Existing preset: check it, tweak if needed.',
+        'Save: hold C3 → SAVE AS (name, number) → hold C3 again. Quick save: hold the lit footswitch.',
+      ];
   }
 }
 
@@ -291,7 +315,12 @@ function details(r: Recall, use?: Use) {
   const name = pp?.name ?? (role ? ROLE_NAMES[role] ?? role.toUpperCase() : `SLOT ${slotNumber(r)}`);
   const abbr = role ? ABBR[role] : undefined;
   if (pp) {
-    const settingsHref = r.device === 'pog3' && POG3_NEW.includes(r.slot) ? `/gear/pog3/settings#preset-${r.slot}` : `/genres#preset-${r.device}-${r.slot}`;
+    const settingsHref =
+      r.device === 'pog3' && POG3_NEW.includes(r.slot)
+        ? `/gear/pog3/settings#preset-${r.slot}`
+        : r.device === 'lvx'
+          ? `/gear/lvx/presets#slot-${r.slot}`
+          : `/genres#preset-${r.device}-${r.slot}`;
     return { name, abbr, status: pp.status, settings: pp.settings, settingsHref } as const;
   }
   const note = (use?.msgs ?? []).find((m) => recallOf(m) && recallId(recallOf(m)!) === recallId(r))?.note;

@@ -193,6 +193,7 @@ export const EXPORT_BANKS: ExportBank[] = [
   { index: 1, name: 'LOOPER', slug: 'looper', plan: planBank(2) },
   { index: 2, name: 'TEXTURE', slug: 'texture', plan: planBank(3) },
   { index: 3, name: 'SONG TEMPLATE', slug: 'song-template', plan: planBank('4–28') },
+  { index: 28, name: 'STEREO', slug: 'stereo', plan: planBank(29) },
   { index: 29, name: 'SETUP', slug: 'setup', plan: planBank(30) },
   { index: 30, name: 'METAL', slug: 'metal', plan: planBank(31) },
   { index: 31, name: 'HARDCORE', slug: 'hardcore', plan: planBank(32) },
@@ -207,7 +208,7 @@ const MC8_BANKS = 30;
 
 /** Settings a bank file cannot carry; set them by hand in Controller Settings. */
 export const MANUAL_SETTINGS = [
-  'Configure Omniports: Omniport 1 = MIDI Out – Standard (Type A), Omniport 2 = MIDI Out – Tip Active, Omniport 3 = Expression (then Calibrate, Voltage Divider).',
+  'Configure Omniports: Omniport 1 = MIDI Out – Standard (Type A), Omniport 2 = MIDI Out – Tip Active, Omniport 3 = Expression (then Calibrate, Voltage Divider), Omniport 4 = Expression (Hotone Ampero Press 25K; already Expression in the Nov 8 backup, Calibrate heel/toe once it is plugged in).',
   'General Configuration: MIDI Channel 15, MIDI Clock Persist ON, Ignore MIDI Clock ON.',
   'MIDI Clock port settings: DIN (5-pin) checked, Omniports unchecked.',
   'Optional, for laptop editors (/editors): USB Virtual MIDI Ports = 2 and MIDI Thru Settings Matrix USB Device → Omniport, then restart. These come from the backup you build from, so a file built from a backup taken before you turned them on turns them off again.',

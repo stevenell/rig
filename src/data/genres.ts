@@ -2,7 +2,7 @@
  * Genre setups for /genres. Slot numbers come from pedal-presets.ts, the same
  * source the MC8 plan (mc8.ts) sends, so the page and the banks agree.
  */
-import { ACS1, ELIPSE, GATE, MOHO, NIGHTSKY, PITCH_FORK, POG3, RIDGE, acs1Slot } from './pedal-presets.ts';
+import { ACS1, ELIPSE, GATE, LVX, MOHO, NIGHTSKY, PITCH_FORK, POG3, RIDGE, acs1Slot } from './pedal-presets.ts';
 import { PF_EXTRA } from './pitchfork.ts';
 
 export type PedalState = 'on' | 'off' | 'scene' | 'optional';
@@ -58,8 +58,9 @@ export const GENRES: Genre[] = [
         role: `Off for riffs. OCT UP (F) loads preset ${POG3.octUp} for octave leads; N HARMONY loads HARM 5 (${POG3.harm5}, a fifth under the lead); O SWE SUB adds ${POG3.sub} under M SWEDEATH. Keep the sub low on the 7-string: −1 octave of low A is 27.5 Hz mud.`,
       },
       { gear: 'tensor', state: 'off', role: 'Off; the gate would cut its holds anyway.' },
-      { gear: 'nightsky', state: 'scene', role: `Off for rhythm. LEAD loads onboard ${NIGHTSKY.plate + 1} (lead plate).` },
       { gear: 'acs1', state: 'on', role: `METAL RHY (PC ${ACS1.metal}, Red) or METAL TGT (PC ${ACS1.metalTight}, Tread). Boost for leads (C, or G any time).` },
+      { gear: 'lvx', state: 'scene', role: `Off for riffs. LEAD (C) and N HARMONY load ${LVX.lead} LEAD DLY, CLEAN (D) ${LVX.home} HOME DLY. After the gate, so the repeats ring out.` },
+      { gear: 'nightsky', state: 'scene', role: `Off for rhythm. LEAD loads onboard ${NIGHTSKY.plate + 1} (lead plate).` },
     ],
     tips: [
       'Lead = rhythm sound + ACS1 boost, not more gain. If solos get lost, raise Mid on the ACS1 before Gain.',
@@ -96,8 +97,9 @@ export const GENRES: Genre[] = [
       { gear: 'elipse', state: 'off', role: 'Not used.' },
       { gear: 'pog3', state: 'optional', role: `METAL O SWE SUB: preset ${POG3.sub} with the −1 voice at about 30%, after the HM300. Pitch Fork+ ${PF_EXTRA.swedeAlt} is the pre-HM300 alternative.` },
       { gear: 'tensor', state: 'off', role: 'Off.' },
-      { gear: 'nightsky', state: 'optional', role: 'Off (dry). J NSKY turns it on with whatever preset is loaded; a small room is fine, but the gate cuts the tail.' },
       { gear: 'acs1', state: 'on', role: `SWEDEATH (PC ${ACS1.swedeath}, ${acs1Slot(ACS1.swedeath)}): London at low gain, 4x12, bass down, HPF 75 Hz. Never a high-gain preset under the HM300.` },
+      { gear: 'lvx', state: 'off', role: 'Off (dry).' },
+      { gear: 'nightsky', state: 'optional', role: 'Off (dry). J NSKY turns it on with whatever preset is loaded; a small room is fine. It sits after the gate, so the tail rings out.' },
     ],
     tips: [
       'The reference: Entombed (Left Hand Path) and Dismember (Like an Ever Flowing Stream), both recorded at Sunlight Studio. The buzz-saw comes from the HM-2 cranked into a fairly clean amp, not from amp gain.',
@@ -121,7 +123,7 @@ export const GENRES: Genre[] = [
     tuning: `${DROP_A} (or the Avenger in standard for metalcore leads)`,
     pickup: 'Bridge humbucker.',
     acs1: [ACS1.hardcore, ACS1.breakdown],
-    gate: { on: true, note: 'ON at 7.3. FRZ+OPEN (F) opens it while a freeze rings.' },
+    gate: { on: true, note: 'ON at 7.3. FREEZE (I) rings through it: the NightSky is after the gate.' },
     pedals: [
       { gear: 'pitch-fork-plus', state: 'optional', role: `Manual. Breakdown dives: preset ${PITCH_FORK.dive} (hold BYPASS); harmony thirds: preset ${PF_EXTRA.thirds}. Off for rhythm.` },
       { gear: 'ridge', state: 'on', role: `Same tight boost (slot ${RIDGE.tight}). Push DRIVE a notch if the amp feels thin.` },
@@ -129,17 +131,18 @@ export const GENRES: Genre[] = [
       { gear: 'elipse', state: 'off', role: 'Not used.' },
       { gear: 'pog3', state: 'scene', role: `M HARMONY loads HARM 5 (preset ${POG3.harm5}): a fifth under the lead. Sub off (same low-A mud problem as metal).` },
       { gear: 'tensor', state: 'off', role: 'Off.' },
+      { gear: 'acs1', state: 'on', role: `HC RHY (PC ${ACS1.hardcore}, mid-forward Red) and HC BRKDWN (PC ${ACS1.breakdown}, Tread with more low end).` },
+      { gear: 'lvx', state: 'scene', role: `LEAD (C) and M HARMONY load ${LVX.lead} LEAD DLY, CLEAN (D) ${LVX.home} HOME DLY. LEAD DLY (F) turns ${LVX.lead} on over any scene for a riff or fill; press again to bypass the LVX.` },
       {
         gear: 'nightsky',
         state: 'on',
         role: `On so FREEZE is ready: room in RHYTHM, onboard ${NIGHTSKY.pad + 1} (huge pad) in BREAKDOWN, plate in LEAD.`,
       },
-      { gear: 'acs1', state: 'on', role: `HC RHY (PC ${ACS1.hardcore}, mid-forward Red) and HC BRKDWN (PC ${ACS1.breakdown}, Tread with more low end).` },
     ],
     tips: [
-      'The tradeoff: FREEZE happens in the NightSky, before the ACS1 gate. A frozen chord quieter than the threshold gets cut or chatters; a loud one holds the gate open, so the high-gain hiss comes through too.',
-      'Handle it with FRZ+OPEN (F): one press freezes and opens the gate, the next unfreezes and puts the gate back to 7.3. Mute the strings (or roll the guitar volume down) while it rings, because nothing is gating the hiss.',
-      'Other options: raise the NightSky mix in the huge-pad preset so the pad sits above the threshold, or record the frozen chord onto an RC-505 track with the gate open and play it back under the next part.',
+      'FREEZE (I) happens in the desk NightSky, after the ACS1 gate, so a frozen chord rings at any level while the gate keeps the high-gain hiss under it shut. No need to open the gate.',
+      'Mute the strings (or roll the guitar volume down) while it rings: the gate closes on the strings, the freeze keeps going. Press I again to let go.',
+      'The LVX repeats are after the gate too: LEAD DLY (F) on a breakdown riff gives echoes that are never chopped. To keep a frozen chord under the next part, record it onto an RC-505 track.',
       'Mids make hardcore: if it sounds like metal, lower Gain and raise Mid on HC RHY rather than touching the Ridge.',
     ],
   },
@@ -160,8 +163,9 @@ export const GENRES: Genre[] = [
       { gear: 'elipse', state: 'scene', role: `Factory preset ${ELIPSE.chorus} Classic Chorus on CLEAN, or G any time.` },
       { gear: 'pog3', state: 'scene', role: `OCT UP (preset ${POG3.octUp}) in LEAD, or I to add it.`, knobs: 'DRY 80% · +1 OCT 60% · FOCUS on' },
       { gear: 'tensor', state: 'off', role: 'Off.' },
-      { gear: 'nightsky', state: 'on', role: 'Room for rhythm, lead plate for leads.' },
       { gear: 'acs1', state: 'on', role: `GRUNGE (PC ${ACS1.grunge}, London) for everything driven; PC ${ACS1.clean} clean for CLEAN.` },
+      { gear: 'lvx', state: 'scene', role: `LEAD (C) loads ${LVX.lead} LEAD DLY, CLEAN (D) ${LVX.home} HOME DLY under the chorus.` },
+      { gear: 'nightsky', state: 'on', role: 'Room for rhythm, lead plate for leads.' },
     ],
     tips: [
       'Quiet/loud: CLEAN (D) for verses, FUZZ (B) or CRUNCH (A) for the chorus.',
@@ -180,22 +184,23 @@ export const GENRES: Genre[] = [
     tuning: `${STANDARD} with the POG3 sub for weight (low E −1 = 41 Hz, a bass E). Lower without retuning the Floyd: Pitch Fork+ preset ${PITCH_FORK.wholeDown} (−1 = D standard); drop the low E to D on the Avenger as well for drop C. The C-7 in drop A also works, but then keep the sub off.`,
     pickup: 'Bridge, tone slightly rolled back.',
     acs1: [ACS1.doom, ACS1.clean],
-    gate: { on: false, note: 'OFF so the pad tails survive. GATE (K) turns it on (7.3) for tight stops.' },
+    gate: { on: false, note: 'OFF so the fuzz sustains into the pad (the NightSky and LVX tails are after the gate and survive either way). GATE (K) turns it on (7.3) for tight stops.' },
     pedals: [
       { gear: 'pitch-fork-plus', state: 'optional', role: `Manual. Preset ${PITCH_FORK.wholeDown} (D standard) or ${PITCH_FORK.halfDown} (Eb) for a lower tuning on the Avenger, on for the whole song.` },
       { gear: 'ridge', state: 'off', role: 'Not used (or as a mid boost before the Moho if the fuzz gets lost).' },
       { gear: 'moho', state: 'on', role: `Doom fuzz, slot ${MOHO.doom}.`, knobs: 'FUZZ 3 o\u2019clock · VOLUME 1–2 · POST TONE 10–11 (dark) · ELECTRICITY at no octave' },
       { gear: 'elipse', state: 'optional', role: `Factory ${ELIPSE.vibe} 60s Vibe on CLEAN, or I.` },
       { gear: 'pog3', state: 'scene', role: `SUB (preset ${POG3.sub}) in SUB RIFF or F.`, knobs: 'DRY 85% · −1 OCT 70% · FILTER ~70%' },
-      { gear: 'tensor', state: 'optional', role: 'HOLD for drones (TEXTURE bank).' },
-      { gear: 'nightsky', state: 'on', role: `Onboard ${NIGHTSKY.pad + 1} huge pad: long decay, slow modulation. FREEZE (G) for drones.` },
+      { gear: 'tensor', state: 'optional', role: 'HOLD for drones (TEXTURE bank). Gate off, so the hold is not cut.' },
       { gear: 'acs1', state: 'on', role: `DOOM (PC ${ACS1.doom}, Citrus, dark).` },
+      { gear: 'lvx', state: 'scene', role: `LEAD (C) loads ${LVX.doom} DOOM ECHO: long, dark, half-speed tape repeats that break up.` },
+      { gear: 'nightsky', state: 'on', role: `Onboard ${NIGHTSKY.pad + 1} huge pad: long decay, slow modulation. FREEZE (G) for drones.` },
     ],
     tips: [
       'Play slower than feels right and let each chord ring into the pad.',
       'The sub-octave is felt more than heard; the Kali monitors roll off below about 45 Hz, so check on headphones too.',
       'Use the EX-P swell for drones: heel down, hit the chord, swell in.',
-      'Set a slow tempo with TAP (L) if anything is clocked; the NightSky only follows the clock in presets with CC63 on.',
+      'Set a slow tempo with TAP (L): the DOOM ECHO repeats follow the clock, and the NightSky sequencer does in presets with CC63 on.',
     ],
   },
   {
@@ -214,8 +219,9 @@ export const GENRES: Genre[] = [
       { gear: 'elipse', state: 'off', role: 'Not used.' },
       { gear: 'pog3', state: 'off', role: 'Not used.' },
       { gear: 'tensor', state: 'off', role: 'Not used.' },
-      { gear: 'nightsky', state: 'scene', role: 'Off for rhythm; a little room on LEAD.' },
       { gear: 'acs1', state: 'on', role: `PUNK (PC ${ACS1.punk}, Tread at moderate gain).` },
+      { gear: 'lvx', state: 'scene', role: `LEAD (C) loads ${LVX.slap} SLAPBACK (one ~110 ms slap, ignores the clock), CLEAN (D) ${LVX.home} HOME DLY.` },
+      { gear: 'nightsky', state: 'scene', role: 'Off for rhythm; a little room on LEAD.' },
     ],
     tips: [
       'Less gain than you think: chords should ring, not mush.',
@@ -229,17 +235,19 @@ export const GENRES: Genre[] = [
     links: [
       { label: 'Bank 1 HOME · F AMBIENT', href: '/mc8#p-1F' },
       { label: 'Bank 3 TEXTURE', href: '/mc8#bank-3' },
+      { label: 'Bank 29 STEREO', href: '/mc8#bank-29' },
     ],
     guitar: 'schecter-avenger',
     tuning: STANDARD,
     pickup: 'Neck; Sustainiac on for endless notes into the NightSky/Tensor.',
     acs1: [ACS1.clean],
-    gate: { on: false, note: 'OFF. Every HOME scene now sends threshold 0, so a gate left on by a heavy bank never cuts these tails.' },
+    gate: { on: false, note: 'OFF. Every HOME scene sends threshold 0, so a gate left on by a heavy bank never cuts a Tensor hold. The LVX and NightSky tails are after the gate either way.' },
     pedals: [
       { gear: 'elipse', state: 'on', role: `Factory ${ELIPSE.vibe} 60s Vibe.` },
       { gear: 'tensor', state: 'on', role: 'Preset 1 gentle stretch; HOLD / loop on bank 3.' },
-      { gear: 'nightsky', state: 'on', role: 'Onboard 4 huge pad; FREEZE, MORPH, sequencer on bank 3.' },
       { gear: 'acs1', state: 'on', role: `Clean (PC ${ACS1.clean}). EX-P = volume swell.` },
+      { gear: 'lvx', state: 'on', role: `AMBIENT (F) loads ${LVX.tape} TAPE ECHO into the pad. Bank 29 L SWELL (${LVX.swell} SWELL PAD) and E WIDE TAPE for more; LVX HOLD and HALF SPD on bank 3 (Q, R).` },
+      { gear: 'nightsky', state: 'on', role: 'Onboard 4 huge pad; FREEZE, MORPH, sequencer on bank 3. On the desk, so its knobs are in reach while you loop.' },
     ],
     tips: ['Set RC-505 INST 1 NS to 0 so recorded loops keep the tails (MENU → INPUT → DYNAMICS).'],
   },
@@ -261,8 +269,9 @@ export const GENRES: Genre[] = [
       { gear: 'moho', state: 'on', role: 'HOME D FUZZ (slot 1).' },
       { gear: 'elipse', state: 'on', role: 'Add with HOME K (vibe or chorus preset).' },
       { gear: 'pog3', state: 'optional', role: `HOME T WASH (preset ${POG3.wash}: detuned octave wall after the fuzz), Q SHIMMER (${POG3.shim}) or E OCTAVE for an organ-like wall.` },
-      { gear: 'nightsky', state: 'on', role: 'HOME N on; swap to the huge pad or shimmer preset on the pedal.' },
       { gear: 'acs1', state: 'on', role: `Driven (PC ${ACS1.driven}) under the fuzz.` },
+      { gear: 'lvx', state: 'optional', role: `Q SHIMMER loads ${LVX.shimmer} SHIMMER DLY; HOME U turns the LVX on over any scene with whatever preset is loaded. Bank 29 E WIDE TAPE for a tape wall.` },
+      { gear: 'nightsky', state: 'on', role: 'HOME N on; swap to the huge pad or shimmer preset on the pedal (on the desk).' },
     ],
     tips: [
       'Floyd dips on a held, frozen chord sound great; tune after heavy bar use.',
@@ -276,6 +285,7 @@ export const GENRES: Genre[] = [
     links: [
       { label: 'Bank 1 HOME · G GLITCH', href: '/mc8#p-1G' },
       { label: 'Bank 3 TEXTURE', href: '/mc8#bank-3' },
+      { label: 'Bank 29 STEREO', href: '/mc8#bank-29' },
     ],
     guitar: 'schecter-avenger',
     tuning: STANDARD,
@@ -283,10 +293,14 @@ export const GENRES: Genre[] = [
     acs1: [ACS1.clean],
     gate: { on: false, note: 'OFF.' },
     pedals: [
-      { gear: 'tensor', state: 'on', role: 'Random preset; REVERSE, OCT−/OCT+, loop controls on bank 3.' },
-      { gear: 'nightsky', state: 'on', role: 'Dark preset; sequencer (SEQ) on bank 3, clocked from the MC8.' },
       { gear: 'pog3', state: 'optional', role: 'Bank 3 O WARP with the Hotone on Omniport 4.' },
+      { gear: 'tensor', state: 'on', role: 'Random preset; REVERSE, OCT−/OCT+, loop controls on bank 3.' },
+      { gear: 'lvx', state: 'on', role: `G GLITCH loads ${LVX.glitch} GLITCH (grain repeats after the Tensor). Bank 29: I GLITCH, J REVERSE, K CRUSH, and the LVX looper (M, then N–Q).` },
+      { gear: 'nightsky', state: 'on', role: 'Dark preset; sequencer (SEQ) on bank 3, clocked from the MC8.' },
     ],
-    tips: ['Record a texture to the RC-505, then mangle it live with the Tensor over the top.'],
+    tips: [
+      'Record a texture to the RC-505, then mangle it live with the Tensor over the top.',
+      'The Tensor glitches by ear (no clock); the LVX grains follow the MC8 clock. Stack them for glitches both in and out of time.',
+    ],
   },
 ];

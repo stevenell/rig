@@ -5,6 +5,7 @@ import { editorFor } from '../src/data/editors.ts';
 import { GEAR, gearById } from '../src/data/gear.ts';
 import { BANKS, CHANNEL_PLAN, RC505_ASSIGNS, chOf } from '../src/data/mc8.ts';
 import { BUILD_BANKS, BUILD_TARGETS } from '../src/data/mc8-build.ts';
+import { LVX_SLOTS } from '../src/data/lvx.ts';
 import { POG3_NEW } from '../src/data/pog3.ts';
 import { SETUP_SECTIONS, SETUP_STEPS, STILL_TO_VERIFY, waitingFor, type SetupItem } from '../src/data/setup.ts';
 
@@ -27,6 +28,7 @@ const DYNAMIC: Record<string, (a: string) => boolean> = {
   'mc8/build.astro': (a) => BUILD_BANKS.some((b) => a === `bank-${b.n}`) || BUILD_TARGETS.some((t) => t.id === a),
   'mc8/index.astro': (a) => BANKS.some((b) => a === `bank-${b.n}`),
   'gear/pog3/settings.astro': (a) => POG3_NEW.some((n) => a === `preset-${n}`),
+  'gear/lvx/presets.astro': (a) => LVX_SLOTS.some((s) => a === `slot-${s.slot}`),
   'gear/[id].astro': (a) => /^used-/.test(a) && readFileSync(new URL('../src/components/NightSkyUsed.astro', import.meta.url), 'utf8').includes(`id="${a}"`),
 };
 

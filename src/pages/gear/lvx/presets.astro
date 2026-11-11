@@ -1,0 +1,148 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../../layouts/RigLayout.astro';
+import Notes from '../../../components/Notes.astro';
+import { gearById } from '../../../data/gear';
+import { BANKS } from '../../../data/mc8';
+import { BUILD_TARGETS } from '../../../data/mc8-build';
+import { LVX_AGENT_PLAN, LVX_GLOBALS, LVX_PREDITOR, LVX_SLOTS, LVX_SOURCES } from '../../../data/lvx';
+import { listNotesByPrefix, type NoteRow } from '../../../lib/db';
+
+const g = gearById('lvx')!;
+const notes = await listNotesByPrefix(env.DB, 'lvx:').catch(() => [] as NoteRow[]);
+const notesFor = (slot: number) => notes.filter((n) => n.ref === `lvx:${slot}`);
+const bankName = (n: number | string) => BANKS.find((b) => b.n === n)?.name ?? '';
+const keyName = (n: number | string, key: string) => BANKS.find((b) => b.n === n)?.presets.find((p) => p.key === key)?.name ?? '';
+const mc8Label = (n: number | string, key: string) => `${n} ${bankName(n)} ${key} ${keyName(n, key)}`.trim();
+const build = (slot: number) => BUILD_TARGETS.find((t) => t.device === 'lvx' && t.slot === slot);
+---
+
+<RigLayout title="LVX preset map">
+  <p style="margin:0"><a href="/gear/lvx">← LVX</a> · <a href="/mc8#bank-29">MC8 bank 29 STEREO</a> · <a href="/mc8/build">Build checklist</a> · <a href="/setup">Setup</a></p>
+  <h1>LVX preset map</h1>
+  <p class="lede">
+    {g.status === 'incoming' && <span class="badge warn">on the way</span>} Fifteen presets in slots 82–96, past the 81 factory presets. The MC8
+    loads each with PC = preset number, then CC14 = 127 to engage it. PC 0 on the LVX is <strong>bypass</strong>, not a preset, so the plan never
+    sends it. Recipes use TEXT VIEW page names; values are starting points to tune by ear.
+  </p>
+
+  <nav class="filters" aria-label="Sections">
+    <a href="#preditor">prEDITOR</a>
+    <a href="#globals">Globals</a>
+    <a href="#map">Slot map</a>
+    <a href="#agent">What the agent does</a>
+  </nav>
+
+  <h2 id="preditor">prEDITOR workflow</h2>
+  <div class="flag">
+    <strong>Never press SEND ALL.</strong> It writes the whole library over every preset on the pedal. Move presets one at a time: drag onto a
+    slot, then REPLACE.
+  </div>
+  {
+    LVX_PREDITOR.map((s, i) => (
+      <section class="card">
+        <h3 style="margin:0 0 6px">{i + 1}. {s.title}</h3>
+        <ol class="tight">{s.steps.map((x) => <li>{x}</li>)}</ol>
+      </section>
+    ))
+  }
+
+  <h2 id="globals">Globals</h2>
+  <p class="muted">GLOBALS page: from the EDIT PAGE turn C3 left. Set once, not per preset.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Setting</th><th>Set to</th><th>Why</th></tr></thead>
+      <tbody>{LVX_GLOBALS.map((x) => <tr><td><strong>{x.setting}</strong></td><td>{x.target}</td><td><small>{x.why}</small></td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2 id="map">Slot map</h2>
+  <div class="table-wrap">
+    <table class="lvx-map">
+      <thead><tr><th>Slot</th><th>Name</th><th>Start from</th><th>MC8</th></tr></thead>
+      <tbody>
+        {
+          LVX_SLOTS.map((s) => (
+            <tr>
+              <td class="num"><a href={`#slot-${s.slot}`}><strong>{s.slot}</strong></a></td>
+              <td>{s.name}</td>
+              <td><small>{s.source.factory ? `factory ${s.source.factory} ${s.source.factoryName}` : 'BLANK'}</small></td>
+              <td><small>{s.mc8.map((m) => `${m.bank}${m.key}`).join(' · ')}</small></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  {
+    LVX_SLOTS.map((s) => {
+      const b = build(s.slot);
+      return (
+        <section class="card lvx" id={`slot-${s.slot}`}>
+          <div class="preset-head">
+            <span class="key p2 lvx-slot">{s.slot}</span>
+            <span class="preset-name">{s.name}</span>
+            <small class="muted">PC {s.slot} + CC14 = 127 · ch 9</small>
+          </div>
+          <p>{s.job}</p>
+          <p class="flag tip" style="margin:6px 0"><strong>Start:</strong> {s.source.note}</p>
+          <table class="lvx-set">
+            <tbody>{s.recipe.map((r) => <tr><th>{r.page}</th><td>{r.set}</td></tr>)}</tbody>
+          </table>
+          <dl class="kv lvx-kv">
+            <dt>Clock</dt><dd>{s.clock}</dd>
+            <dt>Expression</dt><dd>{s.exp}</dd>
+            <dt>MC8</dt>
+            <dd>
+              {s.mc8.map((m, i) => <>{i > 0 && ' · '}<a href={`/mc8#bank-${m.bank}`}>{mc8Label(m.bank, m.key)}</a></>)}
+              {b && <><br /><small>Build button: bank {b.bank} {b.key} <code>{b.button}</code> (<a href="/mc8/build">checklist</a>)</small></>}
+            </dd>
+            <dt>Save</dt><dd><small>Hold C3 → SAVE AS: name "{s.name}", number {s.slot} → hold C3. Then RECEIVE ALL in prEDITOR to keep the backup current.</small></dd>
+          </dl>
+          {s.unverified && (
+            <div class="flag">
+              <strong>Not in the manual</strong>
+              <ul>{s.unverified.map((u) => <li>{u}</li>)}</ul>
+            </div>
+          )}
+          <Notes ref={`lvx:${s.slot}`} notes={notesFor(s.slot)} heading={`My tweaks · slot ${s.slot}`} />
+        </section>
+      );
+    })
+  }
+
+  <h2 id="agent">What the agent does</h2>
+  <div class="table-wrap">
+    <table>
+      <tbody>{LVX_AGENT_PLAN.map((x) => <tr><th style="white-space:nowrap">{x.when}</th><td>{x.what}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  {
+    g.unverified && (
+      <div class="flag">
+        <strong>Still to verify on the pedal</strong>
+        <ul>{g.unverified.map((u) => <li>{u}</li>)}</ul>
+      </div>
+    )
+  }
+
+  <h2>Sources</h2>
+  <ul class="tight">{LVX_SOURCES.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.label} ↗</a></li>)}</ul>
+
+  <style>
+    .lvx { scroll-margin-top: 70px; font-size: 1.05rem; }
+    .lvx-slot { font-size: 1.1rem; min-width: 2.6em; text-align: center; }
+    .lvx-set { font-size: 1.02rem; margin: 6px 0 10px; }
+    .lvx-set th { text-align: left; white-space: nowrap; color: var(--muted); font-weight: 600; width: 1%; padding: 6px 10px 6px 0; vertical-align: top; }
+    .lvx-set td { padding: 6px 0; }
+    .lvx-kv dt { font-weight: 600; }
+    .lvx-map td { font-size: 1rem; }
+    @media (max-width: 560px) {
+      .lvx-kv { grid-template-columns: 1fr; gap: 2px; }
+      .lvx-kv dd { margin: 0 0 8px; }
+      .lvx-set th { white-space: normal; }
+    }
+  </style>
+</RigLayout>

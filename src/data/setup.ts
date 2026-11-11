@@ -10,6 +10,7 @@
 import { editorFor } from './editors.ts';
 import { gearById } from './gear.ts';
 import { rigPresets } from './kernom.ts';
+import { LVX, LVX_GLOBALS, LVX_SLOTS } from './lvx.ts';
 import { BANKS, RC505_ASSIGNS, chOf, nameOf } from './mc8.ts';
 import { BUILD_BANKS, BUILD_TARGETS } from './mc8-build.ts';
 import { LED_LABEL, NS_FIRMWARE, NS_GLOBALS, NS_GLOBALS_STEPS, NS_RESET, NS_VERIFY } from './nightsky.ts';
@@ -69,6 +70,9 @@ const kernomFiles = rigPresets();
 const pog3New = targets('pog3', 'new');
 const pog3Old = targets('pog3', 'existing');
 const nsTargets = targets('nightsky');
+const lvxFirst = LVX_SLOTS[0].slot;
+const lvxLast = LVX_SLOTS[LVX_SLOTS.length - 1].slot;
+const LVX_MIDI_GLOBALS = ['MIDI CHANNEL', 'MIDI OUT', 'MIDI CLOCK', 'TEMPO SELECT'];
 
 /** Banks whose EX-P #1 (Omniport 3) preset drives this device. */
 const expBanks = (device: string) =>
@@ -95,7 +99,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
     id: 'midi',
     title: 'MIDI setup, in chain order',
     intro:
-      'Work down the list. On the 5-pin chain the POG3, NightSky and RC-505 each pass the MC8\u2019s MIDI on to the next device only once their Thru is set, so set them in this order. On Omniport 1 the Ridge, Moho and Elipse pass it on to the ACS1 the same way (Thru is their default).',
+      'Work down the list. On the 5-pin chain the POG3, LVX, NightSky and RC-505 each pass the MC8\u2019s MIDI on to the next device only once their Thru is set, so set them in this order. On Omniport 1 the Ridge, Moho and Elipse pass it on to the ACS1 the same way (Thru is their default).',
     links: [{ href: '/mc8#channels', label: 'Channel map' }, { href: '/chain#midi', label: 'MIDI diagram' }],
     steps: [
       {
@@ -181,6 +185,68 @@ export const SETUP_SECTIONS: SetupSection[] = [
         ],
       },
       {
+        id: 'lvx-backup',
+        title: 'LVX · prEDITOR backup first',
+        gear: ['lvx'],
+        items: [
+          'Power: XP5 output 2 (9 V, at least 300 mA). Board powered first, then laptop USB → LVX USB-C (MIDI over USB needs firmware 1.5+).',
+          'Install prEDITOR (free, meris.us, no account), open it, choose LVX: it should show the pedal as the Live Device.',
+          'Before changing anything: RECEIVE ALL (all 99 presets and the favourites), then SAVE TO LIBRARY as "LVX factory <date>". Export the library .json and keep it with the other backups.',
+          'Never press SEND ALL: it overwrites every preset on the pedal.',
+        ],
+        links: [
+          { href: 'https://meris.us/product/preditor-editor-librarian/', label: 'prEDITOR ↗' },
+          { href: '/editors#ed-lvx', label: 'Editor notes' },
+        ],
+      },
+      {
+        id: 'lvx-midi',
+        title: `LVX · ch ${ch('lvx')}`,
+        gear: ['lvx'],
+        channel: chStep('lvx'),
+        items: [
+          'GLOBALS: from the EDIT PAGE turn C3 left (past the last EDIT page).',
+          `MIDI CHANNEL ${ch('lvx')}. The factory channel is not stated in the manual: set it whatever it shows.`,
+          'MIDI OUT THRU: the NightSky, RC-505 and KeyStep are after it on the 5-pin chain. On "MIDI Out" they get nothing from the MC8.',
+          'MIDI CLOCK LISTEN (the MC8 is the clock master) · TEMPO SELECT Preset.',
+          `Check: power off and on, GLOBALS still reads MIDI CHANNEL ${ch('lvx')} and MIDI OUT THRU (whether globals need a save is not stated: unverified).`,
+        ],
+        table: {
+          head: ['Global', 'Set to', 'Why'],
+          rows: LVX_GLOBALS.filter((g) => LVX_MIDI_GLOBALS.includes(g.setting)).map((g) => [g.setting, g.target, g.why]),
+        },
+        links: [{ href: '/gear/lvx', label: 'LVX MIDI' }],
+      },
+      {
+        id: 'lvx-globals',
+        title: 'LVX · globals: input level, stereo, trails',
+        gear: ['lvx'],
+        items: [
+          'Same GLOBALS page as the channel.',
+          'INPUT LEVEL Instrument. Line/Synth if it clips (the rear LINE/SYNTH LED lights): it follows the ACS1, which is hotter than a guitar.',
+          'Stereo: ACS1 L/R → LVX L/R in, LVX L/R out → patch bay MOD 2 B/C. No stereo global in the plan: the jacks decide (unverified: check the GLOBALS list for an input or output mode). RELAY BYPASS Buffered (relay is mono only).',
+          'DELAY TRAILS On (echoes ring out on CC14 = 0) · SPILLOVER Off · KILL DRY Off · NOISE GATE Off · EDIT PAGE TEXT VIEW.',
+          'Factory reset, only if a setting will not stick: hold C3 at power-up, then C1. Back up first (whether it also resets presets is unverified).',
+        ],
+        table: {
+          head: ['Global', 'Set to', 'Why'],
+          rows: LVX_GLOBALS.filter((g) => !LVX_MIDI_GLOBALS.includes(g.setting)).map((g) => [g.setting, g.target, g.why]),
+        },
+      },
+      {
+        id: 'nightsky-desk',
+        title: 'NightSky · move to the synth desk',
+        gear: ['lvx', 'nightsky', 'rockboard-mod2'],
+        items: [
+          'The LVX takes its board spot; the NightSky goes on the desk next to the RC-505.',
+          'Audio: patch bay MOD 2 B/C (LVX L/R) → 3 m leads → NightSky LEFT IN + RIGHT IN. LEFT OUT + RIGHT OUT → 2 short TS → RC-505 INST 1 L/R.',
+          'INPUT switch (rear): INST. LINE if it clips: the ACS1 and LVX feed it hotter than a guitar.',
+          'Power: CS11 output 2 through the MOD 2 DC pass-through + a 3 m DC extension (unverified: check it boots and stays quiet).',
+          'MIDI: patch bay MIDI 1 → 3 m DIN → NightSky MIDI IN; NightSky MIDI OUT → short DIN → RC-505 MIDI IN. PRESET 6 red (Through, next steps), or the RC-505 and KeyStep get nothing.',
+          'EXP jack: empty. The Hotone is on MC8 Omniport 4 (Expression pedals below).',
+        ],
+      },
+      {
         id: 'nightsky-used',
         title: 'NightSky · used unit: firmware + factory reset (optional)',
         gear: ['nightsky'],
@@ -252,7 +318,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
             title: '[MENU] → press the knob under INPUT → press the knob under SETUP:',
             items: [
               'PHANTOM MIC1: OFF. Leave as is (factory). The Echo Master on MIC 1 needs no power, and +48 V would go into its output. The play screen shows a phantom icon when it is on.',
-              'INST1 GAIN: INST. Leave as is (factory) for the board (ACS1). Switch to LINE only if the INST 1 meter peaks on the mixer screen ([ENTER] on the play screen) with the loudest preset.',
+              'INST1 GAIN: INST. Leave as is (factory) for the desk NightSky (fed by the board). Switch to LINE only if the INST 1 meter peaks on the mixer screen ([ENTER] on the play screen) with the loudest preset.',
               'INST2 GAIN: INST → LINE. The Rolls MX28 (Volca Mix, Alesis, PC) is line level and would distort at INST. Back to INST for a bass plugged straight in (/bass).',
               'STEREO LINK INST1 and INST2: ON, MIC: OFF. Leave as is (factory). ON = L and R share one setting, so each pair shows as one input (INST1, INST2) on the screens below.',
               'PREFERENCE MIC / INST1 / INST2: SYSTEM. Leave as is (factory). The input settings stay the same in every memory.',
@@ -407,7 +473,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
         id: 'pitch-fork-aux',
         title: 'Pitch Fork+',
         gear: ['pitch-fork-plus'],
-        items: ['No MIDI, no channel (ch 9 stays free).', 'AUX mode on ALL: anything else moves voices off MAIN, the only output wired.'],
+        items: [`No MIDI, no channel (ch ${ch('lvx')} is the LVX).`, 'AUX mode on ALL: anything else moves voices off MAIN, the only output wired.'],
       },
       {
         id: 'hm300',
@@ -448,13 +514,16 @@ export const SETUP_SECTIONS: SetupSection[] = [
       },
       {
         id: 'exp-ampero',
-        title: 'Ampero Press 25K → NightSky EXP',
-        gear: ['ampero-press-25k', 'nightsky'],
+        title: 'Ampero Press 25K → MC8 Omniport 4',
+        gear: ['ampero-press-25k', 'mc8', 'nightsky'],
         items: [
-          'EXP OUT → NightSky EXP jack with a TRS cable.',
+          'EXP OUT → MC8 Omniport 4 with a TRS cable (Omniport 4 is already Expression in the Nov 8 backup).',
+          'MC8 Controller Settings → calibrate Omniport 4 (Voltage Divider): heel → Next → toe → Next. Sensitivity High; Medium if the values jitter (25k is above the MC8\u2019s ideal 10k).',
+          `Every bank\u2019s expression slot 4 sends CC100 0–127 to the NightSky on ch ${ch('nightsky')} over DIN. The NightSky preset needs MIDI expression (CC60) on: bank enter sends CC60 = 127, and the BUILD step saves it into onboard 1–${nsTargets.length}.`,
           `Per preset, onboard 1–${nsTargets.length}: load it → hold PRESET 1 + 8 for 1 s (all eight flash green) → rock to heel, set the heel knobs → rock to toe, set the toe knobs → press the lit PRESET.`,
           'Save each one: hold FAVORITE until it flashes blue, release, press FAVORITE again.',
           'If the pedal is here before the NightSky presets step below, do both in the same save.',
+          'Test the sweep: MIDI is 128 steps, so a slow morph may step audibly. Fallback: a long TRS from the Hotone straight to the desk NightSky EXP jack (EXP mode stays Expression).',
         ],
         links: [{ href: '/gear/nightsky#exp-setup', label: 'Heel/toe per preset' }],
       },
@@ -463,7 +532,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
   {
     id: 'presets',
     title: 'Presets to build',
-    intro: `On the MC8: bank 30 SETUP page 2, O = bank ${BUILD_BANKS[0].n} ${BUILD_BANKS[0].name}, P = bank ${BUILD_BANKS[1].n} ${BUILD_BANKS[1].name}. Each button loads one slot with the rest of the board as it is played. Targets and per-button steps are on Build presets (its ticks are separate from these).`,
+    intro: `On the MC8: bank 30 SETUP page 2, O = bank ${BUILD_BANKS[0].n} ${BUILD_BANKS[0].name}, P = bank ${BUILD_BANKS[1].n} ${BUILD_BANKS[1].name}, U = bank ${BUILD_BANKS[2].n} ${BUILD_BANKS[2].name}. Each button loads one slot with the rest of the board as it is played. Targets and per-button steps are on Build presets (its ticks are separate from these).`,
     links: [{ href: '/mc8/build', label: 'Build presets' }],
     steps: [
       {
@@ -510,6 +579,20 @@ export const SETUP_SECTIONS: SetupSection[] = [
           `Check ${targets('tensor').map((t) => `preset ${t.slot + 1} ${t.name}`).join(' and ')}.`,
           'If you tweak: hold HOLD + ON for several seconds, then press the button again (its PC saves the slot).',
         ],
+      },
+      {
+        id: 'build-lvx',
+        title: `LVX · ${keys('lvx')}`,
+        gear: ['lvx'],
+        items: [
+          `Slot map: presets ${lvxFirst}–${lvxLast}, past the 81 factory presets, so no factory sound is overwritten. Recipes and starting points: /gear/lvx/presets.`,
+          `Each button sends PC n + CC14 = 127 (preset ${LVX.home} = PC ${LVX.home}; PC 0 is BYPASS and is never sent).`,
+          `prEDITOR: import the preset files into the library, drag a preset (or the factory one the slot map names) onto its slot ${lvxFirst}–${lvxLast} in the Live Device column and choose REPLACE.`,
+          'Or on the pedal: dial the recipe in TEXT VIEW, then hold C3 → SAVE AS (name, number) → hold C3 again. Quick save: hold the lit footswitch.',
+          'Patchstorage presets: only ones that download without a login. Never create an account.',
+          'Never SEND ALL. Afterwards RECEIVE ALL → SAVE TO LIBRARY "LVX rig <date>" → export the .json.',
+        ],
+        links: [{ href: '/gear/lvx/presets', label: 'LVX slot map + recipes' }, { href: `/mc8/build#bank-${BUILD_BANKS[2].n}`, label: `Bank ${BUILD_BANKS[2].n}` }],
       },
       {
         id: 'build-nightsky',
@@ -570,6 +653,19 @@ export const SETUP_SECTIONS: SetupSection[] = [
         links: [{ href: '/gear/nightsky#used-verify', label: 'NightSky checks' }],
       },
       {
+        id: 'test-lvx',
+        title: 'LVX · bank 29 STEREO',
+        gear: ['mc8', 'lvx'],
+        items: [
+          `Bank 29 A ${presetName(29, 'A')}: LVX preset ${LVX.pingPong} loads and engages (PC ${LVX.pingPong} + CC14 = 127); echoes on both sides at the RC-505. B–E and I–M the same for their presets.`,
+          `29 F ${presetName(29, 'F')} toggles CC14: 0 = bypass (the echoes ring out with DELAY TRAILS on), 127 = engage.`,
+          `Clock: with bank 30 C ${presetName(30, 'C')} running, the 29 A repeats sit on the tempo.`,
+          `Thru: the NightSky, RC-505 and KeyStep still react to the MC8 with the LVX in the chain. If not, MIDI OUT is not THRU.`,
+          `EX-P #1 in bank ${bankList(expBanks('lvx'))} sends LVX CC4 (each preset\u2019s EXP assignments); the LVX EXP jack stays empty.`,
+        ],
+        links: [{ href: '/mc8#bank-29', label: 'Bank 29 STEREO' }],
+      },
+      {
         id: 'test-volcas',
         title: 'Volcas',
         gear: ['keystep37', 'volca-keys', 'volca-bass', 'volca-drum'],
@@ -611,6 +707,7 @@ export const STILL_TO_VERIFY: string[] = [
   'Bank 1 H long press sends MIDI Start, but with SYNC START OFF the RC-505 rhythm ignores it: start the rhythm with bank 2 O. Plan v8 fixed the label.',
   `ACS1 gate scale (CC${GATE.cc} = ${GATE.on} for ${GATE.display} assumes a 0.0–10.0 screen) and CC30 bypass polarity are inferred.`,
   'Tensor PC numbering (0- or 1-based), the Kernom CC28 on/off values and the Volca Drum single-channel note numbers are unconfirmed.',
+  'Desk NightSky power: CS11 output 2 through the MOD 2 DC pass-through and a 3 m extension is untested. The Hotone sweep over MIDI (128 steps) is untested too; the fallback is a long TRS to the NightSky EXP jack.',
 ];
 
 export const SETUP_STEPS: SetupStep[] = SETUP_SECTIONS.flatMap((s) => s.steps);

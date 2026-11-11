@@ -228,6 +228,10 @@ export const NIGHTSKY = { room: 0, plate: 1, shimmer: 2, pad: 3, dark: 4 } as co
 /** Tensor presets (PC 0–1 = presets 1–2, assuming 0-based PCs). */
 export const TENSOR = { stretch: 0, random: 1 } as const;
 
+/** LVX presets (PC n = preset n; PC 0 is bypass). Defined with their recipes in lvx.ts. */
+import { LVX, LVX_SLOTS, lvxSummary } from './lvx.ts';
+export { LVX };
+
 /** POG3 presets in the manual's 1-based numbering (defined in pog3.ts). CC81 value = preset − 1. */
 import { POG3, POG3_NEW, POG3_RECIPES, pog3Load, pog3Summary } from './pog3.ts';
 export { POG3, pog3Load };
@@ -348,6 +352,15 @@ export const PEDAL_PRESETS: PedalPreset[] = [
       settings: pog3Summary(r),
     };
   }),
+  ...LVX_SLOTS.map((s): PedalPreset => ({
+    gear: 'lvx',
+    n: s.slot,
+    slot: `Preset ${s.slot} (PC ${s.slot})`,
+    name: s.name,
+    status: 'new',
+    used: s.job,
+    settings: `${s.source.note} ${lvxSummary(s)}`,
+  })),
   ...Object.values(PITCH_FORK).map((n): PedalPreset => {
     const r = pfRecipeAt(n)!;
     return { gear: 'pitch-fork-plus', n, slot: `Preset ${n}`, name: r.name, status: 'new', used: PF_USED[n], settings: pfSummary(r) };

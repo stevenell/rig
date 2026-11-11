@@ -603,7 +603,7 @@ export const SETUP_LANES: Lane[] = [
     note: 'One clock from the MC8 floor. Only the KeyStep\u2019s own notes and the re-sent clock reach the Volcas (MIDI Thru Off).',
     nodes: [
       { label: 'Morningstar MC8', sub: 'clock master · SYNTH GO / STOP', gear: 'mc8' },
-      { label: 'POG3 → NightSky → patch bay MIDI 1', sub: 'each passes MIDI on', gear: 'pog3', link: '5-pin DIN', signal: 'midi' },
+      { label: 'POG3 → LVX → patch bay MIDI 1 → NightSky (desk)', sub: 'each passes MIDI on', gear: 'pog3', link: '5-pin DIN', signal: 'midi' },
       { label: 'Boss RC-505mkII', sub: 'ch 8 · SYNC CLOCK = MIDI · THRU', gear: 'rc505', link: '5-pin DIN', signal: 'midi' },
       { label: 'Arturia KeyStep 37 mk2', sub: 'out 11 / 12 / 13 · Thru Off · Clock Send On', gear: 'keystep37', link: '5-pin DIN', signal: 'midi' },
       { label: 'CME MIDI Thru5 WC', sub: 'USB power · no settings', gear: 'midi-thru5', link: '5-pin DIN', signal: 'midi' },

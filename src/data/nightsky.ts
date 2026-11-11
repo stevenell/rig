@@ -88,7 +88,7 @@ export const NS_GLOBALS: NsGlobal[] = [
       { led: 'red', means: 'Off: the tail stops at bypass or a preset change', factory: true },
     ],
     target: 'green',
-    why: `Most MC8 scenes change the NightSky preset or turn it off (CC102 = 0, e.g. ${STOMP_KEY}). With Persist off, every one of those presses would cut the reverb dead. The ACS1 gate after it still cleans up the heavy scenes.`,
+    why: `Most MC8 scenes change the NightSky preset or turn it off (CC102 = 0, e.g. ${STOMP_KEY}). With Persist off, every one of those presses would cut the reverb dead. The ACS1 gate is before it now (the NightSky is on the desk after the LVX), so the gate never cuts its tail.`,
     page: 29,
   },
   {
@@ -127,7 +127,7 @@ export const NS_GLOBALS: NsGlobal[] = [
       { led: 'red', means: 'Through: everything arriving at MIDI IN is echoed to MIDI OUT' },
     ],
     target: 'red',
-    why: 'The 5-pin OUT feeds the MOD MIDI 1, RC-505 and KeyStep. On green they get nothing from the MC8: no PCs, CCs or clock.',
+    why: 'The 5-pin OUT feeds the RC-505 (short DIN on the desk) and, through it, the KeyStep. On green they get nothing from the MC8: no PCs, CCs or clock.',
     page: 31,
   },
   {
@@ -156,7 +156,7 @@ export const NS_GLOBALS: NsGlobal[] = [
       { led: 'red', means: 'Off: nothing sent (p. 30 calls this the default; p. 41 says On)', factory: true },
     ],
     target: 'red',
-    why: 'Only the 5-pin jacks carry MIDI here, and the EXP jack has the Hotone on it. Strymon: if the pedal only receives MIDI, this must be Off. Set it, because the two factory defaults in the manual disagree.',
+    why: 'Only the 5-pin jacks carry MIDI here, and the EXP jack is kept for expression (empty: the Hotone is on MC8 Omniport 4; a long TRS here is the fallback). Strymon: if the pedal only receives MIDI, this must be Off. Set it, because the two factory defaults in the manual disagree.',
     page: 30,
   },
   {
@@ -171,7 +171,7 @@ export const NS_GLOBALS: NsGlobal[] = [
       { led: 'white', means: 'MOD / TONE / VOICE bypass (MultiSwitch Plus)' },
     ],
     target: 'green',
-    why: 'The Hotone Ampero Press 25K goes in this jack. On red or white, a previous owner\u2019s MultiSwitch setting would turn the pedal into preset or section switches.',
+    why: 'The jack is empty: the Hotone Ampero Press 25K is on MC8 Omniport 4 and arrives as CC100. Keep Expression for the fallback (a long TRS from the Hotone straight to this jack). On red or white, a previous owner\u2019s MultiSwitch setting would turn the pedal into preset or section switches.',
     page: 15,
   },
 ];
@@ -195,12 +195,12 @@ export const NS_NOT_GLOBAL: { setting: string; where: string; target: string }[]
   {
     setting: 'Stereo / mono in and out',
     where: 'No setting: the jacks decide. LEFT IN alone = mono in; both inputs = stereo. Both outputs = stereo (mono in can still go to stereo out).',
-    target: 'Tensor L/R (TRS Y) → LEFT IN + RIGHT IN; LEFT OUT + RIGHT OUT → ACS1 L/R.',
+    target: 'On the synth desk: LVX L/R → patch bay MOD 2 B/C → 3 m leads → LEFT IN + RIGHT IN; LEFT OUT + RIGHT OUT → 2 short TS → RC-505 INST 1 L/R.',
   },
   {
     setting: 'Input level',
     where: 'INST / LINE switch on the back (hardware, not a menu). LINE adds 10 dB of headroom.',
-    target: 'INST: the Tensor puts out guitar-pedal level. LINE only if the input clips with the fuzz on.',
+    target: 'INST first: it is fed by the ACS1 through the LVX, hotter than a guitar. LINE if the input clips on the loudest preset.',
   },
   {
     setting: 'Kill dry',
@@ -215,7 +215,7 @@ export const NS_NOT_GLOBAL: { setting: string; where: string; target: string }[]
   {
     setting: 'MIDI expression (CC100)',
     where: 'Live Edit, saved per preset: hold PRESET 1 + 4 and turn LOW CUT. ON LED red = Off (factory), green = On. Same as CC60.',
-    target: 'On in onboard 1–5 (MC8 CC60 = 127 on bank enter, saved at the BUILD step). The Hotone in the EXP jack works without it.',
+    target: 'On in onboard 1–5 (MC8 CC60 = 127 on bank enter, saved at the BUILD step). Required: the Hotone is on MC8 Omniport 4 and reaches the NightSky only as CC100.',
   },
   {
     setting: 'Infinite input',
@@ -236,7 +236,7 @@ export const NS_NOT_GLOBAL: { setting: string; where: string; target: string }[]
 
 /** Optional first step: firmware. */
 export const NS_FIRMWARE: string[] = [
-  'Optional, and before the reset. Board powered (the NightSky runs on its DC; USB does not power it). Laptop USB → NightSky mini-USB on the back.',
+  'Optional, and before the reset. NightSky powered (on its DC from CS11 output 2 via the patch bay; USB does not power it). Laptop USB → NightSky mini-USB on the back.',
   'Install Strymon Update 2 (strymon.net/update) and open it: it finds the pedal. Click the device box at the top right to see the installed firmware.',
   'v1.07 (March 2021) is current. If it shows older, click INSTALL UPDATE and do not unplug USB or power until it finishes. 1.06 fixed saving presets by MIDI PC; 1.07 lets a preset store expression control of SHIMMER INTERVAL.',
 ];
@@ -273,9 +273,9 @@ export const NS_VERIFY: string[] = [
   `Channel: ${NS_LEARN_KEY} lights PRESET 1 green; ${LEAD_KEY} (PC 1 on ch ${CH}) lights PRESET 2 green. A press that only changes other pedals must not change the NightSky preset. If it does, it learned the wrong channel: redo the SPEED step.`,
   `5-pin Through: ${RC_KEY} starts recording on the RC-505, and the KeyStep follows the MC8 clock. If neither reacts, PRESET 6 is not red.`,
   `Clock: start it with ${CLOCK_KEY}; ${SEQ_KEY} runs the NightSky sequencer in time (needs a preset with clock follow on, which the bank sends on enter).`,
-  'Expression (when the Hotone arrives): in a preset with heel/toe stored, rocking the pedal sweeps the knobs. If it changes presets or turns sections off instead, the INFINITE LED was not green.',
+  'Expression (when the Hotone arrives, on MC8 Omniport 4): in a preset with heel/toe stored, rocking the pedal sweeps the knobs over CC100. If nothing moves, MIDI expression (CC60) is off in that preset: re-save it at the BUILD step. On the TRS fallback, if it changes presets or turns sections off instead, the INFINITE LED was not green.',
   `Persist: ${PAD_KEY}, play a chord, then ${STOMP_KEY} off: the tail rings out instead of stopping. Changing scene keeps the tail too.`,
-  'Stereo: in the ACS1 headphones the reverb spreads across both sides, and the Tensor\u2019s left/right stays put with the NightSky off.',
+  'Stereo: on the RC-505 output the reverb spreads across both sides, and the LVX\u2019s left/right stays put with the NightSky off.',
   'Read-back: power up holding INFINITE again and look without touching anything: PRESET 1 red, 2 green, 4/5/6 red; FAVORITE red, INFINITE green, ON blue. Press INFINITE to leave. Do not turn SPEED here: blue cannot show which channel it is, and turning it means re-learning.',
 ];
 

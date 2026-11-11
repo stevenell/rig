@@ -17,15 +17,28 @@
     {
       "id": "mc8-plan-v10",
       "device": "mc8",
-      "name": "MC8 plan v10 (current)",
+      "name": "MC8 plan v10",
       "file": "MC8_All_Banks_Plan_v10.json",
       "key": "backups/mc8/MC8_All_Banks_Plan_v10.json",
       "date": "2026-11-10",
-      "what": "Rig plan v10 built from the Nov 8 backup (same controller settings): Kernom engage after every PC, ACS1 CC30 = 127 in every amp scene, scenes set the stomp toggles (Set Toggle) so the first stomp press flips the pedal.",
+      "what": "Rig plan v10 built from the Nov 8 backup (same controller settings): Kernom engage after every PC, ACS1 CC30 = 127 in every amp scene, scenes set the stomp toggles (Set Toggle) so the first stomp press flips the pedal. Superseded by v11 (LVX).",
       "restore": "mc8-plan",
       "bytes": 11681616,
       "sha256": "2b077039531a3501b91e1c5b2a5cb4d5b469254dcdc4588348fa3ef428ca5fe5",
       "uploaded": "2026-11-10T23:03:13.180Z"
+    },
+    {
+      "id": "mc8-plan-v11",
+      "device": "mc8",
+      "name": "MC8 plan v11 (current)",
+      "file": "MC8_All_Banks_Plan_v11.json",
+      "key": "backups/mc8/MC8_All_Banks_Plan_v11.json",
+      "date": "2026-11-10",
+      "what": "Rig plan v11 built from the Nov 8 backup (same controller settings): Meris LVX on ch 9 (all-off CC14 = 0, PC + CC14 = 127 in delay scenes), new bank 29 STEREO, BUILD 3 bank 39 for LVX slots 82-96, Hotone on Omniport 4 sends NightSky CC100 in every bank. Set Omniport 4 = Expression and calibrate it by hand.",
+      "restore": "mc8-plan",
+      "bytes": 11687793,
+      "sha256": "82c6ca67aaab87cf1bfbec7bca5d0ea7394b86f53ef29a71cfb83ec40c130123",
+      "uploaded": "2026-11-11T00:32:40.825Z"
     },
     {
       "id": "mc8-plan-v9",

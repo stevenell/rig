@@ -24,7 +24,7 @@ export interface Lane {
 export const AUDIO_LANES: Lane[] = [
   {
     title: 'Guitar',
-    note: 'Mono until the Tensor\u2019s TRS output; stereo from there to the RC-505.',
+    note: 'Mono until the Tensor\u2019s TRS output; stereo from there to the RC-505. The NightSky is the last stage, on the synth desk beside the RC-505.',
     nodes: [
       { label: 'Schecter Avenger FR-S', gear: 'schecter-avenger' },
       { label: 'On-Stage GTP7000', sub: 'tuner · true bypass', gear: 'tuner', link: '1/4" TS', signal: 'mono' },
@@ -35,9 +35,10 @@ export const AUDIO_LANES: Lane[] = [
       { label: 'Kernom Elipse', sub: 'modulation', gear: 'elipse', link: 'TS', signal: 'mono' },
       { label: 'EHX POG3', sub: 'octaves + fifth · use LEFT out (mono) for now', gear: 'pog3', link: 'TS', signal: 'mono' },
       { label: 'Red Panda Tensor', sub: 'mono in → stereo TRS out', gear: 'tensor', link: 'TS (POG3 L out)', signal: 'mono' },
-      { label: 'Strymon NightSky', sub: 'stereo in/out', gear: 'nightsky', link: 'TRS → 2× TS Y-cable (L/R)', signal: 'stereo' },
-      { label: 'Walrus ACS1', sub: 'stereo amp/cab', gear: 'acs1', link: '2× TS (L/R)', signal: 'stereo' },
-      { label: 'Boss RC-505mkII', sub: 'INST 1 L/MONO + R', gear: 'rc505', link: '2× TS (L/R)', signal: 'stereo' },
+      { label: 'Walrus ACS1', sub: 'stereo amp/cab', gear: 'acs1', link: 'TRS → 2× TS Y-cable (L/R)', signal: 'stereo' },
+      { label: 'Meris LVX', sub: 'stereo delay · trem / pan · last on the board', gear: 'lvx', link: '2× TS (L/R)', signal: 'stereo' },
+      { label: 'Strymon NightSky', sub: 'on the synth desk · stereo in/out · INPUT switch INST (LINE if it clips)', gear: 'nightsky', link: '2× TS via MOD 2 B/C + 3 m leads', signal: 'stereo' },
+      { label: 'Boss RC-505mkII', sub: 'INST 1 L/MONO + R', gear: 'rc505', link: '2× short TS (L/R)', signal: 'stereo' },
     ],
   },
   {
@@ -131,8 +132,9 @@ export const MIDI_LANES: Lane[] = [
     nodes: [
       { label: 'Morningstar MC8', sub: 'MIDI Out', gear: 'mc8' },
       { label: 'EHX POG3', sub: 'ch 4 · MIDI Thru ON', gear: 'pog3', link: '5-pin DIN', signal: 'midi' },
-      { label: 'Strymon NightSky', sub: 'ch 6 · 5-pin "Through" (red)', gear: 'nightsky', link: '5-pin DIN', signal: 'midi' },
-      { label: 'Boss RC-505mkII', sub: 'ch 8 · THRU MIDI IN → MIDI OUT', gear: 'rc505', link: '5-pin DIN', signal: 'midi' },
+      { label: 'Meris LVX', sub: 'ch 9 · GLOBALS MIDI OUT = THRU', gear: 'lvx', link: '5-pin DIN', signal: 'midi' },
+      { label: 'Strymon NightSky', sub: 'ch 6 · on the desk · PRESET 6 red = "Through"', gear: 'nightsky', link: '5-pin DIN via MOD 2 MIDI 1 + 3 m lead', signal: 'midi' },
+      { label: 'Boss RC-505mkII', sub: 'ch 8 · THRU MIDI IN → MIDI OUT', gear: 'rc505', link: '5-pin DIN (short, on the desk)', signal: 'midi' },
       { label: 'Arturia KeyStep 37 mk2', sub: 'out ch 11/12/13 · Clock Receive Auto · Clock + Transport Send On · Thru Off', gear: 'keystep37', link: '5-pin DIN', signal: 'midi' },
       { label: 'CME MIDI Thru5 WC', sub: 'IN · copies everything to 5 outs · USB power', gear: 'midi-thru5', link: '5-pin DIN (KeyStep MIDI OUT)', signal: 'midi' },
     ],
@@ -185,10 +187,12 @@ export const CONTROL_LANES: Lane[] = [
     ],
   },
   {
-    title: 'Expression 3 (Hotone → NightSky EXP)',
+    title: 'Expression 3 (Hotone → MC8 Omniport 4)',
+    note: 'The NightSky is on the desk, so the Hotone stays on the floor and drives it over MIDI. If the 128-step sweep is audible, fallback: a 3 m TRS straight to the NightSky EXP.',
     nodes: [
       { label: 'Hotone Ampero Press 25K', sub: 'EXP OUT (25k)', gear: 'ampero-press-25k' },
-      { label: 'Strymon NightSky EXP', sub: 'native heel/toe sweep, saved per preset', gear: 'nightsky', link: '1/4" TRS', signal: 'exp' },
+      { label: 'MC8 Omniport 4', sub: 'Expression · calibrate heel/toe once', gear: 'mc8', link: '1/4" TRS', signal: 'exp' },
+      { label: 'Strymon NightSky', sub: 'CC100 on ch 6 (CC60 ON at bank enter) · on the desk', gear: 'nightsky', link: 'DIN chain (POG3 → LVX → MOD 2)', signal: 'midi' },
     ],
   },
   {
@@ -196,6 +200,7 @@ export const CONTROL_LANES: Lane[] = [
     note: 'One source, one direction. Tap on MC8 bank 1 → H.',
     nodes: [
       { label: 'MC8 clock', sub: 'Persist ON · BPM per song bank · tap', gear: 'mc8' },
+      { label: 'LVX delay', sub: 'GLOBALS MIDI CLOCK = LISTEN', gear: 'lvx', link: 'DIN', signal: 'clock' },
       { label: 'NightSky sequencer', sub: 'CC63 ON per preset', gear: 'nightsky', link: 'DIN', signal: 'clock' },
       { label: 'RC-505mkII', sub: 'SYNC CLOCK = MIDI · SYNC START = OFF', gear: 'rc505', link: 'DIN', signal: 'clock' },
       { label: 'KeyStep 37 mk2', sub: 'follows MIDI · re-sends clock + Start/Stop', gear: 'keystep37', link: 'DIN', signal: 'clock' },
@@ -205,7 +210,8 @@ export const CONTROL_LANES: Lane[] = [
 ];
 
 export const STEREO_NOTES = [
-  'Stereo starts at the Tensor output, with its Input/Output Configuration on Mono In / Stereo Out (the default; set in the web editor Config tab). Everything after it — NightSky, ACS1, RC-505 — is run stereo.',
+  'Stereo starts at the Tensor output, with its Input/Output Configuration on Mono In / Stereo Out (the default; set in the web editor Config tab). Everything after it — ACS1, LVX, the desk NightSky, RC-505 — is run stereo.',
+  'The ACS1 gate sits before the LVX and the NightSky, so it no longer cuts their tails; only Tensor holds are gated.',
   'Steven\u2019s Tensor is serial 075309 (above 067000), so its stereo output is there. The POG3 also has stereo outs; the plan keeps POG3 LEFT → Tensor mono in, one cable, and lets the Tensor make the stereo.',
   'The room is stereo now: RC-505 MAIN L/R → the Kali LP-8 pair. Headphones on RC-505 PHONES are the other stereo listen. Check the RC-505 MAIN output is set to stereo (STEREO LINK MAIN on, L and R both routed) so the image is not folded to the left speaker.',
   'The EHX Pitch Fork+ (right after the tuner) and the Behringer HM300 have no MIDI: the MC8 cannot switch them, so step on them by hand. No MC8 scene turns them off. The Pitch Fork+ has buffered bypass, so it is the first buffer in the chain; only its MAIN output is wired (keep its AUX mode on ALL).',
@@ -219,12 +225,13 @@ export const CLOCK_PLAN = {
     why: [
       'One tempo source on the floor: tap it, or set it per song bank.',
       'No MIDI loop: clock only flows outward along the DIN chain, so the MC8 MIDI In stays empty.',
-      'The DIN chain covers POG3 → NightSky → RC-505 → KeyStep. The KeyStep re-sends the clock into a CME Thru5 WC, which gives each Volca its own copy, so all three start and stay in step.',
+      'The DIN chain covers POG3 → LVX → NightSky → RC-505 → KeyStep. The KeyStep re-sends the clock into a CME Thru5 WC, which gives each Volca its own copy, so all three start and stay in step.',
     ],
     settings: [
       'MC8: MIDI Clock Persist ON; MIDI Clock port = 5-pin DIN only (Omniport clock can jitter under expression traffic).',
       'MC8: Ignore MIDI Clock ON (nothing should clock it).',
       'RC-505: SYNC CLOCK = MIDI, SYNC → OUT = OFF, SYNC START = OFF (or RHYTHM if you want MIDI Start to kick the rhythm), PC OUT = OFF, THRU MIDI IN → MIDI OUT. Factory defaults are AUTO / OUT ON / START ALL / PC OUT ON / THRU OFF, so every one of these is a change.',
+      'LVX: GLOBALS MIDI CLOCK = LISTEN and MIDI OUT = THRU (the NightSky, RC-505 and KeyStep are after it); per preset USE GLOBAL.',
       'NightSky: "Respond to MIDI clock" (CC63) ON in each preset that uses the sequencer.',
       'Elipse: optional clock mode (power-up: hold ON/OFF, SWIRL max). Default tap mode ignores clock. Its MIDI comes from Omniport 1, so set Omniport clock ON only if you want this — or leave the Elipse on tap (CC85).',
       'KeyStep 37 mk2: Sync → Clock Receive = Auto (default) or MIDI, Clock Send On, Transport Send On, Transport Receive On; MIDI Thru Off.',
@@ -248,15 +255,19 @@ export const CLOCK_PLAN = {
 export const SHOPPING: { item: string; qty: number; why: string; have?: boolean }[] = [
   { item: '1/4" TRS (M) → 3.5 mm TRS (M) straight cable', qty: 1, why: 'MC8 Omniport 1 → Ridge MIDI In' },
   { item: '3.5 mm TRS–TRS short patch (straight, "Type A to Type A")', qty: 3, why: 'Ridge → Moho → Elipse → ACS1 thru chain' },
-  { item: '1/4" TRS–TRS cable', qty: 2, why: 'Omniport 2 → Tensor CTRL; Hotone → NightSky EXP (both EX-Ps have hard-wired cables)' },
-  { item: '5-pin DIN MIDI cable', qty: 5, why: 'MC8 → POG3 → NightSky → RC-505 → KeyStep, and KeyStep → Thru5 WC (the old KeyStep → Volca Keys cable). The patch bay → RC-505 one must be 3 m for the sit/stand desk (see /board#cables)', have: true },
+  { item: '1/4" TRS–TRS cable', qty: 2, why: 'Omniport 2 → Tensor CTRL; Hotone → MC8 Omniport 4 (the old Hotone → NightSky EXP cable; both EX-Ps have hard-wired cables)' },
+  { item: '5-pin DIN MIDI cable', qty: 6, why: 'MC8 → POG3 → LVX → patch bay MIDI 1 → NightSky on the desk, RC-505 → KeyStep, and KeyStep → Thru5 WC (the old KeyStep → Volca Keys cable). The patch bay → NightSky one must be 3 m for the sit/stand desk (see /board#cables)', have: true },
+  { item: 'Short 5-pin DIN MIDI cable (30–50 cm)', qty: 1, why: 'NightSky MIDI OUT (Through) → RC-505 MIDI IN, side by side on the desk' },
   { item: 'Short 5-pin DIN MIDI cable (30–50 cm), one right-angle end', qty: 3, why: 'Thru5 WC THRU 1–3 → Volca Keys, Bass, Drum; the right-angle end goes on the Volca, whose top-rear jack sits under the tray above in the volca rack' },
-  { item: '1/4" TRS (M) → 2× 1/4" TS (M) Y/insert cable', qty: 1, why: 'Tensor stereo out → NightSky L/R in' },
-  { item: '1/4" TS patch cables', qty: 4, why: 'NightSky L/R → ACS1 L/R; ACS1 L/R → patch bay MOD 2 B/C (lengths on /board#cables)' },
+  { item: '1/4" TRS (M) → 2× 1/4" TS (M) Y/insert cable', qty: 1, why: 'Tensor stereo out → ACS1 L/R in' },
+  { item: '1/4" TS patch cables', qty: 4, why: 'ACS1 L/R → LVX L/R; LVX L/R → patch bay MOD 2 B/C (lengths on /board#cables)' },
+  { item: '1/4" TS short patch cables (about 50 cm)', qty: 2, why: 'NightSky L/R out → RC-505 INST 1 L/MONO + R, on the desk' },
+  { item: '3 m 5.5 × 2.1 mm DC extension (male–female)', qty: 1, why: 'Patch bay MOD 2 DC thru → NightSky on the desk (CS11 output 2 feeds the MOD DC jack). Unverified: check it boots and stays quiet at full desk height; fallback a 9 V 300 mA+ center-negative adapter, which needs another outlet (the strip is full)' },
+  { item: 'Optional: 1/4" TRS–TRS cable, 3 m', qty: 1, why: 'Fallback only: Hotone straight into the NightSky EXP on the desk if the MC8 CC100 sweep steps audibly' },
   { item: '1/4" TS short patch cable', qty: 1, why: 'GTP7000 → Pitch Fork+ (the old tuner → HM300 patch becomes Pitch Fork+ MAIN → HM300)' },
   { item: '2× RCA (M) → 2× 1/4" TS (M) stereo cable', qty: 1, why: 'Volca Mix main out → Rolls MX28 CH1 (was → RC-505 INST 2)', have: true },
   { item: '1/4" TS cables, 0.5–1 m', qty: 2, why: 'Rolls MX28 OUT L/R → RC-505 INST 2 L/MONO + R (the MX28 is in the rack slot right behind the RC-505)' },
-  { item: '1/4" TS instrument cables, 3 m', qty: 2, why: 'Patch bay MOD 2 B/C → RC-505 INST 1 L/MONO + R on the sit/stand desk (1.5 m is too short at standing height)' },
+  { item: '1/4" TS instrument cables, 3 m', qty: 2, why: 'Patch bay MOD 2 B/C → NightSky L/R in on the sit/stand desk (1.5 m is too short at standing height)' },
   { item: '1/4" TS cables, about 3 m (measure kit to rack)', qty: 2, why: 'Alesis Command module MAIN L/R → Rolls MX28 CH2' },
   { item: '3.5 mm TRS (M) → 2× 1/4" TS (M) Y cable, 2–3 m', qty: 1, why: 'PC audio out → Rolls MX28 CH3 (skip it if the PC goes into the Alesis AUX IN instead)' },  { item: '3.5 mm (M) → 1/4" TS cable', qty: 1, why: 'Spare: one Volca straight into RC-505 INST 2 without the Mix (the Mix comes with its own 3.5 mm cables)', have: true },
   { item: '1/4" TS–TS cables, about 3 m (measure RC-505 to each speaker)', qty: 2, why: 'RC-505 MAIN L/MONO → left Kali LP-8 TRS input, MAIN R → right Kali (the RC-505 outputs are unbalanced, so TS is right)' },
@@ -265,6 +276,6 @@ export const SHOPPING: { item: string; qty: number; why: string; have?: boolean 
   { item: '1/4" TS instrument cable + 2× 1/4" TS patch', qty: 1, why: 'Bass corner (separate): Stiletto → GTP7000 → Fig Fumb → Rumble 25' },
   { item: '9 V center-negative supply for 2 pedals (see /power#bass-rig)', qty: 1, why: 'Bass corner (separate, not the board supply): GTP7000 (20 mA) + Fig Fumb (55 mA)' },
   { item: '3.5 mm TRS–TRS stereo aux cable', qty: 1, why: 'Alesis module PHONES → Tribit AUX' },
-  { item: 'Optional: isolated TRS MIDI adapter', qty: 1, why: 'Only if a tick/ground-loop shows up on the Tensor or NightSky TRS jacks' },
+  { item: 'Optional: isolated TRS MIDI adapter', qty: 1, why: 'Only if a tick/ground-loop shows up on the Tensor TRS MIDI jack' },
   { item: 'CME MIDI Thru5 WC (owned)', qty: 1, why: 'KeyStep MIDI Out → three Volcas; its USB cable is in the box', have: true },
 ];

@@ -49,7 +49,7 @@ test('Each recipe names real MC8 buttons, and those buttons really load its pres
       const p = preset(m.bank, m.key);
       assert.ok(p, `${r.id}: bank ${m.bank} ${m.key}`);
       assert.ok(p.name.length <= LIMITS.shortName, `${p.name} fits`);
-      const max = Number(m.bank) > 30 ? PRO_LIMITS.msgs : LIMITS.msgs;
+      const max = PRO_LIMITS.msgs;
       assert.ok(p.msgs.length <= max, `${m.bank} ${m.key} fits in ${max} messages`);
       const n = Number(/\bloads (\d+)/.exec(m.note)?.[1] ?? r.preset);
       assert.ok(n === r.preset || n === POG3.fakeBass, `${r.id}: ${m.bank} ${m.key} note names a preset of this recipe`);

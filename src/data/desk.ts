@@ -1,7 +1,7 @@
 /**
  * Synth desk plan: Steven's FlexiSpot EN1 (40 × 24" electric sit/stand desk)
  * against the wall to the right of the pedalboard, holding the RC-505,
- * KeyStep 37 mk2 and the volca rack 3x3 (three Volcas, the Volca Mix, the
+ * NightSky, KeyStep 37 mk2 and the volca rack 3x3 (three Volcas, the Volca Mix, the
  * Rolls MX28 and the Thru5 WC). Sizes are W × D in mm from each maker's spec
  * page (Thru5 WC estimated). Top view: y = 0 is the wall (rear), the front
  * edge is y = DESK.d. Rack slots are drawn as the top view of each angled
@@ -64,9 +64,10 @@ export const DESK_LAYOUT: DeskItem[] = [
   { id: 'mx28', label: 'Rolls MX28', gear: 'rolls-mx28', x: col(0), y: tier.bottom, ...SLOT, note: 'Bottom tier, left slot, right behind the RC-505: OUT L/R → INST 2 on 0.5–1 m 1/4" TS cables. CH1 Volca Mix, CH2 Alesis, CH3 PC.' },
   { id: 'mix', label: 'Volca Mix', gear: 'volca-mix', x: col(1), y: tier.bottom, ...SLOT, note: 'Bottom tier, middle: its included cables reach the Drum beside it and the Keys and Bass above. RCA out → MX28 CH1.' },
   { id: 'drum', label: 'Volca Drum', gear: 'volca-drum', x: col(2), y: tier.bottom, ...SLOT, note: 'Bottom tier. Stereo into Volca Mix channel 3. Right-angle MIDI plug.' },
-  { id: 'free', label: 'Free (phone, notes)', x: 70, y: 20, w: 320, d: 320 },
+  { id: 'free', label: 'Free (phone, notes)', x: 70, y: 20, w: 320, d: 200 },
   // Front row: the RC-505 on the left (nearest the board), the KeyStep on the right, in front of the rack.
-  { id: 'rc505', label: 'RC-505mkII', gear: 'rc505', x: 10, y: DESK.d - 10 - 234, w: 420, d: 234, note: 'Front left, closest to the board: 3 m patch bay leads (audio + MIDI) leave slack for the height travel.' },
+  { id: 'nightsky', label: 'NightSky', gear: 'nightsky', x: 10, y: DESK.d - 10 - 234 - 10 - 114, w: 178, d: 114, note: 'Front left, right behind the RC-505\u2019s left end, nearest the board: the 3 m patch bay leads (MOD 2 B/C, MIDI 1, DC thru) land here, its L/R outs go to RC-505 INST 1 on 50 cm TS and its MIDI OUT (Through) to the RC-505 MIDI IN. INPUT switch INST (LINE if it clips). Knobs within reach over the RC-505; the MC8 switches it over MIDI.', uncertain: 'Power over the MOD 2 DC thru and a 3 m extension is unverified.' },
+  { id: 'rc505', label: 'RC-505mkII', gear: 'rc505', x: 10, y: DESK.d - 10 - 234, w: 420, d: 234, note: 'Front left, closest to the board: INST 1 from the NightSky behind it; the 3 m patch bay leads reach the NightSky with slack for the height travel.' },
   { id: 'keystep', label: 'KeyStep 37 mk2', gear: 'keystep37', x: DESK.w - 10 - 547, y: DESK.d - 10 - 148, w: 547, d: 148, note: 'Front right, in front of the rack, where your hands are. USB-C to the strip under the desk.' },
 ];
 
@@ -77,10 +78,10 @@ export const DESK_PLACEMENT = [
   'Kali LP-8 monitors (254 × 286 mm each, 42 cm tall) on stands at the desk\u2019s two rear corners, just clear of the desk so the rising desk and rack never touch them: about 1.3–1.4 m apart centre to centre, toed in about 30° toward where you play (an equilateral triangle puts you about 1.2 m in front of them). The left one stands in the gap between the desk and the board\u2019s rear: keep it clear of the patch bay leads.',
   'Kali height: the stands do not move with the desk. Tweeters about 120–130 cm favour playing standing with the guitar; seated (ears about 110–120 cm) tilt them down slightly or lower the stands for a long seated session. Close to the wall: boundary EQ up, down, down on both (see the Kali gear page).',
   'Heights: a memory preset for seated synth work (about 71–76 cm) and one for standing with the guitar (start at 95–105 cm, so the RC-505 faders are reachable over the guitar). The rack\u2019s top tier is about 28 cm above the desk top.',
-  'Size check: the RC-505 (420 × 234) and the KeyStep (547 × 148) make a 99 cm front row. The rack (about 604 × 285 mm, unverified) fits beside or behind them only on a top at least about 100 × 55 cm; the EN1\u2019s 102 × 61 cm leaves a free corner behind the RC-505.',
+  'Size check: the RC-505 (420 × 234) and the KeyStep (547 × 148) make a 99 cm front row. The rack (about 604 × 285 mm, unverified) fits beside or behind them only on a top at least about 100 × 55 cm; the EN1\u2019s 102 × 61 cm leaves a free corner behind the RC-505, which now holds the NightSky (178 × 114) at its front.',
   'Rack slots (bottom tier = front): bottom Rolls MX28 · Volca Mix · Volca Drum; middle Volca Keys · Volca Bass · Thru5 WC; top three spare. The two mixers sit lowest and nearest your hands, the MX28 on the RC-505 side.',
   'Volca jacks are on the top rear edge, under the tray above on the lower tiers: right-angle 5-pin MIDI plugs on the bottom and middle tiers, and route cables through the gaps between the trays.',
-  'Spare slots: the three on the top tier (four if the Thru5 is Velcroed to the back of the rack). A mono or stereo pedal there can sit on the Volca Mix effects loop: SEND OUT (3.5 mm, mono sum of the channel SEND knobs) → pedal → AUX IN (3.5 mm stereo, after the master chain, no level knob). The Sunflower Deluxe stays a wishlist idea.',
+  'Spare slots: the three on the top tier (four if the Thru5 is Velcroed to the back of the rack). A mono or stereo pedal there can sit on the Volca Mix effects loop: SEND OUT (3.5 mm, mono sum of the channel SEND knobs) → pedal → AUX IN (3.5 mm stereo, after the master chain, no level knob). Sunflower Deluxe: not needed: LVX covers stereo trem/pan.',
 ];
 
 /** Sit/stand cautions for the moving desk. */
@@ -100,8 +101,11 @@ export interface DeskCable {
 }
 
 export const DESK_CABLES: DeskCable[] = [
-  { from: 'MOD 2 TRS B / C (board)', to: 'RC-505 INST 1 L/MONO + R', cable: '2× 1/4" TS instrument cable', length: '3 m (10 ft)', note: 'Floor to desk top: about 1.1–1.3 m seated, 1.4–1.6 m standing, plus slack for the travel. 1.5 m is too tight once the desk goes up.' },
-  { from: 'MOD 2 MIDI 1 (board)', to: 'RC-505 MIDI IN', cable: '5-pin DIN', length: '3 m', note: 'Same run as the audio leads.' },
+  { from: 'MOD 2 TRS B / C (board)', to: 'NightSky L / R IN', cable: '2× 1/4" TS instrument cable', length: '3 m (10 ft)', note: 'Floor to desk top: about 1.1–1.3 m seated, 1.4–1.6 m standing, plus slack for the travel. 1.5 m is too tight once the desk goes up. NightSky INPUT switch INST (LINE if it clips).' },
+  { from: 'MOD 2 MIDI 1 (board)', to: 'NightSky MIDI IN', cable: '5-pin DIN', length: '3 m', note: 'Same run as the audio leads.' },
+  { from: 'MOD 2 DC thru (board)', to: 'NightSky 9 V', cable: '5.5 × 2.1 mm DC extension (male–female)', length: '3 m', note: 'Fed from CS11 output 2 on a DC18 under the board. UNVERIFIED: voltage drop and jack reliability; check it boots and stays quiet at full height. Fallback: a 9 V 300 mA+ center-negative adapter (needs another outlet: the strip is full).' },
+  { from: 'NightSky L / R OUT', to: 'RC-505 INST 1 L/MONO + R', cable: '2× 1/4" TS patch', length: '50 cm', note: 'New. The NightSky is right behind the RC-505.' },
+  { from: 'NightSky MIDI OUT (PRESET 6 red = Through)', to: 'RC-505 MIDI IN', cable: '5-pin DIN', length: '30–50 cm', note: 'New.' },
   { from: 'RC-505 MIDI OUT', to: 'KeyStep 37 mk2 MIDI IN', cable: '5-pin DIN', length: '1 m', note: 'Owned (the old KeyStep → Volca Keys cable). Both on the desk.' },
   { from: 'KeyStep MIDI OUT', to: 'Thru5 WC IN', cable: '5-pin DIN', length: '1 m', note: 'Owned; 50 cm would do.' },
   { from: 'Thru5 WC THRU 1 / 2 / 3', to: 'Volca Keys / Bass / Drum MIDI IN', cable: '3× 5-pin DIN', length: '30–50 cm' },

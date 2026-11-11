@@ -8,6 +8,7 @@ import { LOOPER_SECTIONS } from '../src/data/looper.ts';
 import { BANKS } from '../src/data/mc8.ts';
 import { BUILD_BANKS, BUILD_TARGETS } from '../src/data/mc8-build.ts';
 import { ACS1_PRESETS, PEDAL_PRESETS } from '../src/data/pedal-presets.ts';
+import { LVX_SLOTS } from '../src/data/lvx.ts';
 import { POG3_NEW } from '../src/data/pog3.ts';
 import { PF_RECIPES } from '../src/data/pitchfork.ts';
 import { LESSONS, MC8_OVERVIEW } from '../src/data/rig-course.ts';
@@ -35,6 +36,7 @@ const DYNAMIC: Record<string, (a: string) => boolean> = {
   'mc8/build.astro': (a) => BUILD_BANKS.some((b) => a === `bank-${b.n}`) || BUILD_TARGETS.some((t) => t.id === a),
   'mc8/index.astro': (a) => BANKS.some((b) => a === `bank-${b.n}`),
   'gear/pog3/settings.astro': (a) => POG3_NEW.some((n) => a === `preset-${n}`),
+  'gear/lvx/presets.astro': (a) => LVX_SLOTS.some((s) => a === `slot-${s.slot}`),
   'gear/pitch-fork-plus/settings.astro': (a) => PF_RECIPES.some((r) => (!r.shares && a === `slot-${r.slot}`) || a === r.id),
   'genres.astro': (a) => ACS1_PRESETS.some((p) => a === `acs1-${p.pc}`) || PEDAL_PRESETS.some((p) => a === `preset-${p.gear}-${p.n}`),
   'gear/[id].astro': (a) => /^used-/.test(a) && readFileSync(new URL('../src/components/NightSkyUsed.astro', import.meta.url), 'utf8').includes(`id="${a}"`),

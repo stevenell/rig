@@ -32,7 +32,7 @@ test('CS11 + XP5 plan: one device per output, high-current loads on 500 mA outpu
   for (const l of LOADS.filter((x) => x.output)) {
     assert.ok(!outputUse(l.output!).over, `${l.device} fits its output`);
   }
-  for (const d of ['mc8', 'nightsky', 'acs1', 'pog3', 'ridge', 'moho']) {
+  for (const d of ['mc8', 'nightsky', 'lvx', 'acs1', 'pog3', 'ridge', 'moho']) {
     assert.equal(outputUse(loadFor(d)!.output!).output.mA, 500, `${d} needs a 500 mA output`);
   }
   const s = powerSummary();
@@ -90,8 +90,8 @@ test('Pitch Fork+ is second in the guitar chain (tuner, PF+, HM300, Ridge, ...) 
   const guitar = AUDIO_LANES.find((l) => l.title.startsWith('Guitar'))!;
   const order = guitar.nodes.map((n) => n.gear).filter(Boolean);
   const start = order.indexOf('tuner');
-  assert.deepEqual(order.slice(start, start + 10), ['tuner', 'pitch-fork-plus', 'hm300', 'ridge', 'moho', 'elipse', 'pog3', 'tensor', 'nightsky', 'acs1']);
-  const orders = order.slice(start, start + 10).map((id) => gearById(id!)!.chainOrder!);
+  assert.deepEqual(order.slice(start, start + 11), ['tuner', 'pitch-fork-plus', 'hm300', 'ridge', 'moho', 'elipse', 'pog3', 'tensor', 'acs1', 'lvx', 'nightsky']);
+  const orders = order.slice(start, start + 11).map((id) => gearById(id!)!.chainOrder!);
   assert.deepEqual(orders, [...orders].sort((a, b) => a - b), 'gear chainOrder follows the lane');
   assert.equal(new Set(orders).size, orders.length);
   const pf = loadFor('pitch-fork-plus')!;

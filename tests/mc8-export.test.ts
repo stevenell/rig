@@ -27,7 +27,11 @@ import { ACS1, ACS1_PRESETS, GATE, PITCH_FORK, POG3, pog3Load } from '../src/dat
 import { gearById } from '../src/data/gear.ts';
 
 const DATE = new Date('2026-11-01T00:00:00.000Z');
-const MC8_FITS = EXPORT_BANKS.filter((b) => b.index < 30);
+/** Steven's MC8 is a Pro (32 messages a preset); some HOME/STEREO scenes are longer than a plain MC8's 16. */
+const plainFits = (b: (typeof EXPORT_BANKS)[number]) =>
+  b.plan.presets.every((p) => p.msgs.filter((m) => m.group !== 'stomp sync' && m.type !== '…').length <= LIMITS.msgs);
+const MC8_FITS = EXPORT_BANKS.filter((b) => b.index < 30 && plainFits(b));
+const MC8_TOO_LONG = EXPORT_BANKS.filter((b) => b.index < 30 && !plainFits(b));
 const GENRES = EXPORT_BANKS.filter((b) => b.index >= 30 && b.index <= 35);
 
 /** The plan bank decoded through the plain MC8 layout: the reference the Pro output must match. */
@@ -71,6 +75,8 @@ function decoded(m: Msg): string {
 
 test('every bank that fits a 30-bank MC8 is a valid MC8 singleBank file with a matching hash', () => {
   for (const b of GENRES) assert.throws(() => bankFile(b, DATE, MC8_MODEL), /needs an MC8 Pro/);
+  assert.ok(MC8_TOO_LONG.some((b) => b.name === 'HOME'), 'HOME scenes with the LVX are Pro-length');
+  for (const b of MC8_TOO_LONG) assert.throws(() => bankFile(b, DATE, MC8_MODEL), /messages \(max 16\)/);
   for (const b of MC8_FITS) {
     const f = bankFile(b, DATE, MC8_MODEL) as BankFile & { data: { bank: RawBank } };
     assert.equal(f.schemaVersion, 1);
@@ -133,7 +139,8 @@ test('expression presets land on their Omniport slot with range and curve', () =
 
   const texture = parseBackup(bankFile(EXPORT_BANKS[2], DATE)).banks[0];
   assert.match(texture.expPresets[2].messages.map(decoded).join(), /^Expression \| Exp CC 4 0–127( \(.*\))? \| ch 5$/);
-  assert.equal(texture.expPresets[3].messages.length, 3);
+  assert.equal(texture.expPresets[3].messages.length, 4);
+  assert.deepEqual(home.expPresets[3].messages.map(decoded), ['Expression | Exp CC 100 0–127 (Expression pedal) | ch 6']);
   assert.equal(scalingValue(6), 26);
   assert.equal(scalingValue(-1), 20);
   assert.equal(scalingValue(-20), 1);
@@ -142,7 +149,7 @@ test('expression presets land on their Omniport slot with range and curve', () =
 test('bank-enter MIDI Clock uses the bank type table (18), presets use 7', () => {
   const song = bankJson(EXPORT_BANKS[3]);
   assert.deepEqual([song.bankMsgArray[0].t, song.bankMsgArray[0].a, song.bankMsgArray[0].d1, song.bankMsgArray[0].d2], [18, 1, 1, 20]);
-  const setup = bankJson(EXPORT_BANKS[4]);
+  const setup = bankJson(EXPORT_BANKS.find((b) => b.index === 29)!);
   const clk = setup.presetArray[2].msgArray[0];
   assert.deepEqual([clk.t, clk.a, clk.d1, clk.d2], [7, 1, 0, 90]);
   const jump = setup.presetArray[7].msgArray[0];
@@ -171,10 +178,10 @@ function template() {
   return { schemaVersion: 1, dumpType: 'allBanks', deviceModel: 4, downloadDate: '2026-10-01T00:00:00.000Z', hash: mc8Hash(JSON.stringify(data)), data };
 }
 
-test('a 30-bank MC8 backup is refused: the genre and BUILD banks 31–38 need an MC8 Pro', () => {
+test('a 30-bank MC8 backup is refused: the genre and BUILD banks 31–39 need an MC8 Pro', () => {
   const t = template();
   const before = JSON.stringify(t);
-  assert.throws(() => mergeIntoBackup(t, DATE), /31, 32, 33, 34, 35, 36, 37, 38 need an MC8 Pro/);
+  assert.throws(() => mergeIntoBackup(t, DATE), /31, 32, 33, 34, 35, 36, 37, 38, 39 need an MC8 Pro/);
   assert.equal(JSON.stringify(t), before, 'template must not be mutated');
 });
 
@@ -291,7 +298,8 @@ test('genre banks follow the HOME pattern: A–D scenes, H = HOME<, an expressio
     for (const k of 'ABCDH') assert.ok(keys.includes(k), `bank ${b.index + 1} ${k}`);
     for (const p of b.plan.presets.filter((p) => 'ABCD'.includes(p.key))) assert.ok(!p.toggle, `${b.name} ${p.key} is a scene`);
     assert.equal(b.plan.presets.find((p) => p.key === 'H')!.name, 'HOME<');
-    assert.equal(b.plan.exp?.length, 1, `${b.name} expression`);
+    assert.equal(b.plan.exp?.length, 2, `${b.name} expression`);
+    assert.deepEqual(b.plan.exp![1].targets.map((t) => [t.device, t.cc]), [['nightsky', 100]], `${b.name} Hotone`);
     for (const p of b.plan.presets) assert.ok(p.name.length <= 10, `${b.name} ${p.name}`);
   }
   for (const n of [31, 32, 33, 34, 35, 36]) assert.deepEqual(planOf(n).exp![0].targets.map((t) => [t.device, t.cc]), [['acs1', 22], ['acs1', 23]]);
@@ -351,6 +359,7 @@ test('METAL M SWEDEATH: HM300 is manual, everything else off, ACS1 PC 5 with the
     'Press | CC 28 = 0 | ch 3',
     'Press | CC 79 = 0 | ch 4',
     'Press | CC 88 = 0 | ch 5',
+    'Press | CC 14 = 0 | ch 9',
     'Press | PC 5 | ch 7',
     'Press | CC 31 = 0 | ch 7',
     `Press | CC ${GATE.cc} = 97 | ch 7`,
@@ -385,7 +394,7 @@ test('SETUP page 2 jumps to the genre banks (Bank Jump past 30 is allowed on the
   assert.throws(() => encodeMsg({ action: 'Press', type: 'Bank Jump', v: 'Bank 129' }, 'preset', 'x'), /Bank Jump target/);
 });
 
-test('Pitch Fork+: no MIDI, so no plan message or expression targets it and ch 9 stays free', () => {
+test('Pitch Fork+: no MIDI, so no plan message or expression targets it; ch 9 is only the LVX', () => {
   const pf = gearById('pitch-fork-plus')!;
   assert.equal(pf.midi, null);
   assert.equal(chOf('pitch-fork-plus'), undefined);
@@ -394,7 +403,8 @@ test('Pitch Fork+: no MIDI, so no plan message or expression targets it and ch 9
     assert.ok(!msgs.some((m) => m.device === 'pitch-fork-plus'), `bank ${b.n}`);
     for (const e of b.exp ?? []) assert.ok(!e.targets.some((t) => t.device === 'pitch-fork-plus'), `bank ${b.n} exp`);
   }
-  assert.ok(!BANKS.flatMap((b) => [...(b.onEnter ?? []), ...b.presets.flatMap((p) => p.msgs)]).some((m) => m.device && chOf(m.device) === 9));
+  assert.ok(!BANKS.flatMap((b) => [...(b.onEnter ?? []), ...b.presets.flatMap((p) => p.msgs)]).some((m) => m.device && m.device !== 'lvx' && chOf(m.device) === 9));
+  assert.equal(chOf('lvx'), 9);
   assert.ok(!planOf(30).presets.some((p) => /TUNE/.test(p.name)), 'no TUNE buttons that could not do anything');
   assert.match(planOf(30).purpose, /no MIDI/);
 });

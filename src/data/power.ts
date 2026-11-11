@@ -66,6 +66,8 @@ export interface Load {
   optional?: boolean;
   /** Which Truetone DC cable (or adapter chain) runs to it. */
   cable?: string;
+  /** Off the board: the DC cable ends at the MOD 2 DC thru jack, an extension runs on from there. */
+  viaPatchBayDc?: true;
   /** How it is powered when not on the board supply. */
   supply: string;
   /** Converter plug or special cable. */
@@ -117,6 +119,20 @@ export const LOADS: Load[] = [
     supply: 'CS11',
     note: 'On a 500 mA output, like the Moho. Output 11 is the CS11 end nearest it; from the XP5 at the far end it would need a DC26.',
   },
+  {
+    device: 'nightsky',
+    volts: '9 V (max 9 V)',
+    polarity: CN,
+    plug: BARREL,
+    mA: 300,
+    basis: 'Strymon minimum supply rating; no published draw',
+    uncertain: true,
+    output: 'o2',
+    cable: 'DC18 + MOD 2 DC thru + 3 m 2.1 mm extension',
+    viaPatchBayDc: true,
+    supply: 'CS11',
+    note: 'On the synth desk beside the RC-505. The DC18 runs from CS11 output 2 to the MOD 2 DC thru jack; a 3 m 5.5 × 2.1 mm extension carries it up to the desk. UNVERIFIED: voltage drop over the run and the reliability of the thru jack and extension (check it boots and stays quiet at full desk height). Fallback: its own 9 V 300 mA+ center-negative adapter, which needs another outlet (the strip is full).',
+  },
   // ── XP5 (all 500 mA): on the telescoping section, under the left half ──
   {
     device: 'tensor',
@@ -131,16 +147,16 @@ export const LOADS: Load[] = [
     note: 'The farthest pedal from the supplies: XP5 output 1 is the nearest output to it.',
   },
   {
-    device: 'nightsky',
-    volts: '9 V (max 9 V)',
+    device: 'lvx',
+    volts: '9 V',
     polarity: CN,
     plug: BARREL,
     mA: 300,
-    basis: 'Strymon minimum supply rating; no published draw',
+    basis: 'Meris minimum supply rating ("at least 300 mA"); about 238 mA measured by a third party, unverified',
     output: 'x2',
     cable: 'DC22 (blue, 22")',
     supply: 'XP5',
-    note: 'Only a minimum is published, so it gets a 500 mA output for margin. Its 9 V jack is at its left end; since the swap with the ACS1 that end sits about 20 cm from the XP5, and the DC22 keeps about 10 cm spare (a DC18 would not reach).',
+    note: 'In the front row between the ACS1 and the MC8, on the NightSky\u2019s old DC22. Its DC jack position is not known, so the run is worked to the middle of its rear edge: about 39 cm, 17 cm spare.',
   },
   {
     device: 'pog3',
@@ -164,7 +180,7 @@ export const LOADS: Load[] = [
     output: 'x4',
     cable: 'DC26 (purple, 26")',
     supply: 'XP5',
-    note: 'Walrus: isolated output, no daisy chain. In the front-left corner since the swap with the NightSky, so the spare DC26 replaces the DC18 (about 54 cm of run; a DC22 would leave under 2 cm).',
+    note: 'Walrus: isolated output, no daisy chain. In the front-left corner, so the spare DC26 replaces the DC18 (about 54 cm of run; a DC22 would leave under 2 cm).',
   },
   {
     device: 'elipse',
@@ -552,7 +568,7 @@ export const POWER_NOTES = [
   'CS11: 11 isolated, regulated, center-negative outputs with 5.5 × 2.1 mm cables (11 included: 2× DC26 purple, 2× DC22 blue, 4× DC18 white, 3× DC12 yellow, plus an MC2 combiner).',
   'XP5: 5 more isolated 9 V 500 mA outputs. It has no adapter: the included 20" DCLINK runs from the CS11 rear 12 V jack to either XP5 input. In the box: 3× DC18, 2× DC12, DCLINK, CYR.',
   'Output numbers are not printed on either unit: number the CS11 1–11 left to right as in its manual, the XP5 1–5, and label the cables (e.g. "C1", "X1"). Mounted upside down under the board, the order reads mirrored from below: CS11 output 1 is the end by the aluminium end bracket (its three-line "9V/12V" and "9V/18V" labels are outputs 3–6), output 11 the end by the MOD 2.',
-  'Cables from both boxes are the same 5.5 × 2.1 mm type, so the plan draws on the pool: 2× DC26, 2× DC22, 7× DC18, 5× DC12 (16), 11 used. Spare: 1× DC18 and 4× DC12 (the second DC26 went to the ACS1 when it moved to the front-left corner).',
+  'Cables from both boxes are the same 5.5 × 2.1 mm type, so the plan draws on the pool: 2× DC26, 2× DC22, 7× DC18, 5× DC12 (16), 12 used. Spare: 4× DC12 (the second DC26 is the ACS1\u2019s in the front-left corner; the last DC18 runs CS11 2 → MOD 2 DC thru for the desk NightSky).',
   'CS11 outputs 3–6 have DIP switches on the bottom (3/4: 9 or 18 V; 5/6: 9 or 12 V). Every device here is 9 V: leave all four switches OFF. The XP5 is 9 V only.',
   'Anything drawing more than 400 mA goes on CS11 1, 2, 10, 11 or any XP5 output (Truetone).',
   'Truetone says each output handles more than its label; the limits that matter are the totals: 3450 mA for the CS11 and 2500 mA for the XP5. A pedal on too small an output just fails to start; nothing is damaged.',
@@ -591,7 +607,7 @@ export interface StripPort {
 
 export const STRIP_PLAN: { ports: StripPort[]; capacity: string[]; cautions: string[]; mounting: string[] } = {
   ports: [
-    { id: 'ac1', port: 'AC 1', kind: 'AC', device: 'truetone-cs11', what: 'CS11 IEC mains cord → CS11 inlet (back panel, at the board\u2019s rear edge beside the MOD 2)', watts: 30, note: 'Estimate: 2.6 A × 9 V at about 85% efficiency. The only 3-pin (grounded) load: the strip\u2019s outlets are 3-pin, Steven to confirm the wall outlet is grounded.' },
+    { id: 'ac1', port: 'AC 1', kind: 'AC', device: 'truetone-cs11', what: 'CS11 IEC mains cord → CS11 inlet (back panel, at the board\u2019s rear edge beside the MOD 2)', watts: 30, note: 'Estimate: 2.9 A × 9 V at about 85% efficiency. The only 3-pin (grounded) load: the strip\u2019s outlets are 3-pin, Steven to confirm the wall outlet is grounded.' },
     { id: 'ac2', port: 'AC 2', kind: 'AC', device: 'rc505', what: 'Boss PSB-1U adapter (RC-505 on the synth desk)', watts: 10, note: '1.0 A at 9 V. A brick: put it on a face of its own.' },
     { id: 'ac3', port: 'AC 3', kind: 'AC', device: 'volca-mix', what: 'Volca Mix adapter: the Mix and, through its DC OUT, all three Volcas', watts: 10, note: '300 mA + up to 800 mA at 9 V.' },
     { id: 'ac4', port: 'AC 4', kind: 'AC', device: 'kali-lp8', what: 'Left Kali LP-8 IEC cord (was the FRFR-GO, being sold)', watts: 60, note: 'Draw not published: 60 W budget per speaker.' },
@@ -701,7 +717,7 @@ export function powerWarnings(nameOf: (device: string) => string = (d) => d): st
   if (s.used > CS11.labelTotal) w.push(`CS11 + XP5 together draw ${s.used} mA, over the CS11\u2019s ${CS11.labelTotal} mA: Truetone does not say whether the XP5 load counts against it.`);
   w.push(
     'MC8 Pro needs at least 500 mA (600 mA with the relay ports, which are unused): CS11 output 1. Never a 250 mA output.',
-    'NightSky, ACS1 and POG3 publish only "300 mA minimum" supply ratings (POG3: a 300 mA draw), so they take XP5 outputs 2–4 at 500 mA, nearest them on the left. The Ridge and Moho (250 mA minimum, 300 recommended) are on CS11 outputs 11 and 10 at 500 mA, and the Elipse on XP5 5: every Kernom has a 500 mA output.',
+    'LVX, ACS1 and POG3 publish only "300 mA minimum" supply ratings (POG3: a 300 mA draw), so they take XP5 outputs 2–4 at 500 mA, nearest them on the left. The NightSky (300 mA minimum) is on the synth desk, fed from CS11 output 2 (500 mA) through the MOD 2 DC thru and a 3 m extension: UNVERIFIED, check it boots and stays quiet. The Ridge and Moho (250 mA minimum, 300 recommended) are on CS11 outputs 11 and 10 at 500 mA, and the Elipse on XP5 5: every Kernom has a 500 mA output.',
     'DIP switches for CS11 outputs 3–6 must all be OFF (9 V). The HM300 and tuner sit on outputs 3–4 (5–6 are spare), and the NightSky/Ridge are 9 V maximum.',
     'RC-505mkII draws about 1 A: its own PSB-1U only (on AC 2 of the One Beat strip). The Kali monitors are mains (IEC). VT-12 is a 3 V device. The KeyStep 37 mk2 is USB-C only and the Alesis module is center-positive: none of these go on the board supply. The Volcas are center-positive too: they live on the synth desk (see "Synth desk" below).',
     `${s.outputsFree} outputs are free for new pedals (${ALL_OUTPUTS.filter((o) => !outputUse(o.id).loads.length).map((o) => `${o.unit} ${o.n} (${o.mA} mA)`).join(', ')}).`,
