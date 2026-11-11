@@ -67,7 +67,7 @@ export const AUDIO_LANES: Lane[] = [
     note: 'Three stereo sources share RC-505 INST 2 through the MX28, each with its own level knob.',
     fanout: true,
     nodes: [
-      { label: 'Rolls MX28 Mini-Mix VI', sub: 'volca rack, bottom tier · 12 V on strip AC 5', gear: 'rolls-mx28' },
+      { label: 'Rolls MX28 Mini-Mix VI', sub: 'volca rack, bottom tier · 12 V on strip B AC 2', gear: 'rolls-mx28' },
       { label: 'Volca Mix main out → CH1', gear: 'volca-mix', link: '2× RCA → 2× 1/4" TS (existing)', signal: 'stereo' },
       { label: 'Alesis Command module MAIN L/R → CH2', gear: 'alesis-kit', link: '2× 1/4" TS', signal: 'stereo' },
       { label: 'PC 3.5 mm out → CH3', sub: 'or PC → Alesis AUX IN', link: '3.5 mm TRS → 2× 1/4" TS', signal: 'stereo' },
@@ -262,7 +262,8 @@ export const SHOPPING: { item: string; qty: number; why: string; have?: boolean 
   { item: '1/4" TRS (M) → 2× 1/4" TS (M) Y/insert cable', qty: 1, why: 'Tensor stereo out → ACS1 L/R in' },
   { item: '1/4" TS patch cables', qty: 4, why: 'ACS1 L/R → LVX L/R; LVX L/R → patch bay MOD 2 B/C (lengths on /board#cables)' },
   { item: '1/4" TS short patch cables (about 50 cm)', qty: 2, why: 'NightSky L/R out → RC-505 INST 1 L/MONO + R, on the desk' },
-  { item: '3 m 5.5 × 2.1 mm DC extension (male–female)', qty: 1, why: 'Patch bay MOD 2 DC thru → NightSky on the desk (CS11 output 2 feeds the MOD DC jack). Unverified: check it boots and stays quiet at full desk height; fallback a 9 V 300 mA+ center-negative adapter, which needs another outlet (the strip is full)' },
+  { item: 'Strymon 9V DC Power Supply (USA), about $19', qty: 1, why: 'NightSky on the desk: 9 V center-negative, up to 667 mA (NightSky needs 300 mA min), on One Beat strip A AC 3. Alternative: Truetone 1 SPOT NW1, about $28–30' },
+  { item: 'One Beat OB6W3C surge protector strip (strip B), about $15–25', qty: 1, why: 'Second strip for the desk gear (Volca Mix, MX28, right Kali, KeyStep, Thru5), under the desk top at the centre rear; into the same wall outlet as strip A, never into strip A' },
   { item: 'Optional: 1/4" TRS–TRS cable, 3 m', qty: 1, why: 'Fallback only: Hotone straight into the NightSky EXP on the desk if the MC8 CC100 sweep steps audibly' },
   { item: '1/4" TS short patch cable', qty: 1, why: 'GTP7000 → Pitch Fork+ (the old tuner → HM300 patch becomes Pitch Fork+ MAIN → HM300)' },
   { item: '2× RCA (M) → 2× 1/4" TS (M) stereo cable', qty: 1, why: 'Volca Mix main out → Rolls MX28 CH1 (was → RC-505 INST 2)', have: true },

@@ -241,7 +241,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
           'The LVX takes its board spot; the NightSky goes on the desk next to the RC-505.',
           'Audio: patch bay MOD 2 B/C (LVX L/R) → 3 m leads → NightSky LEFT IN + RIGHT IN. LEFT OUT + RIGHT OUT → 2 short TS → RC-505 INST 1 L/R.',
           'INPUT switch (rear): INST. LINE if it clips: the ACS1 and LVX feed it hotter than a guitar.',
-          'Power: CS11 output 2 through the MOD 2 DC pass-through + a 3 m DC extension (unverified: check it boots and stays quiet).',
+          'Power: its own Strymon 9 V adapter (9 V center-negative, 300 mA min) on One Beat strip A AC 3. Never a higher-voltage supply.',
           'MIDI: patch bay MIDI 1 → 3 m DIN → NightSky MIDI IN; NightSky MIDI OUT → short DIN → RC-505 MIDI IN. PRESET 6 red (Through, next steps), or the RC-505 and KeyStep get nothing.',
           'EXP jack: empty. The Hotone is on MC8 Omniport 4 (Expression pedals below).',
         ],
@@ -411,7 +411,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
             items: ['Clock Receive Auto', 'Clock Send On · Transport Send On · Transport Receive On'],
           },
           `Each pattern: Send Program Change Off (on ch ${ch('volca-drum')} a PC changes the Volca Drum program).`,
-          'Laptop USB → KeyStep (moved from the strip), MIDI Control Center → save the device settings (.keystep_ds) to exports/keystep/.',
+          'Laptop USB → KeyStep (moved from strip B), MIDI Control Center → save the device settings (.keystep_ds) to exports/keystep/.',
         ],
         links: [{ href: '/editors#ed-keystep37', label: 'MIDI Control Center' }],
       },
@@ -707,7 +707,7 @@ export const STILL_TO_VERIFY: string[] = [
   'Bank 1 H long press sends MIDI Start, but with SYNC START OFF the RC-505 rhythm ignores it: start the rhythm with bank 2 O. Plan v8 fixed the label.',
   `ACS1 gate scale (CC${GATE.cc} = ${GATE.on} for ${GATE.display} assumes a 0.0–10.0 screen) and CC30 bypass polarity are inferred.`,
   'Tensor PC numbering (0- or 1-based), the Kernom CC28 on/off values and the Volca Drum single-channel note numbers are unconfirmed.',
-  'Desk NightSky power: CS11 output 2 through the MOD 2 DC pass-through and a 3 m extension is untested. The Hotone sweep over MIDI (128 steps) is untested too; the fallback is a long TRS to the NightSky EXP jack.',
+  'Desk NightSky: the Hotone sweep over MIDI (128 steps) is untested; the fallback is a long TRS to the NightSky EXP jack.',
 ];
 
 export const SETUP_STEPS: SetupStep[] = SETUP_SECTIONS.flatMap((s) => s.steps);

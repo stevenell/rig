@@ -32,7 +32,7 @@ test('CS11 + XP5 plan: one device per output, high-current loads on 500 mA outpu
   for (const l of LOADS.filter((x) => x.output)) {
     assert.ok(!outputUse(l.output!).over, `${l.device} fits its output`);
   }
-  for (const d of ['mc8', 'nightsky', 'lvx', 'acs1', 'pog3', 'ridge', 'moho']) {
+  for (const d of ['mc8', 'lvx', 'acs1', 'pog3', 'ridge', 'moho']) {
     assert.equal(outputUse(loadFor(d)!.output!).output.mA, 500, `${d} needs a 500 mA output`);
   }
   const s = powerSummary();
@@ -41,7 +41,7 @@ test('CS11 + XP5 plan: one device per output, high-current loads on 500 mA outpu
   assert.ok(s.used < CS11.labelTotal, 'combined load fits even if the XP5 counts against the CS11');
   assert.equal(loadFor('pitch-fork-plus')?.output, 'o9');
   assert.equal(loadFor('hm300')?.mA, 30);
-  for (const d of ['rc505', 'kali-lp8', 'frfr-go', 'vt12', 'keystep37', 'alesis-kit', 'oraimo-s120', ...SYNTH_POWER.devices]) {
+  for (const d of ['nightsky', 'rc505', 'kali-lp8', 'frfr-go', 'vt12', 'keystep37', 'alesis-kit', 'oraimo-s120', ...SYNTH_POWER.devices]) {
     assert.equal(LOADS.find((l) => l.device === d)?.output, undefined, `${d} must not be on the board supply`);
   }
 });

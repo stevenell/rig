@@ -383,7 +383,7 @@ export const LAPTOP_SETUP = [
   { cable: 'Laptop USB → LVX USB-C', reaches: 'prEDITOR: backup, presets', when: 'Backups and preset loads (RECEIVE ALL first, never SEND ALL)' },
   { cable: 'Laptop USB → NightSky USB-mini (on the desk)', reaches: 'Strymon Update 2', when: 'Firmware only' },
   { cable: 'Laptop USB → RC-505mkII USB-B', reaches: 'ROLAND folder backup, BOSS TONE STUDIO for RC, System Program', when: 'Backups, loop import/export, updates' },
-  { cable: 'Laptop USB → KeyStep 37 mk2 USB-C (moved from the strip)', reaches: 'MIDI Control Center', when: 'Templates, settings, firmware' },
+  { cable: 'Laptop USB → KeyStep 37 mk2 USB-C (moved from strip B)', reaches: 'MIDI Control Center', when: 'Templates, settings, firmware' },
 ];
 
 export const LAPTOP_NOTES = [

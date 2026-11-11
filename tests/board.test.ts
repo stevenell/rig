@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GEAR } from '../src/data/gear.ts';
 import { BOARD, BOARD_SOURCES, BUILD_ORDER, CABLES, DC_CABLE_MM, DC_CABLE_POOL, LAYOUT, MOUNTING, OUTLETS, SUPPLY, XPND, XPND_FACTS, XPND_JOINT, XPND_VERDICT, UNCERTAIN, boardLoad, cableTotals, dclinkReach, powerRuns, signalRuns } from '../src/data/board.ts';
-import { LOADS, loadFor } from '../src/data/power.ts';
+import { LOADS, loadFor, outputUse } from '../src/data/power.ts';
 
 const ids = new Set(GEAR.map((g) => g.id));
 
@@ -104,11 +104,11 @@ test('as built: ACS1 front-left, LVX beside it in the NightSky\u2019s old spot, 
   assert.match(loadFor('acs1')!.cable!, /^DC26/, 'ACS1 takes the spare DC26 in the corner');
   assert.match(loadFor('lvx')!.cable!, /^DC22/, 'LVX takes the NightSky\u2019s old DC22');
   const ns = loadFor('nightsky')!;
-  assert.equal(ns.output, 'o2');
-  assert.ok(ns.viaPatchBayDc && ns.uncertain);
-  assert.match(ns.cable!, /^DC18 \+ MOD 2 DC thru \+ 3 m/);
-  const run = powerRuns().find((r) => r.device === 'nightsky')!;
-  assert.equal(run.cable, 'DC18');
+  assert.equal(ns.output, undefined, 'NightSky is off the board supply');
+  assert.equal(ns.cable, undefined);
+  assert.match(ns.supply, /Strymon 9 V/);
+  assert.ok(!powerRuns().some((r) => r.device === 'nightsky'));
+  assert.equal(outputUse('o2').loads.length, 0, 'CS11 output 2 is free again');
 });
 
 test('signal runs to the ACS1, LVX and MC8 reach with modest slack, and the cable list uses them', () => {
@@ -184,10 +184,10 @@ test('patch bay runs from the MOD 2 inner face: lengths rechecked, CS11 mains di
   assert.equal(route(/LVX L\/R out → MOD/).length, '1.2 m (4 ft)');
   assert.equal(route(/LVX MIDI Out \(THRU\) → MOD MIDI 1/).length, '1 m');
   assert.equal(route(/MOD MIDI 1 \(outside\) → NightSky/).length, '3 m');
-  assert.equal(route(/MOD 2 DC thru \(outside\) → NightSky/).length, '3 m');
+  assert.ok(!CABLES.some((c) => /DC extension/.test(c.item)), 'no DC extension to the NightSky');
   assert.equal(route(/MOD jack A/).length, '45 cm (18")');
   assert.ok(!CABLES.some((c) => /IEC C13 lead/.test(c.item)), 'no MOD → CS11 jumper to buy');
-  assert.match(route(/One Beat AC 1/).route, /CS11 IEC inlet directly/);
+  assert.match(route(/One Beat strip A AC 1/).route, /CS11 IEC inlet directly/);
   assert.deepEqual(BUILD_ORDER.map((s) => !!s.done).slice(0, 3), [true, true, false], 'length and underneath mounting are done');
   assert.ok(MOUNTING.asBuilt.some((s) => /rock/.test(s)));
 });

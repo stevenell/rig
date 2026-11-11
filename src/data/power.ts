@@ -1,6 +1,6 @@
 /**
  * Power plan: Truetone 1 SPOT Pro CS11 + XP5 expansion (16 isolated 9 V
- * outputs) and what is on each, plus the One Beat power strip that feeds
+ * outputs) and what is on each, plus the two One Beat power strips that feed
  * the mains and USB devices.
  *
  * Output ratings are from Truetone (CS11 manual v1.3, XP5 manual v1.4). Device
@@ -66,8 +66,6 @@ export interface Load {
   optional?: boolean;
   /** Which Truetone DC cable (or adapter chain) runs to it. */
   cable?: string;
-  /** Off the board: the DC cable ends at the MOD 2 DC thru jack, an extension runs on from there. */
-  viaPatchBayDc?: true;
   /** How it is powered when not on the board supply. */
   supply: string;
   /** Converter plug or special cable. */
@@ -127,11 +125,8 @@ export const LOADS: Load[] = [
     mA: 300,
     basis: 'Strymon minimum supply rating; no published draw',
     uncertain: true,
-    output: 'o2',
-    cable: 'DC18 + MOD 2 DC thru + 3 m 2.1 mm extension',
-    viaPatchBayDc: true,
-    supply: 'CS11',
-    note: 'On the synth desk beside the RC-505. The DC18 runs from CS11 output 2 to the MOD 2 DC thru jack; a 3 m 5.5 × 2.1 mm extension carries it up to the desk. UNVERIFIED: voltage drop over the run and the reliability of the thru jack and extension (check it boots and stays quiet at full desk height). Fallback: its own 9 V 300 mA+ center-negative adapter, which needs another outlet (the strip is full).',
+    supply: 'Own Strymon 9 V DC adapter (up to 667 mA) on One Beat strip A AC 3',
+    note: 'On the synth desk behind the RC-505, off the board supply. Strymon: 9 V center-negative, 300 mA minimum, never above 9 V. Adapter picks under "Synth desk" (NightSky power).',
   },
   // ── XP5 (all 500 mA): on the telescoping section, under the left half ──
   {
@@ -252,8 +247,18 @@ export const LOADS: Load[] = [
     plug: 'Attached 5 ft flat-plug mains cord',
     mA: null,
     basis: '6 grounded AC outlets, 1875 W (13 A cord); USB 5 V / 3.1 A shared across 4 ports',
-    supply: 'Wall outlet behind the synth desk',
-    note: 'The rig\u2019s one mains + USB hub: CS11, RC-505, Volca Mix, MX28 and both Kali monitors on AC; KeyStep, Thru5 WC and Spark LINK on USB. See "Mains and USB" below.',
+    supply: 'Wall outlet behind the synth desk\u2019s left end',
+    note: 'Strip A (board side): CS11, RC-505, NightSky adapter and the left Kali on AC; Spark LINK charging on USB. See "Mains and USB" below.',
+  },
+  {
+    device: 'one-beat-strip-b',
+    volts: 'mains 125 V',
+    polarity: '—',
+    plug: 'Attached 5 ft flat-plug mains cord',
+    mA: null,
+    basis: 'Same model as strip A',
+    supply: 'The same wall outlet as strip A (its other receptacle), never into strip A',
+    note: 'Strip B (synth desk, to buy): Volca Mix, MX28 and the right Kali on AC; KeyStep and Thru5 WC on USB.',
   },
   {
     device: 'oraimo-s120',
@@ -263,7 +268,7 @@ export const LOADS: Load[] = [
     mA: null,
     basis: 'AC outlets 1250 W total (pass-through, grounded); USB 120 W total',
     supply: 'Spare: its own wall outlet away from the rig',
-    note: 'Replaced by the One Beat strip. Now the charger for the phone, the JOYO case and the spare Spark LINK set, or a travel charger. Never plugged into the strip.',
+    note: 'Replaced by the One Beat strips. Now the charger for the phone, the JOYO case and the spare Spark LINK set, or a travel charger. Never plugged into either strip.',
   },
   {
     device: 'rc505',
@@ -272,7 +277,7 @@ export const LOADS: Load[] = [
     plug: 'Boss PSB-1U',
     mA: 1000,
     basis: 'Boss published draw (1.0 A with phantom, 0.9 A without)',
-    supply: 'Own Boss PSB-1U adapter (9 V, 2 A), plugged into AC outlet 2 of the One Beat strip',
+    supply: 'Own Boss PSB-1U adapter (9 V, 2 A), plugged into One Beat strip A AC 2',
     note: 'Draws 2× the biggest board output; Boss says use only the PSB-1U. Never on the CS11 or XP5.',
   },
   {
@@ -282,7 +287,7 @@ export const LOADS: Load[] = [
     plug: 'C7 (figure-8) mains cable',
     mA: null,
     basis: '45 W from the wall; internal Li-ion (13 h, recharge ≤ 3 h)',
-    supply: 'Selling: off the strip (its AC 4 now feeds the left Kali)',
+    supply: 'Selling: off the strips (its old outlet now feeds the left Kali)',
     note: 'No DC input at all. Replaced by the Kali LP-8 pair.',
   },
   {
@@ -292,8 +297,8 @@ export const LOADS: Load[] = [
     plug: 'IEC mains cord (one per speaker)',
     mA: null,
     basis: 'Internal switch-mode supply; Kali does not publish the mains draw (100 W of amplifier per speaker). Budgeted at 60 W each',
-    supply: 'One Beat strip AC 4 (left speaker) and AC 6 (right speaker)',
-    note: 'On the same strip as the RC-505, so the whole audio path shares one ground point: better for hum than a separate wall outlet.',
+    supply: 'One Beat strip A AC 4 (left speaker) and strip B AC 3 (right speaker)',
+    note: 'Each speaker on the strip nearest its stand. Both strips share one wall outlet, so the audio path still has one ground point.',
   },
   // ── Bass rig: supply UNKNOWN (see BASS_RIG_POWER) ──
   {
@@ -333,7 +338,7 @@ export const LOADS: Load[] = [
     plug: 'USB-C (no DC jack)',
     mA: 500,
     basis: 'Arturia PSU sheet: KeyStep 37 mk2 = USB-C, 5 V DC 500 mA (a rating, not a measured draw)',
-    supply: 'One Beat strip USB-C 1 (5 V) → 2 m USB-C ↔ USB-C cable, on the synth desk',
+    supply: 'One Beat strip B USB-C 1 (5 V) → 2 m USB-C ↔ USB-C cable, on the synth desk',
     note: 'Its MIDI to the RC-505 and the Thru5 is 5-pin DIN, opto-isolated, so USB power cannot make a ground loop through it. If a whine ever shows up (with CV in use), add a USB ground-loop isolator or a USB power bank. Never the board supply.',
   },
   {
@@ -372,7 +377,7 @@ export const LOADS: Load[] = [
     plug: 'USB-C',
     mA: 1000,
     basis: 'Positive Grid recommends a 5 V / 1 A charger',
-    supply: 'Internal 500 mAh batteries (6 h); charge one set on the strip USB-C 2, the other on the oraimo',
+    supply: 'Internal 500 mAh batteries (6 h); charge one set on strip A USB-C 1, the other on the oraimo',
   },
   {
     device: 'joyo-jw06',
@@ -381,7 +386,7 @@ export const LOADS: Load[] = [
     plug: 'USB (charging case)',
     mA: 2000,
     basis: 'JOYO: 5 V / 2 A charger into the case',
-    supply: 'Internal batteries (5+ h) + charging case; charge the case on the oraimo (spare), not the strip: its 2 A would push the strip\u2019s shared USB over 3.1 A',
+    supply: 'Internal batteries (5+ h) + charging case; charge the case on the oraimo (spare), not a strip: with a Spark LINK set charging, its 2 A would leave strip A\u2019s shared 3.1 A USB with no margin',
   },
   {
     device: 'tribit',
@@ -455,7 +460,7 @@ export const LOADS: Load[] = [
     plug: 'USB-C (cable included)',
     mA: 4,
     basis: 'CME spec: 20 mW (4 mA at 5 V)',
-    supply: 'One Beat strip USB-A 1 (its included cable), or any 5 V USB charger',
+    supply: 'One Beat strip B USB-A 1 (its included cable), or any 5 V USB charger',
     note: 'It cannot be powered over MIDI. A power bank may switch off at this tiny load unless it has an always-on (low-current) mode.',
   },
   {
@@ -465,7 +470,7 @@ export const LOADS: Load[] = [
     plug: 'included Korg adapter',
     mA: 300,
     basis: 'Korg: 300 mA for the mixer itself; its three DC OUT jacks share 800 mA for the Volcas',
-    supply: 'Its own included adapter on AC outlet 3 of the One Beat strip',
+    supply: 'Its own included adapter on One Beat strip B AC 1',
     note: 'One adapter for the mixer and all three Volcas.',
   },
   {
@@ -475,18 +480,18 @@ export const LOADS: Load[] = [
     plug: 'included Rolls 12 V adapter',
     mA: 150,
     basis: 'Rolls spec: 12 VDC 150 mA adapter (center negative); the jack takes 12–16 V',
-    supply: 'Its own included adapter on AC outlet 5 of the One Beat strip',
+    supply: 'Its own included adapter on One Beat strip B AC 2',
     note: 'Center-NEGATIVE 12 V: the only one on the desk. Never swap it with the Volca Mix or Alesis adapters (9 V center-positive).',
   },
 ];
 
-/** Synth desk: three Volcas, the Thru5 WC, the Volca Mix and the Rolls MX28. Off the board supply, on their own mains strip. */
+/** Synth desk: three Volcas, the Thru5 WC, the Volca Mix and the Rolls MX28. Off the board supply, on strip B. */
 export const SYNTH_POWER = {
   devices: ['volca-keys', 'volca-bass', 'volca-drum', 'midi-thru5', 'volca-mix', 'rolls-mx28'],
   volcas: ['volca-keys', 'volca-bass', 'volca-drum'],
   /** Korg: the Volca Mix DC OUT jacks share 800 mA at 9 V. */
   dcOutLimit: 800,
-  why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. The desk (Steven\u2019s FlexiSpot EN1 sit/stand) shares the rig\u2019s One Beat strip, mounted under the desk top on the board side: Volca Mix adapter on AC 3, Rolls MX28 adapter on AC 5, Thru5 WC on USB-A 1, KeyStep on USB-C 1.',
+  why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. The desk (Steven\u2019s FlexiSpot EN1 sit/stand) gets its own One Beat strip (B, the same model as the board-side strip A), under the desk top at the centre rear: Volca Mix adapter on AC 1, Rolls MX28 adapter on AC 2, Thru5 WC on USB-A 1, KeyStep on USB-C 1.',
   pick: 'Korg Volca Mix (owned)',
   options: [
     {
@@ -516,7 +521,7 @@ export const SYNTH_POWER = {
   notes: [
     'Never a CS11 or XP5 output: those are center-negative. Every Volca, the Volca Mix and the KA-350 are center-positive.',
     'The Thru5 WC needs only 20 mW: any USB port works. Avoid USB power banks with auto-off.',
-    'The power strip is no longer a buy: Steven\u2019s One Beat strip covers the desk (see "Mains and USB").',
+    'Strip B (a second One Beat OB6W3C) is the one mains buy for the desk: see "Mains and USB".',
     'USB → 9 V boost cables exist, but each Volca would need its own (the Drum wants 344 mA), and USB chargers are a common source of whine. Not recommended here.',
     'Draws for the Keys and Bass are budgeted, not measured. A USB-style inline meter on the DC side, or a multimeter, settles it.',
   ],
@@ -568,7 +573,7 @@ export const POWER_NOTES = [
   'CS11: 11 isolated, regulated, center-negative outputs with 5.5 × 2.1 mm cables (11 included: 2× DC26 purple, 2× DC22 blue, 4× DC18 white, 3× DC12 yellow, plus an MC2 combiner).',
   'XP5: 5 more isolated 9 V 500 mA outputs. It has no adapter: the included 20" DCLINK runs from the CS11 rear 12 V jack to either XP5 input. In the box: 3× DC18, 2× DC12, DCLINK, CYR.',
   'Output numbers are not printed on either unit: number the CS11 1–11 left to right as in its manual, the XP5 1–5, and label the cables (e.g. "C1", "X1"). Mounted upside down under the board, the order reads mirrored from below: CS11 output 1 is the end by the aluminium end bracket (its three-line "9V/12V" and "9V/18V" labels are outputs 3–6), output 11 the end by the MOD 2.',
-  'Cables from both boxes are the same 5.5 × 2.1 mm type, so the plan draws on the pool: 2× DC26, 2× DC22, 7× DC18, 5× DC12 (16), 12 used. Spare: 4× DC12 (the second DC26 is the ACS1\u2019s in the front-left corner; the last DC18 runs CS11 2 → MOD 2 DC thru for the desk NightSky).',
+  'Cables from both boxes are the same 5.5 × 2.1 mm type, so the plan draws on the pool: 2× DC26, 2× DC22, 7× DC18, 5× DC12 (16), 11 used. Spare: 1× DC18, 4× DC12 (the second DC26 is the ACS1\u2019s in the front-left corner).',
   'CS11 outputs 3–6 have DIP switches on the bottom (3/4: 9 or 18 V; 5/6: 9 or 12 V). Every device here is 9 V: leave all four switches OFF. The XP5 is 9 V only.',
   'Anything drawing more than 400 mA goes on CS11 1, 2, 10, 11 or any XP5 output (Truetone).',
   'Truetone says each output handles more than its label; the limits that matter are the totals: 3450 mA for the CS11 and 2500 mA for the XP5. A pedal on too small an output just fails to start; nothing is damaged.',
@@ -576,7 +581,7 @@ export const POWER_NOTES = [
   'Converter plugs: CS11 box CYR (red, reverse polarity 2.1 mm), CL6 (green, reverse 2.5 mm), C2.5 (gray, 2.5 mm), C35 (black, 3.5 mm), CBAT (battery clip); XP5 box another CYR.',
 ];
 
-/** The One Beat strip: the rig's only mains + USB hub (board and synth desk). */
+/** One Beat OB6W3C: the spec both strips share (A is Steven's, B is the same model, to buy). */
 export const STRIP = {
   device: 'one-beat-strip',
   /** All four USB ports share 5 V / 3.1 A (One Beat spec). */
@@ -605,51 +610,138 @@ export interface StripPort {
   note?: string;
 }
 
-export const STRIP_PLAN: { ports: StripPort[]; capacity: string[]; cautions: string[]; mounting: string[] } = {
-  ports: [
-    { id: 'ac1', port: 'AC 1', kind: 'AC', device: 'truetone-cs11', what: 'CS11 IEC mains cord → CS11 inlet (back panel, at the board\u2019s rear edge beside the MOD 2)', watts: 30, note: 'Estimate: 2.9 A × 9 V at about 85% efficiency. The only 3-pin (grounded) load: the strip\u2019s outlets are 3-pin, Steven to confirm the wall outlet is grounded.' },
-    { id: 'ac2', port: 'AC 2', kind: 'AC', device: 'rc505', what: 'Boss PSB-1U adapter (RC-505 on the synth desk)', watts: 10, note: '1.0 A at 9 V. A brick: put it on a face of its own.' },
-    { id: 'ac3', port: 'AC 3', kind: 'AC', device: 'volca-mix', what: 'Volca Mix adapter: the Mix and, through its DC OUT, all three Volcas', watts: 10, note: '300 mA + up to 800 mA at 9 V.' },
-    { id: 'ac4', port: 'AC 4', kind: 'AC', device: 'kali-lp8', what: 'Left Kali LP-8 IEC cord (was the FRFR-GO, being sold)', watts: 60, note: 'Draw not published: 60 W budget per speaker.' },
-    { id: 'ac5', port: 'AC 5', kind: 'AC', device: 'rolls-mx28', what: 'Rolls MX28 12 V adapter (submixer in front of RC-505 INST 2)', watts: 3, note: '150 mA at 12 V. A wall-wart: give it a face away from the PSB-1U and the Volca Mix adapter, or use a short 1 ft outlet extender if the bricks crowd it.' },
-    { id: 'ac6', port: 'AC 6', kind: 'AC', device: 'kali-lp8', what: 'Right Kali LP-8 IEC cord', watts: 60, note: 'All six outlets are now used: a laptop charger or lamp needs another outlet.' },
-    { id: 'usbc1', port: 'USB-C 1', kind: 'USB-C', device: 'keystep37', what: 'KeyStep 37 mk2, 2 m USB-C ↔ USB-C cable', mA: 500, use: 'live', note: 'Arturia rates it 5 V 500 mA. If it stays dark on C-to-C, use its included USB-C → USB-A cable on USB-A 2.' },
-    { id: 'usba1', port: 'USB-A 1', kind: 'USB-A', device: 'midi-thru5', what: 'CME Thru5 WC (its included cable)', mA: 4, use: 'live', note: '20 mW. If the included cable does not reach the desk top, a 1.5–2 m USB-A → USB-C cable.' },
-    { id: 'usbc2', port: 'USB-C 2', kind: 'USB-C', device: 'spark-link', what: 'Spark LINK charging, one set at a time', mA: 1000, use: 'charging', note: '5 V / 1 A. The second set charges on the oraimo.' },
-    { id: 'usba2', port: 'USB-A 2', kind: 'USB-A', what: 'Spare: short phone top-ups only while the KeyStep is running', note: 'Keep the shared total under 3.1 A: KeyStep + Thru5 + Spark LINK is about 1.5 A, a phone at 1 A still fits, the JOYO case (2 A) does not.' },
-  ],
-  capacity: [
-    'AC: about 173 W budgeted (CS11 30, RC-505 10, Volca Mix 10, MX28 3, two Kalis 60 each) of about 1560 W (13 A cord): about 11%. All six outlets are used.',
-    'USB: about 1.5 A of the shared 3.1 A while playing and charging a Spark LINK set (KeyStep 0.5, Thru5 0.004, Spark LINK 1.0). The JOYO case and the phone charge on the oraimo instead.',
-    'Every USB port is plain 5 V (no PD, no PPS). Everything on the rig\u2019s USB is a 5 V device, so nothing is lost.',
+export interface StripPlan {
+  id: 'a' | 'b';
+  label: string;
+  /** Gear id of this unit. */
+  device: string;
+  status: 'owned' | 'planned';
+  where: string;
+  ports: StripPort[];
+  capacity: string[];
+}
+
+const spare = (id: string, port: string, kind: StripPortKind, what = 'Spare'): StripPort => ({ id, port, kind, what });
+
+/**
+ * Two strips under the desktop, both into the wall outlet behind the desk's left end.
+ * A (board side) takes everything at the left end: the board's CS11 lead, the RC-505,
+ * the NightSky and the left Kali. B (centre rear, under the rack) takes the rack, the
+ * KeyStep and the right Kali, so no desk cord crosses the desk.
+ */
+export const STRIPS: StripPlan[] = [
+  {
+    id: 'a',
+    label: 'Strip A: board side',
+    device: 'one-beat-strip',
+    status: 'owned',
+    where: 'Under the desktop, left rear corner (board side), outlets facing the board: right above the wall outlet.',
+    ports: [
+      { id: 'a-ac1', port: 'AC 1', kind: 'AC', device: 'truetone-cs11', what: 'CS11 IEC mains cord → CS11 inlet (back panel, at the board\u2019s rear edge beside the MOD 2)', watts: 30, note: 'Estimate: 2.6 A × 9 V at about 85% efficiency, rounded up. The only 3-pin (grounded) load: the strip\u2019s outlets are 3-pin, Steven to confirm the wall outlet is grounded.' },
+      { id: 'a-ac2', port: 'AC 2', kind: 'AC', device: 'rc505', what: 'Boss PSB-1U adapter (RC-505, front left of the desk)', watts: 10, note: '1.0 A at 9 V. A brick: put it on a face of its own.' },
+      { id: 'a-ac3', port: 'AC 3', kind: 'AC', device: 'nightsky', what: 'Strymon 9 V DC adapter → NightSky (behind the RC-505)', watts: 4, note: '9 V center-negative, 300 mA minimum (Strymon); the Strymon adapter gives up to 667 mA. About 3 W.' },
+      { id: 'a-ac4', port: 'AC 4', kind: 'AC', device: 'kali-lp8', what: 'Left Kali LP-8 IEC cord (stand just off the desk\u2019s left rear corner)', watts: 60, note: 'Draw not published: 60 W budget per speaker.' },
+      spare('a-ac5', 'AC 5', 'AC', 'Spare: laptop charger for the editors, or a lamp'),
+      spare('a-ac6', 'AC 6', 'AC'),
+      { id: 'a-usbc1', port: 'USB-C 1', kind: 'USB-C', device: 'spark-link', what: 'Spark LINK charging, one set at a time', mA: 1000, use: 'charging', note: '5 V / 1 A. The second set charges on the oraimo.' },
+      spare('a-usbc2', 'USB-C 2', 'USB-C', 'Spare: phone top-ups'),
+      spare('a-usba1', 'USB-A 1', 'USB-A'),
+      spare('a-usba2', 'USB-A 2', 'USB-A'),
+    ],
+    capacity: [
+      'AC: about 104 W (CS11 30, RC-505 10, NightSky 4, left Kali 60) of about 1560 W (13 A cord). Two outlets spare.',
+      'USB: 1 A while a Spark LINK set charges, of the shared 3.1 A.',
+    ],
+  },
+  {
+    id: 'b',
+    label: 'Strip B: synth desk',
+    device: 'one-beat-strip-b',
+    status: 'planned',
+    where: 'Under the desktop, centre rear (behind the RC-505\u2019s right end, under the rack\u2019s left edge), outlets facing down and right. Its 5 ft cord runs about 40 cm left to the same wall outlet as strip A.',
+    ports: [
+      { id: 'b-ac1', port: 'AC 1', kind: 'AC', device: 'volca-mix', what: 'Volca Mix adapter: the Mix and, through its DC OUT, all three Volcas', watts: 10, note: '300 mA + up to 800 mA at 9 V.' },
+      { id: 'b-ac2', port: 'AC 2', kind: 'AC', device: 'rolls-mx28', what: 'Rolls MX28 12 V adapter (rack bottom left, behind the RC-505)', watts: 3, note: '150 mA at 12 V. Put it on a different face from the Volca Mix adapter.' },
+      { id: 'b-ac3', port: 'AC 3', kind: 'AC', device: 'kali-lp8', what: 'Right Kali LP-8 IEC cord (stand just off the desk\u2019s right rear corner)', watts: 60, note: 'About 60 cm shorter than from strip A. If the included cord is still short at full desk height, a 2.5–3 m IEC C13 cord.' },
+      spare('b-ac4', 'AC 4', 'AC', 'Spare: a 4th Volca\u2019s adapter or a pedal on the rack spare slots'),
+      spare('b-ac5', 'AC 5', 'AC'),
+      spare('b-ac6', 'AC 6', 'AC'),
+      { id: 'b-usbc1', port: 'USB-C 1', kind: 'USB-C', device: 'keystep37', what: 'KeyStep 37 mk2, 2 m USB-C ↔ USB-C cable', mA: 500, use: 'live', note: 'Arturia rates it 5 V 500 mA. If it stays dark on C-to-C, use its included USB-C → USB-A cable on USB-A 2.' },
+      { id: 'b-usba1', port: 'USB-A 1', kind: 'USB-A', device: 'midi-thru5', what: 'CME Thru5 WC (its included cable, up into the rack)', mA: 4, use: 'live', note: '20 mW.' },
+      spare('b-usbc2', 'USB-C 2', 'USB-C'),
+      spare('b-usba2', 'USB-A 2', 'USB-A', 'Spare: short phone top-ups while the KeyStep runs'),
+    ],
+    capacity: [
+      'AC: about 73 W (Volca Mix 10, MX28 3, right Kali 60) of about 1560 W. Three outlets spare.',
+      'USB: about 0.5 A live (KeyStep 0.5, Thru5 0.004) of the shared 3.1 A.',
+    ],
+  },
+];
+
+export const STRIP_NOTES: { buy: string[]; grounding: string[]; cautions: string[]; mounting: string[] } = {
+  buy: ['Strip B: a second One Beat OB6W3C (same model as strip A), about $15–25 on Amazon (price varies; check it is the 6-outlet, 2× USB-C + 2× USB-A version).'],
+  grounding: [
+    'Plug both strips into the same wall outlet behind the desk (its two receptacles), or at least outlets on the same circuit: never one on a circuit from another room. Two ground points a long way apart are the classic hum loop through the audio cables (CS11 board → patch bay → NightSky → RC-505 → Kalis spans both strips).',
+    'Never plug strip B into strip A (or either into an extension cord or the oraimo). One Beat\u2019s FAQ: "Never connect strip-to-strip"; daisy-chaining defeats the surge protection and the breaker, and UL listings forbid it.',
+    'The whole rig is about 180 W, far under one 15 A circuit, so sharing the outlet is not a load problem. Some safety guides ask for one strip per duplex outlet: if the room has another grounded outlet on the same circuit within reach, that is just as good.',
   ],
   cautions: [
-    'Port resets: the oraimo\u2019s USB-C PD ports could cut every port for a moment while renegotiating power when something was plugged in. The One Beat\u2019s ports are plain 5 V with no negotiation, so that should not happen; what it does on overload is not documented. Test once: start a KeyStep sequence, then plug a phone into USB-A 2.',
-    'Noise and ground: the KeyStep and Thru5 reach the Volcas only over 5-pin MIDI, which is opto-isolated at every receiver, so USB power cannot form a ground loop through them. Everything in the rig now hangs off one strip, one wall outlet and one ground point, the best case for avoiding hum.',
-    'Cord reach: 5 ft (1.5 m) from the wall outlet. The synth desk stands against the wall with that outlet behind it (best behind the left, board end), and the strip is under the desk top there; the desk travels up to 121 cm, so check the cord still hangs loose at full height. Do not add an extension cord in front of it, and never plug the oraimo (a power strip itself) into it.',
-    'One switch kills the whole rig. Leave the strip on and use the power-up order: Volca Mix, Volcas, board, RC-505 (volume down), Kalis last (and off first).',
-    'Spare-port caution: some buyers report the USB ports dying after months. If the KeyStep goes dark, try the USB-A cable on USB-A 2, then any 5 V phone charger on a wall outlet.',
+    'Port resets: the One Beat\u2019s ports are plain 5 V with no negotiation; what they do on overload is not documented. Test once: start a KeyStep sequence, then plug a phone into strip B USB-A 2.',
+    'Noise and ground: the KeyStep and Thru5 reach the Volcas only over 5-pin MIDI, which is opto-isolated at every receiver, so USB power cannot form a ground loop through them. With both strips on one outlet the rig still has one ground point.',
+    'Cord reach: 5 ft (1.5 m) each. The wall outlet is behind the desk\u2019s left (board) end; the desk travels up to 121 cm, so check both cords still hang loose at full height (strip B\u2019s runs about 40 cm further). No extension cord in front of either.',
+    'Two switches: power up strip B (Volca Mix, Volcas), then strip A (board, NightSky, RC-505 with its volume down, left Kali), right Kali last; off in reverse. Or leave both on and use each device\u2019s own switch.',
+    'Spare-port caution: some buyers report the USB ports dying after months. If the KeyStep goes dark, try strip B USB-A 2 with its USB-A cable, then strip A, then any 5 V phone charger.',
   ],
   mounting: [
-    'Two screws in the keyholes under the FlexiSpot EN1 top at the left rear corner (the board side), outlets facing the board; screws no longer than about 16 mm (5/8") in the 25 mm top. The strip rides with the desk; the mains cord drops to the wall outlet behind it.',
-    'Bricks on different faces: the PSB-1U, the Volca Mix adapter and the MX28 adapter on outlets that do not share a face, the slim IEC cords (CS11 and the two Kalis) beside them. The outlets are 1.6" apart; test-fit before screwing it up.',
-    'CS11 lead: from AC 1 under the desk top down to the floor behind the board and straight into the CS11\u2019s IEC inlet, which faces out the rear edge next to the MOD 2: about 1.5–1.8 m with 50 cm of slack for the desk travel (a 6 ft grounded IEC cord if the CS11\u2019s is shorter). Tie it to the rear rail with a strain-relief loop 5–10 cm from the inlet. The MOD IEC thru is spare.',
-    'Mains away from feet and signal: every mains lead runs behind the board and the desk, never across the front where you stand. Leads that leave the moving desk (CS11, Kalis, wall cord) get about 50 cm of slack in one loose loop at the left rear. Cross audio/MIDI at 90° if you must.',
-    'Unplug the strip cord from the wall when packing up, and never coil mains in with the guitar cables.',
+    'Strip A: two screws in the keyholes under the FlexiSpot EN1 top at the left rear corner (board side), outlets facing the board; screws no longer than about 16 mm (5/8") in the 25 mm top. Strip B the same way, centre rear under the rack\u2019s left edge. Both ride with the desk; their cords drop to the wall outlet behind the left end.',
+    'Bricks on different faces: on A the PSB-1U and the Strymon adapter apart, the IEC cords (CS11, Kali) beside them; on B the Volca Mix and MX28 adapters apart. The outlets are 1.6" apart; test-fit before screwing them up.',
+    'CS11 lead: from strip A AC 1 under the desk top down to the floor behind the board and straight into the CS11\u2019s IEC inlet, which faces out the rear edge next to the MOD 2: about 1.5–1.8 m with 50 cm of slack for the desk travel (a 6 ft grounded IEC cord if the CS11\u2019s is shorter). Tie it to the rear rail with a strain-relief loop 5–10 cm from the inlet. The MOD IEC thru is spare.',
+    'Mains away from feet and signal: every mains lead runs behind the board and the desk, never across the front where you stand. Leads that leave the moving desk (CS11, Kalis, both wall cords) get about 50 cm of slack in one loose loop at the rear. Cross audio/MIDI at 90° if you must.',
+    'Unplug both strip cords from the wall when packing up, and never coil mains in with the guitar cables.',
   ],
 };
 
-export const stripPort = (id: string) => STRIP_PLAN.ports.find((p) => p.id === id);
+export const stripById = (id: StripPlan['id']) => STRIPS.find((s) => s.id === id)!;
+export const allStripPorts = () => STRIPS.flatMap((s) => s.ports.map((p) => ({ ...p, strip: s.id })));
+export const stripPort = (id: string) => allStripPorts().find((p) => p.id === id);
+/** The strip ports a device is plugged into. */
+export const stripOf = (device: string) => allStripPorts().filter((p) => p.device === device);
 
-/** USB load on the strip's shared 5 V rail: `live` only, or live + charging. */
-export function stripUsbLoad(opts: { withCharging?: boolean } = {}) {
+/** USB load on a strip's shared 5 V rail: `live` only, or live + charging. */
+export function stripUsbLoad(strip: StripPlan, opts: { withCharging?: boolean } = {}) {
   const { withCharging = true } = opts;
-  return STRIP_PLAN.ports
+  return strip.ports
     .filter((p) => p.kind !== 'AC' && p.use && (withCharging || p.use === 'live'))
     .reduce((s, p) => s + (p.mA ?? 0), 0);
 }
 
-export const stripAcWatts = () => STRIP_PLAN.ports.filter((p) => p.kind === 'AC').reduce((s, p) => s + (p.watts ?? 0), 0);
+export const stripAcWatts = (strip: StripPlan) => strip.ports.filter((p) => p.kind === 'AC').reduce((s, p) => s + (p.watts ?? 0), 0);
+
+/** NightSky on the desk: its own 9 V adapter on strip A, off the board supply. */
+export const NIGHTSKY_POWER = {
+  device: 'nightsky',
+  spec: '9 V DC, center-negative, 2.1 mm barrel, 300 mA minimum; never more than 9 V (Strymon FAQ).',
+  pick: 'Strymon 9V DC Power Supply',
+  options: [
+    {
+      name: 'Strymon 9V DC Power Supply (USA)',
+      price: 19,
+      detail: 'Strymon\u2019s own stock adapter for all its pedals: 9 V center-negative, up to 667 mA, low noise, 100–240 V. Strymon store, $19.',
+      url: 'https://www.strymon.net/product/replacement-9v-power-supply/',
+    },
+    {
+      name: 'Truetone 1 SPOT (NW1)',
+      price: 29.99,
+      detail: '9 V center-negative 2.1 mm, 1700 mA, 10 ft output cable (handy from strip A to the NightSky with the desk up). $29.99 at Truetone, about $28 at Sweetwater/Amazon. Not isolated, but that only matters when one adapter feeds several pedals: here it feeds one.',
+      url: 'https://www.truetone.com/1SPOT/',
+    },
+  ],
+  notes: [
+    'Either is a regulated switching supply: avoid unregulated "9 V" wall warts (they read 11–13 V at light load, over the NightSky\u2019s 9 V maximum).',
+    'Never the Volca, Volca Mix or Alesis adapters: center-POSITIVE.',
+    'CS11 output 2 is free again (500 mA) for a future board pedal.',
+  ],
+};
 
 /** The oraimo S120 after the One Beat took over: spare, away from the rig. */
 export const ORAIMO_SPARE = {
@@ -717,9 +809,9 @@ export function powerWarnings(nameOf: (device: string) => string = (d) => d): st
   if (s.used > CS11.labelTotal) w.push(`CS11 + XP5 together draw ${s.used} mA, over the CS11\u2019s ${CS11.labelTotal} mA: Truetone does not say whether the XP5 load counts against it.`);
   w.push(
     'MC8 Pro needs at least 500 mA (600 mA with the relay ports, which are unused): CS11 output 1. Never a 250 mA output.',
-    'LVX, ACS1 and POG3 publish only "300 mA minimum" supply ratings (POG3: a 300 mA draw), so they take XP5 outputs 2–4 at 500 mA, nearest them on the left. The NightSky (300 mA minimum) is on the synth desk, fed from CS11 output 2 (500 mA) through the MOD 2 DC thru and a 3 m extension: UNVERIFIED, check it boots and stays quiet. The Ridge and Moho (250 mA minimum, 300 recommended) are on CS11 outputs 11 and 10 at 500 mA, and the Elipse on XP5 5: every Kernom has a 500 mA output.',
+    'LVX, ACS1 and POG3 publish only "300 mA minimum" supply ratings (POG3: a 300 mA draw), so they take XP5 outputs 2–4 at 500 mA, nearest them on the left. The NightSky (300 mA minimum) is on the synth desk on its own Strymon 9 V adapter (strip A AC 3), so CS11 output 2 is free. The Ridge and Moho (250 mA minimum, 300 recommended) are on CS11 outputs 11 and 10 at 500 mA, and the Elipse on XP5 5: every Kernom has a 500 mA output.',
     'DIP switches for CS11 outputs 3–6 must all be OFF (9 V). The HM300 and tuner sit on outputs 3–4 (5–6 are spare), and the NightSky/Ridge are 9 V maximum.',
-    'RC-505mkII draws about 1 A: its own PSB-1U only (on AC 2 of the One Beat strip). The Kali monitors are mains (IEC). VT-12 is a 3 V device. The KeyStep 37 mk2 is USB-C only and the Alesis module is center-positive: none of these go on the board supply. The Volcas are center-positive too: they live on the synth desk (see "Synth desk" below).',
+    'RC-505mkII draws about 1 A: its own PSB-1U only (on One Beat strip A AC 2). The Kali monitors are mains (IEC). VT-12 is a 3 V device. The KeyStep 37 mk2 is USB-C only and the Alesis module is center-positive: none of these go on the board supply. The Volcas are center-positive too: they live on the synth desk (see "Synth desk" below).',
     `${s.outputsFree} outputs are free for new pedals (${ALL_OUTPUTS.filter((o) => !outputUse(o.id).loads.length).map((o) => `${o.unit} ${o.n} (${o.mA} mA)`).join(', ')}).`,
     'Bass corner power is UNKNOWN but separate: the second GTP7000 and the Fig Fumb are not on the board supply. See "Bass corner" below.',
   );

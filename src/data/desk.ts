@@ -48,8 +48,10 @@ export const DESK_KALIS = [
   { side: 'right', label: 'Kali R', x: DESK.w + 55, y: 10, w: 254, d: 286, toeIn: 30 },
 ];
 
-/** Under the desktop, left rear (board side): the One Beat strip (127 × 48 mm), outlets facing the board. */
+/** Under the desktop, left rear (board side): One Beat strip A (127 × 48 mm), outlets facing the board. */
 export const DESK_STRIP = { x: 8, y: 30, w: 48, d: 127 };
+/** Under the desktop, centre rear (under the rack's left edge): strip B, to buy, for the desk gear. */
+export const DESK_STRIP_B = { x: 380, y: 12, w: 127, d: 48 };
 
 export const DESK_LAYOUT: DeskItem[] = [
   // volca rack, top tier (rear, highest): spare.
@@ -66,15 +68,15 @@ export const DESK_LAYOUT: DeskItem[] = [
   { id: 'drum', label: 'Volca Drum', gear: 'volca-drum', x: col(2), y: tier.bottom, ...SLOT, note: 'Bottom tier. Stereo into Volca Mix channel 3. Right-angle MIDI plug.' },
   { id: 'free', label: 'Free (phone, notes)', x: 70, y: 20, w: 320, d: 200 },
   // Front row: the RC-505 on the left (nearest the board), the KeyStep on the right, in front of the rack.
-  { id: 'nightsky', label: 'NightSky', gear: 'nightsky', x: 10, y: DESK.d - 10 - 234 - 10 - 114, w: 178, d: 114, note: 'Front left, right behind the RC-505\u2019s left end, nearest the board: the 3 m patch bay leads (MOD 2 B/C, MIDI 1, DC thru) land here, its L/R outs go to RC-505 INST 1 on 50 cm TS and its MIDI OUT (Through) to the RC-505 MIDI IN. INPUT switch INST (LINE if it clips). Knobs within reach over the RC-505; the MC8 switches it over MIDI.', uncertain: 'Power over the MOD 2 DC thru and a 3 m extension is unverified.' },
+  { id: 'nightsky', label: 'NightSky', gear: 'nightsky', x: 10, y: DESK.d - 10 - 234 - 10 - 114, w: 178, d: 114, note: 'Front left, right behind the RC-505\u2019s left end, nearest the board: the 3 m patch bay leads (MOD 2 B/C, MIDI 1) land here, its L/R outs go to RC-505 INST 1 on 50 cm TS and its MIDI OUT (Through) to the RC-505 MIDI IN. INPUT switch INST (LINE if it clips). Knobs within reach over the RC-505; the MC8 switches it over MIDI. Power: its own Strymon 9 V adapter from strip A AC 3, under the desk right behind it.' },
   { id: 'rc505', label: 'RC-505mkII', gear: 'rc505', x: 10, y: DESK.d - 10 - 234, w: 420, d: 234, note: 'Front left, closest to the board: INST 1 from the NightSky behind it; the 3 m patch bay leads reach the NightSky with slack for the height travel.' },
-  { id: 'keystep', label: 'KeyStep 37 mk2', gear: 'keystep37', x: DESK.w - 10 - 547, y: DESK.d - 10 - 148, w: 547, d: 148, note: 'Front right, in front of the rack, where your hands are. USB-C to the strip under the desk.' },
+  { id: 'keystep', label: 'KeyStep 37 mk2', gear: 'keystep37', x: DESK.w - 10 - 547, y: DESK.d - 10 - 148, w: 547, d: 148, note: 'Front right, in front of the rack, where your hands are. USB-C to strip B under the desk.' },
 ];
 
 export const DESK_PLACEMENT = [
   'The FlexiSpot EN1 stands against the wall to the right of the board, its left end 20–30 cm from the board\u2019s rear-right corner, where the MOD 2 patch bay is. Turn right from the board and the RC-505 is in front of you.',
   'Volca rack back right, 3–5 cm off the wall so the Volcas\u2019 top-rear jacks and plugs clear it. Its bottom-left slot (the Rolls MX28) sits right behind the RC-505; the KeyStep goes in front of the rack with about 13 cm between them.',
-  'The One Beat strip is screwed under the desktop at the left rear (board side), so it travels with everything on the desk. Its 5 ft cord drops to the wall outlet behind the desk: at full height (121 cm) check it still hangs loose. The CS11 lead to the board then needs about 1.5–1.8 m (see /board#strip).',
+  'Two One Beat strips are screwed under the desktop, so they travel with everything on the desk. Strip A (owned) at the left rear, board side: CS11, RC-505, NightSky adapter, left Kali. Strip B (to buy) at the centre rear under the rack\u2019s left edge: Volca Mix, MX28, right Kali, KeyStep, Thru5. Both 5 ft cords drop to the same wall outlet behind the desk\u2019s left end (B\u2019s runs about 40 cm left first): at full height (121 cm) check they still hang loose. The CS11 lead to the board needs about 1.5–1.8 m (see /board#strip).',
   'Kali LP-8 monitors (254 × 286 mm each, 42 cm tall) on stands at the desk\u2019s two rear corners, just clear of the desk so the rising desk and rack never touch them: about 1.3–1.4 m apart centre to centre, toed in about 30° toward where you play (an equilateral triangle puts you about 1.2 m in front of them). The left one stands in the gap between the desk and the board\u2019s rear: keep it clear of the patch bay leads.',
   'Kali height: the stands do not move with the desk. Tweeters about 120–130 cm favour playing standing with the guitar; seated (ears about 110–120 cm) tilt them down slightly or lower the stands for a long seated session. Close to the wall: boundary EQ up, down, down on both (see the Kali gear page).',
   'Heights: a memory preset for seated synth work (about 71–76 cm) and one for standing with the guitar (start at 95–105 cm, so the RC-505 faders are reachable over the guitar). The rack\u2019s top tier is about 28 cm above the desk top.',
@@ -86,9 +88,9 @@ export const DESK_PLACEMENT = [
 
 /** Sit/stand cautions for the moving desk. */
 export const DESK_SIT_STAND = [
-  'Slack: every cable that leaves the desk (patch bay leads, Kali cables and mains cords, the CS11 lead, the Alesis and PC leads, the wall cord) needs about 50 cm of slack for the 50 cm travel. Bundle it in one loose loop at the left rear, not draped over the board.',
+  'Slack: every cable that leaves the desk (patch bay leads, Kali cables and mains cords, the CS11 lead, the Alesis and PC leads, the two strip wall cords) needs about 50 cm of slack for the 50 cm travel. Bundle it in one loose loop at the left rear, not draped over the board.',
   'Raise it slowly the first few times and watch the cables at the back and the board side; stop and re-route if anything tightens or catches on the rack, a Kali stand or the board.',
-  'Nothing under the desk that the top can come down on: the strip is under the top, and the board and Kali stands stay clear of the desk\u2019s footprint.',
+  'Nothing under the desk that the top can come down on: the strips are under the top, and the board and Kali stands stay clear of the desk\u2019s footprint.',
   'The volca rack\u2019s size is still unverified (604 × 285 mm from one retailer listing): Steven, measure it on the desk, especially the depth, before fixing anything in place.',
 ];
 
@@ -103,7 +105,7 @@ export interface DeskCable {
 export const DESK_CABLES: DeskCable[] = [
   { from: 'MOD 2 TRS B / C (board)', to: 'NightSky L / R IN', cable: '2× 1/4" TS instrument cable', length: '3 m (10 ft)', note: 'Floor to desk top: about 1.1–1.3 m seated, 1.4–1.6 m standing, plus slack for the travel. 1.5 m is too tight once the desk goes up. NightSky INPUT switch INST (LINE if it clips).' },
   { from: 'MOD 2 MIDI 1 (board)', to: 'NightSky MIDI IN', cable: '5-pin DIN', length: '3 m', note: 'Same run as the audio leads.' },
-  { from: 'MOD 2 DC thru (board)', to: 'NightSky 9 V', cable: '5.5 × 2.1 mm DC extension (male–female)', length: '3 m', note: 'Fed from CS11 output 2 on a DC18 under the board. UNVERIFIED: voltage drop and jack reliability; check it boots and stays quiet at full height. Fallback: a 9 V 300 mA+ center-negative adapter (needs another outlet: the strip is full).' },
+  { from: 'One Beat strip A AC 3 (under the desktop)', to: 'NightSky 9 V', cable: 'Strymon 9V DC Power Supply (or Truetone 1 SPOT)', length: 'included', note: '9 V center-negative, 300 mA minimum (Strymon). The strip is right under the NightSky: no DC run from the board.' },
   { from: 'NightSky L / R OUT', to: 'RC-505 INST 1 L/MONO + R', cable: '2× 1/4" TS patch', length: '50 cm', note: 'New. The NightSky is right behind the RC-505.' },
   { from: 'NightSky MIDI OUT (PRESET 6 red = Through)', to: 'RC-505 MIDI IN', cable: '5-pin DIN', length: '30–50 cm', note: 'New.' },
   { from: 'RC-505 MIDI OUT', to: 'KeyStep 37 mk2 MIDI IN', cable: '5-pin DIN', length: '1 m', note: 'Owned (the old KeyStep → Volca Keys cable). Both on the desk.' },
@@ -115,8 +117,9 @@ export const DESK_CABLES: DeskCable[] = [
   { from: 'PC 3.5 mm out', to: 'Rolls MX28 CH3 L/R', cable: '3.5 mm TRS → 2× 1/4" TS', length: '2–3 m', note: 'Measure at standing height plus 50 cm. Or the PC into the Alesis AUX IN (3.5 mm) and leave CH3 free.' },
   { from: 'Rolls MX28 OUT L/R', to: 'RC-505 INST 2 L/MONO + R', cable: '2× 1/4" TS', length: '0.5–1 m', note: 'The MX28 is in the rack slot right behind the RC-505. INST2 GAIN = LINE, STEREO LINK INST2 ON.' },
   { from: 'RC-505 MAIN L/MONO / R', to: 'Kali LP-8 left / right TRS input', cable: '2× 1/4" TS–TS', length: 'about 3 m', note: 'Desk to the stands at the rear corners, with slack for the travel. Unbalanced: keep the runs short and away from mains leads.' },
-  { from: 'One Beat AC 4 / AC 6 (under the desktop)', to: 'Kali LP-8 left / right', cable: 'Included IEC mains cords', length: 'included', note: 'From the moving desk to fixed stands: leave 50 cm of slack.' },
-  { from: 'One Beat AC 5 (under the desktop)', to: 'Rolls MX28 DC IN', cable: 'Included 12 V adapter', length: 'included', note: 'Center-negative: not interchangeable with the Volca Mix adapter.' },
-  { from: 'One Beat USB-C 1 (under the desktop)', to: 'KeyStep 37 mk2', cable: 'USB-C ↔ USB-C', length: '2 m' },
-  { from: 'One Beat USB-A 1 (under the desktop)', to: 'Thru5 WC', cable: 'Included USB cable', length: 'included', note: 'If it does not reach the rack: 1.5–2 m USB-A → USB-C.' },
+  { from: 'One Beat strip A AC 4 / strip B AC 3 (under the desktop)', to: 'Kali LP-8 left / right', cable: 'Included IEC mains cords', length: 'included', note: 'From the moving desk to fixed stands: leave 50 cm of slack. Strip B is about 60 cm closer to the right Kali; if its cord is still short, a 2.5–3 m IEC C13 cord.' },
+  { from: 'One Beat strip B AC 1 (under the desktop)', to: 'Volca Mix DC IN', cable: 'Included 9 V adapter', length: 'included', note: 'Strip B is right under the rack.' },
+  { from: 'One Beat strip B AC 2 (under the desktop)', to: 'Rolls MX28 DC IN', cable: 'Included 12 V adapter', length: 'included', note: 'Center-negative: not interchangeable with the Volca Mix adapter.' },
+  { from: 'One Beat strip B USB-C 1 (under the desktop)', to: 'KeyStep 37 mk2', cable: 'USB-C ↔ USB-C', length: '2 m' },
+  { from: 'One Beat strip B USB-A 1 (under the desktop)', to: 'Thru5 WC', cable: 'Included USB cable', length: 'included', note: 'Strip B is under the rack, so the included cable should reach.' },
 ];

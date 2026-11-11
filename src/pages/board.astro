@@ -99,7 +99,7 @@ const allSources = Object.values(BOARD_SOURCES);
       <dt>Board</dt><dd>{BOARD.name} ({BOARD.w} × {BOARD.d} mm), model PW-XPNDPB-02</dd>
       <dt>Supply</dt><dd><strong>{SUPPLY.name}</strong> · {SUPPLY.status} · {SUPPLY.outputs}</dd>
       <dt>Load</dt><dd>CS11 {load.cs11} of {load.cs11Limit} mA · XP5 {load.xp5} of {load.xp5Limit} mA · {load.total} mA together ({totalPct}% of the CS11 alone){loadAll.total !== load.total && <> · {loadAll.total} mA with the optional Volca</>}</dd>
-      <dt>Mains &amp; USB</dt><dd><a href="/power#strip">One Beat surge-protector strip</a> (owned) under the synth desk top: CS11, RC-505, Volca Mix, MX28 and both Kali monitors on AC, KeyStep and Thru5 on USB. The oraimo is spare.</dd>
+      <dt>Mains &amp; USB</dt><dd>Two <a href="/power#strip">One Beat surge-protector strips</a> under the synth desk top, into the same wall outlet. Strip A (owned, board side): CS11, RC-505, NightSky adapter, left Kali, Spark LINK charging. Strip B (to buy): Volca Mix, MX28, right Kali, KeyStep and Thru5 on USB. The oraimo is spare.</dd>
       <dt>Rough cost</dt><dd><strong>{money(costLo)}–{money(costHi)}</strong> <small class="muted">cables + mounting (the CS11, XP5, MOD 2 patch bay, Velcro and strip are owned); the low end assumes you already own the "maybe own" cables and skips the optional Dual Lock</small></dd>
     </dl>
     <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, totalPct)}%`} /></div>
@@ -217,7 +217,7 @@ const allSources = Object.values(BOARD_SOURCES);
   <div class="card">
     <span class="badge">owned</span>
     <h3 style="margin-top:6px">{SUPPLY.name}</h3>
-    <p>{SUPPLY.outputs} · {SUPPLY.size} · USB from the <a href="/power#strip">One Beat strip</a></p>
+    <p>{SUPPLY.outputs} · {SUPPLY.size} · USB from the <a href="/power#strip">One Beat strips</a></p>
     <p>{SUPPLY.whyXp5}</p>
     <ul>{SUPPLY.why.map((w) => <li>{w}</li>)}</ul>
     <p>{SUPPLY.sources.map((src) => <small><a href={src.url} rel="noopener noreferrer" target="_blank">{src.label}</a>{' '}</small>)}</p>
@@ -226,8 +226,8 @@ const allSources = Object.values(BOARD_SOURCES);
     <strong>Before you plug in</strong>
     <ul>{SUPPLY.cautions.map((c) => <li>{c}</li>)}</ul>
   </div>
-  <h3 id="strip">Mains: the One Beat strip</h3>
-  <p>Steven's One Beat strip (six grounded outlets, 900 J surge protection) is the one mains point for the board and the synth desk. Port plan on the <a href="/power#strip">power page</a>; desk layout at <a href="/power#desk">/power#desk</a>.</p>
+  <h3 id="strip">Mains: the One Beat strips</h3>
+  <p>Two One Beat strips (six grounded outlets and 900 J surge protection each) are the mains points for the board and the synth desk: strip A (owned) at the board side feeds the CS11, strip B (to buy) the desk gear. Both into the same wall outlet, never one into the other. Port plan on the <a href="/power#strip">power page</a>; desk layout at <a href="/power#desk">/power#desk</a>.</p>
   <ul>{STRIP_MOUNTING.map((m) => <li>{m}</li>)}</ul>
 
   <h2 id="outlets">Output plan: CS11 + XP5</h2>

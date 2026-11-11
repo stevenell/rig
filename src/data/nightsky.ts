@@ -236,7 +236,7 @@ export const NS_NOT_GLOBAL: { setting: string; where: string; target: string }[]
 
 /** Optional first step: firmware. */
 export const NS_FIRMWARE: string[] = [
-  'Optional, and before the reset. NightSky powered (on its DC from CS11 output 2 via the patch bay; USB does not power it). Laptop USB → NightSky mini-USB on the back.',
+  'Optional, and before the reset. NightSky powered (on its own Strymon 9 V adapter from strip A; USB does not power it). Laptop USB → NightSky mini-USB on the back.',
   'Install Strymon Update 2 (strymon.net/update) and open it: it finds the pedal. Click the device box at the top right to see the installed firmware.',
   'v1.07 (March 2021) is current. If it shows older, click INSTALL UPDATE and do not unplug USB or power until it finishes. 1.06 fixed saving presets by MIDI PC; 1.07 lets a preset store expression control of SHIMMER INTERVAL.',
 ];
