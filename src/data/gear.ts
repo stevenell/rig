@@ -1695,7 +1695,7 @@ export const GEAR: Gear[] = [
     name: 'MC8',
     maker: 'Morningstar',
     category: 'control',
-    role: 'MIDI brain. Steven\u2019s unit is an MC8 Pro: 128 banks, 24 presets and 32 messages per preset, 4 expression presets per bank (checked against his All Banks backup). The plan uses A–H / I–P (page 2) and a few Q–T helpers, ≤ 16 messages each, so it also reads on a plain MC8 (banks 1–30).',
+    role: 'MIDI brain. Steven\u2019s unit is an MC8 Pro: 128 banks, 24 presets and 32 messages per preset, 4 expression presets per bank (checked against his All Banks backup). The plan uses those limits: all three pages (A–H, I–P, Q–X), banks up to 39 and up to 20 messages in a preset, so it needs the Pro (a plain MC8 stops at 30 banks, 22 presets and 16 messages).',
     io: 'MC8 Pro: 5-pin DIN MIDI In + Out, 3.5 mm TRS MIDI In + Out, 4× 1/4" TRS Omniports (TRS MIDI out / expression in / aux switches), 2 relay ports (A/B), USB-C Device + USB-C Host, Bluetooth MIDI',
     power: 'MC8 Pro: 9–12 V center-negative, at least 500 mA at 9 V (600 mA with the relay ports; more at higher brightness or powering a USB Host device). Never above 12 V. (Plain MC8: 120 mA.)',
     midi: {

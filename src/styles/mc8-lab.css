@@ -1,0 +1,104 @@
+/* /mc8/lab: findings written on the phone at the pedalboard. Colours come from rig.css variables only. */
+
+/* ---- a note, read-only (inbox, bank page, gear pages) ---- */
+.lab-facts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 2px; }
+.lab-facts .where { font-weight: 600; font-family: "Space Grotesk", sans-serif; color: var(--text); }
+.badge.v-keep { color: var(--good); border-color: rgba(74, 222, 128, 0.45); font-weight: 600; }
+.badge.v-change { color: var(--warn); border-color: rgba(251, 191, 36, 0.45); font-weight: 600; }
+.badge.v-drop { color: var(--bad); border-color: rgba(248, 113, 113, 0.45); font-weight: 600; }
+.preset-head + .lab-note { border-top: 0; }
+.lab-ended { font-size: 0.88rem; color: var(--muted); margin: 2px 0; }
+.lab-ended b { color: var(--text); font-weight: 500; }
+.lab-note.closed .note-body, .lab-note.closed .lab-ended b { color: var(--muted); }
+.lab-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.lab-actions form { display: flex; gap: 6px; align-items: center; }
+.lab-actions input[type="text"] { width: 5.5rem; }
+.lab-actions button { min-height: 40px; }
+.lab-banklist { list-style: none; margin: 0; padding: 0; }
+.lab-banklist li { border-top: 1px solid var(--line); }
+.lab-banklist li:first-child { border-top: 0; }
+.lab-banklist a { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 2px; color: var(--text); }
+.lab-banklist a:hover { text-decoration: none; color: var(--accent); }
+.lab-banklist .num { flex: none; min-width: 2.2rem; color: var(--accent); font-variant-numeric: tabular-nums; font-family: "Space Grotesk", sans-serif; font-weight: 600; }
+.lab-banklist .name { flex: 1; min-width: 0; font-weight: 600; font-family: "Space Grotesk", sans-serif; }
+.lab-banklist small { font-weight: 400; font-family: "IBM Plex Sans", system-ui, sans-serif; }
+
+/* ---- bank page: the MC8 page, two rows of four ---- */
+.lab-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-bottom: 8px; }
+.lab-tabs button {
+  min-height: 44px; background: var(--surface); color: var(--muted); border: 1px solid var(--line); font-weight: 600;
+}
+.lab-tabs button[aria-selected="true"] { color: var(--text); border-color: var(--accent); }
+.lab-tabs button { position: relative; }
+/* A key on this page is picked. */
+.lab-tabs button .dot { position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); }
+.lab-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.lab-key {
+  position: relative; min-height: 72px; padding: 6px 3px; border-radius: 10px; text-align: center;
+  background: var(--surface); color: var(--text); border: 2px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.lab-key .letter { font-family: "Space Grotesk", sans-serif; font-size: 1.25rem; font-weight: 700; line-height: 1; color: var(--accent); }
+.lab-key .name { font-size: 0.75rem; font-weight: 500; line-height: 1.15; color: var(--muted); max-width: 100%; overflow-wrap: anywhere; }
+.lab-key.empty .letter { color: var(--muted); }
+.lab-key[aria-pressed="true"] { border-color: var(--accent-2); background: var(--surface-2); }
+.lab-key[aria-pressed="true"] .name { color: var(--text); }
+.lab-key.main { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.lab-key .n {
+  position: absolute; top: 3px; right: 4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
+  background: var(--warn); color: #1a1206; font-size: 0.68rem; font-weight: 700; line-height: 18px;
+}
+.lab-picked { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 48px; margin: 8px 0 2px; font-size: 0.88rem; color: var(--muted); }
+.lab-chip {
+  min-height: 44px; min-width: 44px; padding: 4px 12px; border-radius: 99px; font-size: 0.92rem; font-weight: 600;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line); touch-action: manipulation;
+}
+.lab-chip[aria-pressed="true"], .lab-chip.main { border-color: var(--accent); color: var(--accent); }
+.lab-chip.clear { color: var(--muted); font-weight: 500; }
+a.lab-chip { display: inline-flex; align-items: center; justify-content: center; }
+a.lab-chip:hover { text-decoration: none; border-color: var(--accent); }
+
+.lab-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 14px 0 6px; }
+.lab-verdicts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.lab-verdicts button {
+  min-height: 60px; font-size: 1.05rem; background: var(--surface); color: var(--text); border: 2px solid var(--line); touch-action: manipulation;
+}
+.lab-verdicts button[data-verdict="keep"][aria-pressed="true"] { background: var(--good); border-color: var(--good); color: #06160c; }
+.lab-verdicts button[data-verdict="change"][aria-pressed="true"] { background: var(--warn); border-color: var(--warn); color: #1a1206; }
+.lab-verdicts button[data-verdict="drop"][aria-pressed="true"] { background: var(--bad); border-color: var(--bad); color: #1c0606; }
+.lab-rating { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.lab-rating button { min-height: 48px; font-size: 1rem; background: var(--surface); color: var(--muted); border: 1px solid var(--line); touch-action: manipulation; }
+.lab-rating button.on { background: var(--surface-2); color: var(--accent); border-color: var(--accent); }
+.lab-form textarea { min-height: 96px; }
+.lab-more { margin-top: 14px; }
+.lab-more > summary { min-height: 44px; display: flex; align-items: center; font-size: 0.95rem; }
+.lab-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lab-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.lab-row input { flex: 1; min-width: 0; min-height: 44px; }
+.lab-row button { flex: none; min-height: 44px; }
+.lab-entries { list-style: none; margin: 8px 0 0; padding: 0; }
+.lab-entries li {
+  display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 10px; margin-top: 6px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; font-size: 0.93rem;
+}
+.lab-entries li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lab-entries button { flex: none; min-width: 44px; min-height: 40px; background: transparent; color: var(--muted); border: 0; font-size: 1.1rem; }
+.lab-hint { font-size: 0.85rem; color: var(--warn); min-height: 1.3em; margin: 6px 0 0; }
+
+/* ---- fixed save bar, above the phone tab bar (as on /learn/exercises) ---- */
+.lab-spacer { height: 84px; }
+.lab-bar {
+  position: fixed; z-index: 25; left: 0; right: 0; bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+  background: var(--surface); border-top: 1px solid var(--line);
+}
+@media (min-width: 820px) {
+  .lab-bar { bottom: 0; padding: 10px max(24px, calc((100vw - 980px) / 2 + 24px)); }
+}
+.lab-bar .sum { flex: 1; min-width: 0; font-size: 0.88rem; color: var(--muted); line-height: 1.3; overflow-wrap: anywhere; }
+.lab-bar .sum strong { color: var(--text); font-family: "Space Grotesk", sans-serif; }
+.lab-bar .sum.ok { color: var(--good); }
+.lab-bar .sum.err { color: var(--bad); }
+.lab-bar .sum button { background: none; color: var(--accent-2); padding: 6px 4px; font-weight: 600; text-decoration: underline; }
+.lab-bar #lab-save { flex: none; min-width: 7.5rem; min-height: 52px; font-size: 1.05rem; }

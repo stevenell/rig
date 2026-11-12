@@ -1,0 +1,516 @@
+---
+import { env } from 'cloudflare:workers';
+import '../../../styles/mc8-lab.css';
+import RigLayout from '../../../layouts/RigLayout.astro';
+import { PLAN_VERSION } from '../../../data/mc8';
+import { LAB_PEDALS, isLabBank, labBank } from '../../../data/mc8-lab';
+import { listSongs } from '../../../lib/db';
+import { LAB_BANKS_MAX, LAB_CLOCK, LAB_KEYS, LAB_LIMITS, LAB_VERDICTS, VERDICT_LABEL, pageRows, type LabNote } from '../../../lib/lab-notes';
+import { listLabNotes } from '../../../lib/lab-notes-db';
+
+const param = Astro.params.bank ?? '';
+const n = Number(param);
+if (!/^[1-9]\d{0,2}$/.test(param) || !isLabBank(n)) return new Response('Not found', { status: 404 });
+const bank = labBank(n);
+
+let notes: LabNote[] = [];
+let dbError = '';
+try {
+  notes = await listLabNotes(env.DB, { bank: n });
+} catch (e: any) {
+  dbError = String(e?.message || e);
+}
+const song = bank.kind === 'song' ? (await listSongs(env.DB).catch(() => [])).find((s) => s.mc8_bank === n) : undefined;
+const title = `Bank ${n}${bank.name ? ` · ${bank.name}` : ''}${song ? `: ${song.title}` : ''}`;
+const keyOf = (key: string) => bank.keys[LAB_KEYS.indexOf(key)];
+const pageLabel = (p: number) => `${LAB_KEYS[p * 8]}–${LAB_KEYS[p * 8 + 7]}`;
+
+// For the page script. "<" is escaped so note text cannot close the script tag.
+const data = JSON.stringify({
+  bank: n,
+  plan: PLAN_VERSION,
+  pages: bank.pages,
+  names: Object.fromEntries(bank.keys.filter((k) => k.name).map((k) => [k.key, k.name])),
+  pedals: LAB_PEDALS,
+  maxEnded: LAB_LIMITS.endedOn,
+  notes,
+}).replace(/</g, '\\u003c');
+---
+
+<RigLayout title={`Lab · bank ${n}`}>
+  <div class="lab-chips" style="align-items:center">
+    <a href="/mc8/lab" style="margin-right:auto">← Lab notes</a>
+    {n > 1 && <a class="lab-chip" href={`/mc8/lab/${n - 1}`} aria-label={`Bank ${n - 1}`}>‹ {n - 1}</a>}
+    {n < LAB_BANKS_MAX && <a class="lab-chip" href={`/mc8/lab/${n + 1}`} aria-label={`Bank ${n + 1}`}>{n + 1} ›</a>}
+  </div>
+  <h1>{title}</h1>
+  <p class="lede">
+    Tap the keys that are on, then Keep, Change or Drop.
+    {bank.kind === 'plan' && <a href={`/mc8#bank-${n}`}>What the keys send →</a>}
+    {bank.kind === 'song' && <>Key names are the song template&rsquo;s.</>}
+    {bank.kind === 'free' && <>This bank is not in the plan, so the keys have no names.</>}
+  </p>
+  {dbError && <div class="flag">Database not ready: <code>{dbError}</code>.</div>}
+  <noscript><div class="flag">This page needs JavaScript to save notes.</div></noscript>
+
+  <section class="lab-form" id="lab">
+    {
+      bank.pages.length > 1 && (
+        <div class="lab-tabs" role="tablist" aria-label="MC8 page">
+          {bank.pages.map((p) => (
+            <button type="button" role="tab" data-page={p} aria-selected={p === bank.pages[0] ? 'true' : 'false'}>
+              Page {p + 1} <small>{pageLabel(p)}</small>
+            </button>
+          ))}
+        </div>
+      )
+    }
+    {
+      bank.pages.map((p) => (
+        <div class="lab-grid" data-page={p} hidden={p !== bank.pages[0]}>
+          {pageRows(p).flat().map((key) => {
+            const k = keyOf(key);
+            return (
+              <button type="button" class:list={['lab-key', { empty: !k.name }]} data-key={key} aria-pressed="false" aria-label={`${key} ${k.name}`} title={k.purpose || undefined}>
+                <span class="letter">{key}</span>
+                <span class="name">{k.name}</span>
+                <span class="n" hidden />
+              </button>
+            );
+          })}
+        </div>
+      ))
+    }
+    <div class="lab-picked" id="lab-picked" aria-live="polite"></div>
+
+    <p class="lab-label">Verdict</p>
+    <div class="lab-verdicts">
+      {LAB_VERDICTS.map((v) => <button type="button" data-verdict={v} aria-pressed="false">{VERDICT_LABEL[v]}</button>)}
+    </div>
+
+    <p class="lab-label">Rating (optional)</p>
+    <div class="lab-rating">
+      {[1, 2, 3, 4, 5].map((r) => <button type="button" data-rating={r} aria-label={`${r} of 5`}>{r}</button>)}
+    </div>
+
+    <p class="lab-label">Note (optional; the keyboard&rsquo;s mic key takes dictation)</p>
+    <textarea id="lab-body" maxlength={LAB_LIMITS.body} placeholder="What you heard, what to change" aria-label="Note"></textarea>
+
+    <details class="lab-more" id="lab-more">
+      <summary>Ended on: knob positions <span id="lab-ended-n" style="margin-left:6px"></span></summary>
+      <p class="lab-label" style="margin-top:0">Pedal</p>
+      <div class="lab-chips" id="lab-pedals">
+        {LAB_PEDALS.map((p) => <button type="button" class="lab-chip" data-pedal={p.id} aria-pressed="false">{p.name}</button>)}
+      </div>
+      <p class="lab-label">Knob</p>
+      <div class="lab-chips" id="lab-knobs"></div>
+      <div class="lab-row">
+        <input type="text" id="lab-knob-other" maxlength={LAB_LIMITS.endedKnob} placeholder="or type a knob or setting" autocapitalize="none" aria-label="Another knob" />
+      </div>
+      <p class="lab-label">Ended on (o&rsquo;clock)</p>
+      <div class="lab-chips" id="lab-clock">
+        {LAB_CLOCK.map((c) => <button type="button" class="lab-chip" data-value={c}>{c.replace(" o'clock", '')}</button>)}
+      </div>
+      <div class="lab-row">
+        <input type="text" id="lab-value" maxlength={LAB_LIMITS.endedValue} placeholder="or type it: 7.3, 9:30, max" autocapitalize="none" aria-label="Value" />
+        <button type="button" id="lab-add">Add</button>
+      </div>
+      <p class="lab-hint" id="lab-hint" role="status"></p>
+      <ul class="lab-entries" id="lab-entries"></ul>
+      <label style="margin-top:12px">Pedal this note is about (optional)
+        <select id="lab-gear">
+          <option value="">none</option>
+          {LAB_PEDALS.map((p) => <option value={p.id}>{p.name}</option>)}
+        </select>
+      </label>
+    </details>
+  </section>
+
+  <h2>Notes on this bank</h2>
+  <section class="card" id="lab-notes"><p class="muted">{notes.length === 0 ? 'No notes yet.' : `${notes.length} note${notes.length === 1 ? '' : 's'}.`}</p></section>
+  <p><a href={`/mc8/lab/inbox?bank=${n}`}>Inbox for this bank →</a></p>
+
+  <div class="lab-spacer"></div>
+  <div class="lab-bar">
+    <div class="sum" id="lab-sum" role="status"></div>
+    <button type="button" id="lab-save" disabled>Save</button>
+  </div>
+
+  <script type="application/json" id="lab-data" set:html={data} />
+
+  <script>
+    import { endedOnText, labStatusText, pageOfKey, type LabNote } from '../../../lib/lab-notes';
+
+    interface Data {
+      bank: number;
+      plan: string;
+      pages: number[];
+      names: Record<string, string>;
+      pedals: { id: string; name: string; knobs: string[] }[];
+      maxEnded: number;
+      notes: LabNote[];
+    }
+    /** keys are in the order tapped: keys[0] is the main key the note attaches to. */
+    interface Draft {
+      keys: string[];
+      verdict: string;
+      rating: number | null;
+      body: string;
+      gear: string;
+      ended: Record<string, string>;
+    }
+
+    const data = JSON.parse(document.getElementById('lab-data')!.textContent!) as Data;
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    };
+
+    // The draft survives a reload (a dropped connection, the Access sign-in page).
+    const DRAFT = `rig-lab-draft-${data.bank}`;
+    const blank = (): Draft => ({ keys: [], verdict: '', rating: null, body: '', gear: '', ended: {} });
+    const load = (): Draft => {
+      try {
+        return { ...blank(), ...JSON.parse(localStorage.getItem(DRAFT) || '{}') };
+      } catch {
+        return blank();
+      }
+    };
+    const persist = () => {
+      try {
+        localStorage.setItem(DRAFT, JSON.stringify(draft));
+      } catch {}
+    };
+
+    let draft = load();
+    let notes = data.notes;
+    let page = draft.keys.length ? pageOfKey(draft.keys[0]) : data.pages[0];
+    if (!data.pages.includes(page)) page = data.pages[0];
+    let pedal = '';
+    let knob = '';
+    let flash: { text: string; cls: string; undo?: string } | null = null;
+    /** The draft behind the last save: Undo deletes that note and puts this back. */
+    let saved: Draft | null = null;
+    let busy = false;
+
+    const body = $<HTMLTextAreaElement>('lab-body');
+    const gear = $<HTMLSelectElement>('lab-gear');
+    const knobOther = $<HTMLInputElement>('lab-knob-other');
+    const valueInput = $<HTMLInputElement>('lab-value');
+    const hint = $('lab-hint');
+    const saveBtn = $<HTMLButtonElement>('lab-save');
+    const keyBtns = [...document.querySelectorAll<HTMLButtonElement>('.lab-key')];
+    const where = (key: string | null) => (key ? `${key}${data.names[key] ? ` ${data.names[key]}` : ''}` : 'whole bank');
+    const hasContent = () => !!(draft.verdict || draft.rating || draft.body.trim() || Object.keys(draft.ended).length);
+
+    function renderKeys() {
+      const open = new Map<string, number>();
+      for (const n of notes) if (n.status === 'open' && n.key) open.set(n.key, (open.get(n.key) ?? 0) + 1);
+      for (const b of keyBtns) {
+        const k = b.dataset.key!;
+        b.setAttribute('aria-pressed', String(draft.keys.includes(k)));
+        b.classList.toggle('main', draft.keys[0] === k);
+        const badge = b.querySelector<HTMLElement>('.n')!;
+        badge.hidden = !open.has(k);
+        badge.textContent = String(open.get(k) ?? '');
+      }
+      document.querySelectorAll<HTMLElement>('.lab-grid').forEach((g) => (g.hidden = Number(g.dataset.page) !== page));
+      document.querySelectorAll<HTMLButtonElement>('.lab-tabs button').forEach((t) => {
+        const p = Number(t.dataset.page);
+        t.setAttribute('aria-selected', String(p === page));
+        t.querySelector('.dot')?.remove();
+        if (draft.keys.some((k) => pageOfKey(k) === p)) t.append(el('span', 'dot'));
+      });
+
+      const picked = $('lab-picked');
+      picked.replaceChildren();
+      if (!draft.keys.length) {
+        picked.textContent = 'No key picked: the note is for the whole bank.';
+        return;
+      }
+      draft.keys.forEach((k, i) => {
+        const chip = el('button', `lab-chip${i === 0 ? ' main' : ''}`, i === 0 ? `${k} main` : k);
+        chip.type = 'button';
+        chip.title = i === 0 ? 'The note attaches to this key' : 'Make this the main key';
+        chip.addEventListener('click', () => {
+          draft.keys = [k, ...draft.keys.filter((x) => x !== k)];
+          changed();
+        });
+        picked.append(chip);
+      });
+      const clear = el('button', 'lab-chip clear', 'Clear');
+      clear.type = 'button';
+      clear.addEventListener('click', () => {
+        draft.keys = [];
+        changed();
+      });
+      picked.append(clear);
+    }
+
+    function renderChoices() {
+      document.querySelectorAll<HTMLButtonElement>('.lab-verdicts button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.verdict === draft.verdict)));
+      document.querySelectorAll<HTMLButtonElement>('.lab-rating button').forEach((b) => b.classList.toggle('on', draft.rating != null && Number(b.dataset.rating) <= draft.rating));
+      if (body.value !== draft.body) body.value = draft.body;
+      gear.value = draft.gear;
+    }
+
+    function renderEnded() {
+      document.querySelectorAll<HTMLButtonElement>('#lab-pedals button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pedal === pedal)));
+      const knobs = $('lab-knobs');
+      knobs.replaceChildren();
+      const list = data.pedals.find((p) => p.id === pedal)?.knobs ?? [];
+      if (!pedal) knobs.append(el('small', '', 'Pick a pedal first.'));
+      for (const name of list) {
+        const b = el('button', 'lab-chip', name);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(name === knob));
+        b.addEventListener('click', () => {
+          knob = name;
+          knobOther.value = '';
+          hint.textContent = '';
+          renderEnded();
+        });
+        knobs.append(b);
+      }
+      const entries = Object.entries(draft.ended);
+      $('lab-ended-n').textContent = entries.length ? `(${entries.length})` : '';
+      const ul = $('lab-entries');
+      ul.replaceChildren();
+      for (const [k, v] of entries) {
+        const li = el('li');
+        li.append(el('span', '', `${k} = ${v}`));
+        const x = el('button', '', '×');
+        x.type = 'button';
+        x.setAttribute('aria-label', `Remove ${k}`);
+        x.addEventListener('click', () => {
+          delete draft.ended[k];
+          changed();
+        });
+        li.append(x);
+        ul.append(li);
+      }
+    }
+
+    function renderBar() {
+      const sum = $('lab-sum');
+      sum.replaceChildren();
+      sum.className = `sum${flash ? ` ${flash.cls}` : ''}`;
+      if (flash) {
+        sum.append(flash.text);
+        if (flash.undo) {
+          const id = flash.undo;
+          const u = el('button', '', 'Undo');
+          u.type = 'button';
+          u.addEventListener('click', () => undo(id));
+          sum.append(' ', u);
+        }
+      } else {
+        const main = draft.keys[0] ?? null;
+        sum.append(el('strong', '', main ? `${data.bank}${where(main)}` : `Bank ${data.bank}`));
+        const facts = [
+          draft.keys.length > 1 ? `with ${draft.keys.slice(1).join(' ')}` : '',
+          draft.verdict,
+          draft.rating ? `${draft.rating}/5` : '',
+          Object.keys(draft.ended).length ? `${Object.keys(draft.ended).length} knob${Object.keys(draft.ended).length === 1 ? '' : 's'}` : '',
+        ].filter(Boolean);
+        sum.append(facts.length ? ` · ${facts.join(' · ')}` : hasContent() ? '' : ' · pick a verdict');
+      }
+      saveBtn.disabled = busy || !hasContent();
+      saveBtn.textContent = busy ? 'Saving…' : 'Save';
+    }
+
+    const fmtWhen = (s: string) => new Date(s).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+    function renderNotes() {
+      const box = $('lab-notes');
+      box.replaceChildren();
+      if (!notes.length) box.append(el('p', 'muted', 'No notes yet.'));
+      for (const n of notes.slice(0, 30)) {
+        const row = el('div', `note lab-note${n.status === 'open' ? '' : ' closed'}`);
+        const facts = el('div', 'lab-facts');
+        facts.append(el('span', 'where', where(n.key)));
+        if (n.verdict) facts.append(el('span', `badge v-${n.verdict}`, n.verdict[0].toUpperCase() + n.verdict.slice(1)));
+        if (n.rating != null) facts.append(el('span', 'badge ch', `${n.rating}/5`));
+        if (n.combo && n.combo !== (n.key ?? '')) facts.append(el('span', 'badge', `with ${n.combo}`));
+        if (n.gear) facts.append(el('span', 'badge', n.gear));
+        if (n.status !== 'open') facts.append(el('span', 'badge', labStatusText(n)));
+        row.append(facts);
+        if (n.body) row.append(el('div', 'note-body', n.body));
+        if (Object.keys(n.ended_on).length) row.append(el('div', 'lab-ended', `Ended on: ${endedOnText(n.ended_on, ' · ')}`));
+        const meta = el('div', 'note-meta');
+        meta.append(el('span', '', fmtWhen(n.created_at)));
+        if (n.plan_seen) meta.append(el('span', '', `plan ${n.plan_seen}`));
+        const edit = el('a', '', 'edit');
+        edit.href = `/mc8/lab/inbox?status=all&bank=${data.bank}#n-${n.id}`;
+        meta.append(edit);
+        row.append(meta);
+        box.append(row);
+      }
+      if (notes.length > 30) box.append(el('p', 'muted', `${notes.length - 30} older notes are in the inbox.`));
+    }
+
+    function render() {
+      renderKeys();
+      renderChoices();
+      renderEnded();
+      renderBar();
+    }
+    /** After any change to the draft. */
+    function changed() {
+      flash = null;
+      persist();
+      render();
+    }
+
+    // ---- keys and pages ----
+    for (const b of keyBtns) {
+      b.addEventListener('click', () => {
+        const k = b.dataset.key!;
+        draft.keys = draft.keys.includes(k) ? draft.keys.filter((x) => x !== k) : [...draft.keys, k];
+        changed();
+      });
+    }
+    document.querySelectorAll<HTMLButtonElement>('.lab-tabs button').forEach((t) =>
+      t.addEventListener('click', () => {
+        page = Number(t.dataset.page);
+        renderKeys();
+      }),
+    );
+
+    // ---- verdict, rating, text ----
+    document.querySelectorAll<HTMLButtonElement>('.lab-verdicts button').forEach((b) =>
+      b.addEventListener('click', () => {
+        draft.verdict = draft.verdict === b.dataset.verdict ? '' : b.dataset.verdict!;
+        changed();
+      }),
+    );
+    document.querySelectorAll<HTMLButtonElement>('.lab-rating button').forEach((b) =>
+      b.addEventListener('click', () => {
+        const r = Number(b.dataset.rating);
+        draft.rating = draft.rating === r ? null : r;
+        changed();
+      }),
+    );
+    body.addEventListener('input', () => {
+      draft.body = body.value;
+      flash = null;
+      persist();
+      renderBar();
+    });
+    gear.addEventListener('change', () => {
+      draft.gear = gear.value;
+      changed();
+    });
+
+    // ---- ended on ----
+    document.querySelectorAll<HTMLButtonElement>('#lab-pedals button').forEach((b) =>
+      b.addEventListener('click', () => {
+        pedal = b.dataset.pedal!;
+        knob = '';
+        hint.textContent = '';
+        renderEnded();
+      }),
+    );
+    knobOther.addEventListener('input', () => {
+      knob = knobOther.value.trim().toLowerCase();
+      document.querySelectorAll<HTMLButtonElement>('#lab-knobs button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    });
+    function addEnded(value: string) {
+      const v = value.trim();
+      if (!pedal) return void (hint.textContent = 'Pick the pedal first.');
+      if (!knob) return void (hint.textContent = 'Pick the knob, or type its name.');
+      if (!v) return void (hint.textContent = 'Tap a clock position or type a value.');
+      const key = `${pedal}.${knob}`;
+      if (!(key in draft.ended) && Object.keys(draft.ended).length >= data.maxEnded) return void (hint.textContent = `${data.maxEnded} values at most.`);
+      draft.ended[key] = v;
+      knob = '';
+      knobOther.value = '';
+      valueInput.value = '';
+      hint.textContent = '';
+      changed();
+    }
+    document.querySelectorAll<HTMLButtonElement>('#lab-clock button').forEach((b) => b.addEventListener('click', () => addEnded(b.dataset.value!)));
+    $('lab-add').addEventListener('click', () => addEnded(valueInput.value));
+    valueInput.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      addEnded(valueInput.value);
+    });
+
+    // ---- save, undo ----
+    async function post(fields: Record<string, string>) {
+      const fd = new FormData();
+      for (const [k, v] of Object.entries(fields)) fd.set(k, v);
+      let res: Response;
+      try {
+        res = await fetch('/api/lab-notes', { method: 'POST', body: fd, headers: { accept: 'application/json' }, redirect: 'manual' });
+      } catch {
+        throw new Error('no connection. Your entry is kept: try again.');
+      }
+      // Cloudflare Access answers an expired session with a redirect to its sign-in page.
+      if (res.type === 'opaqueredirect' || res.status === 401 || res.status === 403) {
+        throw new Error('signed out. Reload the page to sign in; your entry is kept.');
+      }
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || `error ${res.status}`);
+      return out;
+    }
+
+    saveBtn.addEventListener('click', async () => {
+      if (busy || !hasContent()) return;
+      busy = true;
+      flash = null;
+      renderBar();
+      try {
+        const out = await post({
+          _action: 'save',
+          bank: String(data.bank),
+          key: draft.keys[0] ?? '',
+          combo: draft.keys.join(' '),
+          verdict: draft.verdict,
+          rating: draft.rating ? String(draft.rating) : '',
+          body: draft.body,
+          gear: draft.gear,
+          ended_on: JSON.stringify(draft.ended),
+          plan_seen: data.plan,
+        });
+        const note = out.note as LabNote;
+        notes = [note, ...notes];
+        saved = draft;
+        draft = blank();
+        persist();
+        flash = { text: `Saved: ${note.key ? `${data.bank}${note.key}` : `bank ${data.bank}`}.`, cls: 'ok', undo: note.id };
+        renderNotes();
+      } catch (x) {
+        flash = { text: `Not saved: ${(x as Error).message}`, cls: 'err' };
+      }
+      busy = false;
+      render();
+    });
+
+    async function undo(id: string) {
+      if (busy) return;
+      busy = true;
+      renderBar();
+      try {
+        await post({ _action: 'delete', id });
+        notes = notes.filter((n) => n.id !== id);
+        if (saved && !hasContent() && !draft.keys.length) draft = saved;
+        saved = null;
+        persist();
+        flash = { text: 'Removed. The entry is back in the form.', cls: '' };
+        renderNotes();
+      } catch (x) {
+        flash = { text: `Not removed: ${(x as Error).message}`, cls: 'err' };
+      }
+      busy = false;
+      render();
+    }
+
+    render();
+    renderNotes();
+  </script>
+</RigLayout>

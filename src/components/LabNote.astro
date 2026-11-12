@@ -1,0 +1,136 @@
+---
+import '../styles/mc8-lab.css';
+import { PLAN_VERSION } from '../data/mc8';
+import { LAB_PEDALS } from '../data/mc8-lab';
+import { LAB_STATUSES, LAB_VERDICTS, STATUS_LABEL, VERDICT_LABEL, endedOnText, labStatusText, nextVersion, type LabNote } from '../lib/lab-notes';
+
+interface Props {
+  note: LabNote;
+  /** Where the note sits ("1F AMBIENT"), shown in front of the facts; with `href` it links there. */
+  where?: string;
+  href?: string;
+  /** Edit form and the applied / won't-fix / reopen / delete actions (the inbox). */
+  actions?: boolean;
+  returnTo?: string;
+}
+const { note: n, where, href, actions = false, returnTo = '/mc8/lab/inbox' } = Astro.props;
+const fmt = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const ended = Object.entries(n.ended_on);
+const ret = `${returnTo.split('#')[0]}#n-${n.id}`;
+const others = n.combo && n.combo !== (n.key ?? '');
+---
+
+<div class:list={['note', 'lab-note', { closed: n.status !== 'open' }]} id={`n-${n.id}`}>
+  <div class="lab-facts">
+    {where && (href ? <a class="where" href={href}>{where}</a> : <span class="where">{where}</span>)}
+    {n.verdict && <span class={`badge v-${n.verdict}`}>{VERDICT_LABEL[n.verdict]}</span>}
+    {n.rating != null && <span class="badge ch">{n.rating}/5</span>}
+    {others && <span class="badge">with {n.combo}</span>}
+    {n.gear && <a class="badge" href={`/gear/${n.gear}`}>{n.gear}</a>}
+    {n.status !== 'open' && <span class="badge">{labStatusText(n)}</span>}
+  </div>
+  {n.body && <div class="note-body">{n.body}</div>}
+  {
+    ended.length > 0 && (
+      <div class="lab-ended">
+        Ended on: {ended.map(([k, v], i) => <>{i > 0 && ' · '}{`${k} = `}<b>{v}</b></>)}
+      </div>
+    )
+  }
+  <div class="note-meta">
+    <time datetime={n.created_at} data-local>{fmt(n.created_at)}</time>
+    {n.plan_seen && <span>plan {n.plan_seen}</span>}
+    {
+      actions && (
+        <details>
+          <summary>edit</summary>
+          <form class="stack" method="post" action="/api/lab-notes">
+            <input type="hidden" name="id" value={n.id} />
+            <input type="hidden" name="return" value={ret} />
+            <div class="row">
+              <label>Verdict
+                <select name="verdict">
+                  <option value="">none</option>
+                  {LAB_VERDICTS.map((v) => <option value={v} selected={n.verdict === v}>{VERDICT_LABEL[v]}</option>)}
+                </select>
+              </label>
+              <label>Rating
+                <select name="rating">
+                  <option value="">none</option>
+                  {[1, 2, 3, 4, 5].map((r) => <option value={r} selected={n.rating === r}>{r}</option>)}
+                </select>
+              </label>
+            </div>
+            <label>Note<textarea name="body">{n.body}</textarea></label>
+            <label>Ended on, one per line: pedal.knob = value
+              <textarea name="ended_on_text" placeholder="moho.fuzz = 10 o'clock">{endedOnText(n.ended_on, '\n')}</textarea>
+            </label>
+            <div class="row">
+              <label>Keys on<input type="text" name="combo" value={n.combo} placeholder="A C F" autocapitalize="characters" /></label>
+              <label>About pedal
+                <select name="gear">
+                  <option value="">none</option>
+                  {LAB_PEDALS.map((p) => <option value={p.id} selected={n.gear === p.id}>{p.name}</option>)}
+                  {n.gear && !LAB_PEDALS.some((p) => p.id === n.gear) && <option value={n.gear} selected>{n.gear}</option>}
+                </select>
+              </label>
+            </div>
+            <div class="row">
+              <label>Status
+                <select name="status">
+                  {LAB_STATUSES.map((s) => <option value={s} selected={n.status === s}>{STATUS_LABEL[s]}</option>)}
+                </select>
+              </label>
+              <label>Applied in<input type="text" name="applied_in" value={n.applied_in} placeholder={nextVersion(PLAN_VERSION)} autocapitalize="none" /></label>
+            </div>
+            <div class="row">
+              <button type="submit" name="_action" value="save">Save</button>
+              <button type="submit" name="_action" value="delete" class="danger" formnovalidate onclick="return confirm('Delete this lab note?')">Delete</button>
+            </div>
+          </form>
+        </details>
+      )
+    }
+  </div>
+  {
+    actions && (
+      <div class="lab-actions">
+        {n.status === 'open' ? (
+          <>
+            <form method="post" action="/api/lab-notes">
+              <input type="hidden" name="_action" value="status" />
+              <input type="hidden" name="id" value={n.id} />
+              <input type="hidden" name="return" value={ret} />
+              <input type="hidden" name="status" value="applied" />
+              <input type="text" name="applied_in" value={nextVersion(PLAN_VERSION)} required pattern="[vV]\d+.*" aria-label="Applied in plan version" autocapitalize="none" />
+              <button type="submit">Applied</button>
+            </form>
+            <form method="post" action="/api/lab-notes">
+              <input type="hidden" name="_action" value="status" />
+              <input type="hidden" name="id" value={n.id} />
+              <input type="hidden" name="return" value={ret} />
+              <input type="hidden" name="status" value="wontfix" />
+              <button type="submit" class="ghost">Won&rsquo;t fix</button>
+            </form>
+          </>
+        ) : (
+          <form method="post" action="/api/lab-notes">
+            <input type="hidden" name="_action" value="status" />
+            <input type="hidden" name="id" value={n.id} />
+            <input type="hidden" name="return" value={ret} />
+            <input type="hidden" name="status" value="open" />
+            <button type="submit" class="ghost">Reopen</button>
+          </form>
+        )}
+      </div>
+    )
+  }
+</div>
+
+<script>
+  // The server prints the UTC day; show the phone's own date and time instead.
+  document.querySelectorAll<HTMLTimeElement>('time[data-local]').forEach((t) => {
+    const d = new Date(t.dateTime);
+    if (!Number.isNaN(d.getTime())) t.textContent = d.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  });
+</script>

@@ -71,6 +71,7 @@ header (form posts also need a same-origin `Origin` header). Requests without it
 | Lab archive (July 2026 guitar-lab docs) | `src/lab/archive/*.md`, listed in `src/data/lab.ts` |
 | Auth gate | `src/lib/auth.ts`, `src/middleware.ts` |
 | Tabs library (`/tabs`, URL-slug autofill, files in R2 `tabs/`) | `src/lib/tabs.ts`, `src/lib/tabs-db.ts`, `src/pages/tabs/`, `src/pages/api/tabs/`, `db/tabs.sql` |
+| MC8 lab notes (`/mc8/lab`, `/mc8/lab/<bank>`, `/mc8/lab/inbox`; findings at the board for the next plan version; `npm run lab:notes` prints the open ones) | `src/lib/lab-notes.ts`, `src/lib/lab-notes-db.ts`, `src/data/mc8-lab.ts`, `src/pages/mc8/lab/`, `src/pages/api/lab-notes.ts`, `scripts/lab-notes.ts`, `db/lab.sql` |
 | Campfire (open chords, capo helper, strums, singalong songs, play mode) | `src/data/campfire.ts`, `src/lib/campfire.ts`, `src/pages/campfire.astro` |
 | Schema | `db/schema.sql` |
 

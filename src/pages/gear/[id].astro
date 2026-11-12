@@ -11,12 +11,19 @@ import { loadFor, outputLabel } from '../../data/power';
 import { listNotes } from '../../lib/db';
 import { editorFor } from '../../data/editors';
 import { lessonForGear } from '../../data/rig-course';
+import LabNote from '../../components/LabNote.astro';
+import { LAB_NAMES, LAB_PEDALS } from '../../data/mc8-lab';
+import { listLabNotesForGear } from '../../lib/lab-notes-db';
 
 const g = gearById(Astro.params.id!);
 if (!g) return new Response('Not found', { status: 404 });
 
 const ref = `gear:${g.id}`;
 const notes = await listNotes(env.DB, ref).catch(() => []);
+// Lab notes (/mc8/lab) about this pedal, or with an "ended on" value for it. Open ones first.
+const findings = (await listLabNotesForGear(env.DB, g.id).catch(() => [])).sort((a, b) => Number(a.status !== 'open') - Number(b.status !== 'open'));
+const labWhere = (n: (typeof findings)[number]) =>
+  n.bank == null ? n.ref : n.key ? `${n.bank}${n.key} ${LAB_NAMES.preset?.(n.bank, n.key) ?? ''}`.trim() : `Bank ${n.bank}`;
 const m = g.midi;
 const title = `${g.maker.startsWith('(') || g.maker === '—' ? '' : g.maker + ' '}${g.name}`;
 const docs = manualsFor(g.id);
@@ -234,6 +241,19 @@ const lesson = lessonForGear(g.id);
       <>
         <h2>Sources</h2>
         <ul class="tight">{g.sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.label} ↗</a></li>)}</ul>
+      </>
+    )
+  }
+
+  {
+    (findings.length > 0 || LAB_PEDALS.some((p) => p.id === g.id)) && (
+      <>
+        <h2 id="lab-findings">Lab findings</h2>
+        <section class="card">
+          {findings.length === 0 && <p class="muted">None yet. They come from <a href="/mc8/lab">Lab notes</a>: findings written at the board that name this pedal.</p>}
+          {findings.map((n) => <LabNote note={n} where={labWhere(n)} href={n.bank != null ? `/mc8/lab/inbox?status=all&bank=${n.bank}#n-${n.id}` : `/mc8/lab/inbox?status=all#n-${n.id}`} />)}
+          {findings.length > 0 && <a href="/mc8/lab/inbox">Lab inbox →</a>}
+        </section>
       </>
     )
   }

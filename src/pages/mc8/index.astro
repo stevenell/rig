@@ -3,13 +3,21 @@ import { env } from 'cloudflare:workers';
 import RigLayout from '../../layouts/RigLayout.astro';
 import PlanPreset from '../../components/PlanPreset.astro';
 import MsgList from '../../components/MsgList.astro';
-import { BANKS, BANK_LAYOUT, CHANNEL_NOTES, CHANNEL_PLAN, PORTS, RC505_ASSIGNS, nameOf } from '../../data/mc8';
+import { backupById } from '../../data/backups';
+import { BANKS, BANK_LAYOUT, CHANNEL_NOTES, CHANNEL_PLAN, PLAN_VERSION, PORTS, RC505_ASSIGNS, nameOf } from '../../data/mc8';
 import { listNotesByPrefix } from '../../lib/db';
+import { openCounts } from '../../lib/lab-notes';
+import { listLabNotes } from '../../lib/lab-notes-db';
 import { ALL_BANKS_FILE, EXPORT_BANKS, MANUAL_SETTINGS, exportFileName } from '../../lib/mc8-export';
 import { BUILD_BANKS } from '../../data/mc8-build';
 
 const notes = await listNotesByPrefix(env.DB, 'mc8:').catch(() => []);
 const noteCount = (bank: number | string, key: string) => notes.filter((n) => n.ref === `mc8:${bank}${key}`).length;
+// Open lab notes (/mc8/lab) per bank ('1') and per preset ('1F').
+const lab = openCounts(await listLabNotes(env.DB, { status: 'open' }).catch(() => []));
+const labOpen = (bank: number | string, key = '') => lab.get(`${bank}${key}`) ?? 0;
+const labTotal = [...lab.entries()].filter(([k]) => /^\d+$/.test(k)).reduce((t, [, n]) => t + n, 0);
+const planFile = backupById(`mc8-plan-${PLAN_VERSION}`);
 
 const setup = [
   'MC8: Omniport 1 = MIDI Standard (Type A), 2 = MIDI Tip Active, 3 = Expression (EX-P #1), 4 = Expression (Hotone, already set in the Nov 8 backup); restart; calibrate both. Receive channel 15. Clock Persist ON, clock out on DIN only, Ignore MIDI Clock ON.',
@@ -33,6 +41,7 @@ const setup = [
     <a class="tile" href="#channels"><strong>Channels</strong><small>Who is on what</small></a>
     <a class="tile" href="#banks"><strong>Banks</strong><small>Presets + messages</small></a>
     <a class="tile" href="/genres"><strong>Genres</strong><small>Banks 31–36 + pedal presets</small></a>
+    <a class="tile" href="/mc8/lab"><strong>Lab notes</strong><small>{labTotal} open · findings at the board</small></a>
     <a class="tile" href="/mc8/build"><strong>Build presets</strong><small>Banks {BUILD_BANKS.map((b) => b.n).join('–')}: checklist, one button per slot</small></a>
     <a class="tile" href="/editors"><strong>Laptop & editors</strong><small>MC8 as the laptop's MIDI link, Preset Studio, backups</small></a>
   </div>
@@ -51,18 +60,17 @@ const setup = [
     <h3>Primary: one All Banks file ({ALL_BANKS_FILE})</h3>
     <div class="flag">
       <strong>Restoring a ready-made plan file resets your controller settings</strong> to whatever the backup it was built from had: Omniport
-      modes, receive channel, clock ports, USB pass-through and virtual ports. The ready-made files were built from your Nov 1 11:37 backup,
-      from before you set those up. Better: back up All Banks now, upload it below and restore the file <strong>Build</strong> gives you. Your
-      settings stay; only banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} change.
+      modes, receive channel, clock ports, USB pass-through and virtual ports. The ready-made files were built from an earlier backup
+      (Nov 8 for v9 to v11, Nov 1 for v7 and v8). Better: back up All Banks now, upload it below and restore the file <strong>Build</strong>
+      gives you. Your settings stay; only banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} change.
     </div>
     <div class="flag tip">
-      Current plan: <strong>v8</strong> (<code>MC8_All_Banks_Plan_v8.json</code> in Downloads, same Nov 1 template). It supersedes v7 and
-      everything before it. New in v8: bank 30 G <strong>NS CH6</strong> sends only PC 0 on ch 6, for the NightSky channel learn on the
-      <a href="/setup">setup checklist</a>, and bank 1 H's long-press label no longer claims to start the RC-505 rhythm (with SYNC START OFF it
-      cannot: bank 2 O does). From v7: POG3 presets 94–98 (HOME Q–T, METAL N / HARDCORE M HARMONY), METAL O SWE SUB and BASS N BASS OCT+. From
-      v6: the BUILD banks (now {BUILD_BANKS.map((b) => b.n).join(', ')}: {BUILD_BANKS.reduce((n, b) => n + b.presets.length - 2, 0)} buttons, one
-      per pedal preset slot; <a href="/mc8/build">checklist</a>) and SETUP page 2 O/P (now also U = BUILD 3) jumping to them. If you are on v7, only banks 1 and 30
-      differ. After restoring, check bank 30 shows NS CH6 on G and BUILD 1 / BUILD 2 on page 2 O/P, and bank 1 shows SHIMMER on Q.
+      Current plan: <strong>{PLAN_VERSION}</strong>{planFile && <> (<code>{planFile.file}</code> on <a href="/backups#mc8">Backups</a>)</>}.
+      It supersedes every earlier file. {planFile?.what}
+      The bank list below and a file built from your own backup also carry any change made since {PLAN_VERSION}; the ready-made
+      {PLAN_VERSION} file does not. The BUILD banks ({BUILD_BANKS.map((b) => b.n).join(', ')}) hold
+      {BUILD_BANKS.reduce((n, b) => n + b.presets.length - 2, 0)} buttons, one per pedal preset slot (<a href="/mc8/build">checklist</a>).
+      Findings from playing {PLAN_VERSION} go in <a href="/mc8/lab">Lab notes</a> and feed the next version.
     </div>
     <p class="muted">
       The Pitch Fork+ has no MIDI, so nothing in these files controls it: no tuning message on song banks, no TUNE buttons on SETUP, and no
@@ -70,7 +78,7 @@ const setup = [
     </p>
     <ol class="tight">
       <li>Controller Backup → Backup your controller → <strong>All Banks</strong>: save your own full backup (and import it under <a href="/mc8/history">History</a>). Restoring it is the undo.</li>
-      <li>Upload that backup below (the ready-made plan files on <a href="/backups#mc8">Backups</a> restore the controller settings of the backup they were built from: Nov 8 for v9/v10, Nov 1 for v7/v8). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
+      <li>Upload that backup below (the ready-made plan files on <a href="/backups#mc8">Backups</a> restore the controller settings of the backup they were built from: Nov 8 for v9 to v11, Nov 1 for v7/v8). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
       <li>Desktop editor → <strong>Controller Backup</strong> tab → <strong>Restore your data</strong> → <strong>Choose backup file</strong> → pick the file → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
       <li>Check the banks on the controller (1 HOME, 29 STEREO, 30 SETUP, 31–36 genres, {BUILD_BANKS[0].n}–{BUILD_BANKS[BUILD_BANKS.length - 1].n} BUILD), then back up All Banks again and import it under History.</li>
     </ol>
@@ -144,6 +152,9 @@ const setup = [
       <section class="card" id={`bank-${b.n}`}>
         <h3 style="margin-top:0">Bank {b.n} · {b.name}</h3>
         <p class="muted">{b.purpose}</p>
+        {typeof b.n === 'number' && (
+          <p><small><a href={`/mc8/lab/${b.n}`}>Lab notes{labOpen(b.n) > 0 && ` (${labOpen(b.n)} open)`} →</a></small></p>
+        )}
         {(b.n === 2 || b.n === 36) && <p><a href="/learn/looper">Looping guide: how to use these buttons →</a></p>}
         {b.onEnter && (
           <details>
@@ -151,7 +162,7 @@ const setup = [
             <MsgList msgs={b.onEnter} actionLabel="enter" />
           </details>
         )}
-        {b.presets.map((p) => <PlanPreset preset={p} bank={b.n} noteCount={noteCount(b.n, p.key)} />)}
+        {b.presets.map((p) => <PlanPreset preset={p} bank={b.n} noteCount={noteCount(b.n, p.key)} labCount={typeof b.n === 'number' ? labOpen(b.n, p.key) : 0} />)}
         {b.exp && (
           <>
             <h3>Expression</h3>
@@ -179,6 +190,7 @@ const setup = [
       One button per pedal preset slot the banks above recall, derived from the plan. Each loads the slot with the other pedals off and the
       ACS1 on, as played. The full list, target settings and how to save each one: <a href="/mc8/build">Build presets</a>.
     </p>
+    <p><small>Lab notes: {BUILD_BANKS.map((b, i) => <>{i > 0 && ' · '}<a href={`/mc8/lab/${b.n}`}>bank {b.n}{labOpen(b.n) > 0 && ` (${labOpen(b.n)} open)`}</a></>)}</small></p>
   </section>
 
   <h2 id="rc505">RC-505mkII ASSIGN template</h2>
@@ -198,5 +210,6 @@ const setup = [
   <p class="muted">
     Attach a note to any preset with ref <code>mc8:&lt;bank&gt;&lt;key&gt;</code> (e.g. <code>mc8:1A</code>) on the <a href="/notes">Notes</a> page,
     or from an imported backup. {notes.length} preset note{notes.length === 1 ? '' : 's'} so far.
+    Findings from playing a bank (keep, change or drop, knob positions) go in <a href="/mc8/lab">Lab notes</a>: {labTotal} open.
   </p>
 </RigLayout>

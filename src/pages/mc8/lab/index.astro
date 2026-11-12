@@ -1,0 +1,97 @@
+---
+import { env } from 'cloudflare:workers';
+import '../../../styles/mc8-lab.css';
+import RigLayout from '../../../layouts/RigLayout.astro';
+import { PLAN_VERSION } from '../../../data/mc8';
+import { LAB_PLAN_BANKS, labBank } from '../../../data/mc8-lab';
+import { listSongs, type SongRow } from '../../../lib/db';
+import { LAB_BANKS_MAX, openCounts, type LabNote } from '../../../lib/lab-notes';
+import { listLabNotes } from '../../../lib/lab-notes-db';
+
+let notes: LabNote[] = [];
+let songs: SongRow[] = [];
+let dbError = '';
+try {
+  [notes, songs] = await Promise.all([listLabNotes(env.DB), listSongs(env.DB)]);
+} catch (e: any) {
+  dbError = String(e?.message || e);
+}
+const open = openCounts(notes);
+const openTotal = notes.filter((n) => n.status === 'open').length;
+const noBank = notes.filter((n) => n.status === 'open' && n.bank == null).length;
+const total = (bank: number) => notes.filter((n) => n.bank === bank).length;
+
+// Plan banks, then any other bank that has a song or a note on it.
+const planNumbers = LAB_PLAN_BANKS.map((b) => b.n as number);
+const songBank = new Map(songs.filter((s) => s.mc8_bank != null).map((s) => [s.mc8_bank!, s.title]));
+const others = [...new Set([...songBank.keys(), ...notes.flatMap((n) => (n.bank != null ? [n.bank] : []))])].filter((n) => !planNumbers.includes(n));
+const banks = [...planNumbers, ...others].sort((a, b) => a - b).map(labBank);
+---
+
+<RigLayout title="Lab notes">
+  <p style="margin:0"><a href="/mc8">← MC8 plan</a></p>
+  <h1>Lab notes</h1>
+  <p class="lede">
+    Play a bank, tweak the pedals, and write down what you found, on the phone at the board. The open notes become the next plan version
+    (the MC8 is on {PLAN_VERSION}).
+  </p>
+  {dbError && <div class="flag">Database not ready: <code>{dbError}</code>. Run <code>db/lab.sql</code> once.</div>}
+
+  <div class="tiles">
+    <a class="tile" href="/mc8/lab/inbox"><strong>Inbox</strong><small>{openTotal} open note{openTotal === 1 ? '' : 's'}{noBank > 0 && ` · ${noBank} without a bank`}</small></a>
+    <a class="tile" href="/mc8#banks"><strong>MC8 plan</strong><small>What each key sends</small></a>
+  </div>
+
+  <h2>Banks</h2>
+  <section class="card">
+    <ul class="lab-banklist">
+      {
+        banks.map((b) => {
+          const n = open.get(String(b.n)) ?? 0;
+          const closed = total(b.n) - n;
+          return (
+            <li>
+              <a href={`/mc8/lab/${b.n}`}>
+                <span class="num">{b.n}</span>
+                <span class="name">
+                  {b.name || 'not in the plan'}
+                  {songBank.has(b.n) && <small>: {songBank.get(b.n)}</small>}
+                </span>
+                {n > 0 && <span class="badge warn">{n} open</span>}
+                {closed > 0 && <span class="badge">{closed} closed</span>}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <section class="card">
+    <form class="row" id="go-bank">
+      <label style="flex:1 1 120px">Another bank (1–{LAB_BANKS_MAX})
+        <input type="number" name="bank" inputmode="numeric" min="1" max={LAB_BANKS_MAX} required />
+      </label>
+      <button type="submit" style="flex:none; align-self:end; min-height:44px">Open</button>
+    </form>
+  </section>
+
+  <h2>How it works</h2>
+  <div class="card">
+    <ol class="tight" style="margin:0; padding-left:20px">
+      <li>Open the bank you are playing. Tap the keys that are on: the first one is the key the note belongs to.</li>
+      <li>Tap Keep, Change or Drop. A rating, a few words and the knob positions you ended on are optional.</li>
+      <li>Save. The note goes to the <a href="/mc8/lab/inbox">inbox</a> as open, and shows on <a href="/mc8">/mc8</a> and the pedal&rsquo;s gear page.</li>
+      <li>When a plan version deals with it, mark it applied with that version, or won&rsquo;t fix.</li>
+    </ol>
+  </div>
+
+  <script>
+    const form = document.getElementById('go-bank') as HTMLFormElement;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const n = Number(new FormData(form).get('bank'));
+      if (Number.isInteger(n) && n >= 1) location.href = `/mc8/lab/${n}`;
+    });
+  </script>
+</RigLayout>

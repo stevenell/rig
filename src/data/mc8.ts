@@ -13,6 +13,13 @@ import { gearById } from './gear.ts';
 import { ACS1, ELIPSE, GATE, LVX, MOHO, NIGHTSKY, PITCH_FORK, POG3, RIDGE, TENSOR, acs1Slot, pog3Load } from './pedal-presets.ts';
 import { PF_EXTRA } from './pitchfork.ts';
 
+/**
+ * The ready-made plan file that is current: MC8_All_Banks_Plan_<PLAN_VERSION>.json,
+ * the entry marked "(current)" in docs/backups/manifest.json (a test keeps the two
+ * in step). Lab notes record it as the plan they were written against.
+ */
+export const PLAN_VERSION = 'v11';
+
 export type Action =
   | 'Press'
   | 'Release'

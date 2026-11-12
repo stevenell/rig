@@ -1,0 +1,154 @@
+---
+import { env } from 'cloudflare:workers';
+import RigLayout from '../../../layouts/RigLayout.astro';
+import LabNote from '../../../components/LabNote.astro';
+import { PLAN_VERSION } from '../../../data/mc8';
+import { LAB_NAMES, isLabBank, labBank } from '../../../data/mc8-lab';
+import { LAB_STATUSES, STATUS_LABEL, groupLabNotes, isLabStatus, labNotesMarkdown, type LabNote as Note } from '../../../lib/lab-notes';
+import { listLabNotes } from '../../../lib/lab-notes-db';
+
+let all: Note[] = [];
+let dbError = '';
+try {
+  all = await listLabNotes(env.DB);
+} catch (e: any) {
+  dbError = String(e?.message || e);
+}
+
+const q = Astro.url.searchParams;
+const statusParam = q.get('status') || 'open';
+const status = statusParam === 'all' || isLabStatus(statusParam) ? statusParam : 'open';
+const bankParam = Number(q.get('bank'));
+const bank = q.get('bank') && isLabBank(bankParam) ? bankParam : null;
+const error = (q.get('error') || '').slice(0, 300);
+
+const inBank = all.filter((n) => bank == null || n.bank === bank);
+const shown = inBank.filter((n) => status === 'all' || n.status === status);
+const groups = groupLabNotes(shown);
+const count = (s: string) => inBank.filter((n) => s === 'all' || n.status === s).length;
+const href = (s: string, b: number | null = bank) => {
+  const p = new URLSearchParams();
+  if (s !== 'open') p.set('status', s);
+  if (b != null) p.set('bank', String(b));
+  const qs = p.toString();
+  return `/mc8/lab/inbox${qs ? `?${qs}` : ''}`;
+};
+const returnTo = href(status);
+const openNotes = inBank.filter((n) => n.status === 'open');
+const mdTitle = `MC8 lab notes: ${openNotes.length} open${bank != null ? ` on bank ${bank}` : ''} (plan ${PLAN_VERSION})`;
+// Days are UTC here; the page script writes it again with the phone's own days.
+const markdown = labNotesMarkdown(openNotes, { names: LAB_NAMES, title: mdTitle });
+const mdBanks = [...new Set(openNotes.flatMap((n) => (n.bank != null ? [n.bank] : [])))].map(labBank);
+const mdData = JSON.stringify({
+  title: mdTitle,
+  notes: openNotes,
+  banks: Object.fromEntries(mdBanks.filter((b) => b.name).map((b) => [b.n, b.name])),
+  presets: Object.fromEntries(mdBanks.flatMap((b) => b.keys.filter((k) => k.name).map((k) => [`${b.n}${k.key}`, k.name]))),
+}).replace(/</g, '\\u003c');
+---
+
+<RigLayout title="Lab inbox">
+  <p style="margin:0"><a href="/mc8/lab">← Lab notes</a></p>
+  <h1>Lab inbox</h1>
+  <p class="lede">
+    Findings from the board, by bank then key, oldest first. Open notes are the list for the next plan version: mark each one applied
+    (with the version) or won&rsquo;t fix once it is dealt with.
+  </p>
+  {dbError && <div class="flag">Database not ready: <code>{dbError}</code>.</div>}
+  {error && <div class="flag" role="alert">Not saved: {error}</div>}
+
+  <nav class="filters">
+    <a href={href('open')} aria-current={status === 'open' ? 'true' : undefined}>Open ({count('open')})</a>
+    {LAB_STATUSES.filter((s) => s !== 'open').map((s) => <a href={href(s)} aria-current={status === s ? 'true' : undefined}>{STATUS_LABEL[s]} ({count(s)})</a>)}
+    <a href={href('all')} aria-current={status === 'all' ? 'true' : undefined}>All ({count('all')})</a>
+    {bank != null && <a href={href(status, null)} aria-current="true">Bank {bank} ×</a>}
+  </nav>
+
+  <section class="card">
+    <div class="row">
+      <button type="button" id="copy-md" style="flex:none" disabled={openNotes.length === 0}>Copy as Markdown</button>
+      <small id="copy-status" role="status">{openNotes.length} open note{openNotes.length === 1 ? '' : 's'}{bank != null ? ` on bank ${bank}` : ''}, grouped by bank and key.</small>
+    </div>
+    <details style="margin-top:8px">
+      <summary>show the Markdown</summary>
+      <textarea id="md" readonly rows="10" style="font-size:0.82rem">{markdown}</textarea>
+    </details>
+  </section>
+
+  {shown.length === 0 && !dbError && <p class="muted">Nothing here. Write findings on a <a href="/mc8/lab">bank page</a>.</p>}
+  {
+    groups.map((g) => {
+      const b = g.bank != null ? labBank(g.bank) : null;
+      return (
+        <section class="card" id={b ? `bank-${b.n}` : 'no-bank'}>
+          <h3 style="margin-top:0">
+            {b ? <a href={`/mc8/lab/${b.n}`}>Bank {b.n}{b.name && ` · ${b.name}`}</a> : 'No bank'} <small>({g.count})</small>
+          </h3>
+          {g.keys.map(({ key, notes }) => {
+            const k = b?.keys.find((x) => x.key === key);
+            return (
+              <div class="preset">
+                <div class="preset-head">
+                  {b && key ? <span class="key">{key}</span> : <span class="badge">{b ? 'whole bank' : key}</span>}
+                  {k?.name && <span class="preset-name">{k.name}</span>}
+                </div>
+                {notes.map((n) => <LabNote note={n} actions returnTo={returnTo} />)}
+              </div>
+            );
+          })}
+        </section>
+      );
+    })
+  }
+
+  <script type="application/json" id="md-data" set:html={mdData} />
+
+  <script>
+    import { labNotesMarkdown, localDay, type LabNote } from '../../../lib/lab-notes';
+
+    const md = document.getElementById('md') as HTMLTextAreaElement;
+    const status = document.getElementById('copy-status')!;
+    const d = JSON.parse(document.getElementById('md-data')!.textContent!) as {
+      title: string;
+      notes: LabNote[];
+      banks: Record<string, string>;
+      presets: Record<string, string>;
+    };
+    md.value = labNotesMarkdown(d.notes, {
+      title: d.title,
+      day: localDay,
+      names: { bank: (n) => d.banks[n], preset: (n, key) => d.presets[`${n}${key}`] },
+    });
+
+    document.getElementById('copy-md')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(md.value);
+        status.textContent = 'Copied.';
+      } catch {
+        // No clipboard permission: open the text and select it for a manual copy.
+        (md.closest('details') as HTMLDetailsElement).open = true;
+        md.focus();
+        md.select();
+        status.textContent = 'Could not copy by itself: the text is selected below.';
+      }
+    });
+
+    // Applied / won't fix / reopen without losing the scroll position.
+    document.querySelectorAll<HTMLFormElement>('.lab-actions form').forEach((form) => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = form.querySelector('button')!;
+        btn.disabled = true;
+        try {
+          const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
+          const body = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(body.error || `Failed (${res.status})`);
+          location.reload();
+        } catch (x) {
+          btn.disabled = false;
+          alert(`Not saved: ${(x as Error).message}`);
+        }
+      });
+    });
+  </script>
+</RigLayout>
