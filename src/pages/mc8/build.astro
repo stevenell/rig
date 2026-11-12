@@ -15,7 +15,7 @@ const PF_OPTIONAL = PF_SLOTS.filter((x) => !x.core);
 const page = (key: string) => Math.floor((key.charCodeAt(0) - 65) / 8) + 1;
 const STATUS = { new: 'badge ch', existing: 'badge', factory: 'badge exp' } as const;
 const STATUS_LABEL = { new: 'create', existing: 'existing: check / re-save', factory: 'factory' } as const;
-const gateText = (v: number) => (v === GATE.off ? 'gate off' : `gate ${v === GATE.hm2 ? GATE.hm2Display : GATE.display}`);
+const gateText = (v: number) => (v === GATE.off ? 'gate off' : `gate ${v === GATE.heavy ? GATE.heavyDisplay : GATE.display}`);
 const quickSave = (id: string) => gearById(id)?.quick?.save ?? [];
 const total = BUILD_TARGETS.length + MANUAL_BUILDS.length;
 const pf = gearById('pitch-fork-plus');
@@ -49,8 +49,8 @@ const pf = gearById('pitch-fork-plus');
         (and turns that pedal on).
       </li>
       <li>
-        The gate is <strong>sent by the scenes</strong> (CC{GATE.cc}: {GATE.on} = on at {GATE.display}, {GATE.hm2} = {GATE.hm2Display} in SWEDEATH,
-        0 = off), not trusted to the saved preset. The buttons send the same values, so what you hear while building is what the scene plays.
+        The gate is <strong>sent by the scenes</strong> (CC{GATE.cc}: {GATE.on} = {GATE.display}, the general threshold; {GATE.heavy} = {GATE.heavyDisplay} in METAL, HARDCORE and SWEDEATH;
+        0 = off in Tensor-hold, swell and bass scenes), not trusted to the saved preset. The buttons send the same values, so what you hear while building is what the scene plays.
       </li>
       <li>Pitch Fork+ and HM300 have no MIDI: keep them off while building (Pitch Fork+ LED off = standard pitch). The Pitch Fork+ presets are at the end of this page.</li>
       <li>
@@ -210,7 +210,7 @@ const pf = gearById('pitch-fork-plus');
       <li>Elipse 4 and 8 are factory presets: saving over them changes the factory sound (restorable only by factory reset).</li>
       <li>Preset Studio knob values: clock positions assume a linear 300° sweep (7 o'clock = 0, noon = 64, 5 o'clock = 127). MOOD and ELECTRICITY words ("least saturated", "fuzz zone", "no octave") are read from the factory presets' values, not from a published zone table. Check each sound by ear after sending.</li>
       <li>Preset Studio folders: the app reads fixed folders (My Presets, Hardware, Kernom, Artists), and its "create folder" makes subfolders of My Presets, so Rig Plan sits there. That it lists the subfolder is not yet confirmed: restart the app, and use --flat if it still does not show.</li>
-      <li>ACS1 gate: the quick reference says the MC8 resends CC{GATE.cc}, so a stored gate does not matter when playing from the MC8. HOME PCs 0/1 are re-saved with threshold 0 so the pedal is also ungated on its own. CC {GATE.on} = {GATE.display} assumes the 0.0–10.0 scale.</li>
+      <li>ACS1 gate: the quick reference says the MC8 resends CC{GATE.cc}, so a stored gate does not matter when playing from the MC8. HOME PCs 0/1 are re-saved with threshold {GATE.display}, the general gate, so the pedal behaves the same on its own. CC {GATE.on} = {GATE.display} and CC {GATE.heavy} = {GATE.heavyDisplay} assume the 0.0–10.0 scale (unverified).</li>
       <li>NightSky: the buttons send CC60/CC63 on, so a save stores MIDI expression and clock follow in the preset (the banks send them on enter anyway).</li>
     </ul>
   </div>

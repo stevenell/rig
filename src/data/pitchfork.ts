@@ -169,7 +169,7 @@ export const PF_RECIPES: PfRecipe[] = [
     play: 'Keep the C-7 in drop A. Slot 11 makes it sound in drop Ab (Ab Eb Ab Db Gb Bb Eb), slot 12 in drop G (G D G C F A D). Slow, heavy riffs and open low-string chugs.',
     why: 'No retuning on the 7-string and no re-setup for heavier strings. The same two tuning slots do it, so nothing new to save.',
     tweak: 'Test tight palm-muted chugs first: the low A (55 Hz) is the hardest note for any pitch shifter, and EHX gives no low-range tracking figure. If it smears, keep this for slower parts and play fast ones in real drop A.',
-    chain: 'Tuner → Pitch Fork+ → Ridge tight boost → ACS1 METAL / HC presets (gate on).',
+    chain: 'Tuner → Pitch Fork+ → Ridge tight boost → ACS1 METAL / HC presets (gate 10.0).',
     mc8: [
       { bank: 31, key: 'A', note: 'METAL RHYTHM / B TIGHT: pick 11 or 12 by hand first.' },
       { bank: 32, key: 'B', note: 'HARDCORE BREAKDOWN in drop G for extra weight.' },
@@ -372,7 +372,7 @@ export const PF_RECIPES: PfRecipe[] = [
     play: 'Eb grunge riffs and big open chords on the Gretsch, Ridge grunge or Moho fuzz. Mind the hollow body: lower gain and stand off the monitor.',
     why: 'The Gretsch has a floating bridge, so retuning it moves the bridge; this keeps it in standard. The second Eb voice, a few cents off, fattens it like a doubled take.',
     tweak: 'SHIFT 2 level first. For standard pitch on the Gretsch use slot 13 DOUBLE instead.',
-    chain: 'Pitch Fork+ → Ridge grunge / Moho fuzz → ACS1 GRUNGE (London). Gate off.',
+    chain: 'Pitch Fork+ → Ridge grunge / Moho fuzz → ACS1 GRUNGE (London). Gate 7.3.',
     mc8: [
       { bank: 33, key: 'A', note: 'GRUNGE A CRUNCH / B FUZZ in an Eb song.' },
       { bank: 33, key: 'M', note: 'GRUNGE M DOUBLE in Eb: this slot replaces 11 + 13.' },

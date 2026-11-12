@@ -14,14 +14,14 @@
  */
 export const GATE = {
   cc: 89,
-  /** Steven's tested threshold 7.3, assuming the screen shows 0.0–10.0: 7.3 / 10 × 127 ≈ 93. */
+  /** The general threshold, Steven's tested 7.3, assuming the screen shows 0.0–10.0: 7.3 / 10 × 127 ≈ 93. */
   on: 93,
   /** Threshold 0: the gate opens for any signal, i.e. effectively off. */
   off: 0,
   display: '7.3',
-  /** HM300 at full DIST hisses more: a little above `on`, same 0.0–10.0 assumption (97 / 127 × 10 ≈ 7.6). */
-  hm2: 97,
-  hm2Display: '7.6',
+  /** Heavy scenes (METAL, HARDCORE, SWEDEATH): threshold 10.0, the same 0.0–10.0 assumption (10 / 10 × 127 = 127, the top of the CC range). */
+  heavy: 127,
+  heavyDisplay: '10.0',
 };
 
 export const acs1Slot = (pc: number) => `Bank ${String.fromCharCode(65 + Math.floor(pc / 3))} ${['Red', 'Green', 'Blue'][pc % 3]}`;
@@ -54,9 +54,8 @@ export interface Acs1Preset {
   ampEq: string;
   outEq: string;
   room: string;
-  gate: boolean;
-  /** Threshold shown on the ACS1 when it differs from GATE.display. */
-  gateDisplay?: string;
+  /** Gate threshold as shown on the ACS1 (GATE.display or GATE.heavyDisplay), null = off; swell and Tensor-hold scenes send 0 over it. */
+  gate: string | null;
   boost?: string;
 }
 
@@ -73,7 +72,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     ampEq: 'as saved',
     outEq: 'as saved',
     room: 'as saved',
-    gate: false,
+    gate: GATE.display,
   },
   {
     pc: ACS1.driven,
@@ -87,7 +86,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     ampEq: 'as saved',
     outEq: 'as saved',
     room: 'as saved',
-    gate: false,
+    gate: GATE.display,
   },
   {
     pc: ACS1.metal,
@@ -101,7 +100,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     ampEq: 'Presence 40% · Resonance 15%',
     outEq: 'HPF 45 Hz (keeps the 55 Hz low A) · LPF 9 kHz',
     room: 'off (knob at 0)',
-    gate: true,
+    gate: GATE.heavyDisplay,
     boost: 'Set the boost a little hotter (Gain +1 notch, Volume just past noon) for leads.',
   },
   {
@@ -116,7 +115,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     ampEq: 'Presence 45% · Resonance 10%',
     outEq: 'HPF 60 Hz (tighter, trims some low-A weight) · LPF 8.5 kHz',
     room: 'off',
-    gate: true,
+    gate: GATE.heavyDisplay,
   },
   {
     pc: ACS1.swedeath,
@@ -130,8 +129,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     ampEq: 'Presence 30% · Resonance 0–10%',
     outEq: 'HPF 75 Hz (70 on a 6-string in B/C; 80 if the C-7 low A still booms) · LPF 8 kHz to tame the fizz',
     room: 'off',
-    gate: true,
-    gateDisplay: GATE.hm2Display,
+    gate: GATE.heavyDisplay,
   },
   {
     pc: ACS1.hardcore,
@@ -145,7 +143,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     ampEq: 'Presence 45% · Resonance 20%',
     outEq: 'HPF 45 Hz · LPF 9 kHz',
     room: 'off',
-    gate: true,
+    gate: GATE.heavyDisplay,
   },
   {
     pc: ACS1.breakdown,
@@ -159,7 +157,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     ampEq: 'Presence 40% · Resonance 30%',
     outEq: 'HPF 40 Hz · LPF 8 kHz',
     room: 'off',
-    gate: true,
+    gate: GATE.heavyDisplay,
   },
   {
     pc: ACS1.grunge,
@@ -173,7 +171,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     ampEq: 'Presence 50% · Resonance 20%',
     outEq: 'HPF 70 Hz · LPF 10 kHz',
     room: 'Room type 1, ~15%',
-    gate: false,
+    gate: GATE.display,
   },
   {
     pc: ACS1.doom,
@@ -187,7 +185,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     ampEq: 'Presence 25% · Resonance 35%',
     outEq: 'HPF 35 Hz · LPF 6.5 kHz',
     room: 'off (the NightSky does the space)',
-    gate: false,
+    gate: GATE.display,
   },
   {
     pc: ACS1.punk,
@@ -201,7 +199,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     ampEq: 'Presence 50% · Resonance 15%',
     outEq: 'HPF 80 Hz · LPF 9 kHz',
     room: 'off',
-    gate: true,
+    gate: GATE.display,
   },
   {
     pc: ACS1.bass,
@@ -215,7 +213,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     ampEq: 'Presence 0–10% · Resonance 40% (90 Hz bump)',
     outEq: 'HPF 30 Hz · LPF 3.5 kHz',
     room: 'off',
-    gate: false,
+    gate: null,
   },
 ];
 

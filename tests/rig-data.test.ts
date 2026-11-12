@@ -73,7 +73,7 @@ test('MC8 scene overrides include the gate, boost, NightSky globals and fake-bas
   const find = (device: string, what: string) => SCENE_OVERRIDES.find((o) => o.device === device && o.what === what);
   const gate = find('acs1', 'CC 89');
   assert.ok(gate);
-  for (const v of ['93', '97', '0']) assert.ok(gate.values.includes(v), `gate value ${v}`);
+  for (const v of ['93', '127', '0']) assert.ok(gate.values.includes(v), `gate value ${v}`);
   assert.ok(find('acs1', 'CC 31'));
   assert.ok(find('nightsky', 'CC 60'));
   assert.ok(find('nightsky', 'CC 63'));

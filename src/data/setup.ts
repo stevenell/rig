@@ -327,7 +327,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
           {
             title: '[EXIT] → press the knob under DYNAMICS:',
             items: [
-              'INST 1 NS: 40 → 0. This is the noise suppressor while loop recording; there is no on/off switch, 0 is off. At 40 it chops the NightSky and Tensor tails off recorded loops; the ACS1 gate already handles the heavy presets.',
+              'INST 1 NS: 40 → 0. This is the noise suppressor while loop recording; there is no on/off switch, 0 is off. At 40 it chops the NightSky and Tensor tails off recorded loops; the ACS1 gate already cleans up the hiss in the gated scenes.',
               'INST 2 NS: 40 → 0. Same for synth pad tails and drum decays.',
               'MIC1 COMP OFF, MIC1 NS 40: leave as is (factory) for the vocal.',
             ],
@@ -540,7 +540,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
         title: `ACS1 · ${keys('acs1')}`,
         gear: ['acs1'],
         items: [
-          `${keyList(targets('acs1', 'existing'))}: re-save PC 0 CLEAN and PC 1 DRIVEN with the gate at 0.`,
+          `${keyList(targets('acs1', 'existing'))}: re-save PC 0 CLEAN and PC 1 DRIVEN with the gate at ${GATE.display}.`,
           `Create PC ${acsNew.join(', ')} (amp settings on /genres).`,
           'Save: hold Bypass + Boost until the preset LED blinks.',
         ],
@@ -633,7 +633,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
         gear: ['mc8'],
         items: [
           'Step through bank 1 A–G and Q–T, then banks 31–35 A–D.',
-          `After a heavy scene (e.g. 31 A), the ACS1 Gate menu reads ${GATE.display}.`,
+          `After 1 A the ACS1 Gate menu reads ${GATE.display}; after a heavy scene (e.g. 31 A) it reads ${GATE.heavyDisplay}; after 1 F AMBIENT, 0.`,
         ],
       },
       {
@@ -705,7 +705,7 @@ export const STILL_TO_VERIFY: string[] = [
   'RC-505 screens: the menu and parameter names come from Boss\u2019s manuals (Parameter Guide Ver 1.3+, current firmware 1.50), which do not say which page or knob each value sits on. If a screen differs, look for the same name with ◀ ▶.',
   'RC-505 current track: bank 2 G (undo), N (stop) and the EX-P act on the current track (its stop button blinks green after [EXIT] on the play screen). Check whether recording a track from bank 2 makes it the current track.',
   'Bank 1 H long press sends MIDI Start, but with SYNC START OFF the RC-505 rhythm ignores it: start the rhythm with bank 2 O. Plan v8 fixed the label.',
-  `ACS1 gate scale (CC${GATE.cc} = ${GATE.on} for ${GATE.display} assumes a 0.0–10.0 screen) and CC30 bypass polarity are inferred.`,
+  `ACS1 gate scale (CC${GATE.cc} = ${GATE.on} for ${GATE.display} and ${GATE.heavy} for ${GATE.heavyDisplay} assume a 0.0–10.0 screen) and CC30 bypass polarity are inferred.`,
   'Tensor PC numbering (0- or 1-based), the Kernom CC28 on/off values and the Volca Drum single-channel note numbers are unconfirmed.',
   'Desk NightSky: the Hotone sweep over MIDI (128 steps) is untested; the fallback is a long TRS to the NightSky EXP jack.',
 ];

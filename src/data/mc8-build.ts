@@ -223,7 +223,7 @@ function targetPart(r: Recall, use?: Use): PlanMsg[] {
   return recall;
 }
 
-const gateText = (v: number) => (v === GATE.off ? 'gate off (threshold 0)' : `gate on (threshold ${v === GATE.hm2 ? GATE.hm2Display : v === GATE.on ? GATE.display : ((v / 127) * 10).toFixed(1)})`);
+const gateText = (v: number) => (v === GATE.off ? 'gate off (threshold 0)' : `gate on (threshold ${v === GATE.heavy ? GATE.heavyDisplay : v === GATE.on ? GATE.display : ((v / 127) * 10).toFixed(1)})`);
 
 function buildMsgs(t: Recall, amp: PlanMsg[], own: PlanMsg[]): PlanMsg[] {
   const others = allOff().filter((m) => m.device !== t.device);

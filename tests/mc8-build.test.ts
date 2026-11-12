@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BANKS, BANK_LAYOUT, BUILD_BANK_NUMBERS, chOf, type PlanMsg } from '../src/data/mc8.ts';
 import { BUILD_BANKS, BUILD_TARGETS, MANUAL_BUILDS, TARGETS_PER_BANK } from '../src/data/mc8-build.ts';
-import { GATE, PITCH_FORK, pog3Load } from '../src/data/pedal-presets.ts';
+import { ACS1_PRESETS, GATE, PITCH_FORK, pog3Load } from '../src/data/pedal-presets.ts';
 import { EXPORT_BANKS, LIMITS, PRO_LIMITS, bankFile, mergeIntoBackup } from '../src/lib/mc8-export.ts';
 import { describe, parseBackup, type Msg } from '../src/lib/mc8.ts';
 
@@ -92,8 +92,11 @@ test('the exported BUILD banks decode to the recall on the right channel, ACS1 o
   }
 });
 
-test('ACS1 gate on each build button matches what every scene sends with that ACS1 preset', () => {
+test('ACS1 gate on each build button is the preset\u2019s own threshold; scenes send it or 0 (hold / swell exceptions)', () => {
+  const ccOf = (display: string | null) => (display === GATE.heavyDisplay ? GATE.heavy : display === GATE.display ? GATE.on : GATE.off);
   for (const t of BUILD_TARGETS.filter((x) => x.device === 'acs1')) {
+    const own = ccOf(ACS1_PRESETS.find((p) => p.pc === t.slot)!.gate);
+    assert.equal(t.gate, own, `ACS1 PC ${t.slot} build button`);
     const gates = new Set<number>();
     for (const b of BANKS) {
       for (const msgs of [b.onEnter ?? [], ...b.presets.map((p) => p.msgs)]) {
@@ -102,10 +105,10 @@ test('ACS1 gate on each build button matches what every scene sends with that AC
         });
       }
     }
-    assert.deepEqual([...gates], [t.gate], `ACS1 PC ${t.slot}`);
+    for (const v of gates) assert.ok(v === own || v === GATE.off, `ACS1 PC ${t.slot}: scene gate ${v}`);
   }
   const g = (slot: number) => BUILD_TARGETS.find((t) => t.id === `acs1-${slot}`)!.gate;
-  assert.deepEqual([g(0), g(1), g(3), g(5), g(9)], [GATE.off, GATE.off, GATE.on, GATE.hm2, GATE.off]);
+  assert.deepEqual([g(0), g(1), g(3), g(5), g(9), g(12), g(15), g(18)], [GATE.on, GATE.on, GATE.heavy, GATE.heavy, GATE.on, GATE.on, GATE.on, GATE.off]);
   for (const t of BUILD_TARGETS.filter((x) => x.device === 'acs1')) assert.ok(t.msgs.some((m) => m.device === 'acs1' && m.n === 31 && m.v === 0), 'ACS1 builds save without boost');
 });
 
@@ -113,7 +116,7 @@ test('non-ACS1 buttons replay the amp of the scene that uses the slot', () => {
   const ridgeTight = BUILD_TARGETS.find((t) => t.id === 'ridge-3')!;
   assert.equal(ridgeTight.context, '31 A RHYTHM');
   assert.ok(ridgeTight.msgs.some((m) => m.device === 'acs1' && m.type === 'PC' && m.n === 3));
-  assert.equal(ridgeTight.gate, GATE.on);
+  assert.equal(ridgeTight.gate, GATE.heavy);
   const fake = BUILD_TARGETS.find((t) => t.id === 'pog3-93')!;
   assert.ok(fake.msgs.some((m) => m.device === 'pog3' && m.n === 111 && m.v === 0), 'FAKE BASS voice levels as the scene sends them');
 });

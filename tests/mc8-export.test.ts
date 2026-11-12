@@ -305,23 +305,60 @@ test('genre banks follow the HOME pattern: A–D scenes, H = HOME<, an expressio
   for (const n of [31, 32, 33, 34, 35, 36]) assert.deepEqual(planOf(n).exp![0].targets.map((t) => [t.device, t.cc]), [['acs1', 22], ['acs1', 23]]);
 });
 
-test('every ACS1 preset change is followed by explicit boost and gate; gate on only in heavy scenes', () => {
-  const heavy = new Set([31, 32, 35]);
-  const heavyLeads = new Set(['31N', '32M']);
+test('every ACS1 preset change is followed by explicit boost and gate: 7.3 by default, 10.0 in heavy scenes, off only in hold/swell/bass scenes', () => {
+  const heavy = new Set(['31A', '31B', '31C', '31M', '31N', '32A', '32B', '32C', '32M']);
+  const off = new Set(['1F', '1G', '1Q', '1S', '29L', '36A', '36M']);
+  const seen = new Set<string>();
   for (const bank of BANKS) {
     for (const p of bank.presets) {
       const msgs = p.msgs;
       msgs.forEach((m, i) => {
         if (m.device !== 'acs1' || m.type !== 'PC') return;
         assert.deepEqual([msgs[i + 1]?.n, msgs[i + 2]?.n], [31, GATE.cc], `bank ${bank.n} ${p.key}`);
-        const gate = msgs[i + 2].v;
-        if (bank.n === 31 && p.key === 'M') return assert.equal(gate, GATE.hm2, 'SWEDEATH gate');
-        const shouldGate = typeof bank.n === 'number' && heavy.has(bank.n) && ('ABC'.includes(p.key) || heavyLeads.has(`${bank.n}${p.key}`));
-        assert.equal(gate, shouldGate ? GATE.on : GATE.off, `bank ${bank.n} ${p.key} gate`);
+        const id = `${bank.n}${p.key}`;
+        seen.add(id);
+        assert.equal(msgs[i + 2].v, heavy.has(id) ? GATE.heavy : off.has(id) ? GATE.off : GATE.on, `bank ${bank.n} ${p.key} gate`);
       });
     }
   }
+  for (const id of [...heavy, ...off]) assert.ok(seen.has(id), `${id} is an amp scene`);
   assert.equal(GATE.on, Math.round((7.3 / 10) * 127));
+  assert.equal(GATE.heavy, Math.round((10 / 10) * 127));
+  assert.equal(GATE.heavyDisplay, ((GATE.heavy / 127) * 10).toFixed(1));
+});
+
+test('GATE OFF: a toggle in every bank with amp scenes (and TEXTURE), threshold 0 then back to the bank\u2019s threshold', () => {
+  const where: Record<string, { key: string; back: number }> = {
+    '1': { key: 'V', back: GATE.on },
+    '3': { key: 'S', back: GATE.on },
+    '4–28': { key: 'I', back: GATE.on },
+    '29': { key: 'T', back: GATE.on },
+    '31': { key: 'I', back: GATE.heavy },
+    '32': { key: 'J', back: GATE.heavy },
+    '33': { key: 'N', back: GATE.on },
+    '34': { key: 'K', back: GATE.on },
+    '35': { key: 'I', back: GATE.on },
+    '36': { key: 'O', back: GATE.on },
+  };
+  for (const bank of BANKS) {
+    const gates = bank.presets.filter((p) => p.name === 'GATE OFF');
+    const w = where[String(bank.n)];
+    const hasAmp = bank.presets.some((p) => !p.toggle && p.msgs.some((m) => m.device === 'acs1' && m.type === 'PC'));
+    if (!w) {
+      assert.ok(!hasAmp, `bank ${bank.n} has amp scenes but no GATE OFF`);
+      assert.equal(gates.length, 0, `bank ${bank.n}`);
+      continue;
+    }
+    assert.deepEqual(gates.map((p) => p.key), [w.key], `bank ${bank.n} GATE OFF key`);
+    const t = gates[0];
+    assert.ok(t.toggle);
+    assert.deepEqual(t.msgs.map((m) => [m.action, m.device, m.n, m.v]), [['Pos 1', 'acs1', GATE.cc, GATE.off], ['Pos 2', 'acs1', GATE.cc, w.back]], `bank ${bank.n}`);
+    assert.equal(new Set(bank.presets.map((p) => p.key)).size, bank.presets.length, `bank ${bank.n} keys unique`);
+  }
+  const gateSync = (n: number, key: string) => planOf(n).presets.find((p) => p.key === key)!.msgs.filter((m) => m.type === 'Set Toggle' && m.keys?.includes(where[String(n)].key)).map((m) => m.v);
+  assert.deepEqual(gateSync(1, 'A'), ['Pos 1'], 'gated scene: next press opens the gate');
+  assert.deepEqual(gateSync(1, 'F'), ['Pos 2'], 'gate-off scene: next press restores 7.3');
+  assert.deepEqual(gateSync(31, 'A'), ['Pos 1']);
 });
 
 test('ACS1 slots: the plan only sends documented PCs, and new slots avoid HOME\u2019s PC 0/1', () => {
@@ -331,10 +368,11 @@ test('ACS1 slots: the plan only sends documented PCs, and new slots avoid HOME\u
   const fresh = ACS1_PRESETS.filter((p) => p.status === 'new');
   for (const p of fresh) assert.ok(p.pc > 2, `${p.name} PC ${p.pc}`);
   assert.equal(new Set(ACS1_PRESETS.map((p) => p.pc)).size, ACS1_PRESETS.length);
-  for (const p of ACS1_PRESETS) assert.equal(p.gate, [ACS1.metal, ACS1.metalTight, ACS1.swedeath, ACS1.hardcore, ACS1.breakdown, ACS1.punk].includes(p.pc as never), p.name);
+  const heavy = [ACS1.metal, ACS1.metalTight, ACS1.swedeath, ACS1.hardcore, ACS1.breakdown];
+  for (const p of ACS1_PRESETS) assert.equal(p.gate, p.pc === ACS1.bass ? null : heavy.includes(p.pc as never) ? GATE.heavyDisplay : GATE.display, p.name);
 });
 
-test('METAL M SWEDEATH: HM300 is manual, everything else off, ACS1 PC 5 with the gate a bit above 7.3', () => {
+test('METAL M SWEDEATH: HM300 is manual, everything else off, ACS1 PC 5 with the heavy gate (10.0)', () => {
   const metal = planOf(31);
   for (const k of 'ABCDEFGHIJKL') assert.ok(metal.presets.some((p) => p.key === k), `METAL ${k} kept`);
   const plan = metal.presets.find((p) => p.key === 'M')!;
@@ -347,8 +385,7 @@ test('METAL M SWEDEATH: HM300 is manual, everything else off, ACS1 PC 5 with the
   assert.ok(!used.includes(ACS1.swedeath));
   assert.equal(new Set(Object.values(ACS1)).size, Object.values(ACS1).length, 'ACS1 PCs unique');
   assert.equal(ACS1_PRESETS.find((p) => p.pc === ACS1.swedeath)?.name, 'SWEDEATH');
-  assert.ok(GATE.hm2 > GATE.on && GATE.hm2 <= GATE.on + 6, 'slightly above the usual gate');
-  assert.equal(GATE.hm2Display, ((GATE.hm2 / 127) * 10).toFixed(1));
+  assert.ok(GATE.heavy > GATE.on, 'above the general gate');
 
   const bank = parseBackup(mergeIntoBackup(fixture(), DATE)).banks[30];
   const m = bank.presets[12];
@@ -362,7 +399,7 @@ test('METAL M SWEDEATH: HM300 is manual, everything else off, ACS1 PC 5 with the
     'Press | CC 14 = 0 | ch 9',
     'Press | PC 5 | ch 7',
     'Press | CC 31 = 0 | ch 7',
-    `Press | CC ${GATE.cc} = 97 | ch 7`,
+    `Press | CC ${GATE.cc} = 127 | ch 7`,
     'Press | CC 30 = 127 | ch 7',
     'Press | CC 102 = 0 | ch 6',
     'Press | Set Toggle E, F, G, I, J, O → Pos 1 (Dis-engage Toggle) | ch 1',

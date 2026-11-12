@@ -23,7 +23,8 @@ export interface Genre {
   tuning: string;
   pickup: string;
   acs1: number[];
-  gate: { on: boolean; note: string };
+  /** Threshold the scenes send, as shown on the ACS1; null = off. */
+  gate: { threshold: string | null; note: string };
   pedals: PedalRole[];
   tips: string[];
   unverified?: string[];
@@ -42,7 +43,7 @@ export const GENRES: Genre[] = [
     tuning: DROP_A,
     pickup: 'Bridge humbucker, volume full.',
     acs1: [ACS1.metal, ACS1.metalTight],
-    gate: { on: true, note: 'ON at 7.3 in RHYTHM, TIGHT and LEAD. GATE OFF (I) opens it for a held chord.' },
+    gate: { threshold: GATE.heavyDisplay, note: `ON at the heavy ${GATE.heavyDisplay} in RHYTHM, TIGHT, LEAD, SWEDEATH and HARMONY (CLEAN gets the general ${GATE.display}). GATE OFF (I) opens it for a held chord; press I again for ${GATE.heavyDisplay}.` },
     pedals: [
       {
         gear: 'pitch-fork-plus',
@@ -83,7 +84,7 @@ export const GENRES: Genre[] = [
     tuning: `Ideally a 6-string in B or C standard (the Avenger would need heavier strings and a Floyd re-balance, so only for a dedicated setup). Otherwise the C-7 Pro in ${DROP_A} with the lows cut (HM300 LOW down, ACS1 HPF up).`,
     pickup: 'Bridge humbucker, volume full.',
     acs1: [ACS1.swedeath],
-    gate: { on: true, note: `ON, a little above the usual: SWEDEATH sends CC${GATE.cc} = ${GATE.hm2} (about ${GATE.hm2Display}) because full DIST hisses. GATE OFF (I) opens it; pressing I again sets the normal ${GATE.display}.` },
+    gate: { threshold: GATE.heavyDisplay, note: `ON at the heavy ${GATE.heavyDisplay}, like the rest of METAL: SWEDEATH sends CC${GATE.cc} = ${GATE.heavy} because full DIST hisses. GATE OFF (I) opens it; pressing I again sets ${GATE.heavyDisplay}.` },
     pedals: [
       {
         gear: 'hm300',
@@ -109,7 +110,7 @@ export const GENRES: Genre[] = [
       'Leaving the scene: step off the HM300 first. No MC8 scene can turn it off, so a METAL or HOME scene with the HM300 still on stacks it into a high-gain amp.',
     ],
     unverified: [
-      `Gate CC${GATE.cc} = ${GATE.hm2} assumes the same 0.0–10.0 screen scale as 93 ≈ 7.3. Check the Gate menu reads about ${GATE.hm2Display} after pressing M.`,
+      `Gate CC${GATE.cc} = ${GATE.heavy} assumes the same 0.0–10.0 screen scale as ${GATE.on} ≈ ${GATE.display}. Check the Gate menu reads ${GATE.heavyDisplay} after pressing M.`,
       'Knob label: Behringer says LOW / MID; some retailers say LOW / HIGH. Check the pedal when it arrives.',
       'HM300 LOW position for drop A is a starting point, not tested yet.',
     ],
@@ -123,7 +124,7 @@ export const GENRES: Genre[] = [
     tuning: `${DROP_A} (or the Avenger in standard for metalcore leads)`,
     pickup: 'Bridge humbucker.',
     acs1: [ACS1.hardcore, ACS1.breakdown],
-    gate: { on: true, note: 'ON at 7.3. FREEZE (I) rings through it: the NightSky is after the gate.' },
+    gate: { threshold: GATE.heavyDisplay, note: `ON at the heavy ${GATE.heavyDisplay} (CLEAN ${GATE.display}). FREEZE (I) rings through it: the NightSky is after the gate. GATE OFF (J) opens it for a Tensor hold.` },
     pedals: [
       { gear: 'pitch-fork-plus', state: 'optional', role: `Manual. Breakdown dives: preset ${PITCH_FORK.dive} (hold BYPASS); harmony thirds: preset ${PF_EXTRA.thirds}. Off for rhythm.` },
       { gear: 'ridge', state: 'on', role: `Same tight boost (slot ${RIDGE.tight}). Push DRIVE a notch if the amp feels thin.` },
@@ -155,7 +156,7 @@ export const GENRES: Genre[] = [
     tuning: `${STANDARD} on the guitar. Half-step down (Eb) is classic: keep the Floyd in standard and engage Pitch Fork+ preset ${PITCH_FORK.halfDown} instead of re-balancing the bridge.`,
     pickup: 'Bridge for riffs, neck for chorused cleans and leads.',
     acs1: [ACS1.grunge, ACS1.clean],
-    gate: { on: false, note: 'OFF: feedback, sustain and the room verb are part of the sound.' },
+    gate: { threshold: GATE.display, note: `ON at the general ${GATE.display}: notes and feedback ring while you play, the gate only shuts the hiss between them. GATE OFF (N) opens it when a held note should fade all the way out.` },
     pedals: [
       { gear: 'pitch-fork-plus', state: 'optional', role: `Manual. Preset ${PITCH_FORK.halfDown} (−1/2) for Eb songs, left on for the whole song. Or preset ${PITCH_FORK.double} (detune double) with M DOUBLE for a double-tracked crunch.` },
       { gear: 'ridge', state: 'scene', role: `Mid-gain drive, slot ${RIDGE.grunge} (CRUNCH, LEAD).`, knobs: 'DRIVE 1 o\u2019clock · VOLUME noon–1 · MID 1 · tones noon' },
@@ -170,7 +171,7 @@ export const GENRES: Genre[] = [
     tips: [
       'Quiet/loud: CLEAN (D) for verses, FUZZ (B) or CRUNCH (A) for the chorus.',
       'Fuzz into an already-driven amp gets woolly: lower the ACS1 Bass a little rather than the fuzz.',
-      'The Sustainiac gives controlled "feedback" on held notes without the gate in the way.',
+      'The Sustainiac gives controlled "feedback" on held notes; it keeps the signal above the gate threshold, so the gate stays open while it rings.',
       'Eb songs: put "-1/2" in the song bank name so the MC8 screen reminds you to step on the Pitch Fork+, and step off it at the end. HOME does not turn it off.',
     ],
     unverified: ['Pitch Fork+ with DRY at 0 for virtual retuning: some warble on fast low notes is normal for polyphonic shifters; check the latency feels fine.'],
@@ -184,14 +185,14 @@ export const GENRES: Genre[] = [
     tuning: `${STANDARD} with the POG3 sub for weight (low E −1 = 41 Hz, a bass E). Lower without retuning the Floyd: Pitch Fork+ preset ${PITCH_FORK.wholeDown} (−1 = D standard); drop the low E to D on the Avenger as well for drop C. The C-7 in drop A also works, but then keep the sub off.`,
     pickup: 'Bridge, tone slightly rolled back.',
     acs1: [ACS1.doom, ACS1.clean],
-    gate: { on: false, note: 'OFF so the fuzz sustains into the pad (the NightSky and LVX tails are after the gate and survive either way). GATE (K) turns it on (7.3) for tight stops.' },
+    gate: { threshold: GATE.display, note: `ON at the general ${GATE.display}, not the heavy ${GATE.heavyDisplay}: slow riffs let chords ring and decay. The NightSky and LVX tails are after the gate and survive either way. GATE OFF (K) opens it for feedback or a Tensor drone; press K again for ${GATE.display}.` },
     pedals: [
       { gear: 'pitch-fork-plus', state: 'optional', role: `Manual. Preset ${PITCH_FORK.wholeDown} (D standard) or ${PITCH_FORK.halfDown} (Eb) for a lower tuning on the Avenger, on for the whole song.` },
       { gear: 'ridge', state: 'off', role: 'Not used (or as a mid boost before the Moho if the fuzz gets lost).' },
       { gear: 'moho', state: 'on', role: `Doom fuzz, slot ${MOHO.doom}.`, knobs: 'FUZZ 3 o\u2019clock · VOLUME 1–2 · POST TONE 10–11 (dark) · ELECTRICITY at no octave' },
       { gear: 'elipse', state: 'optional', role: `Factory ${ELIPSE.vibe} 60s Vibe on CLEAN, or I.` },
       { gear: 'pog3', state: 'scene', role: `SUB (preset ${POG3.sub}) in SUB RIFF or F.`, knobs: 'DRY 85% · −1 OCT 70% · FILTER ~70%' },
-      { gear: 'tensor', state: 'optional', role: 'HOLD for drones (TEXTURE bank). Gate off, so the hold is not cut.' },
+      { gear: 'tensor', state: 'optional', role: 'HOLD for drones (TEXTURE bank). Press K GATE OFF first (or S on bank 3), so the hold is not cut.' },
       { gear: 'acs1', state: 'on', role: `DOOM (PC ${ACS1.doom}, Citrus, dark).` },
       { gear: 'lvx', state: 'scene', role: `LEAD (C) loads ${LVX.doom} DOOM ECHO: long, dark, half-speed tape repeats that break up.` },
       { gear: 'nightsky', state: 'on', role: `Onboard ${NIGHTSKY.pad + 1} huge pad: long decay, slow modulation. FREEZE (G) for drones.` },
@@ -212,7 +213,7 @@ export const GENRES: Genre[] = [
     tuning: STANDARD,
     pickup: 'Bridge humbucker; downstrokes.',
     acs1: [ACS1.punk, ACS1.clean],
-    gate: { on: true, note: 'ON at 7.3 so stops are tight. If short chord stabs get clipped, lengthen the release in the PUNK preset.' },
+    gate: { threshold: GATE.display, note: `ON at the general ${GATE.display} (not the heavy ${GATE.heavyDisplay}) so stops are tight without clipping stabs. If short chord stabs still get clipped, lengthen the release in the PUNK preset. GATE OFF (I) opens it.` },
     pedals: [
       { gear: 'ridge', state: 'on', role: `Push, slot ${RIDGE.punk}.`, knobs: 'DRIVE noon · VOLUME 2 o\u2019clock · MID 2 · POST TONE 1' },
       { gear: 'moho', state: 'optional', role: 'G for a fuzz-punk song.' },
@@ -241,7 +242,7 @@ export const GENRES: Genre[] = [
     tuning: STANDARD,
     pickup: 'Neck; Sustainiac on for endless notes into the NightSky/Tensor.',
     acs1: [ACS1.clean],
-    gate: { on: false, note: 'OFF. Every HOME scene sends threshold 0, so a gate left on by a heavy bank never cuts a Tensor hold. The LVX and NightSky tails are after the gate either way.' },
+    gate: { threshold: null, note: `OFF in the scenes built on Tensor holds and swells: HOME F AMBIENT, G GLITCH, Q SHIMMER, S ORGAN and STEREO L SWELL send threshold 0, so a gate left on by another scene never cuts a hold. The other HOME scenes are at ${GATE.display}; bank 3 keeps whatever the last scene sent, so press S GATE OFF there before a hold. The LVX and NightSky tails are after the gate either way.` },
     pedals: [
       { gear: 'elipse', state: 'on', role: `Factory ${ELIPSE.vibe} 60s Vibe.` },
       { gear: 'tensor', state: 'on', role: 'Preset 1 gentle stretch; HOLD / loop on bank 3.' },
@@ -263,7 +264,7 @@ export const GENRES: Genre[] = [
     tuning: STANDARD,
     pickup: 'Neck or both; the Floyd for pitch-bending chords.',
     acs1: [ACS1.driven, ACS1.clean],
-    gate: { on: false, note: 'OFF (HOME scenes).' },
+    gate: { threshold: GATE.display, note: `ON at ${GATE.display} (HOME D FUZZ, E OCTAVE, T WASH): the wall rings while you play. Q SHIMMER is gate off (slow-attack octaves). HOME V GATE OFF opens it for a fade to silence.` },
     pedals: [
       { gear: 'pitch-fork-plus', state: 'optional', role: `Manual. Preset ${PITCH_FORK.double} detune double (±8 cents), or factory preset 3 (−23c / +12c) for a wider, seasick wall. Before the fuzz, so the fuzz thickens all three voices.` },
       { gear: 'moho', state: 'on', role: 'HOME D FUZZ (slot 1).' },
@@ -291,7 +292,7 @@ export const GENRES: Genre[] = [
     tuning: STANDARD,
     pickup: 'Any.',
     acs1: [ACS1.clean],
-    gate: { on: false, note: 'OFF.' },
+    gate: { threshold: null, note: `OFF in G GLITCH (the Tensor is before the gate). Bank 29 scenes are at ${GATE.display}, but the LVX glitch, reverse and looper are after the gate and never cut.` },
     pedals: [
       { gear: 'pog3', state: 'optional', role: 'Bank 3 O WARP with the Hotone on Omniport 4.' },
       { gear: 'tensor', state: 'on', role: 'Random preset; REVERSE, OCT−/OCT+, loop controls on bank 3.' },

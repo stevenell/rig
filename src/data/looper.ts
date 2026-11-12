@@ -479,7 +479,7 @@ export const LOOPER_TROUBLE: { id: string; problem: string; checks: string[] }[]
     checks: [
       'The RC-505 fades the very start and end of a recording slightly: let a chord ring past the end and catch the tail on the next overdub pass (REC ACTION REC→DUB does this automatically).',
       'NightSky Persist and LVX DELAY TRAILS must be on, or scene changes cut the reverb and echoes before they reach the looper.',
-      'The ACS1 gate sits before the LVX and NightSky, so it never cuts their tails, but in gated scenes it does cut a quiet Tensor hold before it is recorded. Use GATE OFF or a non-gated scene for those.',
+      'The ACS1 gate sits before the LVX and NightSky, so it never cuts their tails, but in gated scenes it does cut a quiet Tensor hold before it is recorded. Press the bank\u2019s GATE OFF button first (bank 3 S on the TEXTURE bank), or use a gate-off scene such as 1 F AMBIENT.',
     ],
   },
   {

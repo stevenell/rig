@@ -23,7 +23,7 @@ export interface Override {
 const WHY: Record<string, string> = {
   'acs1:PC': 'Every scene selects an ACS1 slot. Save amp/cab/EQ changes into that slot (hold Bypass + Boost) and they stick.',
   'acs1:CC31': 'Boost is forced on/off by every scene. Saving boost into an ACS1 preset has no effect; change the scene instead.',
-  'acs1:CC89': 'Gate threshold is forced by every scene (93 ≈ 7.3 on, 97 ≈ 7.6 SWEDEATH, 0 off). A threshold saved on the ACS1 is overwritten.',
+  'acs1:CC89': 'Gate threshold is forced by every scene (93 ≈ 7.3 by default, 127 ≈ 10.0 in METAL, HARDCORE and SWEDEATH, 0 off). A threshold saved on the ACS1 is overwritten.',
   'acs1:CC30': 'ACS1 bypass is set by the BASS bank scenes.',
   'nightsky:CC60': 'MIDI expression is switched on at bank enter, whatever the preset saved.',
   'nightsky:CC63': 'Respond to MIDI clock is switched on at bank enter, whatever the preset saved.',

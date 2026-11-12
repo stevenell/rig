@@ -40,8 +40,9 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
 
   <div class="flag tip">
     <strong>Gate rule.</strong> The ACS1 sits after the Tensor, so its noise gate can cut Tensor holds; the LVX and the desk NightSky come after it, so delay and reverb tails and freezes always ring out.
-    Gate <strong>on</strong> (threshold {GATE.display}) in heavy presets, <strong>off</strong> in clean and ambient ones. Every MC8 scene sends
-    the ACS1 preset, then boost, then CC{GATE.cc} ({GATE.on} = on, {GATE.off} = off), so a gate left on by a heavy bank never leaks into HOME.
+    Gate <strong>on at {GATE.display}</strong> in every scene (clean, crunch, fuzz, lead), <strong>{GATE.heavyDisplay}</strong> in the heavy ones (METAL, HARDCORE, SWEDEATH), and <strong>off</strong> only where the point is a Tensor hold or a slow swell (HOME F, G, Q, S; STEREO L) and in the bass scenes.
+    Off is also a button: <strong>GATE OFF</strong> in each bank opens it (threshold 0) and a second press puts that bank's threshold back. Every MC8 scene sends
+    the ACS1 preset, then boost, then CC{GATE.cc} ({GATE.on} = {GATE.display}, {GATE.heavy} = {GATE.heavyDisplay}, {GATE.off} = off), so a heavy bank's threshold never leaks into HOME.
   </div>
 
   {
@@ -49,7 +50,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
       <section class="card" id={g.id}>
         <div class="preset-head">
           <h2 style="margin:0">{g.name}</h2>
-          <span class={g.gate.on ? 'badge warn' : 'badge'}>gate {g.gate.on ? 'on' : 'off'}</span>
+          <span class={g.gate.threshold ? 'badge warn' : 'badge'}>gate {g.gate.threshold ?? 'off'}</span>
         </div>
         <p class="muted" style="margin-top:4px">{g.blurb}</p>
         <div class="row" style="gap:6px;margin-bottom:10px">
@@ -118,7 +119,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
     <ol class="tight">
       <li>Select the slot: press a scene that sends its PC (e.g. METAL A sends PC 3), or Global Sound menu (Left + Middle encoders) → Preset → bank → slot.</li>
       <li>Dial in the amp, gain, EQ and cab with the knobs; Amp EQ, Out EQ, Room and Gate are in the same Global Sound menu.</li>
-      <li>Gate: on in the presets marked below, Threshold {GATE.display} ({GATE.hm2Display} in SWEDEATH); Release short (about 20–30%) to start.</li>
+      <li>Gate: Threshold as marked below ({GATE.display}, or {GATE.heavyDisplay} in the METAL, HARDCORE and SWEDEATH presets); Release short (about 20–30%) to start.</li>
       <li>Boost amount (optional): press Boost, set Gain/Volume, press Boost again to confirm.</li>
       <li>Save: hold Bypass + Boost until the LED blinks.</li>
     </ol>
@@ -132,7 +133,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
             <span class="preset-name">{p.name}</span>
             <small>{acs1Slot(p.pc)}</small>
             {p.status === 'existing' ? <span class="badge">existing</span> : <span class="badge ch">create</span>}
-            <span class={p.gate ? 'badge warn' : 'badge'}>gate {p.gate ? `on ${p.gateDisplay ?? GATE.display}` : 'off'}</span>
+            <span class={p.gate ? 'badge warn' : 'badge'}>gate {p.gate ?? 'off'}</span>
           </div>
           <small>{p.use}</small>
           {p.status === 'new' && (
@@ -147,7 +148,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
               {p.boost && (<><dt>Boost</dt><dd>{p.boost}</dd></>)}
             </dl>
           )}
-          {p.status === 'existing' && !p.gate && <p class="muted" style="margin:6px 0 0;font-size:0.86rem">Re-save with the gate off (or threshold 0).</p>}
+          {p.status === 'existing' && <p class="muted" style="margin:6px 0 0;font-size:0.86rem">Re-save with the gate threshold at {p.gate ?? 0}.</p>}
         </div>
       ))
     }
@@ -187,7 +188,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
     <strong>Unverified / to confirm</strong>
     <ul>
       <li>ACS1 gate per preset: the manual says Out EQ and Amp EQ are stored per preset but says nothing about the gate. Save it in each preset anyway; the MC8 sends CC{GATE.cc} in every scene either way.</li>
-      <li>ACS1 gate scale: CC {GATE.on} assumes the threshold shows 0.0–10.0 (7.3 / 10 × 127). After METAL A, open the Gate menu and check it reads {GATE.display}. SWEDEATH's CC {GATE.hm2} uses the same assumption (about {GATE.hm2Display}).</li>
+      <li>ACS1 gate scale (unverified): CC {GATE.on} assumes the threshold shows 0.0–10.0 (7.3 / 10 × 127), and the heavy CC {GATE.heavy} is the same assumption at the top of the scale (10.0 / 10 × 127). After HOME A, open the Gate menu and check it reads {GATE.display}; after METAL A it should read {GATE.heavyDisplay}. If the screen uses another range, both values need re-deriving.</li>
       <li>Threshold 0 = gate effectively off (inferred). There is no gate on/off CC.</li>
       <li>Kernom knob names come from the CC map; MOOD and ELECTRICITY zones are described in the manuals only loosely, so set them by ear.</li>
       <li>SETUP Q–T are on the third page; on the MC8 Pro, check how your firmware reaches it (or press the scene that sends the PC instead).</li>

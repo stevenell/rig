@@ -161,32 +161,42 @@ const tap = (key: string): PlanPreset => ({
 });
 
 /**
- * ACS1 preset, then boost and gate sent explicitly. The ACS1 sits after the
- * Tensor, so a gate left on would chop its holds (LVX and NightSky tails come
- * after it), and the manual does not say whether the gate is stored per preset. CC30 = 127 last: bank 36
- * L ACS BYPASS can leave the ACS1 bypassed, and a PC is not known to engage it.
+ * Gate per scene: 'on' = threshold 7.3 (the default), 'heavy' = 10.0 (METAL,
+ * HARDCORE, SWEDEATH), 'off' = threshold 0 for scenes built on Tensor holds or
+ * slow swells. The Tensor sits before the ACS1, so a gate chops its holds when
+ * the strings stop; the LVX and NightSky come after it and are never cut.
  */
-const amp = (n: number, gate: boolean | { v: number; display: string }, boost = false, note = acs1Slot(n)): PlanMsg[] => {
-  const g = gate === true ? { v: GATE.on, display: GATE.display } : gate;
-  return [
-    pc('Press', 'acs1', n, note),
-    cc('Press', 'acs1', 31, boost ? 127 : 0, boost ? 'boost on' : 'boost off'),
-    cc('Press', 'acs1', GATE.cc, g ? g.v : GATE.off, g ? `gate on (threshold ${g.display})` : 'gate off (threshold 0)'),
-    cc('Press', 'acs1', 30, 127, 'ACS1 on'),
-  ];
-};
+export type Gate = 'on' | 'heavy' | 'off';
+
+const gateMsg = (g: Gate, action: Action = 'Press'): PlanMsg =>
+  g === 'off'
+    ? cc(action, 'acs1', GATE.cc, GATE.off, 'gate off (threshold 0)')
+    : cc(action, 'acs1', GATE.cc, g === 'heavy' ? GATE.heavy : GATE.on, `gate on (threshold ${g === 'heavy' ? GATE.heavyDisplay : GATE.display})`);
+
+/**
+ * ACS1 preset, then boost and gate sent explicitly: the manual does not say
+ * whether the gate is stored per preset. CC30 = 127 last: bank 36 L ACS BYPASS
+ * can leave the ACS1 bypassed, and a PC is not known to engage it.
+ */
+const amp = (n: number, gate: Gate, boost = false, note = acs1Slot(n)): PlanMsg[] => [
+  pc('Press', 'acs1', n, note),
+  cc('Press', 'acs1', 31, boost ? 127 : 0, boost ? 'boost on' : 'boost off'),
+  gateMsg(gate),
+  cc('Press', 'acs1', 30, 127, 'ACS1 on'),
+];
 
 /** NightSky onboard preset + on, or bypassed (null). */
 const verb = (n: number | null, note?: string): PlanMsg[] =>
   n == null ? [cc('Press', 'nightsky', 102, 0, 'reverb off')] : [pc('Press', 'nightsky', n, note), cc('Press', 'nightsky', 102, 127)];
 
-const gateOff = (key: string): PlanPreset =>
+/** Open the gate; the second press restores the bank's default threshold (`back`). */
+const gateOff = (key: string, back: Exclude<Gate, 'off'> = 'on'): PlanPreset =>
   toggle(
     key,
     'GATE OFF',
-    'Open the ACS1 gate (threshold 0) so Tensor holds and loops ring through (LVX and NightSky tails come after the gate and are never cut); press again for threshold 7.3.',
-    [cc('Press', 'acs1', GATE.cc, GATE.off, 'gate off')],
-    [cc('Press', 'acs1', GATE.cc, GATE.on, `gate on (${GATE.display})`)],
+    `Open the ACS1 gate (threshold 0) so Tensor holds, loops and swells ring through (LVX and NightSky tails come after the gate and are never cut); press again for threshold ${back === 'heavy' ? GATE.heavyDisplay : GATE.display}.`,
+    [gateMsg('off')],
+    [gateMsg(back)],
   );
 
 /** The Pitch Fork+ has no MIDI: scenes that use it say which preset to pick and stomp. */
@@ -365,7 +375,7 @@ function syncToggles(bank: PlanBank): PlanBank {
 
 const homeScene: PlanMsg[] = [
   ...allOff(),
-  ...amp(ACS1.clean, false, false, 'Bank A Red = clean amp'),
+  ...amp(ACS1.clean, 'on', false, 'Bank A Red = clean amp'),
   pc('Press', 'nightsky', 0, 'onboard 1 = "room" verb'),
   cc('Press', 'nightsky', 102, 127),
 ];
@@ -373,22 +383,22 @@ const homeScene: PlanMsg[] = [
 const clean = (elipse?: number): PlanPreset => ({
   key: 'D',
   name: 'CLEAN',
-  purpose: `Clean amp (ACS1 PC 0), gate off, LVX ${LVX.home} HOME DLY, room verb${elipse ? ', Elipse factory preset ' + elipse : ''}.`,
+  purpose: `Clean amp (ACS1 PC 0), gate ${GATE.display}, LVX ${LVX.home} HOME DLY, room verb${elipse ? ', Elipse factory preset ' + elipse : ''}.`,
   msgs: [
     ...allOff(),
     ...(elipse ? [...kernom('Press', 'elipse', elipse)] : []),
-    ...amp(ACS1.clean, false),
+    ...amp(ACS1.clean, 'on'),
     ...dly(LVX.home, 'HOME DLY'),
     ...verb(NIGHTSKY.room),
   ],
 });
 
-/** Bank 29 scene: clean amp (or given), gate off, one LVX preset, room verb. */
-const stereo = (key: string, name: string, slot: number, purpose: string, acs = ACS1.clean, ns: number | null = NIGHTSKY.room): PlanPreset => ({
+/** Bank 29 scene: clean amp (or given), gate on (7.3), one LVX preset, room verb. */
+const stereo = (key: string, name: string, slot: number, purpose: string, acs = ACS1.clean, ns: number | null = NIGHTSKY.room, gate: Gate = 'on'): PlanPreset => ({
   key,
   name,
   purpose,
-  msgs: [...allOff(), ...amp(acs, false), ...dly(slot, name), ...verb(ns)],
+  msgs: [...allOff(), ...amp(acs, gate), ...dly(slot, name), ...verb(ns)],
 });
 
 const PLAN_BANKS: PlanBank[] = [
@@ -396,10 +406,10 @@ const PLAN_BANKS: PlanBank[] = [
     n: 1,
     name: 'HOME',
     purpose:
-      'Scenes + recall. A is the "reset to known-good" button that the old board never had. Page 2 (B+C) is per-pedal stomp toggles. HOME resets everything MIDI; the Pitch Fork+ and HM300 have no MIDI, so check their LEDs are off (Pitch Fork+ off = standard tuning).',
+      `Scenes + recall. A is the "reset to known-good" button that the old board never had. Page 2 (B+C) is per-pedal stomp toggles. ACS1 gate ${GATE.display} in every scene except F AMBIENT, G GLITCH, Q SHIMMER and S ORGAN (Tensor holds and slow swells, gate off); V GATE OFF opens it for a hold and puts ${GATE.display} back. HOME resets everything MIDI; the Pitch Fork+ and HM300 have no MIDI, so check their LEDs are off (Pitch Fork+ off = standard tuning).`,
     onEnter: nsEnter,
     presets: [
-      { key: 'A', name: 'HOME', purpose: 'Clean amp + room verb, everything MIDI off. ACS1 gate off. Step off the Pitch Fork+ and HM300 if lit.', msgs: homeScene },
+      { key: 'A', name: 'HOME', purpose: `Clean amp + room verb, everything MIDI off. ACS1 gate ${GATE.display}. Step off the Pitch Fork+ and HM300 if lit.`, msgs: homeScene },
       {
         key: 'B',
         name: 'CRUNCH',
@@ -407,7 +417,7 @@ const PLAN_BANKS: PlanBank[] = [
         msgs: [
           ...allOff(),
           ...kernom('Press', 'ridge', RIDGE.crunch, 'slot 1 = crunch'),
-          ...amp(ACS1.driven, false, false, 'Bank A Green = driven amp'),
+          ...amp(ACS1.driven, 'on', false, 'Bank A Green = driven amp'),
           ...verb(0),
         ],
       },
@@ -418,7 +428,7 @@ const PLAN_BANKS: PlanBank[] = [
         msgs: [
           ...allOff(),
           ...kernom('Press', 'ridge', RIDGE.lead, 'slot 2 = lead'),
-          ...amp(ACS1.driven, false, true),
+          ...amp(ACS1.driven, 'on', true),
           ...dly(LVX.lead, 'LEAD DLY'),
           ...verb(1, 'onboard 2 = lead plate'),
         ],
@@ -427,7 +437,7 @@ const PLAN_BANKS: PlanBank[] = [
         key: 'D',
         name: 'FUZZ',
         purpose: 'Moho fuzz over the driven amp.',
-        msgs: [...allOff(), ...kernom('Press', 'moho', MOHO.fuzz, 'slot 1 = fuzz'), ...amp(ACS1.driven, false), ...verb(0)],
+        msgs: [...allOff(), ...kernom('Press', 'moho', MOHO.fuzz, 'slot 1 = fuzz'), ...amp(ACS1.driven, 'on'), ...verb(0)],
       },
       {
         key: 'E',
@@ -437,20 +447,20 @@ const PLAN_BANKS: PlanBank[] = [
           ...allOff(),
           cc('Press', 'pog3', 81, pog3Load(POG3.organ), 'load preset 1 + ON'),
           ...kernom('Press', 'elipse', ELIPSE.chorus, 'factory Classic Chorus'),
-          ...amp(ACS1.clean, false),
+          ...amp(ACS1.clean, 'on'),
           ...verb(2, 'onboard 3 = shimmer'),
         ],
       },
       {
         key: 'F',
         name: 'AMBIENT',
-        purpose: `Big NightSky pad, slow vibe, Tensor ready for holds, LVX ${LVX.tape} TAPE ECHO into the pad. Hotone (Omniport 4) → NightSky morph.`,
+        purpose: `Big NightSky pad, slow vibe, Tensor ready for holds, LVX ${LVX.tape} TAPE ECHO into the pad. Gate off: the Tensor is before the ACS1, so a gate would chop its holds. Hotone (Omniport 4) → NightSky morph.`,
         msgs: [
           ...allOff(),
           ...kernom('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'),
           pc('Press', 'tensor', TENSOR.stretch, 'preset 1 = gentle stretch'),
           cc('Press', 'tensor', 88, 127),
-          ...amp(ACS1.clean, false),
+          ...amp(ACS1.clean, 'off'),
           ...dly(LVX.tape, 'TAPE ECHO'),
           ...verb(3, 'onboard 4 = huge pad'),
         ],
@@ -458,12 +468,12 @@ const PLAN_BANKS: PlanBank[] = [
       {
         key: 'G',
         name: 'GLITCH',
-        purpose: `Tensor random/reverse preset → LVX ${LVX.glitch} GLITCH (grain repeats) into a dark NightSky.`,
+        purpose: `Tensor random/reverse preset → LVX ${LVX.glitch} GLITCH (grain repeats) into a dark NightSky. Gate off, so the Tensor\u2019s reversed and held fragments are not chopped between notes.`,
         msgs: [
           ...allOff(),
           pc('Press', 'tensor', TENSOR.random, 'preset 2 = random'),
           cc('Press', 'tensor', 88, 127),
-          ...amp(ACS1.clean, false),
+          ...amp(ACS1.clean, 'off'),
           ...dly(LVX.glitch, 'GLITCH'),
           ...verb(4),
         ],
@@ -489,12 +499,12 @@ const PLAN_BANKS: PlanBank[] = [
       {
         key: 'Q',
         name: 'SHIMMER',
-        purpose: `POG3 SHIMMER (preset ${POG3.shim}: +1 and +2 octaves with a slow attack) → LVX ${LVX.shimmer} SHIMMER DLY into the huge pad, 60s Vibe before it. Was a Pitch Fork+ shimmer slot.`,
+        purpose: `POG3 SHIMMER (preset ${POG3.shim}: +1 and +2 octaves with a slow attack) → LVX ${LVX.shimmer} SHIMMER DLY into the huge pad, 60s Vibe before it. Gate off: the octaves swell in slowly and a gate would cut them as the note fades. Was a Pitch Fork+ shimmer slot.`,
         msgs: [
           ...allOff(),
           ...kernom('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'),
           cc('Press', 'pog3', 81, pog3Load(POG3.shim), `load preset ${POG3.shim} SHIMMER + ON`),
-          ...amp(ACS1.clean, false),
+          ...amp(ACS1.clean, 'off'),
           ...dly(LVX.shimmer, 'SHIMMER DLY'),
           ...verb(NIGHTSKY.pad, 'onboard 4 = huge pad'),
         ],
@@ -507,19 +517,19 @@ const PLAN_BANKS: PlanBank[] = [
           ...allOff(),
           ...kernom('Press', 'elipse', ELIPSE.chorus, 'factory Classic Chorus'),
           cc('Press', 'pog3', 81, pog3Load(POG3.twelve), `load preset ${POG3.twelve} 12 STRING + ON`),
-          ...amp(ACS1.clean, false),
+          ...amp(ACS1.clean, 'on'),
           ...verb(NIGHTSKY.room),
         ],
       },
       {
         key: 'S',
         name: 'ORGAN',
-        purpose: `POG3 ORGAN PAD (preset ${POG3.organPad}: fifth + octaves, slow attack, filtered) with vibe and the huge pad. Was a Pitch Fork+ organ slot.`,
+        purpose: `POG3 ORGAN PAD (preset ${POG3.organPad}: fifth + octaves, slow attack, filtered) with vibe and the huge pad. Gate off: DRY ATTACK swells every note in from silence, which a gate would cut. Was a Pitch Fork+ organ slot.`,
         msgs: [
           ...allOff(),
           ...kernom('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'),
           cc('Press', 'pog3', 81, pog3Load(POG3.organPad), `load preset ${POG3.organPad} ORGAN PAD + ON`),
-          ...amp(ACS1.clean, false),
+          ...amp(ACS1.clean, 'off'),
           ...verb(NIGHTSKY.pad),
         ],
       },
@@ -531,11 +541,12 @@ const PLAN_BANKS: PlanBank[] = [
           ...allOff(),
           ...kernom('Press', 'moho', MOHO.fuzz, 'slot 1 = fuzz'),
           cc('Press', 'pog3', 81, pog3Load(POG3.wash), `load preset ${POG3.wash} WASH + ON`),
-          ...amp(ACS1.driven, false),
+          ...amp(ACS1.driven, 'on'),
           ...verb(NIGHTSKY.pad),
         ],
       },
       { ...stomp('U', 'lvx', 14, 'LVX'), purpose: 'Toggle the LVX on/off on whatever preset the last scene (or bank 29) loaded.' },
+      gateOff('V'),
     ],
     exp: [swell, hotone],
   },
@@ -578,7 +589,7 @@ const PLAN_BANKS: PlanBank[] = [
   {
     n: 3,
     name: 'TEXTURE',
-    purpose: 'Hands-on Tensor + NightSky performance controls, plus LVX hold and half speed (Q, R).',
+    purpose: `Hands-on Tensor + NightSky performance controls, plus LVX hold and half speed (Q, R). This bank keeps the last scene\u2019s ACS1 gate (${GATE.display}, ${GATE.heavyDisplay} after METAL/HARDCORE), which chops Tensor holds and loops when the strings stop: S GATE OFF opens it (press again for ${GATE.display}).`,
     onEnter: nsEnter,
     presets: [
       gated('A', 'tensor', 80, 'HOLD', 'Tensor HOLD footswitch (gated, like the real switch).'),
@@ -629,6 +640,7 @@ const PLAN_BANKS: PlanBank[] = [
         purpose: 'LVX delay half speed on (5.08 s max, an octave down) / off (CC119).',
         msgs: [cc('Pos 1', 'lvx', 119, 127, 'half speed'), cc('Pos 2', 'lvx', 119, 0, 'normal')],
       },
+      gateOff('S'),
     ],
     exp: [
       {
@@ -656,7 +668,7 @@ const PLAN_BANKS: PlanBank[] = [
     n: '4–28',
     name: 'SONG: <title>',
     purpose:
-      `One bank per song. On enter: set tempo, recall the RC-505 memory and the song\u2019s base sounds. A–D are song sections, E–H the few stomps that song actually uses. Copy bank 4 as a template. Tuning: the default is STANDARD (Pitch Fork+ off). The Pitch Fork+ has no MIDI, so the MC8 cannot send a tuning: for a half-step-down song put "-1/2" in the bank name (it shows on the MC8 screen on enter) and engage Pitch Fork+ preset ${PITCH_FORK.halfDown} by hand (${PITCH_FORK.wholeDown} for a whole step).`,
+      `One bank per song. On enter: set tempo, recall the RC-505 memory and the song\u2019s base sounds. A–D are song sections, E–H the few stomps that song actually uses, I GATE OFF opens the ACS1 gate for a Tensor hold (H). Copy bank 4 as a template. Tuning: the default is STANDARD (Pitch Fork+ off). The Pitch Fork+ has no MIDI, so the MC8 cannot send a tuning: for a half-step-down song put "-1/2" in the bank name (it shows on the MC8 screen on enter) and engage Pitch Fork+ preset ${PITCH_FORK.halfDown} by hand (${PITCH_FORK.wholeDown} for a whole step).`,
     onEnter: [
       { action: 'On Bank Enter', type: '…', note: `tuning: STD = Pitch Fork+ off (default); "-1/2" in the bank name = Pitch Fork+ preset ${PITCH_FORK.halfDown} on, by hand (not a MIDI message)` },
       { action: 'On Bank Enter', type: 'MIDI Clock', v: '<song BPM>', note: 'Persist ON in Controller Settings' },
@@ -672,6 +684,7 @@ const PLAN_BANKS: PlanBank[] = [
       stomp('F', 'elipse', 28, 'ELIPSE'),
       stomp('G', 'nightsky', 35, 'FREEZE'),
       gated('H', 'tensor', 80, 'HOLD', 'Tensor hold.'),
+      gateOff('I'),
     ],
     exp: [swell, hotone],
   },
@@ -679,7 +692,7 @@ const PLAN_BANKS: PlanBank[] = [
     n: 29,
     name: 'STEREO',
     purpose:
-      'Meris LVX bank: stereo delays, tremolo, auto-pan, glitch and the LVX looper, each over the clean amp (gate off) and a room verb. Page 1: A–E scenes, F LVX on/off, G half speed. Page 2: I–M more scenes, N–Q LVX looper transport (switch the preset to LOOPER first: M), R hold modifier, S tap. EX-P #1 (Omniport 3) sends LVX CC4 (each preset\u2019s EXP assignments), the Hotone (Omniport 4) the NightSky morph. Presets and recipes: /gear/lvx/presets.',
+      `Meris LVX bank: stereo delays, tremolo, auto-pan, glitch and the LVX looper, each over the clean amp (gate ${GATE.display}; off in L SWELL) and a room verb. The LVX is after the gate, so its repeats and loops are never cut. Page 1: A–E scenes, F LVX on/off, G half speed. Page 2: I–M more scenes, N–Q LVX looper transport (switch the preset to LOOPER first: M), R hold modifier, S tap. Page 3: T GATE OFF. EX-P #1 (Omniport 3) sends LVX CC4 (each preset\u2019s EXP assignments), the Hotone (Omniport 4) the NightSky morph. Presets and recipes: /gear/lvx/presets.`,
     onEnter: nsEnter,
     presets: [
       stereo('A', 'PINGPONG', LVX.pingPong, `LVX ${LVX.pingPong} PING PONG: dotted-eighth echoes bouncing L/R on the clock.`),
@@ -699,7 +712,15 @@ const PLAN_BANKS: PlanBank[] = [
       stereo('I', 'GLITCH', LVX.glitch, `LVX ${LVX.glitch} GLITCH: grain repeats (factory GLITCH_GRAIN start).`),
       stereo('J', 'REVERSE', LVX.reverse, `LVX ${LVX.reverse} REVERSE: reverse delay (factory REWIND start).`),
       stereo('K', 'CRUSH', LVX.crush, `LVX ${LVX.crush} BIT CRUSH: sample-rate / bit crush on the repeats, over the driven amp.`, ACS1.driven),
-      stereo('L', 'SWELL', LVX.swell, `LVX ${LVX.swell} SWELL PAD: auto-swell into long, washed repeats and the huge pad.`, ACS1.clean, NIGHTSKY.pad),
+      stereo(
+        'L',
+        'SWELL',
+        LVX.swell,
+        `LVX ${LVX.swell} SWELL PAD: auto-swell into long, washed repeats and the huge pad. Gate off: the swell is played softly and needs the whole note, which a gate would cut as it fades.`,
+        ACS1.clean,
+        NIGHTSKY.pad,
+        'off',
+      ),
       stereo('M', 'LOOPER', LVX.looper, `LVX ${LVX.looper} LVX LOOPER: the 60 s stereo looper preset (looper inside the delay). Hold TAP on the pedal also enters looper mode. Then N–Q.`),
       lvxPress('N', 'L-REC', 100, 'LVX looper record / overdub (CC100).'),
       lvxPress('O', 'L-PLAY', 101, 'LVX looper play / stop (CC101).'),
@@ -707,6 +728,7 @@ const PLAN_BANKS: PlanBank[] = [
       lvxPress('Q', 'L-FX2', 103, 'LVX looper FX2 (CC103: reverse / half speed, per preset).'),
       lvxPress('R', 'LVX HOLD', 118, 'LVX hold modifier (CC118).'),
       tap('S'),
+      gateOff('T'),
     ],
     exp: [
       {
@@ -800,20 +822,20 @@ const PLAN_BANKS: PlanBank[] = [
     n: 31,
     name: 'METAL',
     purpose:
-      `C-7 Pro in drop A. Ridge as a tight boost into the Red/Tread amps, ACS1 gate ON (7.3) in every heavy scene. POG3 for octave leads (F OCT UP), the harmony fifth (N) and the SWEDEATH sub layer (O). EX-P #1 (MC8) = ACS1 volume swell, the same foot motion as HARDCORE. Bends come from EX-P #2, which is always plugged into the Pitch Fork+ EXP jack (preset ${PITCH_FORK.bend}, by hand: the Pitch Fork+ has no MIDI); hold its BYPASS on preset ${PITCH_FORK.dive} for a momentary dive. Page 2 M = SWEDEATH: step on the HM300 (manual) for Swedish death metal. N = HARMONY: POG3 fifth (preset ${POG3.harm5}). O = SWE SUB: POG3 sub under SWEDEATH.`,
+      `C-7 Pro in drop A. Ridge as a tight boost into the Red/Tread amps, ACS1 gate at the heavy threshold ${GATE.heavyDisplay} in every metal scene (D CLEAN gets the general ${GATE.display}); I GATE OFF opens it, press again for ${GATE.heavyDisplay}. POG3 for octave leads (F OCT UP), the harmony fifth (N) and the SWEDEATH sub layer (O). EX-P #1 (MC8) = ACS1 volume swell, the same foot motion as HARDCORE. Bends come from EX-P #2, which is always plugged into the Pitch Fork+ EXP jack (preset ${PITCH_FORK.bend}, by hand: the Pitch Fork+ has no MIDI); hold its BYPASS on preset ${PITCH_FORK.dive} for a momentary dive. Page 2 M = SWEDEATH: step on the HM300 (manual) for Swedish death metal. N = HARMONY: POG3 fifth (preset ${POG3.harm5}). O = SWE SUB: POG3 sub under SWEDEATH.`,
     onEnter: nsEnter,
     presets: [
       {
         key: 'A',
         name: 'RHYTHM',
-        purpose: 'Ridge tight boost → ACS1 METAL RHY (Red), gate on, reverb off.',
-        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight, 'slot 3 = tight boost'), ...amp(ACS1.metal, true), ...verb(null)],
+        purpose: `Ridge tight boost → ACS1 METAL RHY (Red), gate ${GATE.heavyDisplay}, reverb off.`,
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight, 'slot 3 = tight boost'), ...amp(ACS1.metal, 'heavy'), ...verb(null)],
       },
       {
         key: 'B',
         name: 'TIGHT',
-        purpose: 'Ridge tight boost → ACS1 METAL TGT (Tread), gate on, reverb off.',
-        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight), ...amp(ACS1.metalTight, true), ...verb(null)],
+        purpose: `Ridge tight boost → ACS1 METAL TGT (Tread), gate ${GATE.heavyDisplay}, reverb off.`,
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight), ...amp(ACS1.metalTight, 'heavy'), ...verb(null)],
       },
       {
         key: 'C',
@@ -822,7 +844,7 @@ const PLAN_BANKS: PlanBank[] = [
         msgs: [
           ...allOff(),
           ...kernom('Press', 'ridge', RIDGE.tight),
-          ...amp(ACS1.metal, true, true),
+          ...amp(ACS1.metal, 'heavy', true),
           ...dly(LVX.lead, 'LEAD DLY'),
           ...verb(NIGHTSKY.plate, 'onboard 2 = lead plate'),
         ],
@@ -838,15 +860,15 @@ const PLAN_BANKS: PlanBank[] = [
       ),
       stomp('G', 'acs1', 31, 'BOOST'),
       jumpHome('H'),
-      gateOff('I'),
+      gateOff('I', 'heavy'),
       stomp('J', 'nightsky', 102, 'NSKY'),
       stomp('K', 'nightsky', 35, 'FREEZE'),
       tap('L'),
       {
         key: 'M',
         name: 'SWEDEATH',
-        purpose: `Swedish death metal: step on the HM300 (manual, no MIDI). Ridge, Moho, Elipse, POG3 and Tensor off; NightSky off (dry); ACS1 SWEDEATH (PC ${ACS1.swedeath}, ${acs1Slot(ACS1.swedeath)}, London low gain) with the gate a bit above the usual: CC${GATE.cc} = ${GATE.hm2} (about ${GATE.hm2Display}). The Ridge stays off because it sits after the HM300, so it cannot tighten its input. Step off the HM300 before pressing another scene. For extra weight press O SWE SUB (POG3 sub); the Pitch Fork+ alternative (octave into the HM300) is its preset ${PF_EXTRA.swedeAlt}, by hand.`,
-        msgs: [...allOff(), ...amp(ACS1.swedeath, { v: GATE.hm2, display: GATE.hm2Display }), ...verb(null)],
+        purpose: `Swedish death metal: step on the HM300 (manual, no MIDI). Ridge, Moho, Elipse, POG3 and Tensor off; NightSky off (dry); ACS1 SWEDEATH (PC ${ACS1.swedeath}, ${acs1Slot(ACS1.swedeath)}, London low gain) with the heavy gate like the rest of METAL: CC${GATE.cc} = ${GATE.heavy} (threshold ${GATE.heavyDisplay}), because full DIST hisses. The Ridge stays off because it sits after the HM300, so it cannot tighten its input. Step off the HM300 before pressing another scene. For extra weight press O SWE SUB (POG3 sub); the Pitch Fork+ alternative (octave into the HM300) is its preset ${PF_EXTRA.swedeAlt}, by hand.`,
+        msgs: [...allOff(), ...amp(ACS1.swedeath, 'heavy'), ...verb(null)],
       },
       {
         key: 'N',
@@ -856,7 +878,7 @@ const PLAN_BANKS: PlanBank[] = [
           ...allOff(),
           ...kernom('Press', 'ridge', RIDGE.tight),
           cc('Press', 'pog3', 81, pog3Load(POG3.harm5), `load preset ${POG3.harm5} HARM 5 + ON`),
-          ...amp(ACS1.metal, true, true),
+          ...amp(ACS1.metal, 'heavy', true),
           ...dly(LVX.lead, 'LEAD DLY'),
           ...verb(NIGHTSKY.plate, 'onboard 2 = lead plate'),
         ],
@@ -879,26 +901,26 @@ const PLAN_BANKS: PlanBank[] = [
     n: 32,
     name: 'HARDCORE',
     purpose:
-      'C-7 Pro in drop A. Less gain, more mids than METAL; gate ON. The NightSky and LVX sit after the gate, so FREEZE (I) and delay tails ring without opening it. F = LEAD DLY on/off.',
+      `C-7 Pro in drop A. Less gain, more mids than METAL; gate at the heavy ${GATE.heavyDisplay} (D CLEAN ${GATE.display}). The NightSky and LVX sit after the gate, so FREEZE (I) and delay tails ring without opening it. F = LEAD DLY on/off. J GATE OFF opens it for a Tensor hold, press again for ${GATE.heavyDisplay}.`,
     onEnter: nsEnter,
     presets: [
       {
         key: 'A',
         name: 'RHYTHM',
-        purpose: 'Ridge tight boost → ACS1 HC RHY (mid-forward Red), gate on, room verb (NightSky on so FREEZE is ready).',
-        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight), ...amp(ACS1.hardcore, true), ...verb(NIGHTSKY.room)],
+        purpose: `Ridge tight boost → ACS1 HC RHY (mid-forward Red), gate ${GATE.heavyDisplay}, room verb (NightSky on so FREEZE is ready).`,
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight), ...amp(ACS1.hardcore, 'heavy'), ...verb(NIGHTSKY.room)],
       },
       {
         key: 'B',
         name: 'BREAKDOWN',
-        purpose: 'ACS1 HC BRKDWN (Tread, more low end), gate on, NightSky huge pad loaded for FREEZE.',
-        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight), ...amp(ACS1.breakdown, true), ...verb(NIGHTSKY.pad, 'onboard 4 = huge pad')],
+        purpose: `ACS1 HC BRKDWN (Tread, more low end), gate ${GATE.heavyDisplay}, NightSky huge pad loaded for FREEZE.`,
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight), ...amp(ACS1.breakdown, 'heavy'), ...verb(NIGHTSKY.pad, 'onboard 4 = huge pad')],
       },
       {
         key: 'C',
         name: 'LEAD',
         purpose: `Rhythm sound + ACS1 boost + LVX ${LVX.lead} LEAD DLY + lead plate.`,
-        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight), ...amp(ACS1.hardcore, true, true), ...dly(LVX.lead, 'LEAD DLY'), ...verb(NIGHTSKY.plate)],
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.tight), ...amp(ACS1.hardcore, 'heavy', true), ...dly(LVX.lead, 'LEAD DLY'), ...verb(NIGHTSKY.plate)],
       },
       clean(),
       stomp('E', 'ridge', 28, 'RIDGE'),
@@ -906,7 +928,7 @@ const PLAN_BANKS: PlanBank[] = [
       stomp('G', 'acs1', 31, 'BOOST'),
       jumpHome('H'),
       stomp('I', 'nightsky', 35, 'FREEZE'),
-      gateOff('J'),
+      gateOff('J', 'heavy'),
       stomp('K', 'nightsky', 102, 'NSKY'),
       tap('L'),
       {
@@ -917,7 +939,7 @@ const PLAN_BANKS: PlanBank[] = [
           ...allOff(),
           ...kernom('Press', 'ridge', RIDGE.tight),
           cc('Press', 'pog3', 81, pog3Load(POG3.harm5), `load preset ${POG3.harm5} HARM 5 + ON`),
-          ...amp(ACS1.hardcore, true, true),
+          ...amp(ACS1.hardcore, 'heavy', true),
           ...dly(LVX.lead, 'LEAD DLY'),
           ...verb(NIGHTSKY.plate),
         ],
@@ -928,20 +950,20 @@ const PLAN_BANKS: PlanBank[] = [
   {
     n: 33,
     name: 'GRUNGE',
-    purpose: 'Avenger in standard. Ridge mid-gain or Moho fuzz into the London crunch, Elipse chorus, POG3 octave up for leads. Gate OFF.',
+    purpose: `Avenger in standard. Ridge mid-gain or Moho fuzz into the London crunch, Elipse chorus, POG3 octave up for leads. Gate ${GATE.display}; N GATE OFF opens it for feedback or a Tensor hold.`,
     onEnter: nsEnter,
     presets: [
       {
         key: 'A',
         name: 'CRUNCH',
-        purpose: 'Ridge grunge slot → ACS1 GRUNGE (London), gate off, room verb.',
-        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.grunge, 'slot 4 = grunge'), ...amp(ACS1.grunge, false), ...verb(NIGHTSKY.room)],
+        purpose: `Ridge grunge slot → ACS1 GRUNGE (London), gate ${GATE.display}, room verb.`,
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.grunge, 'slot 4 = grunge'), ...amp(ACS1.grunge, 'on'), ...verb(NIGHTSKY.room)],
       },
       {
         key: 'B',
         name: 'FUZZ',
-        purpose: 'Moho fuzz → ACS1 GRUNGE, gate off.',
-        msgs: [...allOff(), ...kernom('Press', 'moho', MOHO.fuzz, 'slot 1 = fuzz'), ...amp(ACS1.grunge, false), ...verb(NIGHTSKY.room)],
+        purpose: `Moho fuzz → ACS1 GRUNGE, gate ${GATE.display}.`,
+        msgs: [...allOff(), ...kernom('Press', 'moho', MOHO.fuzz, 'slot 1 = fuzz'), ...amp(ACS1.grunge, 'on'), ...verb(NIGHTSKY.room)],
       },
       {
         key: 'C',
@@ -951,7 +973,7 @@ const PLAN_BANKS: PlanBank[] = [
           ...allOff(),
           ...kernom('Press', 'ridge', RIDGE.grunge),
           cc('Press', 'pog3', 81, pog3Load(POG3.octUp), 'load preset 90 OCT UP + ON'),
-          ...amp(ACS1.grunge, false, true),
+          ...amp(ACS1.grunge, 'on', true),
           ...dly(LVX.lead, 'LEAD DLY'),
           ...verb(NIGHTSKY.plate),
         ],
@@ -968,23 +990,24 @@ const PLAN_BANKS: PlanBank[] = [
       {
         key: 'M',
         name: 'DOUBLE',
-        purpose: `Tight double-tracked crunch: Ridge grunge → ACS1 GRUNGE, gate off, room verb. ${byHand(PITCH_FORK.double, 'detune double, ±8 cents')} For a half-step-down song use preset ${PITCH_FORK.halfDown} instead.`,
-        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.grunge), ...amp(ACS1.grunge, false), ...verb(NIGHTSKY.room)],
+        purpose: `Tight double-tracked crunch: Ridge grunge → ACS1 GRUNGE, gate ${GATE.display}, room verb. ${byHand(PITCH_FORK.double, 'detune double, ±8 cents')} For a half-step-down song use preset ${PITCH_FORK.halfDown} instead.`,
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.grunge), ...amp(ACS1.grunge, 'on'), ...verb(NIGHTSKY.room)],
       },
+      gateOff('N'),
     ],
     exp: [swell, hotone],
   },
   {
     n: 34,
     name: 'DOOM',
-    purpose: 'Avenger in standard (POG3 sub adds the weight). Moho into the dark Citrus crunch, big slow NightSky pad. Gate OFF so the pad tails survive.',
+    purpose: `Avenger in standard (POG3 sub adds the weight). Moho into the dark Citrus crunch, big slow NightSky pad. Gate at the general ${GATE.display}, not the heavy ${GATE.heavyDisplay}: slow riffs let chords ring and decay, and the pad is after the gate so its tails survive. K GATE OFF opens it for feedback or a Tensor drone.`,
     onEnter: nsEnter,
     presets: [
       {
         key: 'A',
         name: 'RIFF',
-        purpose: 'Moho doom fuzz → ACS1 DOOM (Citrus), gate off, huge pad.',
-        msgs: [...allOff(), ...kernom('Press', 'moho', MOHO.doom, 'slot 2 = doom fuzz'), ...amp(ACS1.doom, false), ...verb(NIGHTSKY.pad, 'onboard 4 = huge pad')],
+        purpose: `Moho doom fuzz → ACS1 DOOM (Citrus), gate ${GATE.display}, huge pad.`,
+        msgs: [...allOff(), ...kernom('Press', 'moho', MOHO.doom, 'slot 2 = doom fuzz'), ...amp(ACS1.doom, 'on'), ...verb(NIGHTSKY.pad, 'onboard 4 = huge pad')],
       },
       {
         key: 'B',
@@ -994,7 +1017,7 @@ const PLAN_BANKS: PlanBank[] = [
           ...allOff(),
           ...kernom('Press', 'moho', MOHO.doom),
           cc('Press', 'pog3', 81, pog3Load(POG3.sub), 'load preset 91 SUB + ON'),
-          ...amp(ACS1.doom, false),
+          ...amp(ACS1.doom, 'on'),
           ...verb(NIGHTSKY.pad),
         ],
       },
@@ -1002,13 +1025,13 @@ const PLAN_BANKS: PlanBank[] = [
         key: 'C',
         name: 'LEAD',
         purpose: `Doom fuzz + ACS1 boost + LVX ${LVX.doom} DOOM ECHO (dark tape spools) + huge pad.`,
-        msgs: [...allOff(), ...kernom('Press', 'moho', MOHO.doom), ...amp(ACS1.doom, false, true), ...dly(LVX.doom, 'DOOM ECHO'), ...verb(NIGHTSKY.pad)],
+        msgs: [...allOff(), ...kernom('Press', 'moho', MOHO.doom), ...amp(ACS1.doom, 'on', true), ...dly(LVX.doom, 'DOOM ECHO'), ...verb(NIGHTSKY.pad)],
       },
       {
         key: 'D',
         name: 'CLEAN',
         purpose: 'Clean amp, slow Elipse vibe, huge pad.',
-        msgs: [...allOff(), ...kernom('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'), ...amp(ACS1.clean, false), ...verb(NIGHTSKY.pad)],
+        msgs: [...allOff(), ...kernom('Press', 'elipse', ELIPSE.vibe, 'factory 60s Vibe'), ...amp(ACS1.clean, 'on'), ...verb(NIGHTSKY.pad)],
       },
       stomp('E', 'moho', 28, 'MOHO'),
       toggle('F', 'SUB', 'POG3 SUB (91) on / bypass.', [cc('Press', 'pog3', 81, pog3Load(POG3.sub))], [cc('Press', 'pog3', 79, 0)]),
@@ -1016,13 +1039,7 @@ const PLAN_BANKS: PlanBank[] = [
       jumpHome('H'),
       toggle('I', 'VIBE', 'Elipse factory 60s Vibe on / off.', [...kernom('Press', 'elipse', ELIPSE.vibe)], [cc('Press', 'elipse', 28, 0)]),
       stomp('J', 'acs1', 31, 'BOOST'),
-      toggle(
-        'K',
-        'GATE',
-        'ACS1 gate on (7.3) for tight stops; press again to open it for the tails.',
-        [cc('Press', 'acs1', GATE.cc, GATE.on, `gate on (${GATE.display})`)],
-        [cc('Press', 'acs1', GATE.cc, GATE.off, 'gate off')],
-      ),
+      gateOff('K'),
       tap('L'),
     ],
     exp: [swell, hotone],
@@ -1030,26 +1047,26 @@ const PLAN_BANKS: PlanBank[] = [
   {
     n: 35,
     name: 'PUNK',
-    purpose: 'Avenger in standard. Ridge push into a mid-heavy Tread at moderate gain, dry and loud. Gate ON.',
+    purpose: `Avenger in standard. Ridge push into a mid-heavy Tread at moderate gain, dry and loud. Gate at the general ${GATE.display}, not the heavy ${GATE.heavyDisplay}: moderate gain, and a higher threshold would clip short chord stabs. I GATE OFF opens it.`,
     onEnter: nsEnter,
     presets: [
       {
         key: 'A',
         name: 'RHYTHM',
-        purpose: 'Ridge punk slot → ACS1 PUNK (Tread), gate on, reverb off.',
-        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.punk, 'slot 5 = punk'), ...amp(ACS1.punk, true), ...verb(null)],
+        purpose: `Ridge punk slot → ACS1 PUNK (Tread), gate ${GATE.display}, reverb off.`,
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.punk, 'slot 5 = punk'), ...amp(ACS1.punk, 'on'), ...verb(null)],
       },
       {
         key: 'B',
         name: 'AMP ONLY',
         purpose: 'ACS1 PUNK without the Ridge: looser, for verses.',
-        msgs: [...allOff(), ...amp(ACS1.punk, true), ...verb(null)],
+        msgs: [...allOff(), ...amp(ACS1.punk, 'on'), ...verb(null)],
       },
       {
         key: 'C',
         name: 'LEAD',
         purpose: `Ridge punk + ACS1 boost + LVX ${LVX.slap} SLAPBACK + room verb.`,
-        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.punk), ...amp(ACS1.punk, true, true), ...dly(LVX.slap, 'SLAPBACK'), ...verb(NIGHTSKY.room)],
+        msgs: [...allOff(), ...kernom('Press', 'ridge', RIDGE.punk), ...amp(ACS1.punk, 'on', true), ...dly(LVX.slap, 'SLAPBACK'), ...verb(NIGHTSKY.room)],
       },
       clean(),
       stomp('E', 'ridge', 28, 'RIDGE'),
@@ -1066,7 +1083,7 @@ const PLAN_BANKS: PlanBank[] = [
     n: 36,
     name: 'BASS',
     purpose:
-      'Fake bass from the guitar (A: POG3 sub only, dry off), a real bass through the board (M: REAL BASS), a GUITAR return (B), MC8 clock start/stop for the KeyStep and the three Volcas, and RC-505 track controls (same ASSIGNs as the LOOPER bank). Steven\u2019s own bass goes through the main rig (see /bass#main); the bass corner never touches the MC8.',
+      `Fake bass from the guitar (A: POG3 sub only, dry off), a real bass through the board (M: REAL BASS), a GUITAR return (B), MC8 clock start/stop for the KeyStep and the three Volcas, and RC-505 track controls (same ASSIGNs as the LOOPER bank). Gate: off in A FAKE BASS and M REAL BASS (bass notes decay slowly and the gate would chop them), ${GATE.display} in B GUITAR. O GATE OFF toggles between 0 and ${GATE.display}; after A or M its first press sets ${GATE.display}. Steven\u2019s own bass goes through the main rig (see /bass#main); the bass corner never touches the MC8.`,
     presets: [
       {
         key: 'A',
@@ -1081,15 +1098,15 @@ const PLAN_BANKS: PlanBank[] = [
           cc('Press', 'pog3', 114, 0, '+5th 0'),
           cc('Press', 'pog3', 115, 0, '+1 oct 0'),
           cc('Press', 'pog3', 116, 0, '+2 oct 0'),
-          ...amp(ACS1.bass, false),
+          ...amp(ACS1.bass, 'off'),
           ...verb(null),
         ],
       },
       {
         key: 'B',
         name: 'GUITAR',
-        purpose: 'Back to guitar: POG3 bypassed, ACS1 on and clean, gate off, room verb.',
-        msgs: [...allOff(), ...amp(ACS1.clean, false), ...verb(NIGHTSKY.room)],
+        purpose: `Back to guitar: POG3 bypassed, ACS1 on and clean, gate ${GATE.display}, room verb.`,
+        msgs: [...allOff(), ...amp(ACS1.clean, 'on'), ...verb(NIGHTSKY.room)],
       },
       {
         key: 'C',
@@ -1121,7 +1138,7 @@ const PLAN_BANKS: PlanBank[] = [
         key: 'M',
         name: 'REAL BASS',
         purpose: `An actual bass through the board (miKro or Stiletto into the patch bay): Ridge, Moho, Elipse, POG3 and Tensor off, ACS1 on with BASS (PC ${ACS1.bass}), boost off, gate off, NightSky off. Pitch Fork+ and HM300 off (by hand). N BASS OCT+ adds a POG3 octave-up course. For a fuzz-bass part, bank 1 J MOHO. B GUITAR returns.`,
-        msgs: [...allOff(), ...amp(ACS1.bass, false), ...verb(null)],
+        msgs: [...allOff(), ...amp(ACS1.bass, 'off'), ...verb(null)],
       },
       toggle(
         'N',
@@ -1138,6 +1155,7 @@ const PLAN_BANKS: PlanBank[] = [
         ],
         [cc('Press', 'pog3', 79, 0, 'bypass')],
       ),
+      gateOff('O'),
     ],
     exp: [swell, hotone],
   },

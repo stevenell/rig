@@ -167,7 +167,7 @@ function buildRows(device: string): PresetRow[] {
     const acs = device === 'acs1' ? ACS1_PRESETS.find((p) => p.pc === t.slot) : undefined;
     const pv = PLAN_VERSIONS[t.id];
     const settings = pv ? `As saved by hand. Starting point in Preset Studio: ${pv.settings} Based on ${pv.basis}.` : t.settings;
-    const gate = acs ? ` Gate ${acs.gate ? `on ${acs.gateDisplay ?? GATE.display}` : 'off'}.` : '';
+    const gate = acs ? ` Gate ${acs.gate ? `on ${acs.gate}` : 'off'}.` : '';
     return {
       name: t.name,
       slot: t.slotLabel,
@@ -447,7 +447,7 @@ export const LESSONS: Lesson[] = [
         `Press ${btn(31, 'M')} and step on the HM300. Start with everything full, then back LOW off to 1–2 o’clock on the C-7 and listen for the low string to stop farting out.`,
         'Mute the strings and chug: step on and off and set LEVEL so the volume does not jump.',
         `Press ${btn(31, 'O')} for the octave-down version, then back to ${btn(31, 'M')}.`,
-        `Listen to the gate: ${btn(31, 'M')} sends threshold ${GATE.hm2Display}, a little above the other metal scenes, because full DIST hisses more.`,
+        `Listen to the gate: ${btn(31, 'M')} sends the heavy threshold ${GATE.heavyDisplay}, like the other metal scenes, because full DIST hisses.`,
         'Step off before pressing any other scene.',
       ],
     },
@@ -668,7 +668,7 @@ export const LESSONS: Lesson[] = [
     pitfalls: [
       'Whether PC 0 is preset 1 is not confirmed in the manual: check that 1 F loads what you saved.',
       'Hold time is about 9.4 s in the rig’s Mono In / Stereo Out mode; only Stereo In / Stereo Out halves it to about 4.7 s (per Red Panda; not measured).',
-      `In gated scenes a quiet hold gets chopped by the ACS1 gate: open it with a GATE OFF button (${btn(31, 'I')}).`,
+      `Most scenes gate at ${GATE.display} (${GATE.heavyDisplay} in METAL and HARDCORE), and that chops a quiet hold: open it with a GATE OFF button (${btn(3, 'S')} on the TEXTURE bank, ${btn(31, 'I')} in METAL). ${btn(1, 'F')} AMBIENT and ${btn(1, 'G')} GLITCH already send gate off.`,
       'Its CTRL jack does one job at a time. It is set to MIDI In for the MC8, so it cannot also take an expression pedal.',
     ],
     mastery: ['Capture, reverse and clear a hold from bank 3.', 'Save a tweak into preset 1.'],
@@ -699,8 +699,8 @@ export const LESSONS: Lesson[] = [
     practice: {
       minutes: 15,
       steps: [
-        `Press ${btn(31, 'A')}. Open Global Sound → Gate and read the threshold: ${GATE.display}.`,
-        `Press ${btn(33, 'A')} and read it again: 0. That is the gate rule: on for metal, off for everything that should ring.`,
+        `Press ${btn(31, 'A')}. Open Global Sound → Gate and read the threshold: ${GATE.heavyDisplay}.`,
+        `Press ${btn(33, 'A')} and read it again: ${GATE.display}. Then ${btn(1, 'F')}: 0. That is the gate rule: ${GATE.display} by default, ${GATE.heavyDisplay} for metal and hardcore, off where a Tensor hold or a slow swell is the point (and on any GATE OFF button).`,
         `Back on ${btn(31, 'A')}: in Out EQ raise the HPF from 45 to 60 Hz and hear the low A tighten. Compare with ${btn(31, 'B')}, which uses 60 Hz on purpose.`,
         `Toggle ${btn(31, 'G')} on a lead line.`,
         `Press ${btn(31, 'A')} to undo the tweaks.`,
@@ -716,7 +716,7 @@ export const LESSONS: Lesson[] = [
       backup: 'No preset backup. Note any change on the ACS1 gear page; user IR files live in exports/acs1/.',
     },
     pitfalls: [
-      'Gate on + a Tensor hold: the gate closes on a quiet hold. GATE OFF buttons exist in the genre banks for that. LVX and NightSky tails are after the gate and are never cut.',
+      'Gate on + a Tensor hold: the gate closes on a quiet hold. Every bank with amp scenes has a GATE OFF button for that (first press threshold 0, second press back to the bank\u2019s threshold). LVX and NightSky tails are after the gate and are never cut.',
       `${btn(36, 'L')} bypasses the amp, and HOME does not send “ACS1 on”. If the board sounds thin and fizzy after bank 36, press it again or ${btn(36, 'B')}.`,
       'Volume, gain and EQ are separate left/right CCs: anything sent by MIDI must go to both sides.',
       'A factory reset erases your presets.',

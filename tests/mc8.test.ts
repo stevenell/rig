@@ -88,7 +88,7 @@ test('genre bank messages decode with names from the gear catalog (ACS1 gate, PO
   assert.deepEqual(bank.presets.slice(0, 8).map((p) => p.shortName), ['RHYTHM', 'TIGHT', 'LEAD', 'CLEAN', 'RIDGE', 'OCT UP', 'BOOST', 'HOME<']);
   const rhythm = bank.presets[0].messages.map(describeFull);
   assert.ok(rhythm.includes('PC 3 → ACS1 MkII (Mako) (ch 7)'), rhythm.join('\n'));
-  assert.ok(rhythm.includes('CC 89 = 93 (Gate threshold) → ACS1 MkII (Mako) (ch 7)'));
+  assert.ok(rhythm.includes('CC 89 = 127 (Gate threshold) → ACS1 MkII (Mako) (ch 7)'));
   assert.match(describeFull(bank.expPresets[2].messages[0]), /^Exp CC 22 0–105 .*ACS1/);
 
   const bass = parseBackup(bankFile(EXPORT_BANKS.find((b) => b.name === 'BASS')!)).banks[0];

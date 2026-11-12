@@ -49,7 +49,7 @@ export const ROUTES: Route[] = [
           'Ridge and Moho: off. Optional fuzz bass: bank 1 J MOHO for one part; fuzz thins the lows, so blend with a clean bass track on the RC-505 rather than playing it all fuzzed.',
           `Elipse and Tensor: off. POG3: off by default (no sub on a real bass; 41 Hz is already the low E). For an octave-up course (8-string-bass sheen) press N BASS OCT+: preset ${POG3.octUp} with the dry full and +1 at about 35%; recipe on /gear/pog3/settings#bass8.`,
           `ACS1: on, BASS (PC ${ACS1.bass}): Fullerton clean, cab 2, LPF 3.5 kHz. If L ACS BYPASS left it bypassed, REAL BASS turns it back on.`,
-          'Gate: off. A bass rings and decays slowly, and threshold 7.3 would chop the tail.',
+          'Gate: off. A bass rings and decays slowly, and threshold 7.3 (the guitar scenes\u2019 default) would chop the tail. O GATE OFF on bank 36 sets 7.3 if you want it.',
           'LVX and NightSky: off (REAL BASS sends both off). A small room (bank 1 N NSKY) or the LVX (bank 1 U LVX) is fine for ambient bass lines; long tails and echoes blur the low end.',
         ],
       },
