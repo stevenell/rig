@@ -1,17 +1,29 @@
 ---
 import { env } from 'cloudflare:workers';
 import RigLayout from '../layouts/RigLayout.astro';
-import { listRecordings, listSongs } from '../lib/db';
+import { listRecordings, listSongs, type RecordingRow } from '../lib/db';
+import { fmtBytes, fmtDuration } from '../lib/recordings';
 
-const [recordings, songs] = await Promise.all([
-  listRecordings(env.DB).catch(() => []),
-  listSongs(env.DB).catch(() => []),
-]);
+// A failed read must not look like an empty list: say so instead of "No ideas yet".
+let recordings: RecordingRow[] = [];
+let listError = '';
+try {
+  recordings = await listRecordings(env.DB);
+} catch (e: any) {
+  listError = String(e?.message || e);
+}
+const songs = await listSongs(env.DB).catch(() => []);
 const preSong = Astro.url.searchParams.get('song') || '';
-const preRef = Astro.url.searchParams.get('ref') || '';
+const preRef = (Astro.url.searchParams.get('ref') || '').slice(0, 200);
+const preSongTitle = songs.find((s) => s.id === preSong)?.title;
 const fmt = (s: string) => new Date(s).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
-const dur = (ms: number | null) => (ms ? `${Math.floor(ms / 60000)}:${String(Math.round((ms % 60000) / 1000)).padStart(2, '0')}` : '');
-const kb = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} kB`);
+
+// For the page script. "<" is escaped so nothing in the data can close the script tag.
+const data = JSON.stringify({
+  song: preSongTitle ? preSong : '',
+  ref: preRef,
+  songs: songs.map((s) => ({ id: s.id, title: s.title })),
+}).replace(/</g, '\\u003c');
 ---
 
 <RigLayout title="Ideas">
@@ -22,49 +34,55 @@ const kb = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.roun
     <button class="rec-btn" id="rec" type="button" aria-label="Record">REC</button>
     <div class="rec-time" id="time">0:00</div>
     <div class="meter"><i id="level"></i></div>
-    <p class="muted" id="status" style="text-align:center;font-size:0.85rem">Tap to record. Raw input — no noise suppression or auto-gain.</p>
-
-    <form class="stack" id="save-form" hidden>
-      <audio id="preview" controls></audio>
-      <label>Title<input type="text" name="title" placeholder="Riff in D, Tensor reverse thing…" /></label>
-      <label>Notes<textarea name="notes" placeholder="Tuning, capo, settings, what to try next"></textarea></label>
-      <div class="row">
-        <label>Song
-          <select name="song_id">
-            <option value="">—</option>
-            {songs.map((s) => <option value={s.id} selected={s.id === preSong}>{s.title}</option>)}
-          </select>
-        </label>
-        <label>Preset / ref<input type="text" name="ref" value={preRef} placeholder="mc8:1F or gear:nightsky" /></label>
-      </div>
-      <div class="row">
-        <button type="submit" id="save">Save idea</button>
-        <button type="button" class="ghost" id="discard">Discard</button>
-      </div>
-    </form>
+    <p class="muted" id="status" role="status" style="text-align:center;font-size:0.85rem">
+      Tap to record, tap again to stop. The take saves by itself when you stop. Raw input: no noise suppression or auto-gain.
+    </p>
+    {
+      (preSongTitle || preRef) && (
+        <p class="muted" style="text-align:center;font-size:0.85rem">
+          Takes recorded now are filed under {preSongTitle && <strong>{preSongTitle}</strong>}
+          {preSongTitle && preRef && ' · '}
+          {preRef && <span class="badge">{preRef}</span>}. <a href="/ideas">Record without it</a>
+        </p>
+      )
+    }
+    <noscript><div class="flag">Recording needs JavaScript.</div></noscript>
+    <div class="flag" id="no-store" hidden>
+      This browser cannot keep a take on the device (a private window?). After you stop, stay on this page until the take says “Saved”.
+    </div>
 
     <details style="margin-top:10px">
       <summary>or upload a file (voice memo, etc.)</summary>
       <form class="stack" id="upload-form">
-        <input type="file" name="audio" accept="audio/*" required />
+        <input type="file" name="audio" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.flac,.amr,.3gp,.webm" required />
         <label>Title<input type="text" name="title" /></label>
         <label>Notes<textarea name="notes"></textarea></label>
-        <input type="hidden" name="song_id" value={preSong} />
         <button type="submit">Upload</button>
+        <p class="save-msg err" id="upload-msg" role="alert" hidden></p>
       </form>
     </details>
   </section>
 
-  <h2>Saved ({recordings.length})</h2>
-  {recordings.length === 0 && <p class="muted">No ideas yet.</p>}
+  {/* Takes from this device: being saved, just saved, or not saved yet. Filled in by the script. */}
+  <div id="takes" aria-live="polite"></div>
+
+  <h2>Saved (<span id="saved-count">{recordings.length}</span>)</h2>
+  {
+    listError && (
+      <div class="flag">
+        The saved list could not be read just now (<code>{listError}</code>). Your recordings are not gone: reload the page in a moment.
+      </div>
+    )
+  }
+  {!listError && recordings.length === 0 && <p class="muted" id="none">No ideas yet.</p>}
   {
     recordings.map((r) => (
-      <section class="card">
+      <section class="card" id={`r-${r.id}`}>
         <strong>{r.title}</strong>
         <div class="note-meta">
           <span>{fmt(r.created_at)}</span>
-          {r.duration_ms && <span>{dur(r.duration_ms)}</span>}
-          <span>{kb(r.bytes)}</span>
+          {r.duration_ms && <span>{fmtDuration(r.duration_ms)}</span>}
+          <span>{fmtBytes(r.bytes)}</span>
           {r.song_title && <a href={`/songs/${r.song_id}`}>{r.song_title}</a>}
           {r.ref && <span class="badge">{r.ref}</span>}
         </div>
@@ -73,7 +91,7 @@ const kb = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.roun
         <details>
           <summary>edit</summary>
           <form class="stack" method="post" action={`/api/recordings/${r.id}`}>
-            <input type="hidden" name="return" value="/ideas" />
+            <input type="hidden" name="return" value={`/ideas#r-${r.id}`} />
             <label>Title<input type="text" name="title" value={r.title} /></label>
             <label>Notes<textarea name="notes">{r.notes}</textarea></label>
             <div class="row">
@@ -95,19 +113,311 @@ const kb = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.roun
     ))
   }
 
+  <script type="application/json" id="ideas-data" set:html={data} />
+
+  <style>
+    #takes :global(.take[data-state="saved"]) { border-color: rgba(74, 222, 128, 0.5); }
+    #takes :global(.take[data-state="failed"]) { border-color: var(--bad); }
+    #takes :global(.take-head) { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    #takes :global(.take-state) { font-weight: 600; }
+    #takes :global(.take[data-state="saved"] .take-state) { color: var(--good); border-color: rgba(74, 222, 128, 0.5); }
+    #takes :global(.take[data-state="failed"] .take-state) { color: var(--bad); border-color: var(--bad); }
+    #takes :global(.take[data-state="saving"] .take-state), #takes :global(.take[data-state="waiting"] .take-state) { color: var(--accent); border-color: rgba(255, 180, 84, 0.45); }
+    #takes :global(.take-msg) { margin: 8px 0; font-size: 0.92rem; }
+    #takes :global(.take[data-state="failed"] .take-msg) { color: var(--bad); }
+    #takes :global(.take-actions) { margin-top: 8px; }
+    #takes :global(.take-actions > *) { flex: 0 1 auto; }
+    #takes :global(audio) { width: 100%; margin-top: 8px; }
+  </style>
+
   <script>
+    import { SaveError, getJson, postSave } from '../lib/save';
+    import { RECORDING_MAX_BYTES, audioMime, extFor, fmtBytes, fmtDuration, newRecordingId } from '../lib/recordings';
+    import { INTERRUPTED_AFTER_MS, openTakes, type Take, type TakeStore } from '../lib/takes-store';
+
     const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    };
+    const ctx = JSON.parse($('ideas-data').textContent!) as { song: string; ref: string; songs: { id: string; title: string }[] };
+
     const recBtn = $<HTMLButtonElement>('rec');
     const timeEl = $('time');
     const levelEl = $('level');
     const statusEl = $('status');
-    const form = $<HTMLFormElement>('save-form');
-    const preview = $<HTMLAudioElement>('preview');
+    const takesBox = $('takes');
+    const IDLE = 'Tap to record, tap again to stop. The take saves by itself when you stop.';
+
+    // ───────────── takes kept on this device until the rig confirms them ─────────────
+
+    type State = 'waiting' | 'saving' | 'saved' | 'failed';
+    let store: TakeStore | null = null;
+    /** Takes the rig has not confirmed yet. */
+    const takes = new Map<string, Take>();
+    const cards = new Map<string, HTMLElement>();
+    const urls = new Map<string, string>();
+    const errors = new Map<string, SaveError>();
+    const autoTries = new Map<string, number>();
+    const queue: string[] = [];
+    let uploading = '';
+    /** The take this tab is recording right now. */
+    let liveId = '';
+
+    const fmtWhen = (ms: number) => new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const titleOf = (t: Take) => t.title || `${t.recovered ? 'Recovered take' : t.name || 'Idea'} · ${fmtWhen(t.createdAt)}`;
+    const blobUrl = (t: Take) => {
+      if (!urls.has(t.id) && t.blob) urls.set(t.id, URL.createObjectURL(t.blob));
+      return urls.get(t.id) ?? '';
+    };
+
+    function build(t: Take): HTMLElement {
+      const card = el('section', 'card take');
+      const head = el('div', 'take-head');
+      head.append(el('strong', '', titleOf(t)), el('span', 'badge take-state'));
+      const meta = el('div', 'note-meta');
+      if (t.durationMs) meta.append(el('span', '', fmtDuration(t.durationMs)));
+      meta.append(el('span', '', fmtBytes(t.bytes)));
+      if (t.recovered) meta.append(el('span', 'badge warn', 'recovered from an interrupted recording'));
+      const audio = el('audio');
+      audio.controls = true;
+      audio.preload = 'metadata';
+      audio.src = blobUrl(t);
+      card.append(head, meta, audio, el('p', 'take-msg'), el('div', 'row take-actions'));
+      return card;
+    }
+
+    function paint(t: Take, state: State) {
+      let card = cards.get(t.id);
+      if (!card) {
+        card = build(t);
+        cards.set(t.id, card);
+        takesBox.prepend(card);
+      }
+      card.dataset.state = state;
+      card.querySelector('.take-state')!.textContent = { waiting: 'Waiting to save', saving: 'Saving…', saved: 'Saved ✓', failed: 'Not saved' }[state];
+      const msg = card.querySelector<HTMLElement>('.take-msg')!;
+      const actions = card.querySelector<HTMLElement>('.take-actions')!;
+      msg.replaceChildren();
+      actions.replaceChildren();
+
+      if (state === 'waiting' || state === 'saving') {
+        msg.textContent = store
+          ? 'Sending it to the rig. It stays on this device until the rig confirms it has it.'
+          : 'Sending it to the rig. Stay on this page until it says Saved.';
+        return;
+      }
+
+      if (state === 'saved') {
+        // Play the rig's copy from now on, and offer to name it.
+        const audio = card.querySelector('audio')!;
+        audio.preload = 'none';
+        audio.src = `/api/recordings/${t.id}/audio`;
+        msg.textContent = 'On the rig. Name it now if you like, or later under “edit” in the saved list.';
+        const form = el('form', 'stack');
+        form.method = 'post';
+        form.action = `/api/recordings/${t.id}`;
+        const ret = el('input');
+        ret.type = 'hidden';
+        ret.name = 'return';
+        ret.value = `/ideas#r-${t.id}`;
+        const title = el('input');
+        title.type = 'text';
+        title.name = 'title';
+        title.placeholder = 'Riff in D, Tensor reverse thing…';
+        title.value = t.title;
+        const notes = el('textarea');
+        notes.name = 'notes';
+        notes.placeholder = 'Tuning, capo, settings, what to try next';
+        notes.value = t.notes;
+        const lt = el('label', '', 'Title');
+        lt.append(title);
+        const ln = el('label', '', 'Notes');
+        ln.append(notes);
+        const song = el('select');
+        song.name = 'song_id';
+        song.append(new Option('—', ''));
+        for (const s of ctx.songs) song.append(new Option(s.title, s.id, false, s.id === t.song_id));
+        const ref = el('input');
+        ref.type = 'text';
+        ref.name = 'ref';
+        ref.placeholder = 'mc8:1F or gear:nightsky';
+        ref.value = t.ref;
+        const ls = el('label', '', 'Song');
+        ls.append(song);
+        const lr = el('label', '', 'Preset / ref');
+        lr.append(ref);
+        const row = el('div', 'row');
+        row.append(ls, lr);
+        const save = el('button', '', 'Save name and notes');
+        save.type = 'submit';
+        save.name = '_action';
+        save.value = 'save';
+        form.append(ret, lt, ln, row, save);
+        actions.replaceWith(form);
+        return;
+      }
+
+      const err = errors.get(t.id);
+      const kept = store ? 'It is kept on this device.' : 'It is only in this page: do not close or reload it.';
+      msg.textContent = `Not saved: ${err?.message ?? 'unknown error'}. ${kept}`;
+      if (err?.kind === 'signed-out' || err?.kind === 'not-json') {
+        const a = el('a', 'btn ghost', 'Sign in again');
+        a.href = '/';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        actions.append(a);
+        msg.textContent += ' Sign in (opens a new tab), come back here and press Retry.';
+      }
+      const retry = el('button', '', 'Retry');
+      retry.type = 'button';
+      retry.addEventListener('click', () => {
+        autoTries.delete(t.id);
+        enqueue(t.id);
+      });
+      const keep = el('a', 'btn ghost', 'Download a copy');
+      keep.href = blobUrl(t);
+      keep.download = t.name || `idea-${new Date(t.createdAt).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.${extFor(t.mime)}`;
+      const drop = el('button', 'danger', 'Delete');
+      drop.type = 'button';
+      drop.addEventListener('click', async () => {
+        if (!confirm('Delete this take from this device? It is not on the rig, so it will be gone.')) return;
+        takes.delete(t.id);
+        await store?.remove(t.id).catch(() => {});
+        cards.get(t.id)?.remove();
+        cards.delete(t.id);
+      });
+      actions.append(retry, keep, drop);
+    }
+
+    function enqueue(id: string) {
+      const t = takes.get(id);
+      if (!t || uploading === id || queue.includes(id)) return;
+      queue.push(id);
+      paint(t, 'waiting');
+      void pump();
+    }
+
+    async function upload(t: Take): Promise<void> {
+      if (t.bytes > RECORDING_MAX_BYTES) throw new SaveError('rejected', 'the recording is larger than 50 MB, which is the most the rig takes');
+      // A retry: the first attempt may have arrived although its answer did not.
+      if (t.tried) {
+        const seen = await getJson<{ recording?: { bytes: number } | null }>(`/api/recordings?id=${t.id}`).catch(() => null);
+        if (seen?.recording && seen.recording.bytes === t.bytes) return;
+      }
+      const fd = new FormData();
+      fd.set('id', t.id);
+      // The default name carries this device's own date and time (the rig's clock is UTC).
+      fd.set('title', t.title || titleOf(t));
+      fd.set('notes', t.notes);
+      fd.set('song_id', t.song_id);
+      fd.set('ref', t.ref);
+      fd.set('duration_ms', t.durationMs ? String(Math.round(t.durationMs)) : '');
+      fd.set('audio', t.blob!, t.name || `idea.${extFor(t.mime)}`);
+      t.tried = true;
+      void store?.put(t).catch(() => {});
+      // Allow a slow phone connection: a minute plus the time 50 kB/s would need.
+      const out = await postSave<{ ok?: boolean; id?: string; bytes?: number }>('/api/recordings', fd, { timeout: 60000 + t.bytes / 50 });
+      if (out.ok !== true || out.id !== t.id || out.bytes !== t.bytes) throw new SaveError('server', 'the rig did not confirm the whole recording');
+    }
+
+    async function pump(): Promise<void> {
+      if (uploading) return;
+      const id = queue.shift();
+      if (!id) return;
+      const t = takes.get(id);
+      if (!t?.blob) return pump();
+      uploading = id;
+      paint(t, 'saving');
+      try {
+        await upload(t);
+        // Confirmed by the rig: the device copy has done its job.
+        takes.delete(id);
+        errors.delete(id);
+        await store?.remove(id).catch(() => {});
+        paint(t, 'saved');
+        const count = $('saved-count');
+        count.textContent = String(Number(count.textContent || '0') + 1);
+        document.getElementById('none')?.remove();
+        if (!liveId) statusEl.textContent = `Saved ✓ ${titleOf(t)} is on the rig. ${IDLE}`;
+      } catch (x) {
+        const err = x instanceof SaveError ? x : new SaveError('server', String((x as Error)?.message || x));
+        errors.set(id, err);
+        paint(t, 'failed');
+        if (!liveId) statusEl.textContent = 'The last take is not on the rig yet: see it below.';
+        // Try again by itself a few times when that can help (not when signed out or refused).
+        const n = (autoTries.get(id) ?? 0) + 1;
+        autoTries.set(id, n);
+        if (n <= 3 && (err.kind === 'offline' || err.kind === 'timeout' || err.kind === 'server')) window.setTimeout(() => enqueue(id), n * 10000);
+      }
+      uploading = '';
+      void pump();
+    }
+
+    /** Back online, or back on this tab (maybe after signing in elsewhere): try what is still unsent. */
+    function retryAll() {
+      for (const [id] of takes) if (errors.get(id)?.kind !== 'rejected') enqueue(id);
+    }
+    window.addEventListener('online', retryAll);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') retryAll();
+    });
+
+    async function keep(t: Take) {
+      takes.set(t.id, t);
+      try {
+        await store?.put(t);
+      } catch {
+        // Storage full or refused: the take is still in this page.
+        $('no-store').hidden = false;
+      }
+      enqueue(t.id);
+    }
+
+    /** Takes left on this device by an earlier visit: unsent ones, and recordings that were cut off. */
+    async function recover() {
+      if (!store) return;
+      let again = 0;
+      for (const t of await store.all().catch(() => [] as Take[])) {
+        if (takes.has(t.id) || t.id === liveId) continue;
+        // Already in the saved list below: the device copy was only left behind.
+        if (document.getElementById(`r-${t.id}`)) {
+          await store.remove(t.id).catch(() => {});
+          continue;
+        }
+        if (t.state === 'recording') {
+          const quiet = Date.now() - t.lastAt;
+          if (quiet < INTERRUPTED_AFTER_MS) {
+            // Still being recorded in another tab, or cut off seconds ago: look again shortly.
+            again = Math.max(again, INTERRUPTED_AFTER_MS - quiet + 1000);
+            continue;
+          }
+          const parts = await store.chunks(t.id).catch(() => [] as Blob[]);
+          if (!parts.length) {
+            await store.remove(t.id).catch(() => {});
+            continue;
+          }
+          t.blob = new Blob(parts, { type: t.mime });
+          t.bytes = t.blob.size;
+          t.durationMs = Math.max(0, t.lastAt - t.createdAt);
+          t.state = 'ready';
+          t.recovered = true;
+        }
+        if (!t.blob || !t.blob.size) continue;
+        await keep(t);
+      }
+      if (again) window.setTimeout(() => void recover(), again);
+    }
+
+    // ───────────── recorder ─────────────
 
     let recorder: MediaRecorder | null = null;
     let stream: MediaStream | null = null;
     let chunks: Blob[] = [];
-    let blob: Blob | null = null;
+    let live: Take | null = null;
+    let seq = 0;
     let started = 0;
     let durationMs = 0;
     let tick = 0;
@@ -141,8 +451,8 @@ const kb = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.roun
     }
 
     async function start() {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        statusEl.textContent = 'Recording needs HTTPS (or localhost). Use the upload option instead.';
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+        statusEl.textContent = 'This browser cannot record here (it needs HTTPS and a microphone). Use “upload a file” instead.';
         return;
       }
       try {
@@ -150,22 +460,55 @@ const kb = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.roun
           audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
         });
       } catch (e) {
-        statusEl.textContent = `Microphone blocked: ${(e as Error).message}`;
+        statusEl.textContent = `Microphone blocked: ${(e as Error).message}. Allow the microphone for this site and tap REC again.`;
         return;
       }
       const mimeType = pickMime();
-      recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 96000 });
+      try {
+        recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 96000 });
+      } catch (e) {
+        stream.getTracks().forEach((t) => t.stop());
+        statusEl.textContent = `The recorder could not start: ${(e as Error).message}. Use “upload a file” instead.`;
+        return;
+      }
       chunks = [];
-      recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-      recorder.onstop = finish;
-      recorder.start(1000);
+      seq = 0;
       started = Date.now();
+      const take: Take = {
+        id: newRecordingId(),
+        state: 'recording',
+        mime: recorder.mimeType || mimeType || 'audio/webm',
+        bytes: 0,
+        durationMs: 0,
+        createdAt: started,
+        lastAt: started,
+        title: '',
+        notes: '',
+        song_id: ctx.song,
+        ref: ctx.ref,
+      };
+      live = take;
+      liveId = take.id;
+      void store?.put(take).catch(() => {});
+      recorder.ondataavailable = (e) => {
+        if (!e.data.size) return;
+        chunks.push(e.data);
+        // Each second goes to the device as it arrives, so a closed tab or a dead battery keeps what was played.
+        take.lastAt = Date.now();
+        void store?.addChunk(take.id, seq++, e.data).catch(() => {});
+        void store?.put(take).catch(() => {});
+      };
+      recorder.onstop = () => void finish();
+      recorder.onerror = () => {
+        statusEl.textContent = 'The recorder stopped with an error. What was recorded so far is kept.';
+        if (recorder?.state === 'recording') stop();
+      };
+      recorder.start(1000);
       tick = window.setInterval(() => (timeEl.textContent = fmtTime(Date.now() - started)), 250);
       meter(stream);
       recBtn.classList.add('on');
       recBtn.textContent = 'STOP';
-      statusEl.textContent = 'Recording…';
-      form.hidden = true;
+      statusEl.textContent = store ? 'Recording… kept on this device as you play. Tap STOP to save it.' : 'Recording… tap STOP to save it.';
       try {
         wakeLock = await (navigator as any).wakeLock?.request('screen');
       } catch {}
@@ -184,57 +527,78 @@ const kb = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.roun
       wakeLock?.release().catch(() => {});
     }
 
-    function finish() {
-      blob = new Blob(chunks, { type: recorder?.mimeType || chunks[0]?.type || 'audio/webm' });
-      preview.src = URL.createObjectURL(blob);
-      form.hidden = false;
-      statusEl.textContent = `${fmtTime(durationMs)} recorded · ${Math.round(blob.size / 1000)} kB — name it and save.`;
-    }
-
-    recBtn.addEventListener('click', () => (recorder?.state === 'recording' ? stop() : start()));
-
-    $('discard').addEventListener('click', () => {
-      if (blob && !confirm('Discard this take?')) return;
-      blob = null;
-      form.hidden = true;
+    /** The recording has stopped: keep the take on the device and send it. No second button. */
+    async function finish() {
+      const take = live;
+      live = null;
+      liveId = '';
       timeEl.textContent = '0:00';
-      statusEl.textContent = 'Tap to record.';
-    });
-
-    async function upload(fd: FormData, btn: HTMLButtonElement) {
-      btn.disabled = true;
-      const label = btn.textContent;
-      btn.textContent = 'Saving…';
-      try {
-        const res = await fetch('/api/recordings', { method: 'POST', body: fd });
-        const body = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
-        location.reload();
-      } catch (e) {
-        alert(`Save failed: ${(e as Error).message}. The take is still here — try again.`);
-        btn.disabled = false;
-        btn.textContent = label;
+      if (!take) return;
+      const blob = new Blob(chunks, { type: recorder?.mimeType || chunks[0]?.type || take.mime });
+      chunks = [];
+      if (!blob.size) {
+        await store?.remove(take.id).catch(() => {});
+        statusEl.textContent = 'Nothing was recorded: the microphone sent no audio. Check that the site may use the microphone, then tap REC again.';
+        return;
       }
+      take.blob = blob;
+      take.mime = blob.type || take.mime;
+      take.bytes = blob.size;
+      take.durationMs = durationMs;
+      take.state = 'ready';
+      statusEl.textContent = `${fmtTime(durationMs)} recorded (${fmtBytes(blob.size)}). Saving it to the rig…`;
+      await keep(take);
     }
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!blob) return;
-      const fd = new FormData(form);
-      const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm';
-      fd.append('audio', blob, `idea.${ext}`);
-      fd.append('duration_ms', String(durationMs));
-      upload(fd, $<HTMLButtonElement>('save'));
-    });
+    recBtn.addEventListener('click', () => (recorder?.state === 'recording' ? stop() : void start()));
+
+    // ───────────── upload a file ─────────────
 
     const up = $<HTMLFormElement>('upload-form');
-    up.addEventListener('submit', (e) => {
+    const upMsg = $('upload-msg');
+    up.addEventListener('submit', async (e) => {
       e.preventDefault();
-      upload(new FormData(up), up.querySelector('button')!);
+      const fd = new FormData(up);
+      const file = fd.get('audio');
+      upMsg.hidden = true;
+      const say = (text: string) => {
+        upMsg.textContent = text;
+        upMsg.hidden = false;
+      };
+      if (!(file instanceof File) || !file.size) return say('Choose a file first.');
+      const mime = audioMime(file.type, file.name);
+      if (!mime) return say('That does not look like an audio file.');
+      if (file.size > RECORDING_MAX_BYTES) return say('That file is larger than 50 MB, which is the most the rig takes.');
+      const now = Date.now();
+      await keep({
+        id: newRecordingId(),
+        state: 'ready',
+        blob: file,
+        mime,
+        bytes: file.size,
+        durationMs: 0,
+        createdAt: now,
+        lastAt: now,
+        title: String(fd.get('title') || '').trim(),
+        notes: String(fd.get('notes') || '').trim(),
+        song_id: ctx.song,
+        ref: ctx.ref,
+        name: file.name,
+      });
+      up.reset();
     });
 
+    // Leaving while a take is being recorded or sent: ask first. (An unsent take is on the device either way.)
     window.addEventListener('beforeunload', (e) => {
-      if (recorder?.state === 'recording' || (blob && !form.hidden)) e.preventDefault();
+      if (recorder?.state === 'recording' || uploading) e.preventDefault();
     });
+
+    void (async () => {
+      store = await openTakes();
+      if (!store) $('no-store').hidden = false;
+      // Ask the browser not to clear this site's storage when the device runs low.
+      void navigator.storage?.persist?.().catch(() => {});
+      await recover();
+    })();
   </script>
 </RigLayout>

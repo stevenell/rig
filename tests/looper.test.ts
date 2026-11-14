@@ -63,7 +63,8 @@ test('factory values match the Parameter Guide; open questions are flagged', () 
 
 test('the page persists exercise ticks and links back to the rig course', () => {
   const page = readPage('learn/looper.astro');
-  assert.match(page, /const KEY = 'rig:looper-done'/);
-  assert.match(page, /localStorage\.setItem\(KEY/);
+  // Ticks are saved on the server (rig_checks list "looper"); see tests/checks.test.ts.
+  assert.match(page, /loadChecks\(env\.DB, 'looper'\)/);
+  assert.match(page, /connectChecks\('looper'/);
   assert.ok(page.includes('href="/learn/rig#l-rc505"'));
 });

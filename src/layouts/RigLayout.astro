@@ -81,5 +81,10 @@ const tabs = [
         ))
       }
     </nav>
+    <script>
+      // Saves that say so when they fail (expired sign-in, no connection) instead of dropping what was typed.
+      import { enhanceForms } from '../lib/forms-client';
+      enhanceForms();
+    </script>
   </body>
 </html>

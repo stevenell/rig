@@ -1,10 +1,19 @@
 ---
+import { env } from 'cloudflare:workers';
 import RigLayout from '../../../layouts/RigLayout.astro';
+import ChecksData from '../../../components/ChecksData.astro';
 import LearnNav from '../../../components/LearnNav.astro';
-import { EX_STORE, TRACKS, exercisesFor } from '../../../data/exercises';
+import { TRACKS, exercisesFor } from '../../../data/exercises';
+import { loadChecks } from '../../../lib/checks-db';
 
 const guitar = exercisesFor('guitar');
 const totalMin = guitar.reduce((t, e) => t + e.minutes, 0);
+
+// Step ticks are saved on the server (rig_checks, list "exercises") as "<exercise id>/<step id>".
+const checks = await loadChecks(env.DB, 'exercises');
+const stepsDone = (e: (typeof guitar)[number]) => e.steps.filter((s) => checks?.[`${e.id}/${s.id}`]).length;
+const allDone = (e: (typeof guitar)[number]) => stepsDone(e) === e.steps.length;
+const doneTotal = guitar.filter(allDone).length;
 ---
 
 <RigLayout title="Exercises">
@@ -22,16 +31,17 @@ const totalMin = guitar.reduce((t, e) => t + e.minutes, 0);
   <section id="guitar">
     <div class="card ex-bar">
       <div class="row" style="justify-content:space-between">
-        <strong style="flex:none"><span id="done-count">0</span> / {guitar.length} done</strong>
+        <strong style="flex:none"><span id="done-count">{doneTotal}</span> / {guitar.length} done</strong>
         <a class="btn" id="continue" href={`/learn/exercises/${guitar[0].id}`} style="flex:1 1 auto;text-align:center;max-width:100%">Start →</a>
       </div>
-      <div class="bar"><i id="done-bar"></i></div>
-      <p class="muted" style="margin:6px 0 0">{TRACKS[0].blurb} About {Math.round(totalMin / 5) * 5} minutes in all. Ticks are saved in this browser only.</p>
+      <div class="bar"><i id="done-bar" style={`width:${(100 * doneTotal) / guitar.length}%`}></i></div>
+      <p class="sync" id="sync-status" role="status"></p>
+      <p class="muted" style="margin:6px 0 0">{TRACKS[0].blurb} About {Math.round(totalMin / 5) * 5} minutes in all. Ticks are saved on the rig, so the phone and the PC show the same progress.</p>
     </div>
 
     {
       guitar.map((e, i) => (
-        <a class="card ex-row" href={`/learn/exercises/${e.id}`} data-id={e.id} data-steps={e.steps.map((s) => s.id).join(' ')}>
+        <a class:list={['card', 'ex-row', { 'is-done': allDone(e) }]} href={`/learn/exercises/${e.id}`} data-id={e.id} data-steps={e.steps.map((s) => s.id).join(' ')}>
           <span class="ex-n">{i + 1}</span>
           <span class="ex-main">
             <strong>{e.title}</strong>
@@ -39,7 +49,7 @@ const totalMin = guitar.reduce((t, e) => t + e.minutes, 0);
           </span>
           <span class="ex-meta">
             <span class="badge">{e.minutes} min</span>
-            <span class="badge ex-prog">0 / {e.steps.length}</span>
+            <span class="badge ex-prog">{stepsDone(e)} / {e.steps.length}</span>
           </span>
         </a>
       ))
@@ -86,31 +96,38 @@ const totalMin = guitar.reduce((t, e) => t + e.minutes, 0);
     }
   </style>
 
-  <script define:vars={{ KEY: EX_STORE }}>
-    let state = {};
-    try {
-      state = JSON.parse(localStorage.getItem(KEY) || '{}');
-    } catch {}
-    const rows = [...document.querySelectorAll('.ex-row')];
-    let done = 0;
-    let next = null;
-    for (const el of rows) {
-      const steps = el.dataset.steps.split(' ');
-      const n = steps.filter((s) => state[`${el.dataset.id}/${s}`]).length;
-      el.querySelector('.ex-prog').textContent = `${n} / ${steps.length}`;
-      const all = n === steps.length;
-      el.classList.toggle('is-done', all);
-      if (all) done++;
-      else if (!next) next = { el, started: n > 0 };
-    }
-    document.getElementById('done-count').textContent = String(done);
-    document.getElementById('done-bar').style.width = `${(100 * done) / rows.length}%`;
-    const btn = document.getElementById('continue');
-    if (next) {
-      btn.href = next.el.getAttribute('href');
-      if (done > 0 || next.started) btn.textContent = `Continue: ${next.el.querySelector('strong').textContent} →`;
-    } else {
-      btn.textContent = 'All done ✓';
-    }
+  <ChecksData list="exercises" checks={checks} />
+
+  <script>
+    import { connectChecks } from '../../../lib/checks-client';
+
+    const rows = [...document.querySelectorAll<HTMLElement>('.ex-row')];
+    const btn = document.getElementById('continue') as HTMLAnchorElement;
+    const render = () => {
+      let done = 0;
+      let next = null as { el: HTMLElement; started: boolean } | null;
+      for (const el of rows) {
+        const steps = el.dataset.steps!.split(' ');
+        // A tick is stored as "<exercise id>/<step id>".
+        const n = steps.filter((s) => checks.has(`${el.dataset.id}/${s}`)).length;
+        el.querySelector('.ex-prog')!.textContent = `${n} / ${steps.length}`;
+        const all = n === steps.length;
+        el.classList.toggle('is-done', all);
+        if (all) done++;
+        else if (!next) next = { el, started: n > 0 };
+      }
+      document.getElementById('done-count')!.textContent = String(done);
+      document.getElementById('done-bar')!.style.width = `${(100 * done) / rows.length}%`;
+      if (next) {
+        btn.href = next.el.getAttribute('href')!;
+        btn.textContent = done > 0 || next.started ? `Continue: ${next.el.querySelector('strong')!.textContent} →` : 'Start →';
+      } else {
+        btn.textContent = 'All done ✓';
+      }
+    };
+    // Saved on the server (rig_checks). The copy the old pages kept in localStorage 'rig:exercises'
+    // is uploaded once (ticked wins) and stays as a fallback cache: src/lib/checks-client.ts.
+    const checks = connectChecks('exercises', () => render());
+    render();
   </script>
 </RigLayout>

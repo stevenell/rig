@@ -1,0 +1,18 @@
+---
+/**
+ * The saved ticks of one checklist, for the page script (src/lib/checks-client.ts).
+ * `checks` is null when the table could not be read; the script then falls back
+ * to the browser's own copy and asks the server again.
+ */
+import type { CheckList, CheckState } from '../lib/checks';
+
+interface Props {
+  list: CheckList;
+  checks: CheckState | null;
+}
+const { list, checks } = Astro.props;
+// "<" is escaped so nothing in the data can close the script tag.
+const data = JSON.stringify({ list, checks }).replace(/</g, '\\u003c');
+---
+
+<script type="application/json" id="checks-data" set:html={data} />

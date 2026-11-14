@@ -1,6 +1,9 @@
 ---
+import { env } from 'cloudflare:workers';
 import RigLayout from '../../layouts/RigLayout.astro';
+import ChecksData from '../../components/ChecksData.astro';
 import LearnNav from '../../components/LearnNav.astro';
+import { loadChecks } from '../../lib/checks-db';
 import { gearById } from '../../data/gear';
 import {
   CHAIN_LESSONS,
@@ -19,6 +22,11 @@ const lessons = [...CHAIN_LESSONS, ...EXTRA_LESSONS].map((id) => lessonById(id)!
 const total = lessons.length + 1;
 const waiting = (l: Lesson) => !!l.waiting && gearById(l.waiting)?.status === 'incoming';
 const overviewTable = (id: string) => MC8_OVERVIEW.find((o) => o.id === id)?.table;
+
+// Mastery ticks are saved on the server (rig_checks, list "learn-rig") under the lesson id, plus "overview".
+const checks = await loadChecks(env.DB, 'learn-rig');
+const isDone = (id: string) => !!checks?.[id];
+const doneTotal = ['overview', ...lessons.map((l) => l.id)].filter(isDone).length;
 ---
 
 <RigLayout title="Learn your rig">
@@ -32,17 +40,18 @@ const overviewTable = (id: string) => MC8_OVERVIEW.find((o) => o.id === id)?.tab
 
   <div class="card setup-bar">
     <div class="row" style="justify-content:space-between">
-      <strong style="flex:none"><span id="done-count">0</span> / {total} mastered</strong>
+      <strong style="flex:none"><span id="done-count">{doneTotal}</span> / {total} mastered</strong>
       <a href="/learn/looper" style="flex:none">Looping guide →</a>
       <button type="button" class="ghost" id="reset" style="flex:none">Reset</button>
     </div>
-    <div class="bar"><i id="done-bar"></i></div>
+    <div class="bar"><i id="done-bar" style={`width:${(100 * doneTotal) / total}%`}></i></div>
+    <p class="sync" id="sync-status" role="status"></p>
   </div>
 
   <nav class="filters lesson-chips" aria-label="Lessons">
     <a href="#order">Order</a>
-    <a href="#overview" data-chip="overview">MC8 plan</a>
-    {lessons.map((l) => <a href={`#l-${l.id}`} data-chip={l.id}>{l.title.replace(/^(Kernom|Walrus|Red Panda|Strymon|EHX|Boss) /, '').replace(/: .*$/, '')}</a>)}
+    <a href="#overview" data-chip="overview" class:list={[{ done: isDone('overview') }]}>MC8 plan</a>
+    {lessons.map((l) => <a href={`#l-${l.id}`} data-chip={l.id} class:list={[{ done: isDone(l.id) }]}>{l.title.replace(/^(Kernom|Walrus|Red Panda|Strymon|EHX|Boss) /, '').replace(/: .*$/, '')}</a>)}
   </nav>
 
   <section class="card" id="order">
@@ -70,10 +79,10 @@ const overviewTable = (id: string) => MC8_OVERVIEW.find((o) => o.id === id)?.tab
     </ol>
     <h3>Pacing</h3>
     <ul class="tight">{PACING.map((p) => <li>{p}</li>)}</ul>
-    <p class="muted" style="margin-bottom:0">Ticks are saved in this browser only, like /setup.</p>
+    <p class="muted" style="margin-bottom:0">Ticks are saved on the rig, so the phone and the PC show the same list.</p>
   </section>
 
-  <section id="overview" class="lesson" data-id="overview">
+  <section id="overview" class:list={['lesson', { 'is-done': isDone('overview') }]} data-id="overview">
     <h2>How the MC8 plan is organised</h2>
     {
       MC8_OVERVIEW.map((o) => (
@@ -92,7 +101,7 @@ const overviewTable = (id: string) => MC8_OVERVIEW.find((o) => o.id === id)?.tab
       ))
     }
     <label class="card mastery">
-      <input type="checkbox" class="done" data-id="overview" />
+      <input type="checkbox" class="done" data-id="overview" checked={isDone('overview')} autocomplete="off" />
       <span><strong>I can explain the layout:</strong> where songs, genres, setup and build live, what a scene sends, and why every scene starts with all off.</span>
     </label>
   </section>
@@ -104,7 +113,7 @@ const overviewTable = (id: string) => MC8_OVERVIEW.find((o) => o.id === id)?.tab
       const also = alsoTouchedBy(l.id);
       const extra = l.overviewTable ? overviewTable(l.overviewTable) : undefined;
       return (
-        <section class:list={['card', 'lesson', { waiting: waiting(l) }]} id={`l-${l.id}`} data-id={l.id}>
+        <section class:list={['card', 'lesson', { waiting: waiting(l), 'is-done': isDone(l.id) }]} id={`l-${l.id}`} data-id={l.id}>
           <div class="lesson-head">
             <h2>{l.title}</h2>
             <span class="badge">{l.practice.minutes} min</span>
@@ -186,7 +195,7 @@ const overviewTable = (id: string) => MC8_OVERVIEW.find((o) => o.id === id)?.tab
           <div class="flag"><ul>{l.pitfalls.map((p) => <li>{p}</li>)}</ul></div>
 
           <label class="mastery">
-            <input type="checkbox" class="done" data-id={l.id} />
+            <input type="checkbox" class="done" data-id={l.id} checked={isDone(l.id)} autocomplete="off" />
             <span>
               <strong>Mastered when I can:</strong>
               <ul class="tight">{l.mastery.map((m) => <li>{m}</li>)}</ul>
@@ -252,43 +261,32 @@ const overviewTable = (id: string) => MC8_OVERVIEW.find((o) => o.id === id)?.tab
     }
   </style>
 
+  <ChecksData list="learn-rig" checks={checks} />
+
   <script>
-    const KEY = 'rig:learn-rig-done';
-    const load = (): Record<string, boolean> => {
-      try {
-        return JSON.parse(localStorage.getItem(KEY) || '{}');
-      } catch {
-        return {};
-      }
-    };
-    let state = load();
+    import { connectChecks } from '../../lib/checks-client';
+
     const boxes = [...document.querySelectorAll<HTMLInputElement>('input.done')];
     const render = () => {
       let done = 0;
       for (const box of boxes) {
         const id = box.dataset.id!;
-        box.checked = !!state[id];
-        if (state[id]) done++;
-        document.querySelector(`.lesson[data-id="${id}"]`)?.classList.toggle('is-done', !!state[id]);
-        document.querySelector(`[data-chip="${id}"]`)?.classList.toggle('done', !!state[id]);
+        const on = checks.has(id);
+        box.checked = on;
+        if (on) done++;
+        document.querySelector(`.lesson[data-id="${id}"]`)?.classList.toggle('is-done', on);
+        document.querySelector(`[data-chip="${id}"]`)?.classList.toggle('done', on);
       }
       document.getElementById('done-count')!.textContent = String(done);
       document.getElementById('done-bar')!.style.width = `${(100 * done) / boxes.length}%`;
     };
-    for (const box of boxes) {
-      box.addEventListener('change', () => {
-        const id = box.dataset.id!;
-        if (state[id]) delete state[id];
-        else state[id] = true;
-        localStorage.setItem(KEY, JSON.stringify(state));
-        render();
-      });
-    }
+    // Saved on the server (rig_checks). The copy the old page kept in localStorage 'rig:learn-rig-done'
+    // is uploaded once (ticked wins) and stays as a fallback cache: src/lib/checks-client.ts.
+    const checks = connectChecks('learn-rig', () => render());
+    for (const box of boxes) box.addEventListener('change', () => checks.set(box.dataset.id!, box.checked));
     document.getElementById('reset')!.addEventListener('click', () => {
-      if (!confirm('Clear every mastery tick on this page, in this browser?')) return;
-      localStorage.removeItem(KEY);
-      state = {};
-      render();
+      if (!confirm('Clear every mastery tick on this page, on every device?')) return;
+      checks.setMany(Object.fromEntries(checks.ticked().map((id) => [id, false])));
     });
     render();
   </script>

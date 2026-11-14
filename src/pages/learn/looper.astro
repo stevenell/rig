@@ -1,7 +1,15 @@
 ---
+import { env } from 'cloudflare:workers';
 import RigLayout from '../../layouts/RigLayout.astro';
+import ChecksData from '../../components/ChecksData.astro';
 import LearnNav from '../../components/LearnNav.astro';
 import { LOOPER_EXERCISES, LOOPER_SECTIONS, LOOPER_TROUBLE, LOOPER_VERIFY } from '../../data/looper';
+import { loadChecks } from '../../lib/checks-db';
+
+// Drill ticks are saved on the server (rig_checks, list "looper") under the drill id.
+const checks = await loadChecks(env.DB, 'looper');
+const isDone = (id: string) => !!checks?.[id];
+const doneTotal = LOOPER_EXERCISES.filter((e) => isDone(e.id)).length;
 ---
 
 <RigLayout title="Looping with the RC-505mkII">
@@ -72,17 +80,18 @@ import { LOOPER_EXERCISES, LOOPER_SECTIONS, LOOPER_TROUBLE, LOOPER_VERIFY } from
     <h2>7. Quick drills</h2>
     <div class="card ex-bar">
       <div class="row" style="justify-content:space-between">
-        <strong style="flex:none"><span id="done-count">0</span> / {LOOPER_EXERCISES.length} done</strong>
+        <strong style="flex:none"><span id="done-count">{doneTotal}</span> / {LOOPER_EXERCISES.length} done</strong>
         <button type="button" class="ghost" id="reset" style="flex:none">Reset</button>
       </div>
-      <div class="bar"><i id="done-bar"></i></div>
+      <div class="bar"><i id="done-bar" style={`width:${(100 * doneTotal) / LOOPER_EXERCISES.length}%`}></i></div>
+      <p class="sync" id="sync-status" role="status"></p>
     </div>
-    <p class="muted">Short checklists, roughly in order. For guided walkthroughs see <a href="/learn/exercises">Exercises</a>. Ticks are saved in this browser only.</p>
+    <p class="muted">Short checklists, roughly in order. For guided walkthroughs see <a href="/learn/exercises">Exercises</a>. Ticks are saved on the rig, so the phone and the PC show the same list.</p>
     {
       LOOPER_EXERCISES.map((e, i) => (
-        <article class="card ex" id={e.id} data-id={e.id}>
+        <article class:list={['card', 'ex', { 'is-done': isDone(e.id) }]} id={e.id} data-id={e.id}>
           <label class="ex-head">
-            <input type="checkbox" class="done" aria-label={`Done: ${e.title}`} />
+            <input type="checkbox" class="done" aria-label={`Done: ${e.title}`} checked={isDone(e.id)} autocomplete="off" />
             <span class="ex-n">{i + 1}</span>
             <span class="preset-name">{e.title}</span>
             <span class="badge">{e.minutes} min</span>
@@ -151,21 +160,16 @@ import { LOOPER_EXERCISES, LOOPER_SECTIONS, LOOPER_TROUBLE, LOOPER_VERIFY } from
     }
   </style>
 
+  <ChecksData list="looper" checks={checks} />
+
   <script>
-    const KEY = 'rig:looper-done';
-    const load = (): Record<string, boolean> => {
-      try {
-        return JSON.parse(localStorage.getItem(KEY) || '{}');
-      } catch {
-        return {};
-      }
-    };
-    let state = load();
+    import { connectChecks } from '../../lib/checks-client';
+
     const items = [...document.querySelectorAll<HTMLElement>('.ex')];
     const render = () => {
       let done = 0;
       for (const el of items) {
-        const on = !!state[el.dataset.id!];
+        const on = checks.has(el.dataset.id!);
         (el.querySelector('input.done') as HTMLInputElement).checked = on;
         el.classList.toggle('is-done', on);
         if (on) done++;
@@ -173,20 +177,16 @@ import { LOOPER_EXERCISES, LOOPER_SECTIONS, LOOPER_TROUBLE, LOOPER_VERIFY } from
       document.getElementById('done-count')!.textContent = String(done);
       document.getElementById('done-bar')!.style.width = `${(100 * done) / items.length}%`;
     };
+    // Saved on the server (rig_checks). The copy the old page kept in localStorage 'rig:looper-done'
+    // is uploaded once (ticked wins) and stays as a fallback cache: src/lib/checks-client.ts.
+    const checks = connectChecks('looper', () => render());
     for (const el of items) {
-      el.querySelector('input.done')!.addEventListener('change', () => {
-        const id = el.dataset.id!;
-        if (state[id]) delete state[id];
-        else state[id] = true;
-        localStorage.setItem(KEY, JSON.stringify(state));
-        render();
-      });
+      const box = el.querySelector('input.done') as HTMLInputElement;
+      box.addEventListener('change', () => checks.set(el.dataset.id!, box.checked));
     }
     document.getElementById('reset')!.addEventListener('click', () => {
-      if (!confirm('Clear every exercise tick on this page, in this browser?')) return;
-      localStorage.removeItem(KEY);
-      state = {};
-      render();
+      if (!confirm('Clear every drill tick on this page, on every device?')) return;
+      checks.setMany(Object.fromEntries(checks.ticked().map((id) => [id, false])));
     });
     render();
   </script>

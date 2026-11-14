@@ -89,8 +89,9 @@ test('preset tables come from the plan: one row per BUILD slot, each with a soun
 
 test('the page persists mastery like /setup and links to the looping guide', () => {
   const page = readPage('learn/rig.astro');
-  assert.match(page, /const KEY = 'rig:learn-rig-done'/);
-  assert.match(page, /localStorage\.setItem\(KEY/);
+  // Ticks are saved on the server like /setup (rig_checks list "learn-rig"); see tests/checks.test.ts.
+  assert.match(page, /loadChecks\(env\.DB, 'learn-rig'\)/);
+  assert.match(page, /connectChecks\('learn-rig'/);
   assert.match(page, /data-id="overview"/);
   assert.match(page, /id=\{`l-\$\{l\.id\}`\}/);
   assert.ok(page.includes('href="/learn/looper"'));

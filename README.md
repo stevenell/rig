@@ -61,7 +61,10 @@ header (form posts also need a same-origin `Origin` header). Requests without it
 | MC8 channel plan, ports, bank plan | `src/data/mc8.ts` |
 | Laptop editors, MC8 USB pass-through, Preset Studio slots, backup folders (`/editors`, `exports/`) | `src/data/editors.ts`, `exports/README.md` |
 | Pedal presets the banks recall (ACS1, Kernom, POG3, gate) | `src/data/pedal-presets.ts` |
-| Device setup checklist (`/setup`, ticks in localStorage) | `src/data/setup.ts` |
+| Device setup checklist (`/setup`) | `src/data/setup.ts` |
+| Checklist ticks (`/setup`, `/mc8/build`, `/learn/rig`, `/learn/looper`, `/learn/exercises`): saved in D1 `rig_checks` so every device shows the same list; the old per-browser localStorage ticks are uploaded once (ticked wins) and kept as a fallback copy. Item ids are permanent: rename through `CHECK_ALIASES` | `src/lib/checks.ts`, `src/lib/checks-db.ts`, `src/lib/checks-client.ts`, `src/components/ChecksData.astro`, `src/pages/api/checks.ts`, `db/checks.sql` |
+| Saves that cannot fail silently: every background save goes through `postSave()`, which only counts a JSON answer from the rig (an expired Cloudflare Access session answers with a redirect to the sign-in page). Plain `<form method="post" action="/api/…">` forms are sent the same way by the layout; `data-native` opts a form out | `src/lib/save.ts`, `src/lib/forms-client.ts`, `src/middleware.ts` |
+| Ideas recorder (`/ideas`): a take is written to the browser (IndexedDB) while recording, uploaded by itself on STOP, and removed from the browser only when the rig confirms it; failed takes stay with Retry | `src/lib/recordings.ts`, `src/lib/takes-store.ts`, `src/pages/ideas.astro`, `src/pages/api/recordings/` |
 | Genre setups, bass routes | `src/data/genres.ts`, `src/data/bass.ts` |
 | Signal chain lanes, clock plan, shopping list | `src/data/chain.ts` |
 | Expression jacks and placements | `src/data/expression.ts` |

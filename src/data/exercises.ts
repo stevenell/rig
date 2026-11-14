@@ -6,8 +6,9 @@
  * such button; RC-505 and pedal control names come from looper.ts and the
  * rig course. Anything the manuals do not settle is in `verify`.
  *
- * Ticks are stored in the browser (localStorage, `rig:exercises`), keyed
- * `<exercise id>/<step id>`: renaming an id un-ticks it.
+ * Ticks are stored on the server (rig_checks, list "exercises"), keyed
+ * `<exercise id>/<step id>`. Ids are permanent: never rename one without
+ * adding old → new to CHECK_ALIASES in src/lib/checks.ts, or it un-ticks.
  */
 import { LVX } from './lvx.ts';
 import { BANKS } from './mc8.ts';
@@ -666,7 +667,7 @@ export const exerciseById = (id: string) => EXERCISES.find((e) => e.id === id);
 
 export const exercisesFor = (track: ExerciseTrack) => EXERCISES.filter((e) => e.track === track);
 
-/** localStorage key for every tick on /learn/exercises. */
+/** localStorage key the pages used before the ticks moved to the server; now the fallback cache (LEGACY_KEYS in src/lib/checks.ts). */
 export const EX_STORE = 'rig:exercises';
 
 const LABELS = BANKS.filter((b) => typeof b.n === 'number')

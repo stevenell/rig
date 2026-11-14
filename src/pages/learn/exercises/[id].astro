@@ -1,13 +1,21 @@
 ---
+import { env } from 'cloudflare:workers';
 import RigLayout from '../../../layouts/RigLayout.astro';
+import ChecksData from '../../../components/ChecksData.astro';
 import LearnNav from '../../../components/LearnNav.astro';
 import KeyText from '../../../components/KeyText.astro';
-import { EX_STORE, exercisesFor, exerciseById, neighbours } from '../../../data/exercises';
+import { exercisesFor, exerciseById, neighbours } from '../../../data/exercises';
+import { loadChecks } from '../../../lib/checks-db';
 
 const ex = exerciseById(Astro.params.id!);
 if (!ex) return new Response('Not found', { status: 404 });
 const n = exercisesFor(ex.track).indexOf(ex) + 1;
 const { prev, next } = neighbours(ex.id);
+
+// Step ticks are saved on the server (rig_checks, list "exercises") as "<exercise id>/<step id>".
+const checks = await loadChecks(env.DB, 'exercises');
+const isDone = (step: string) => !!checks?.[`${ex.id}/${step}`];
+const firstOpen = ex.steps.find((s) => !isDone(s.id));
 ---
 
 <RigLayout title={`Exercise ${n}: ${ex.title}`}>
@@ -21,10 +29,10 @@ const { prev, next } = neighbours(ex.id);
   <section class="steps" data-ex={ex.id}>
     {
       ex.steps.map((s, i) => (
-        <article class="card step" id={`s-${s.id}`} data-step={s.id}>
+        <article class:list={['card', 'step', { 'is-done': isDone(s.id), current: s === firstOpen, open: s === firstOpen }]} id={`s-${s.id}`} data-step={s.id}>
           <div class="step-head">
-            <input type="checkbox" class="tick" aria-label={`Done: step ${i + 1}`} />
-            <button type="button" class="step-toggle" aria-expanded="false">
+            <input type="checkbox" class="tick" aria-label={`Done: step ${i + 1}`} checked={isDone(s.id)} autocomplete="off" />
+            <button type="button" class="step-toggle" aria-expanded={s === firstOpen ? 'true' : 'false'}>
               <span class="step-on">
                 <span class="step-n">{i + 1}</span>
                 {s.on}
@@ -74,6 +82,7 @@ const { prev, next } = neighbours(ex.id);
     }
     {ex.links && <p class="step-links">{ex.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>}
     <button type="button" class="ghost" id="reset">Reset this exercise</button>
+    <p class="muted" style="font-size:0.85rem">Ticks are saved on the rig, so the phone and the PC show the same steps.</p>
   </div>
 
   <nav class="pager">
@@ -82,8 +91,11 @@ const { prev, next } = neighbours(ex.id);
   </nav>
 
   <div class="go-spacer"></div>
+  <ChecksData list="exercises" checks={checks} />
+
   <div class="go-bar">
-    <span class="go-pos"><span id="go-step">1</span> / {ex.steps.length}</span>
+    <p class="sync" id="sync-status" role="status"></p>
+    <span class="go-pos"><span id="go-step">{firstOpen ? ex.steps.indexOf(firstOpen) + 1 : ex.steps.length}</span> / {ex.steps.length}</span>
     <button type="button" id="go">Done → next step</button>
     <a class="btn" id="go-next" hidden href={next ? `/learn/exercises/${next.id}` : '/learn/exercises'}>
       {next ? `Next: ${next.title} →` : 'All exercises ✓'}
@@ -142,9 +154,10 @@ const { prev, next } = neighbours(ex.id);
     .go-spacer { height: 76px; }
     .go-bar {
       position: fixed; z-index: 25; left: 0; right: 0; bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
-      display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px;
       background: rgba(18, 22, 32, 0.97); border-top: 1px solid var(--line); backdrop-filter: blur(10px);
     }
+    .go-bar .sync { flex: 1 1 100%; margin: 0; }
     @media (min-width: 820px) {
       .go-bar { bottom: 0; padding: 10px max(24px, calc((100vw - 980px) / 2 + 24px)); }
     }
@@ -152,68 +165,62 @@ const { prev, next } = neighbours(ex.id);
     #go, #go-next { flex: 1; min-height: 52px; font-size: 1.05rem; text-align: center; display: grid; place-items: center; }
   </style>
 
-  <script define:vars={{ KEY: EX_STORE, EX: ex.id }}>
-    const load = () => {
-      try {
-        return JSON.parse(localStorage.getItem(KEY) || '{}');
-      } catch {
-        return {};
-      }
-    };
-    const save = (s) => localStorage.setItem(KEY, JSON.stringify(s));
-    let state = load();
-    const steps = [...document.querySelectorAll('.step')];
-    const key = (el) => `${EX}/${el.dataset.step}`;
-    const go = document.getElementById('go');
-    const goNext = document.getElementById('go-next');
-    let current = null;
+  <script>
+    import { connectChecks } from '../../../lib/checks-client';
 
-    const setOpen = (el, on) => {
+    const EX = document.querySelector<HTMLElement>('.steps')!.dataset.ex!;
+    const steps = [...document.querySelectorAll<HTMLElement>('.step')];
+    // A tick is stored as "<exercise id>/<step id>".
+    const key = (el: HTMLElement) => `${EX}/${el.dataset.step}`;
+    const go = document.getElementById('go') as HTMLButtonElement;
+    const goNext = document.getElementById('go-next')!;
+    let current = null as HTMLElement | null;
+
+    const setOpen = (el: HTMLElement, on: boolean) => {
       el.classList.toggle('open', on);
-      el.querySelector('.step-toggle').setAttribute('aria-expanded', String(on));
+      el.querySelector('.step-toggle')!.setAttribute('aria-expanded', String(on));
     };
 
-    const render = (scroll) => {
-      current = steps.find((el) => !state[key(el)]) || null;
+    const render = (scroll: boolean) => {
+      current = steps.find((el) => !checks.has(key(el))) || null;
       for (const el of steps) {
-        const done = !!state[key(el)];
-        el.querySelector('.tick').checked = done;
+        const done = checks.has(key(el));
+        (el.querySelector('.tick') as HTMLInputElement).checked = done;
         el.classList.toggle('is-done', done);
         el.classList.toggle('current', el === current);
       }
       if (current) setOpen(current, true);
       const pos = current ? steps.indexOf(current) + 1 : steps.length;
-      document.getElementById('go-step').textContent = String(pos);
+      document.getElementById('go-step')!.textContent = String(pos);
       go.hidden = !current;
       goNext.hidden = !!current;
       if (scroll && current) current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
+    // Saved on the server (rig_checks). The copy the old page kept in localStorage 'rig:exercises'
+    // is uploaded once (ticked wins) and stays as a fallback cache: src/lib/checks-client.ts.
+    const checks = connectChecks('exercises', () => render(false));
+
     for (const el of steps) {
-      el.querySelector('.tick').addEventListener('change', (e) => {
-        if (e.target.checked) {
-          state[key(el)] = true;
-          setOpen(el, false);
-        } else delete state[key(el)];
-        save(state);
-        render(false);
+      const box = el.querySelector('.tick') as HTMLInputElement;
+      box.addEventListener('change', () => {
+        if (box.checked) setOpen(el, false);
+        checks.set(key(el), box.checked);
       });
-      el.querySelector('.step-toggle').addEventListener('click', () => setOpen(el, !el.classList.contains('open')));
+      el.querySelector('.step-toggle')!.addEventListener('click', () => setOpen(el, !el.classList.contains('open')));
     }
 
     go.addEventListener('click', () => {
       if (!current) return;
-      state[key(current)] = true;
       setOpen(current, false);
-      save(state);
+      checks.set(key(current), true);
       render(true);
     });
 
-    document.getElementById('reset').addEventListener('click', () => {
-      if (!confirm('Clear the ticks for this exercise, in this browser?')) return;
-      for (const el of steps) delete state[key(el)];
-      save(state);
+    document.getElementById('reset')!.addEventListener('click', () => {
+      if (!confirm('Clear the ticks for this exercise, on every device?')) return;
       for (const el of steps) setOpen(el, false);
+      checks.setMany(Object.fromEntries(steps.map((el) => [key(el), false])));
       render(true);
     });
 

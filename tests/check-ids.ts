@@ -1,0 +1,15 @@
+/** The checklist item ids each page renders today, per rig_checks list (see src/lib/checks.ts). */
+import { EXERCISES } from '../src/data/exercises.ts';
+import { LOOPER_EXERCISES } from '../src/data/looper.ts';
+import { BUILD_TARGETS, MANUAL_BUILDS } from '../src/data/mc8-build.ts';
+import { LESSONS } from '../src/data/rig-course.ts';
+import { SETUP_STEPS } from '../src/data/setup.ts';
+import type { CheckList } from '../src/lib/checks.ts';
+
+export const currentIds = (): Record<CheckList, string[]> => ({
+  setup: SETUP_STEPS.map((s) => s.id),
+  build: [...BUILD_TARGETS.map((t) => t.id), ...MANUAL_BUILDS.map((p) => `${p.gear}-${p.n}`)],
+  'learn-rig': ['overview', ...LESSONS.map((l) => l.id)],
+  looper: LOOPER_EXERCISES.map((e) => e.id),
+  exercises: EXERCISES.flatMap((e) => e.steps.map((s) => `${e.id}/${s.id}`)),
+});

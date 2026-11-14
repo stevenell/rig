@@ -105,6 +105,7 @@ const mdData = JSON.stringify({
 
   <script>
     import { labNotesMarkdown, localDay, type LabNote } from '../../../lib/lab-notes';
+    import { SaveError, postSave } from '../../../lib/save';
 
     const md = document.getElementById('md') as HTMLTextAreaElement;
     const status = document.getElementById('copy-status')!;
@@ -140,13 +141,13 @@ const mdData = JSON.stringify({
         const btn = form.querySelector('button')!;
         btn.disabled = true;
         try {
-          const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
-          const body = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(body.error || `Failed (${res.status})`);
+          // postSave only counts an answer from the rig itself: a redirect to the sign-in page is a failure.
+          await postSave('/api/lab-notes', new FormData(form));
           location.reload();
         } catch (x) {
           btn.disabled = false;
-          alert(`Not saved: ${(x as Error).message}`);
+          const signedOut = x instanceof SaveError && (x.kind === 'signed-out' || x.kind === 'not-json');
+          alert(`Not saved: ${(x as Error).message}.${signedOut ? ' Open the site in a new tab to sign in, then try again.' : ''}`);
         }
       });
     });

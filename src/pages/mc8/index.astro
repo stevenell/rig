@@ -82,7 +82,8 @@ const setup = [
       <li>Desktop editor → <strong>Controller Backup</strong> tab → <strong>Restore your data</strong> → <strong>Choose backup file</strong> → pick the file → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
       <li>Check the banks on the controller (1 HOME, 29 STEREO, 30 SETUP, 31–36 genres, {BUILD_BANKS[0].n}–{BUILD_BANKS[BUILD_BANKS.length - 1].n} BUILD), then back up All Banks again and import it under History.</li>
     </ol>
-    <form class="stack" method="post" action="/api/mc8/export/full" enctype="multipart/form-data">
+    {/* data-native: the answer is a file download, so the browser must send this form itself. */}
+    <form class="stack" method="post" action="/api/mc8/export/full" enctype="multipart/form-data" data-native>
       <input type="file" name="file" accept=".json,application/json" required />
       <button type="submit">Build {ALL_BANKS_FILE}</button>
     </form>

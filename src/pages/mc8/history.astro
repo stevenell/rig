@@ -60,7 +60,11 @@ const fmt = (s: string) => new Date(s).toLocaleString('en-US', { dateStyle: 'med
   }
 
   <script>
-    // Show parse errors inline instead of navigating to a JSON error body.
+    import { SaveError, postSave } from '../../lib/save';
+
+    // Show parse errors inline instead of navigating to a JSON error body, and
+    // only move on when the rig confirmed the import (a redirect to the sign-in
+    // page used to count as "imported").
     const form = document.getElementById('import-form') as HTMLFormElement;
     const err = document.getElementById('import-error')!;
     form.addEventListener('submit', async (e) => {
@@ -70,15 +74,15 @@ const fmt = (s: string) => new Date(s).toLocaleString('en-US', { dateStyle: 'med
       btn.disabled = true;
       btn.textContent = 'Importing…';
       try {
-        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
-        if (res.redirected) {
-          location.href = res.url;
-          return;
-        }
-        const body = await res.json().catch(() => ({}));
-        err.textContent = body.error || `Import failed (${res.status})`;
+        const out = await postSave<{ location?: string }>('/api/mc8', new FormData(form), { timeout: 120000 });
+        location.href = out.location || '/mc8/history';
+        return;
       } catch (x) {
-        err.textContent = String(x);
+        const e2 = x instanceof SaveError ? x : new SaveError('server', String(x));
+        err.textContent =
+          e2.kind === 'signed-out' || e2.kind === 'not-json'
+            ? `Not imported: ${e2.message}. Open the site in a new tab to sign in, then press Import again.`
+            : `Not imported: ${e2.message}.`;
       }
       btn.disabled = false;
       btn.textContent = 'Import';

@@ -214,6 +214,20 @@ button:disabled { opacity: 0.5; cursor: default; }
 details > summary { cursor: pointer; color: var(--accent-2); font-size: 0.9rem; }
 details[open] > summary { margin-bottom: 8px; }
 
+/* ---- save state: checklist sync line and form save messages ---- */
+.sync { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; }
+.sync:empty { display: none; }
+.sync.saved { color: var(--good); }
+.sync.failed { color: var(--bad); }
+.sync button, .sync .btn { font-size: 0.8rem; padding: 3px 10px; margin-left: 6px; }
+.save-msg { font-size: 0.88rem; color: var(--muted); margin: 0; }
+.save-msg.err {
+  color: var(--text); border-left: 3px solid var(--bad); background: rgba(248, 113, 113, 0.09);
+  padding: 8px 10px; border-radius: 0 8px 8px 0;
+}
+.hidden-note { font-size: 0.8rem; color: var(--warn); margin: 6px 0 0; }
+.hidden-note button { font-size: 0.8rem; padding: 3px 10px; margin-left: 6px; }
+
 /* ---- notes ---- */
 .note { border-top: 1px solid var(--line); padding: 8px 0; }
 .note:first-child { border-top: 0; }

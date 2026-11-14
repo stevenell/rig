@@ -146,3 +146,12 @@ CREATE TABLE IF NOT EXISTS rig_song_lessons (
 CREATE UNIQUE INDEX IF NOT EXISTS rig_song_lessons_spotify ON rig_song_lessons (spotify_id) WHERE spotify_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS rig_song_lessons_match ON rig_song_lessons (match_key);
 CREATE INDEX IF NOT EXISTS rig_song_lessons_status ON rig_song_lessons (status, pick);
+
+-- Checklist ticks shared by every device (same as db/checks.sql; src/lib/checks.ts).
+CREATE TABLE IF NOT EXISTS rig_checks (
+  list       TEXT NOT NULL,               -- setup | build | learn-rig | looper | exercises
+  item       TEXT NOT NULL,               -- step id, e.g. rc505-assign, acs1-0, slow-bass/tap
+  checked    INTEGER NOT NULL DEFAULT 0,  -- 1 ticked, 0 un-ticked (rows are kept, never deleted)
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (list, item)
+);

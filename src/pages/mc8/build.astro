@@ -1,6 +1,9 @@
 ---
+import { env } from 'cloudflare:workers';
 import RigLayout from '../../layouts/RigLayout.astro';
+import ChecksData from '../../components/ChecksData.astro';
 import MsgList from '../../components/MsgList.astro';
+import { loadChecks } from '../../lib/checks-db';
 import { gearById } from '../../data/gear';
 import { BUILD_BANKS, BUILD_LAYOUT, BUILD_TARGETS, MANUAL_BUILDS } from '../../data/mc8-build';
 import { nameOf } from '../../data/mc8';
@@ -19,6 +22,12 @@ const gateText = (v: number) => (v === GATE.off ? 'gate off' : `gate ${v === GAT
 const quickSave = (id: string) => gearById(id)?.quick?.save ?? [];
 const total = BUILD_TARGETS.length + MANUAL_BUILDS.length;
 const pf = gearById('pitch-fork-plus');
+
+// Ticks are saved on the server (rig_checks, list "build") under the slot id: "<device>-<slot>", e.g. acs1-0.
+const checks = await loadChecks(env.DB, 'build');
+const isDone = (id: string) => !!checks?.[id];
+const doneStyle = (id: string) => (isDone(id) ? 'opacity:0.55' : undefined);
+const doneTotal = [...BUILD_TARGETS.map((t) => t.id), ...MANUAL_BUILDS.map((p) => `${p.gear}-${p.n}`)].filter(isDone).length;
 ---
 
 <RigLayout title="Build presets">
@@ -31,9 +40,13 @@ const pf = gearById('pitch-fork-plus');
 
   <div class="card" style="position:sticky;top:52px;z-index:2;padding:10px 14px">
     <div class="row" style="justify-content:space-between">
-      <strong style="flex:none"><span id="done-count">0</span> / {total} done</strong>
-      <label style="flex:none;display:flex;gap:6px;align-items:center"><input type="checkbox" id="hide-done" /> Hide done</label>
+      <strong style="flex:none"><span id="done-count">{doneTotal}</span> / {total} done</strong>
+      <label style="flex:none;display:flex;gap:6px;align-items:center"><input type="checkbox" id="hide-done" autocomplete="off" /> Hide done</label>
     </div>
+    <p class="sync" id="sync-status" role="status"></p>
+    <p class="hidden-note" id="hidden-note" hidden>
+      <span id="hidden-count">0</span> done presets are hidden. <button type="button" class="ghost" id="show-done">Show them</button>
+    </p>
   </div>
 
   <div class="flag tip">
@@ -57,7 +70,7 @@ const pf = gearById('pitch-fork-plus');
         Octaves and fifths are on the POG3 (the MC8 recalls it); the Pitch Fork+ only keeps tunings, other intervals, the double and the expression
         sounds. New POG3 presets {POG3_NEW.join(', ')}: <a href="/gear/pog3/settings">POG3 settings to try</a>.
       </li>
-      <li>Ticks are saved in this browser only.</li>
+      <li>Ticks are saved on the rig, so the phone and the PC show the same list.</li>
     </ul>
   </div>
 
@@ -130,9 +143,9 @@ const pf = gearById('pitch-fork-plus');
         <h2 id={`bank-${BUILD_BANKS[i].n}`}>Bank {BUILD_BANKS[i].n} · {BUILD_BANKS[i].name}</h2>
         <p class="muted">{[...new Set(list.map((t) => nameOf(t.device)))].join(' · ')}</p>
         {list.map((t) => (
-          <article class="card build-item" data-id={`build:${t.id}`} id={t.id}>
+          <article class="card build-item" data-id={t.id} id={t.id} style={doneStyle(t.id)}>
             <div class="preset-head">
-              <input type="checkbox" class="done" aria-label={`Done: ${t.button}`} style="width:22px;height:22px;flex:none" />
+              <input type="checkbox" class="done" aria-label={`Done: ${t.button}`} style="width:22px;height:22px;flex:none" checked={isDone(t.id)} autocomplete="off" />
               <span class={page(t.key) === 2 ? 'key p2' : 'key'}>{t.bank} {t.key}</span>
               <span class="preset-name">{t.button}</span>
               <small>page {page(t.key)}</small>
@@ -173,9 +186,9 @@ const pf = gearById('pitch-fork-plus');
   </p>
   {
     MANUAL_BUILDS.map((p) => (
-      <article class="card build-item" data-id={`build:${p.gear}-${p.n}`} id={`${p.gear}-${p.n}`}>
+      <article class="card build-item" data-id={`${p.gear}-${p.n}`} id={`${p.gear}-${p.n}`} style={doneStyle(`${p.gear}-${p.n}`)}>
         <div class="preset-head">
-          <input type="checkbox" class="done" aria-label={`Done: Pitch Fork+ preset ${p.n}`} style="width:22px;height:22px;flex:none" />
+          <input type="checkbox" class="done" aria-label={`Done: Pitch Fork+ preset ${p.n}`} style="width:22px;height:22px;flex:none" checked={isDone(`${p.gear}-${p.n}`)} autocomplete="off" />
           <span class="key p2">PF {p.n}</span>
           <span class="preset-name">{p.name}</span>
           <span class={STATUS[p.status]}>{STATUS_LABEL[p.status]}</span>
@@ -215,48 +228,58 @@ const pf = gearById('pitch-fork-plus');
     </ul>
   </div>
 
+  <ChecksData list="build" checks={checks} />
+
   <style>
     .build-item { scroll-margin-top: 120px; }
+    .hidden-note { margin: 6px 0 0; font-size: 0.88rem; color: var(--warn); }
+    .hidden-note button { min-height: 32px; padding: 2px 10px; margin-left: 6px; }
   </style>
 
   <script>
-    const KEY = 'rig:build-done';
-    const load = (): Record<string, boolean> => {
-      try {
-        return JSON.parse(localStorage.getItem(KEY) || '{}');
-      } catch {
-        return {};
-      }
-    };
-    const state = load();
+    import { connectChecks } from '../../lib/checks-client';
+
     const items = [...document.querySelectorAll<HTMLElement>('.build-item')];
     const hide = document.getElementById('hide-done') as HTMLInputElement;
     const count = document.getElementById('done-count')!;
+    const hiddenNote = document.getElementById('hidden-note')!;
     const render = () => {
       let n = 0;
+      let hidden = 0;
       for (const el of items) {
-        const done = !!state[el.dataset.id!];
+        const done = checks.has(el.dataset.id!);
         if (done) n++;
         (el.querySelector('input.done') as HTMLInputElement).checked = done;
         el.style.opacity = done ? '0.55' : '';
         el.hidden = done && hide.checked;
+        if (el.hidden) hidden++;
       }
       count.textContent = String(n);
+      // "Hide done" makes a ticked preset disappear: say how many are hidden, so they do not look lost.
+      hiddenNote.hidden = hidden === 0;
+      document.getElementById('hidden-count')!.textContent = String(hidden);
     };
+    // Saved on the server (rig_checks). The copy the old page kept in localStorage 'rig:build-done'
+    // (keys "build:<id>") is uploaded once (ticked wins) and stays as a fallback cache: src/lib/checks-client.ts.
+    const checks = connectChecks('build', () => render());
     for (const el of items) {
-      el.querySelector('input.done')!.addEventListener('change', () => {
-        const id = el.dataset.id!;
-        if (state[id]) delete state[id];
-        else state[id] = true;
-        localStorage.setItem(KEY, JSON.stringify(state));
-        render();
-      });
+      const box = el.querySelector('input.done') as HTMLInputElement;
+      box.addEventListener('change', () => checks.set(el.dataset.id!, box.checked));
     }
-    hide.checked = localStorage.getItem(`${KEY}:hide`) === '1';
-    hide.addEventListener('change', () => {
-      localStorage.setItem(`${KEY}:hide`, hide.checked ? '1' : '0');
+    // "Hide done" is a view setting, so it stays per device.
+    const HIDE = 'rig:build-done:hide';
+    const setHide = (on: boolean) => {
+      hide.checked = on;
+      try {
+        localStorage.setItem(HIDE, on ? '1' : '0');
+      } catch {}
       render();
-    });
+    };
+    try {
+      hide.checked = localStorage.getItem(HIDE) === '1';
+    } catch {}
+    hide.addEventListener('change', () => setHide(hide.checked));
+    document.getElementById('show-done')!.addEventListener('click', () => setHide(false));
     render();
   </script>
 </RigLayout>

@@ -4,14 +4,16 @@
  * RC-505 ASSIGN table are read from the plan so the list cannot drift from it;
  * tests/setup.test.ts checks ids, links and channels.
  *
- * Ticks are stored in the browser (localStorage), keyed by step id: renaming an
- * id un-ticks that step.
+ * Ticks are stored on the server (rig_checks, list "setup"), keyed by step id.
+ * Ids are permanent: change a title freely, but never rename an id without
+ * adding old → new to CHECK_ALIASES in src/lib/checks.ts, or that step
+ * un-ticks (tests/checks.test.ts enforces it).
  */
 import { editorFor } from './editors.ts';
 import { gearById } from './gear.ts';
 import { rigPresets } from './kernom.ts';
 import { LVX, LVX_GLOBALS, LVX_SLOTS } from './lvx.ts';
-import { BANKS, RC505_ASSIGNS, chOf, nameOf } from './mc8.ts';
+import { BANKS, PLAN_VERSION, RC505_ASSIGNS, chOf, nameOf } from './mc8.ts';
 import { BUILD_BANKS, BUILD_TARGETS } from './mc8-build.ts';
 import { LED_LABEL, NS_FIRMWARE, NS_GLOBALS, NS_GLOBALS_STEPS, NS_RESET, NS_VERIFY } from './nightsky.ts';
 import { ACS1_PRESETS, ELIPSE, GATE, PITCH_FORK } from './pedal-presets.ts';
@@ -103,8 +105,9 @@ export const SETUP_SECTIONS: SetupSection[] = [
     links: [{ href: '/mc8#channels', label: 'Channel map' }, { href: '/chain#midi', label: 'MIDI diagram' }],
     steps: [
       {
+        // The id keys the tick box and stays as it was written (plan v8 at the time); the title follows the current plan.
         id: 'mc8-plan-v8',
-        title: 'MC8 on plan v8',
+        title: `MC8 on plan ${PLAN_VERSION}`,
         gear: ['mc8'],
         items: [
           'Back up All Banks (Controller Backup) and import it under MC8 → History.',

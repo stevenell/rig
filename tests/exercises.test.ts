@@ -89,15 +89,18 @@ test('EX-P jobs quoted in the exercises match the plan', () => {
   assert.match(exp(3), /T morph/);
 });
 
-test('pages persist ticks per step in localStorage and link back', () => {
+test('pages save ticks per step on the server (rig_checks list "exercises") and link back', () => {
   const page = readPage('learn/exercises/[id].astro');
+  // The key the old pages used in localStorage; still the fallback copy (tests/checks.test.ts).
   assert.equal(EX_STORE, 'rig:exercises');
-  assert.match(page, /define:vars=\{\{ KEY: EX_STORE, EX: ex\.id \}\}/);
-  assert.match(page, /localStorage\.setItem\(KEY/);
+  assert.match(page, /loadChecks\(env\.DB, 'exercises'\)/);
+  assert.match(page, /connectChecks\('exercises'/);
+  assert.match(page, /data-ex=\{ex\.id\}/);
+  // Same item id as before the move, so old ticks carry over: "<exercise>/<step>".
   assert.match(page, /`\$\{EX\}\/\$\{el\.dataset\.step\}`/);
   assert.ok(page.includes('href="/learn/exercises"'));
   const index = readPage('learn/exercises/index.astro');
-  assert.match(index, /define:vars=\{\{ KEY: EX_STORE \}\}/);
+  assert.match(index, /connectChecks\('exercises'/);
   assert.match(index, /coming later/);
 });
 
