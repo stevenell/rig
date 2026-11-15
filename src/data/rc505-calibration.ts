@@ -1,0 +1,924 @@
+/**
+ * /gear/rc505/calibration: the RC-505mkII calibration pass (memory 98) and the
+ * MC8 test (memory 97), for working through on a laptop next to the unit.
+ *
+ * Source: RC505_calibration_procedure.md (Nov 2026), copied unchanged into
+ * tests/fixtures/rc505-calibration-procedure-2026-11.md. Every step keeps the
+ * source wording and every value; tests/rc505-calibration.test.ts compares the
+ * two and names the few steps that were reworded on purpose (REWORDED below).
+ *
+ * Text may use **bold** (a value to set) and `code` (a name to type); calHtml()
+ * turns those into tags, calPlain() removes them.
+ *
+ * Ids are permanent. Ticks are saved in rig_checks (list CAL_LIST) under the
+ * step id, answers in rig_form_values (form CAL_FORM) under the field id, and
+ * the uploaded backups in rig_form_files (form CAL_FORM) under the slot id.
+ */
+
+export const CAL_PAGE = '/gear/rc505/calibration';
+/** rig_checks.list */
+export const CAL_LIST = 'rc505-cal';
+/** rig_form_values.form and rig_form_files.form */
+export const CAL_FORM = 'rc505-cal';
+
+// ───────────────────────────── types ─────────────────────────────
+
+export type CalItem = string | { text: string; sub: string[] };
+export type CalTableId = 'tracks' | 'assign' | 'mc8-bank2' | 'fallback-cc';
+/** A paragraph, a bullet list, or one of CAL_TABLES (ticks: show the row tick boxes). */
+export type CalBlock = string | { list: CalItem[] } | { table: CalTableId; ticks?: boolean };
+
+export type CalField =
+  | { id: string; kind: 'number'; label: string; min: number; max: number }
+  | { id: string; kind: 'choice'; label: string; options: [value: string, label: string][] }
+  | { id: string; kind: 'text'; label: string; max: number; rows?: number; placeholder?: string };
+
+export type CalSlot = 'pre-calibration' | 'calibration';
+
+export interface CalStep {
+  /** Step number in the source, 1–45. */
+  n: number;
+  /** Tick id, cal-01 … cal-45. Never changes. */
+  id: string;
+  /** Short name for the tick line (not in the source). */
+  title: string;
+  /** The step, in the source's words. */
+  body: CalBlock[];
+  /** This step ends in a WRITE: the destination to check before [ENTER]. */
+  write?: 97 | 98;
+  /** Things to type in or choose on this step. */
+  fields?: CalField[];
+  /** Fields from an earlier step, shown again here (step 33 shows the step 3 MIXER values). */
+  recall?: string[];
+  /** The step itself asks for a note: shown open, with this label. */
+  noteAsk?: string;
+  /** The backup upload that belongs to this step. */
+  upload?: CalSlot;
+  /** A hint that is not in the source (kept apart so it can be told from it). */
+  added?: string;
+  /** Text and tables that follow the step in the source. */
+  after?: CalBlock[];
+}
+
+export interface CalSection {
+  id: string;
+  /** "0" … "12", or "Fallback". */
+  label: string;
+  title: string;
+  /** The bracket in the source heading: where the settings are on the unit. */
+  where?: string;
+  /** Minutes, where the source gives them (only section 0 does). */
+  minutes?: number;
+  /** calibration = sections 0–11 (enough to build the memories); mc8 = section 12 and the fallback test. */
+  part: 'calibration' | 'mc8';
+  intro?: CalBlock[];
+  /** A hint that is not in the source. */
+  added?: string;
+  /** One note box for the section's table (sections 4 and 8 have a table instead of numbered steps). */
+  noteField?: CalField;
+  fields?: CalField[];
+  steps: CalStep[];
+}
+
+export interface CalTable {
+  head: string[];
+  rows: string[][];
+  /** One tick id per row, for tables whose rows are work to do. */
+  ticks?: string[];
+  /** Column whose cell is a list joined with LIST_SEP (shown one per line). */
+  listCol?: number;
+}
+
+/** The source separates the settings of one track with " · ". */
+export const LIST_SEP = ' · ';
+
+// ───────────────────────────── text helpers ─────────────────────────────
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** Escaped HTML with **bold** → <strong> and `code` → <code>. */
+export const calHtml = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+/** The same text without the markers. */
+export const calPlain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1');
+
+// ───────────────────────────── top of the page ─────────────────────────────
+
+export const CAL_INTRO: string[] = [
+  'You set a list of known values by hand on scratch memory **98** (a copy of memory 01) and back the unit up before and after. The two backups are then compared file by file, which shows exactly how the RC-505 stores each setting.',
+  'With that, the five new memories (template, guitar loop, band layer, karaoke, practice) and the “Option A” ASSIGN map can be generated as files and written to the unit, instead of being entered knob by knob.',
+  'Section 12 is a separate test on scratch memory **97**: you press MC8 bank 2 buttons H–O and note how each new ASSIGN target behaves.',
+  'Memories 97 and 98 are empty in the 2026-11-08 backup (no audio, factory settings).',
+];
+
+/** Not in the source: put together from what the steps use. */
+export const CAL_NEEDS: string[] = [
+  'The RC-505mkII, switched on, with nothing playing.',
+  'This laptop, signed in to the rig site, and the USB cable that goes to the RC-505 (USB-B).',
+  'Kali monitors and headphones turned down (step 1).',
+  'For section 12 only: the guitar through the board, and the MC8 on bank 2.',
+];
+
+export const CAL_WARNINGS: string[] = [
+  'Turn the Kali monitors and the headphones **DOWN** first. The PREFERENCE switch in step 9 can change output levels.',
+  'Before every WRITE, read the destination number: it must say **98** (**97** in step 34). **Never WRITE to 01.**',
+  'Never power off during “EXECUTING...”.',
+  'Switching memory or powering off before WRITE loses all edits.',
+];
+
+/** "Navigation used below" in the source. */
+export const CAL_NAV: { ref: string; items: string[] } = {
+  ref: 'Owner’s Manual p.4, p.13-17',
+  items: [
+    'Menus: press the knob under a name to open it, turn the knob to change the value above it, [◀]/[▶] change page, [EXIT] goes back.',
+    'Track settings: press that track’s [TRACK] button (Parameter Guide p.2-3).',
+    'Memory settings: [LOOP] → TRACK / REC / PLAY / INPUT FX / TRACK FX / RHYTHM / NAME.',
+    'WRITE: [EXIT] + [ENTER] together → knob [1] (WRITE) → turn [1]-[4] to the destination number → [ENTER]. Never power off during “EXECUTING...”.',
+    'Switching memory or powering off before WRITE loses all edits.',
+  ],
+};
+
+/** Source: "…skip it and note what the screen offered (write it in notes.txt next to the backup)". The notes are on the page instead. */
+export const CAL_SKIP_RULE =
+  'If an option below does not exist or will not take the value, skip it and note what the screen offered: open “Skipped / looked different” on that step and type it there.';
+
+// ───────────────────────────── tables ─────────────────────────────
+
+export const CAL_TABLES: Record<CalTableId, CalTable> = {
+  tracks: {
+    head: ['Track', 'Set'],
+    listCol: 1,
+    ticks: ['cal-trk-1', 'cal-trk-2', 'cal-trk-3', 'cal-trk-4', 'cal-trk-5'],
+    rows: [
+      ['1', 'PAN **L30** · PLAY LEVEL **120** · START MODE **FADE** · STOP MODE **LOOP** · PLAY MODE **SINGLE** · MEASURE **AUTO** · LOOP SYNC MODE **IMMEDIATE** · INPUT: **INST1 ON**, everything else OFF'],
+      ['2', '1SHOT **ON** · STOP MODE **FADE** · DUB MODE **REPLACE1** · PLAY MODE **SINGLE** · LOOP SYNC MODE **LOOP LENGTH** · TEMPO SYNC MODE **PITCH** · INPUT: **MIC2 ON**, everything else OFF'],
+      ['3', 'REVERSE **ON** · DUB MODE **REPLACE2** · FX **OFF** · MEASURE **4** (four measures) · TEMPO SYNC SPEED **DOUBLE** · BOUNCE IN **ON** · INPUT: **MIC1 + RHYTHM ON**, everything else OFF'],
+      ['4', 'LOOP SYNC SW **OFF** · TEMPO SYNC SPEED **HALF** · INPUT: **INST2 ON**, everything else OFF'],
+      ['5', 'TEMPO SYNC SW **OFF** · MEASURE **2** · INPUT: leave all ON'],
+    ],
+  },
+  assign: {
+    head: ['ASSIGN', 'TARGET', 'Also'],
+    ticks: ['cal-asg-08', 'cal-asg-09', 'cal-asg-10', 'cal-asg-11', 'cal-asg-12', 'cal-asg-13', 'cal-asg-14', 'cal-asg-15'],
+    rows: [
+      ['8', '**CUR.TRK NUM**', 'TARGET MIN = lowest offered (track 1), MAX = highest (track 5)'],
+      ['9', '**CUR.TRK CLEAR**', ''],
+      ['10', '**CUR.TRK PLY/STP**', ''],
+      ['11', '**CUR.TRK M.SET**', ''],
+      ['12', '**CUR.TRK M.BACK**', ''],
+      ['13', '**CUR.TRK REVERSE**', ''],
+      ['14', '**T FX A**', ''],
+      ['15', '**IN FX A**', ''],
+    ],
+  },
+  'mc8-bank2': {
+    head: ['Button', 'CC', 'Target in memory 97'],
+    rows: [
+      ['A-E', '1-5', 'TRK1-5 REC/PLY (unchanged)'],
+      ['F', '6', 'ALL ST/STP'],
+      ['G', '7', 'CUR.TRK UN/RED'],
+      ['H', '8', '**CUR.TRK NUM**'],
+      ['I', '9', '**CUR.TRK CLEAR** (no longer CLR1!)'],
+      ['J', '10', '**CUR.TRK PLY/STP**'],
+      ['K', '11', '**CUR.TRK M.SET**'],
+      ['L', '12', '**CUR.TRK M.BACK**'],
+      ['M', '13', '**CUR.TRK REVERSE**'],
+      ['N', '14', '**T FX A** (track FX bank A slot A = BEAT SCATTER, factory)'],
+      ['O', '15', '**IN FX A** (input FX bank A slot A = LPF, factory)'],
+      ['EX-P', '16', 'CUR.TRK LEVEL'],
+    ],
+  },
+  'fallback-cc': {
+    head: ['Preset', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'],
+    rows: [['CC 8 value', '0', '32', '64', '96', '127', '1', '2', '3', '4']],
+  },
+};
+
+// ───────────────────────────── fields ─────────────────────────────
+
+const YES_NO: [string, string][] = [
+  ['yes', 'Yes'],
+  ['no', 'No'],
+];
+const FX_SEEN: [string, string][] = [
+  ['held', 'On only while held'],
+  ['stays-on', 'Turns on and stays on'],
+  ['nothing', 'Nothing'],
+];
+const TRACK_SEEN: [string, string][] = [
+  ['1', '1'],
+  ['2', '2'],
+  ['3', '3'],
+  ['4', '4'],
+  ['5', '5'],
+  ['other', 'Other'],
+];
+
+const NOTE_MAX = 2000;
+
+/** The nine MIXER screen values of step 3, in the source's order. */
+export const MIXER_FIELDS: CalField[] = (
+  [
+    ['mix-mic1-in', 'MIC1 IN'],
+    ['mix-mic2-in', 'MIC2 IN'],
+    ['mix-inst1-in', 'INST1 IN'],
+    ['mix-inst2-in', 'INST2 IN'],
+    ['mix-main-out', 'MAIN OUT'],
+    ['mix-loop-out', 'LOOP OUT'],
+    ['mix-rhythm-out', 'RHYTHM OUT'],
+    ['mix-phones-out', 'PHONES OUT'],
+    ['mix-master-out', 'MASTER OUT'],
+  ] as const
+).map(([id, label]) => ({ id, kind: 'number' as const, label, min: 0, max: 999 }));
+
+const FALLBACK_PRESETS = CAL_TABLES['fallback-cc'].head.slice(1);
+const FALLBACK_VALUES = CAL_TABLES['fallback-cc'].rows[0].slice(1);
+
+// ───────────────────────────── sections and steps ─────────────────────────────
+
+const WRITE_98: CalBlock[] = ['WRITE to 98.'];
+
+export const CAL_SECTIONS: CalSection[] = [
+  {
+    id: 'sec-0',
+    label: '0',
+    title: 'Before you start',
+    minutes: 5,
+    part: 'calibration',
+    steps: [
+      {
+        n: 1,
+        id: 'cal-01',
+        title: 'Monitors and headphones down',
+        body: ['Turn the Kali monitors and the headphones DOWN (the PREFERENCE switch in step 9 can change output levels).'],
+      },
+      { n: 2, id: 'cal-02', title: 'Nothing playing, nothing unsaved', body: ['Make sure no tracks are playing and nothing is unsaved.'] },
+      {
+        n: 3,
+        id: 'cal-03',
+        title: 'MIXER values as they are now',
+        body: [
+          'Type the MIXER screen values into the boxes below ([ENTER] on the play screen, [◀]/[▶] pages): MIC1 IN, MIC2 IN, INST1 IN, INST2 IN, MAIN OUT, LOOP OUT, RHYTHM OUT, PHONES OUT, MASTER OUT. You restore these in step 33.',
+        ],
+        fields: MIXER_FIELDS,
+      },
+      {
+        n: 4,
+        id: 'cal-04',
+        title: 'Pre-calibration backup',
+        body: [
+          '**Pre-calibration backup:**',
+          {
+            list: [
+              '[MENU] → [▶] to the page with USB → knob [2] (USB) → turn knob [1] STORAGE to “PREPARING...”.',
+              'USB cable to the laptop.',
+              'Copy the whole `ROLAND` folder from the “BOSS RC-505mkII” drive into a new folder on the laptop named `RC505mk2_<YYYYMMDD_HHMM>_pre-calibration` (Documents is a good place), so the copy is `RC505mk2_<YYYYMMDD_HHMM>_pre-calibration\\ROLAND`.',
+              'Eject the drive in Windows → [EXIT] on the unit (STORAGE back to OFF).',
+            ],
+          },
+        ],
+        fields: [{ id: 'folder-pre', kind: 'text', label: 'Name of the folder you made', max: 160, placeholder: 'RC505mk2_20261116_1930_pre-calibration' }],
+        upload: 'pre-calibration',
+      },
+    ],
+  },
+  {
+    id: 'sec-1',
+    label: '1',
+    title: 'Make memory 98 from memory 01',
+    part: 'calibration',
+    steps: [
+      { n: 5, id: 'cal-05', title: 'Load memory 01', body: ['On the play screen turn knob [1] to memory **01**.'] },
+      {
+        n: 6,
+        id: 'cal-06',
+        title: 'WRITE memory 01 to 98',
+        write: 98,
+        body: [
+          'WRITE: [EXIT] + [ENTER] → knob [1] (WRITE) → turn the knobs until the destination shows **98** → [ENTER]. Check the play screen now shows **98**; if it still shows 01, turn knob [1] to 98.',
+        ],
+      },
+      {
+        n: 7,
+        id: 'cal-07',
+        title: 'Name it CAL98',
+        body: ['[LOOP] → NAME: make the name `CAL98` (knob [4] moves the cursor, knob [3] picks the character, press knob [1] to delete the extra characters). [EXIT].'],
+      },
+      {
+        n: 8,
+        id: 'cal-08',
+        title: 'WRITE to 98',
+        write: 98,
+        body: ['WRITE again to **98** (same as step 6; check the destination says 98, NOT 01). The procedure repeats this WRITE to 98 after each section.'],
+      },
+    ],
+  },
+  {
+    id: 'sec-2',
+    label: '2',
+    title: 'System PREFERENCES',
+    where: 'MENU, saved automatically, no WRITE',
+    part: 'calibration',
+    steps: [
+      {
+        n: 9,
+        id: 'cal-09',
+        title: 'PREFERENCE: MIC, MAIN, PHONES, RHYTHM to MEMORY',
+        body: [
+          {
+            list: [
+              { text: '[MENU] → INPUT → SETUP → [▶] to PREFERENCE:', sub: ['MIC = **MEMORY** (INST1 and INST2 stay SYSTEM).'] },
+              { text: '[MENU] → OUTPUT → SETUP → [▶] to PREFERENCE:', sub: ['MAIN = **MEMORY**, PHONES = **MEMORY**, RHYTHM = **MEMORY** (SUB1, SUB2, MFX stay SYSTEM).'] },
+            ],
+          },
+          'Leave CTL FUNC → PREFERENCE alone.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sec-3',
+    label: '3',
+    title: 'Input, output and mixer settings in memory 98',
+    where: 'now per memory',
+    part: 'calibration',
+    steps: [
+      {
+        n: 10,
+        id: 'cal-10',
+        title: 'MIC2 dynamics and EQ',
+        body: [{ list: ['[MENU] → INPUT → DYNAMICS: MIC2 COMP = **25**, MIC2 NS = **15**.', '[MENU] → INPUT → EQ → MIC2: SW = **ON**, LO CUT = **100 Hz**.'] }],
+      },
+      {
+        n: 11,
+        id: 'cal-11',
+        title: 'Output routing',
+        body: [
+          '[MENU] → OUTPUT → ROUTING:',
+          {
+            list: [
+              'PHONES OUT → SW = **INDIVIDUAL**.',
+              'PHONES MONITOR = **OFF**.',
+              'TRACK → MAIN: track **5 OFF** (1-4 stay ON).',
+              'TRACK → PHONES: tracks **1 and 3 ON**, tracks 2, 4, 5 **OFF**.',
+              'INPUT/RHYTHM → MAIN: RHYTHM **OFF** (all inputs stay ON).',
+              'INPUT/RHYTHM → PHONES: MIC2 **OFF**, RHYTHM **ON** (other inputs ON).',
+            ],
+          },
+        ],
+      },
+      { n: 12, id: 'cal-12', title: 'Mixer levels', body: ['[MENU] → MIXER: RHYTHM OUT = **77**, PHONES OUT = **63**, MIC2 IN = **88**.'] },
+      { n: 13, id: 'cal-13', title: 'WRITE to 98', write: 98, body: WRITE_98 },
+    ],
+  },
+  {
+    id: 'sec-4',
+    label: '4',
+    title: 'Tracks',
+    where: 'press the track’s [TRACK] button; [◀]/[▶] for pages',
+    part: 'calibration',
+    intro: [
+      'Change only what is listed; everything else stays as it is.',
+      { table: 'tracks', ticks: true },
+      'INPUT: turn knob [1] to pick the source, press knob [1] to toggle it.',
+      'If track 4’s LOOP SYNC OFF hides the MEASURE/MODE lines, that is expected.',
+    ],
+    noteField: { id: 'note-tracks', kind: 'text', label: 'Skipped / looked different in the track table', max: NOTE_MAX, rows: 3 },
+    steps: [{ n: 14, id: 'cal-14', title: 'WRITE to 98', write: 98, body: WRITE_98 }],
+  },
+  {
+    id: 'sec-5',
+    label: '5',
+    title: 'REC, PLAY, RHYTHM',
+    part: 'calibration',
+    steps: [
+      {
+        n: 15,
+        id: 'cal-15',
+        title: 'REC, PLAY and RHYTHM settings',
+        noteAsk: 'If BEAT cannot change for this pattern, type what it shows',
+        body: [
+          {
+            list: [
+              '[LOOP] → REC: REC ACTION = **REC->DUB** (leave the rest).',
+              {
+                text: '[LOOP] → PLAY:',
+                sub: [
+                  'S.TRK CHANGE = **LOOP END**',
+                  'FADE TIME IN = **4MEAS**, FADE TIME OUT = **1MEAS**',
+                  'ALL START TRK: tracks **1, 2, 3 ON**, 4 and 5 **OFF**',
+                  'ALL STOP TRK: tracks **4, 5 ON**, 1, 2, 3 **OFF**',
+                  'LOOP LENGTH = **8**',
+                  'SPEED CHANGE = **LOOP END**',
+                  'SYNC ADJUST = **BEAT**',
+                ],
+              },
+              {
+                text: 'RHYTHM [EDIT] (do not start the rhythm):',
+                sub: [
+                  'GENRE **METAL**, PATTERN **2XBD2**, VARIATION **C**, KIT **JAZZ**',
+                  'BEAT **3/4** (if BEAT cannot change for this pattern, note what it shows)',
+                  'START TRIG **BEFORE LOOP**, STOP TRIG **REC END**',
+                  'INTRO REC **ON**, INTRO PLAY **OFF**, ENDING **ON**, FILL **OFF**',
+                  'VAR.CHANGE **LOOP END**',
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      { n: 16, id: 'cal-16', title: 'WRITE to 98', write: 98, body: WRITE_98 },
+    ],
+  },
+  {
+    id: 'sec-6',
+    label: '6',
+    title: 'Input FX',
+    where: '[LOOP] → INPUT FX; slot pages via [EDIT] + [A]-[D]',
+    part: 'calibration',
+    intro: [
+      'Bank-level settings are on the BANK page (BANK, SW, MODE, FX TARGET, FX A-D on/off).',
+      'Per slot: SW, SW MODE, INSERT, FX TYPE, then that type’s parameters.',
+      'To change bank on the panel: hold INPUT FX [EDIT] until [A]-[D] light blue, press the bank letter, press [EDIT].',
+    ],
+    steps: [
+      {
+        n: 17,
+        id: 'cal-17',
+        title: 'Input FX bank A',
+        body: [
+          '**Bank A:** MODE **SINGLE**, FX TARGET **C**.',
+          {
+            list: [
+              'Slot A: TYPE **REVERB**, SW MODE **TOGGLE**, INSERT **MIC2**, TIME **6.0s**, E.LEVEL **70**, and slot A **ON** (FX A = ON on the bank page).',
+              'Slot B: TYPE **HRM MANUAL**, SW MODE **MOMENT**, INSERT **MIC1**, VOICE **-3RD**, KEY **E (C#m)**.',
+              'Slot C: TYPE **VOCODER**, INSERT **MIC1**, CARRIER **INST2-L**.',
+              'Slot D: TYPE **ISOLATOR**, INSERT **INST2-R**, BAND **MIDDLE**.',
+            ],
+          },
+        ],
+      },
+      { n: 18, id: 'cal-18', title: 'Input FX bank B', body: ['**Bank B:** change nothing (control).'] },
+      {
+        n: 19,
+        id: 'cal-19',
+        title: 'Input FX bank C',
+        body: ['**Bank C:** slot A: TYPE **LPF**, SW MODE **MOMENT**, INSERT **INST1-L**, CUTOFF **20**, RESONANCE **80**.'],
+      },
+      {
+        n: 20,
+        id: 'cal-20',
+        title: 'Input FX bank D',
+        body: [
+          '**Bank D:** slot A **TAPE ECHO2**, slot B **ROLL2**, slot C **FREEZE**, slot D **GRANULAR DELAY** (types only). Bank SW: flip it to the opposite of what it shows and note which way it was.',
+        ],
+        fields: [
+          {
+            id: 's20-bank-sw',
+            kind: 'choice',
+            label: 'Bank D SW before you flipped it',
+            options: [
+              ['on', 'It showed ON (now OFF)'],
+              ['off', 'It showed OFF (now ON)'],
+              ['other', 'Something else'],
+            ],
+          },
+        ],
+      },
+      { n: 21, id: 'cal-21', title: 'WRITE to 98', write: 98, body: WRITE_98 },
+    ],
+  },
+  {
+    id: 'sec-7',
+    label: '7',
+    title: 'Track FX',
+    where: '[LOOP] → TRACK FX; same layout',
+    part: 'calibration',
+    steps: [
+      {
+        n: 22,
+        id: 'cal-22',
+        title: 'Track FX bank A',
+        added: 'Worth a note: which LENGTH value turned out to be the shortest.',
+        body: [
+          '**Bank A:** MODE **MULTI** (beat FX need MULTI).',
+          {
+            list: [
+              'Slot A: **BEAT REPEAT**, SW MODE **TOGGLE**, INSERT **TRACK1**, TYPE **MIX**, LENGTH = the shortest value.',
+              'Slot B: **LPF**, INSERT **TRACK2**.',
+              'Slot C: **ISOLATOR**, INSERT **TRACK3**, BAND **HIGH**.',
+              'Slot D: **REVERB**, INSERT **TRACK5**.',
+            ],
+          },
+        ],
+      },
+      {
+        n: 23,
+        id: 'cal-23',
+        title: 'Track FX bank B',
+        body: ['**Bank B:** MODE MULTI, FX TARGET **D**. Slot A: **BEAT SCATTER**, SW MODE **MOMENT**, INSERT **ALL**, TYPE **P3**.'],
+      },
+      { n: 24, id: 'cal-24', title: 'Track FX bank C', body: ['**Bank C:** slot A **VINYL FLICK**, FLICK **80**.'] },
+      {
+        n: 25,
+        id: 'cal-25',
+        title: 'Track FX bank D',
+        noteAsk: 'If SINGLE is refused or slot A changes type, type what happened',
+        body: ['**Bank D:** slot A **BEAT SHIFT**, then MODE **SINGLE**. If SINGLE is refused or slot A changes type, note it.'],
+      },
+      { n: 26, id: 'cal-26', title: 'WRITE to 98', write: 98, body: WRITE_98 },
+    ],
+  },
+  {
+    id: 'sec-8',
+    label: '8',
+    title: 'ASSIGN',
+    where: 'per memory; [MENU] → ASSIGN → ASSIGN n → TARGET page',
+    part: 'calibration',
+    intro: [
+      'Sources stay as copied from 01 (ASSIGN n = MIDI CC#n, SW ON, MOMENT, 0/127). Change only TARGET:',
+      { table: 'assign', ticks: true },
+      'ASSIGN 1-7 and 16 stay unchanged.',
+    ],
+    added: 'There is no WRITE in this section: step 30 saves these. Do not change memory before then.',
+    noteField: { id: 'note-assign', kind: 'text', label: 'Skipped / looked different in the ASSIGN table', max: NOTE_MAX, rows: 3 },
+    steps: [],
+  },
+  {
+    id: 'sec-9',
+    label: '9',
+    title: 'Final state and WRITE',
+    part: 'calibration',
+    intro: ['Do these last, in this order, touching nothing else afterwards:'],
+    steps: [
+      { n: 27, id: 'cal-27', title: 'Input FX bank = C', body: ['[LOOP] → INPUT FX → BANK = **C**.'] },
+      { n: 28, id: 'cal-28', title: 'Track FX bank = B', body: ['[LOOP] → TRACK FX → BANK = **B**.'] },
+      { n: 29, id: 'cal-29', title: 'Current track = TRACK4', body: ['[LOOP] → PLAY → CURRENT TRACK = **TRACK4**.'] },
+      { n: 30, id: 'cal-30', title: 'Final WRITE to 98', write: 98, body: ['WRITE to **98**. Check the destination says 98 before pressing [ENTER].'] },
+    ],
+  },
+  {
+    id: 'sec-10',
+    label: '10',
+    title: 'Calibration backup',
+    part: 'calibration',
+    steps: [
+      {
+        n: 31,
+        id: 'cal-31',
+        title: 'Calibration backup',
+        body: [
+          {
+            list: [
+              'Storage mode as in step 4.',
+              'Copy the whole `ROLAND` folder into a new folder on the laptop named `RC505mk2_<YYYYMMDD_HHMM>_calibration`, so the copy is `RC505mk2_<YYYYMMDD_HHMM>_calibration\\ROLAND`.',
+              'Anything skipped or shown differently goes in the step notes on this page; they take the place of the notes.txt file.',
+              'Eject, [EXIT].',
+            ],
+          },
+        ],
+        fields: [{ id: 'folder-cal', kind: 'text', label: 'Name of the folder you made', max: 160, placeholder: 'RC505mk2_20261116_2015_calibration' }],
+        upload: 'calibration',
+      },
+    ],
+  },
+  {
+    id: 'sec-11',
+    label: '11',
+    title: 'Put the system back',
+    part: 'calibration',
+    steps: [
+      {
+        n: 32,
+        id: 'cal-32',
+        title: 'PREFERENCE back to SYSTEM',
+        body: [{ list: ['[MENU] → INPUT → SETUP → PREFERENCE: MIC = **SYSTEM**.', '[MENU] → OUTPUT → SETUP → PREFERENCE: MAIN, PHONES, RHYTHM = **SYSTEM**.'] }],
+      },
+      {
+        n: 33,
+        id: 'cal-33',
+        title: 'Load memory 01 and check the system settings',
+        recall: MIXER_FIELDS.map((f) => f.id),
+        body: [
+          'Load memory **01**. Check against your step-3 notes:',
+          { list: ['MIXER values.', 'ROUTING → PHONES OUT = MAIN (not INDIVIDUAL).', 'MIC2 COMP OFF, MIC2 EQ SW OFF.'] },
+          'Fix anything that changed (these are system settings, no WRITE).',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sec-12',
+    label: '12',
+    title: 'MC8 test',
+    where: 'memory 97: factory tracks + the new targets',
+    part: 'mc8',
+    intro: ['Memory 98’s odd track settings would get in the way, so the test uses a second scratch memory with factory tracks.'],
+    fields: [
+      {
+        id: 's12-mc8',
+        kind: 'choice',
+        label: 'Does the RC-505 answer the MC8? (step 35: bank 2 A should start track 1 recording)',
+        options: [
+          ['works', 'Yes, it records'],
+          ['ignored', 'No, the RC-505 ignores the MC8'],
+        ],
+      },
+      { id: 's12-mc8-note', kind: 'text', label: 'What you saw or tried (optional)', max: NOTE_MAX, rows: 2 },
+    ],
+    steps: [
+      {
+        n: 34,
+        id: 'cal-34',
+        title: 'Make memory 97 from memory 01',
+        write: 97,
+        body: [
+          'Load memory **01**, set ASSIGN 8-15 targets exactly as in section 8 (the ASSIGN table, shown again here), then WRITE to **97** (check the destination says 97). Memory 01 itself stays untouched: never WRITE to 01 here.',
+          { table: 'assign' },
+        ],
+        after: [
+          'In memory 97, MC8 **bank 2** sends this (all on ch 8, Press = 127, Release = 0):',
+          { table: 'mc8-bank2' },
+          'The current track is marked in TRACK STATUS on the play screen (Owner’s Manual p.8). Write down what happens at each step.',
+        ],
+      },
+      { n: 35, id: 'cal-35', title: 'Record three short loops', body: ['Record short guitar loops: **A** (track 1), **B** (track 2), **C** (track 3).'] },
+      {
+        n: 36,
+        id: 'cal-36',
+        title: 'NUM with 127/0 (button H)',
+        noteAsk: 'Anything else you saw (optional)',
+        body: [
+          '**NUM with 127/0:** hold **H** and look at the current track, then release and look again.',
+          { list: ['Press shows 5 and release shows 1: the value is mapped (127 = MAX, 0 = MIN).', 'Anything else (no change, step by one, stays on 5): note it.'] },
+        ],
+        fields: [
+          {
+            id: 's36-num',
+            kind: 'choice',
+            label: 'Current track while holding H, then after releasing',
+            options: [
+              ['5-then-1', '5, then 1'],
+              ['no-change', 'No change'],
+              ['steps-by-one', 'Steps by one'],
+              ['stays-on-5', 'Stays on 5'],
+              ['other', 'Other'],
+            ],
+          },
+        ],
+      },
+      {
+        n: 37,
+        id: 'cal-37',
+        title: 'CLEAR (button I)',
+        noteAsk: 'Anything else you saw (optional)',
+        body: [
+          '**CLEAR:** make track 3 current by pressing its [TRACK] button, then press **I**.',
+          { list: ['Track 3 clears: the target works.', 'Also: did recording on A/B/C already make that track current? Look before pressing [TRACK].'] },
+        ],
+        fields: [
+          { id: 's37-rec-current', kind: 'choice', label: 'Before pressing [TRACK]: did recording on A/B/C already make that track current?', options: YES_NO },
+          { id: 's37-cleared', kind: 'choice', label: 'Did track 3 clear when you pressed I?', options: YES_NO },
+        ],
+      },
+      {
+        n: 38,
+        id: 'cal-38',
+        title: 'PLY/STP (button J)',
+        noteAsk: 'Anything else you saw (optional)',
+        body: ['**PLY/STP:** with track 2 current, press **J** (stops?) and **J** again (restarts? at once or on the bar?).'],
+        fields: [
+          { id: 's38-stops', kind: 'choice', label: 'First press of J: did track 2 stop?', options: YES_NO },
+          {
+            id: 's38-restarts',
+            kind: 'choice',
+            label: 'Second press of J: did it restart?',
+            options: [
+              ['at-once', 'Yes, at once'],
+              ['on-the-bar', 'Yes, on the bar'],
+              ['no', 'No'],
+            ],
+          },
+        ],
+      },
+      {
+        n: 39,
+        id: 'cal-39',
+        title: 'MARK (buttons K and L)',
+        noteAsk: 'Anything else you saw (optional)',
+        body: ['**MARK:** on track 1 overdub once (**A**, play, **A**), press **K** (mark), overdub again, press **L**. Expected: back to the first-overdub state.'],
+        fields: [{ id: 's39-back', kind: 'choice', label: 'After L: back to the first-overdub state?', options: YES_NO }],
+      },
+      {
+        n: 40,
+        id: 'cal-40',
+        title: 'REVERSE (button M)',
+        noteAsk: 'Anything else you saw (optional)',
+        body: [
+          '**REVERSE:** press and release **M**.',
+          { list: ['Reverses on press and back on release: level-based.', 'Stays reversed until the next press: edge toggle.', 'Press **M** again to undo.'] },
+        ],
+        fields: [
+          {
+            id: 's40-reverse',
+            kind: 'choice',
+            label: 'What M did',
+            options: [
+              ['level', 'Reversed on press, back on release (level-based)'],
+              ['edge', 'Stayed reversed until the next press (edge toggle)'],
+              ['nothing', 'Nothing'],
+            ],
+          },
+        ],
+      },
+      {
+        n: 41,
+        id: 'cal-41',
+        title: 'FX behaviour (buttons N and O)',
+        noteAsk: 'Anything else you saw (optional)',
+        added: 'Read SW MODE on the screen before each try, so you know which line below you are answering.',
+        body: [
+          '**FX behaviour:** with loops playing, hold **N** for 2 s, then release.',
+          { list: ['On only while held: level-based (127 on / 0 off).', 'Turns on and stays on: edge toggle.'] },
+          'Then change track FX bank A slot A SW MODE (MOMENT ↔ TOGGLE) on the panel (do NOT write) and repeat. Repeat the pair with **O** while playing guitar (IN FX A, LPF).',
+        ],
+        fields: [
+          { id: 's41-n-moment', kind: 'choice', label: 'N (track FX A) with SW MODE = MOMENT', options: FX_SEEN },
+          { id: 's41-n-toggle', kind: 'choice', label: 'N (track FX A) with SW MODE = TOGGLE', options: FX_SEEN },
+          { id: 's41-o-moment', kind: 'choice', label: 'O (input FX A) with SW MODE = MOMENT', options: FX_SEEN },
+          { id: 's41-o-toggle', kind: 'choice', label: 'O (input FX A) with SW MODE = TOGGLE', options: FX_SEEN },
+        ],
+      },
+      {
+        n: 42,
+        id: 'cal-42',
+        title: 'Leave memory 97 without writing',
+        added: 'If step 36 was not “5 then 1”, do the fallback test below first (it runs in memory 97), or load 97 again afterwards: it was written in step 34.',
+        body: ['Leave memory 97 without writing (turn knob [1] to 01). The loops are discarded.'],
+      },
+    ],
+  },
+  {
+    id: 'sec-fallback',
+    label: 'Fallback',
+    title: 'Fallback NUM test',
+    where: 'only if step 36 was not “5 then 1”',
+    part: 'mc8',
+    steps: [
+      {
+        n: 43,
+        id: 'cal-43',
+        title: 'Make nine test presets on the MC8',
+        body: [
+          'On the MC8, in a spare empty bank you do not use (e.g. bank 120; not part of the plan), make 9 presets, each with one message: **Press → Control Change, ch 8, CC 8**, values:',
+          { table: 'fallback-cc' },
+        ],
+      },
+      {
+        n: 44,
+        id: 'cal-44',
+        title: 'Press A to I and note the current track',
+        noteAsk: 'Anything else you saw (optional)',
+        body: [
+          'In memory 97 press A-I in turn and note the current track after each:',
+          {
+            list: [
+              'A-E give 1..5: linear scaling, so use 0/32/64/96/127.',
+              'F-I give 2..5: direct index, so use 0-4.',
+              'Only 1 and 5 ever appear: binary. Then option A falls back to option B.',
+            ],
+          },
+        ],
+        fields: FALLBACK_PRESETS.map((p, i) => ({
+          id: `s44-${p.toLowerCase()}`,
+          kind: 'choice' as const,
+          label: `After ${p} (CC 8 = ${FALLBACK_VALUES[i]})`,
+          options: TRACK_SEEN,
+        })),
+      },
+      { n: 45, id: 'cal-45', title: 'Delete the test bank', body: ['Delete that bank afterwards (or leave it; it is not in the plan files).'] },
+    ],
+  },
+];
+
+/**
+ * Section 12 needs the MC8 to control the RC-505 over MIDI, which was not
+ * confirmed after the cable reseat. Shown at the top of section 12; the links
+ * go to the looper troubleshooting list (LOOPER_TROUBLE in src/data/looper.ts).
+ */
+export const CAL_MC8_NOTE = {
+  text: [
+    'This section only works if the MC8 really controls the RC-505 over MIDI. That was never confirmed after the cable reseat: a KeyStep plugged into the RC-505 worked, the MC8 did not.',
+    'Step 35 is the test: MC8 bank 2 **A** should start track 1 recording. If the RC-505 ignores the MC8, stop here. Finish sections 0–11, upload both backups, and choose “No, the RC-505 ignores the MC8” below. Sections 0–11 alone are enough to build the memories.',
+  ],
+  links: [
+    { href: '/learn/looper#t-start', label: 'Bank 2 does nothing' },
+    { href: '/learn/looper#t-clock', label: 'The MIDI chain, link by link' },
+    { href: '/learn/looper#t-assign', label: 'ASSIGNs look gone' },
+  ],
+};
+
+/** Source: "Report back: the two backup folder names, notes.txt, and your step 36-44 notes." All of it is on the page. */
+export const CAL_REPORT: string[] = [
+  'Nothing to send by hand: the ticks, the answers and the two uploads are saved on the rig, where the assistant reads them.',
+  'What is needed back: the two backup folder names (steps 4 and 31), both DATA zips, the notes on any step that was skipped or looked different, and the answers to steps 36–44.',
+  'Keep both full folder copies on the laptop as well.',
+];
+
+// ───────────────────────────── the backup uploads ─────────────────────────────
+
+export const CAL_UPLOAD = {
+  /** R2 key prefix: rc505-calibration/<UTC time>_<slot>_<id>.zip */
+  prefix: 'rc505-calibration/',
+  /** The most one upload may be. The Worker itself is cut off at 100 MB per request. */
+  maxBytes: 50 * 1024 * 1024,
+  slots: ['pre-calibration', 'calibration'] as CalSlot[],
+  slotLabel: { 'pre-calibration': 'Pre-calibration backup (step 4)', calibration: 'Calibration backup (step 31)' } as Record<CalSlot, string>,
+  /**
+   * Measured on the 2026-11-08 backup: ROLAND\DATA holds 201 .RC0 files
+   * (198 memory files, RHYTHM, SYSTEM1/2), 59 MB, which zips to 3.4 MB.
+   * ROLAND\WAVE holds a 128 MB work file even with no loops recorded, so the
+   * whole ROLAND folder zips to about 105 MB: too big to upload.
+   */
+  typical: 'about 3–4 MB',
+  howTo: [
+    'In File Explorer open the folder you just made, then `ROLAND`. You see two folders: `DATA` and `WAVE`.',
+    'Right-click `DATA` → **Compress to** → **ZIP File** (Windows 10: **Send to** → **Compressed (zipped) folder**). That makes `DATA.zip` next to it, about 3–4 MB.',
+    'Choose `DATA.zip` below and press Upload. Wait for “Saved”.',
+  ],
+  notes: [
+    'Zip only `DATA` (the settings: 201 small files). Not `WAVE` and not the whole `ROLAND` folder: `WAVE` holds a 128 MB work file even with no loops recorded, so the whole folder zips to about 105 MB, which is more than the rig takes.',
+    'Keep the full folder copy on the laptop too.',
+  ],
+};
+
+// ───────────────────────────── derived lists ─────────────────────────────
+
+export const CAL_STEPS: CalStep[] = CAL_SECTIONS.flatMap((s) => s.steps);
+
+/** Tick ids of the table rows a block list shows with tick boxes. */
+const rowTicks = (blocks: CalBlock[] = []) => blocks.flatMap((b) => (typeof b === 'object' && 'table' in b && b.ticks ? (CAL_TABLES[b.table].ticks ?? []) : []));
+
+/** Every tick id of a section: its table rows, then its steps. */
+export const sectionTicks = (s: CalSection): string[] => [...rowTicks(s.intro), ...s.steps.map((st) => st.id)];
+
+/** Every tick id on the page, in page order: the 45 steps plus the 13 table rows of sections 4 and 8. */
+export const CAL_TICK_IDS: string[] = CAL_SECTIONS.flatMap(sectionTicks);
+export const CAL_STEP_IDS: string[] = CAL_STEPS.map((s) => s.id);
+
+/** The note box of a step: note-07 for cal-07. */
+export const noteFieldId = (stepId: string) => `note-${stepId.replace(/^cal-/, '')}`;
+export const stepNoteField = (s: CalStep): CalField => ({
+  id: noteFieldId(s.id),
+  kind: 'text',
+  label: s.noteAsk ?? 'Skipped / looked different',
+  max: NOTE_MAX,
+  rows: 2,
+});
+
+export const GENERAL_NOTES: CalField = { id: 'notes-general', kind: 'text', label: 'General notes', max: 8000, rows: 5 };
+
+/** Every field the page saves, in page order. */
+export const CAL_FIELDS: CalField[] = [
+  ...CAL_SECTIONS.flatMap((s) => [...(s.fields ?? []), ...(s.noteField ? [s.noteField] : []), ...s.steps.flatMap((st) => [...(st.fields ?? []), stepNoteField(st)])]),
+  GENERAL_NOTES,
+];
+
+/** Steps whose text was changed from the source on purpose, and why (tests/rc505-calibration.test.ts). */
+export const REWORDED: Record<number, string> = {
+  3: '"Write down" became "Type … into the boxes below": the values are saved on the page.',
+  4: 'The desktop path became a folder on the laptop; the steps are a list; "USB cable to the PC" became "to the laptop".',
+  31: 'The desktop path became a folder on the laptop; notes.txt became the step notes on the page.',
+  34: 'The source says "as in step 8 (table above)", which is the ASSIGN table of section 8; step 8 is a WRITE.',
+};
+
+/** Every string in the procedure, for tests and searches. */
+export function calStrings(): string[] {
+  const out: string[] = [];
+  const blocks = (bs: CalBlock[] = []) => {
+    for (const b of bs) {
+      if (typeof b === 'string') out.push(b);
+      else if ('list' in b) for (const it of b.list) out.push(...(typeof it === 'string' ? [it] : [it.text, ...it.sub]));
+    }
+  };
+  out.push(...CAL_INTRO, ...CAL_WARNINGS, ...CAL_NAV.items, CAL_SKIP_RULE, ...CAL_MC8_NOTE.text, ...CAL_REPORT);
+  for (const t of Object.values(CAL_TABLES)) out.push(...t.head, ...t.rows.flat());
+  for (const s of CAL_SECTIONS) {
+    out.push(s.title, s.where ?? '', s.added ?? '');
+    blocks(s.intro);
+    for (const st of s.steps) {
+      out.push(st.title, st.added ?? '');
+      blocks(st.body);
+      blocks(st.after);
+    }
+  }
+  return out.filter(Boolean);
+}
+
+/** The words of a block list in reading order, without tables (those are compared cell by cell). */
+export function blockText(bs: CalBlock[] = []): string {
+  const parts: string[] = [];
+  for (const b of bs) {
+    if (typeof b === 'string') parts.push(b);
+    else if ('list' in b) for (const it of b.list) parts.push(...(typeof it === 'string' ? [it] : [it.text, ...it.sub]));
+  }
+  return parts.join(' ');
+}

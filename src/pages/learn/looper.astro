@@ -21,6 +21,7 @@ const doneTotal = LOOPER_EXERCISES.filter((e) => isDone(e.id)).length;
     anything they do not settle is marked <span class="badge warn">verify on the unit</span>.
   </p>
   <p class="flag tip"><a href="/learn/exercises"><strong>Rather do than read? Start the exercises →</strong></a> A loop built step by step: fake bass, tempo, rhythm, lead, ambience, glitches, arrangement.</p>
+  <p class="flag tip"><a href="/gear/rc505/calibration"><strong>Calibration pass →</strong></a> The memory 98 procedure for the new memories, step by step, with the backup upload and the MC8 test.</p>
 
   <nav class="filters">
     {LOOPER_SECTIONS.map((s, i) => <a href={`#${s.id}`}>{i + 1}. {s.title}</a>)}
@@ -120,7 +121,7 @@ const doneTotal = LOOPER_EXERCISES.filter((e) => isDone(e.id)).length;
     <p style="margin-top:0">Everything above the manuals do not settle, in one list. Check each once and note the answer on the RC-505 gear page.</p>
     <ul>{LOOPER_VERIFY.map((v) => <li>{v}</li>)}</ul>
   </div>
-  <p class="step-links"><a href="/gear/rc505">RC-505 gear page</a><a href="/mc8#bank-2">Bank 2</a><a href="/mc8#bank-36">Bank 36</a><a href="/learn/rig">Learn your rig</a></p>
+  <p class="step-links"><a href="/gear/rc505">RC-505 gear page</a><a href="/gear/rc505/calibration">Calibration pass</a><a href="/mc8#bank-2">Bank 2</a><a href="/mc8#bank-36">Bank 36</a><a href="/learn/rig">Learn your rig</a></p>
 
   <style>
     .loop-section, #exercises, #trouble, #verify { scroll-margin-top: 110px; }
@@ -189,5 +190,13 @@ const doneTotal = LOOPER_EXERCISES.filter((e) => isDone(e.id)).length;
       checks.setMany(Object.fromEntries(checks.ticked().map((id) => [id, false])));
     });
     render();
+
+    // A link to one troubleshooting item (/learn/looper#t-clock) opens it.
+    const openTarget = () => {
+      const el = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+      if (el instanceof HTMLDetailsElement) el.open = true;
+    };
+    window.addEventListener('hashchange', openTarget);
+    openTarget();
   </script>
 </RigLayout>

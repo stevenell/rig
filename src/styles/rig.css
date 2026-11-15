@@ -258,3 +258,19 @@ audio { width: 100%; margin-top: 6px; }
 .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
 .filters a { flex: none; font-size: 0.82rem; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
 .filters a[aria-current="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); text-decoration: none; }
+
+/* ---- printing (Ctrl+P → paper or PDF): dark on white, no site chrome ---- */
+@media print {
+  :root {
+    --bg: #fff; --surface: #fff; --surface-2: #f1f1f1; --line: #bbb; --text: #000; --muted: #444;
+    --accent: #000; --accent-2: #000; --warn: #000; --bad: #000; --good: #000;
+  }
+  body { background: #fff; padding: 0; }
+  .top, .tabbar, .no-print, .sync, button { display: none !important; }
+  .wrap, .wrap.wide { max-width: none; padding: 0; }
+  a { color: #000; text-decoration: underline; }
+  th { position: static; }
+  .card, .flag, tr { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .table-wrap { overflow: visible; }
+}

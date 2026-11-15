@@ -155,3 +155,24 @@ CREATE TABLE IF NOT EXISTS rig_checks (
   updated_at TEXT NOT NULL,
   PRIMARY KEY (list, item)
 );
+
+-- Answers and uploads of procedure pages (same as db/forms.sql; src/lib/form-values.ts, src/lib/form-files.ts).
+CREATE TABLE IF NOT EXISTS rig_form_values (
+  form       TEXT NOT NULL,             -- form id, e.g. rc505-cal
+  field      TEXT NOT NULL,             -- field id, e.g. mix-mic1-in, s36-num, note-07
+  value      TEXT NOT NULL DEFAULT '',  -- always text; '' = cleared (rows are kept, never deleted)
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (form, field)
+);
+CREATE TABLE IF NOT EXISTS rig_form_files (
+  id         TEXT PRIMARY KEY,
+  form       TEXT NOT NULL,
+  slot       TEXT NOT NULL,             -- pre-calibration | calibration
+  r2_key     TEXT NOT NULL,             -- rc505-calibration/<UTC time>_<slot>_<id>.zip
+  filename   TEXT NOT NULL DEFAULT '',
+  bytes      INTEGER NOT NULL DEFAULT 0,
+  sha256     TEXT NOT NULL DEFAULT '',
+  detail     TEXT NOT NULL DEFAULT '',  -- JSON: what the ZIP holds
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS rig_form_files_form ON rig_form_files (form, created_at);

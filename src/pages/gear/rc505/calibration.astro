@@ -1,0 +1,406 @@
+---
+import { env } from 'cloudflare:workers';
+import '../../../styles/calibration.css';
+import RigLayout from '../../../layouts/RigLayout.astro';
+import CalBlocks from '../../../components/CalBlocks.astro';
+import CalField from '../../../components/CalField.astro';
+import ChecksData from '../../../components/ChecksData.astro';
+import {
+  CAL_FORM,
+  CAL_INTRO,
+  CAL_LIST,
+  CAL_MC8_NOTE,
+  CAL_NAV,
+  CAL_NEEDS,
+  CAL_REPORT,
+  CAL_SECTIONS,
+  CAL_SKIP_RULE,
+  CAL_STEP_IDS,
+  CAL_UPLOAD,
+  CAL_WARNINGS,
+  GENERAL_NOTES,
+  MIXER_FIELDS,
+  calHtml,
+  sectionTicks,
+  stepNoteField,
+  type CalSection,
+} from '../../../data/rc505-calibration';
+import { loadChecks } from '../../../lib/checks-db';
+import { fmtMB } from '../../../lib/form-files';
+import { formSpec } from '../../../lib/form-specs';
+import { loadFormFiles, loadFormValues } from '../../../lib/forms-db';
+
+// Ticks (rig_checks), answers (rig_form_values) and uploads (rig_form_files) are saved on the rig
+// and rendered here, so they are right on first paint on the laptop, the phone and the PC.
+const [checks, values, files] = await Promise.all([loadChecks(env.DB, CAL_LIST), loadFormValues(env.DB, CAL_FORM), loadFormFiles(env.DB, CAL_FORM)]);
+const isDone = (id: string) => !!checks?.[id];
+const val = (id: string) => values?.[id] ?? '';
+
+const stepsDone = CAL_STEP_IDS.filter(isDone).length;
+const doneIn = (s: CalSection) => sectionTicks(s).filter(isDone).length;
+const full = (s: CalSection) => sectionTicks(s).length > 0 && doneIn(s) === sectionTicks(s).length;
+const heading = (s: CalSection) => (s.label === 'Fallback' ? s.title : `${s.label}. ${s.title}`);
+const pct = (a: number, b: number) => (b ? `width:${(100 * a) / b}%` : undefined);
+
+// "<" is escaped so nothing in the data can close the script tag.
+const safe = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c');
+const valuesData = safe({ form: CAL_FORM, values });
+const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels: CAL_UPLOAD.slotLabel, files });
+---
+
+<RigLayout title="RC-505 calibration pass">
+  <div class="cal">
+    <p class="no-print" style="margin:0"><a href="/gear/rc505">← RC-505mkII</a> · <a href="/learn/looper">Looping guide</a> · <a href="/backups#rc505">Backups</a></p>
+    <h1>RC-505mkII calibration pass</h1>
+    <p class="lede">
+      Memory 98 calibration, then the MC8 test on memory 97. Tick each step as you go. Ticks, answers and uploads are saved on the rig, so
+      this page shows the same thing on the laptop, the phone and the PC.
+    </p>
+
+    <div class="card cal-bar no-print">
+      <div class="row" style="justify-content:space-between">
+        <strong style="flex:none"><span id="done-count">{stepsDone}</span> / {CAL_STEP_IDS.length} steps done</strong>
+        <button type="button" class="ghost" id="print" style="flex:none">Print / save as PDF</button>
+      </div>
+      <div class="bar"><i id="done-bar" style={pct(stepsDone, CAL_STEP_IDS.length)}></i></div>
+      <p class="sync" id="sync-status" role="status"></p>
+      <p class="sync" id="values-status" role="status"></p>
+    </div>
+
+    <div class="flag danger" id="warnings">
+      <strong>Before anything else</strong>
+      <ul>{CAL_WARNINGS.map((w) => <li set:html={calHtml(w)} />)}</ul>
+    </div>
+
+    <div class="card" id="about">
+      <h2 style="margin-top:0">What this is and why</h2>
+      {CAL_INTRO.map((p) => <p set:html={calHtml(p)} />)}
+      <h3>What you need</h3>
+      <ul class="tight">{CAL_NEEDS.map((n) => <li>{n}</li>)}</ul>
+      <p class="muted">Time: the procedure only gives one for section 0 (5 minutes). Sections 0–11 are the calibration; section 12 is the MC8 test and can be done another day.</p>
+    </div>
+
+    <details class="card" id="menus" open>
+      <summary><strong>How the menus and WRITE work</strong> <small>({CAL_NAV.ref})</small></summary>
+      <ul class="tight">{CAL_NAV.items.map((n) => <li>{n}</li>)}</ul>
+      <p style="margin-top:8px">{CAL_SKIP_RULE}</p>
+    </details>
+
+    <nav class="filters no-print">
+      {
+        CAL_SECTIONS.map((s) => (
+          <a href={`#${s.id}`}>
+            {heading(s)} <span class:list={['sec-count', { full: full(s) }]} data-sec-count={s.id}>{doneIn(s)}/{sectionTicks(s).length}</span>
+          </a>
+        ))
+      }
+      <a href="#notes">Notes</a>
+      <a href="#report">When you are done</a>
+    </nav>
+
+    {
+      CAL_SECTIONS.map((s) => (
+        <details class="cal-sec" id={s.id} data-sec={s.id} open={!full(s)}>
+          <summary>
+            <h2>
+              {heading(s)}
+              {s.minutes && <span class="badge">{s.minutes} min</span>}
+              <small class:list={['sec-count', { full: full(s) }]} data-sec-count={s.id}>{doneIn(s)}/{sectionTicks(s).length}</small>
+            </h2>
+          </summary>
+          <div class="bar"><i data-sec-bar={s.id} style={pct(doneIn(s), sectionTicks(s).length)}></i></div>
+          {s.where && <p class="muted where">{s.where}</p>}
+
+          {s.id === 'sec-12' && (
+            <div class="flag" id="mc8-link">
+              <strong>Check the MC8 link first</strong>
+              {CAL_MC8_NOTE.text.map((p) => <p set:html={calHtml(p)} />)}
+              <p class="step-links no-print">{CAL_MC8_NOTE.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>
+            </div>
+          )}
+          {s.fields && <div class="card sec-fields">{s.fields.map((f) => <CalField field={f} value={val(f.id)} />)}</div>}
+
+          {s.intro && (
+            <div class="sec-intro">
+              <CalBlocks blocks={s.intro} checks={checks} />
+            </div>
+          )}
+          {s.added && <p class="added">{s.added}</p>}
+          {s.noteField && (
+            <details class="step-note sec-note" open={!!val(s.noteField.id)}>
+              <summary>{s.noteField.label}</summary>
+              <textarea rows="3" maxlength={s.noteField.max} data-field={s.noteField.id} aria-label={s.noteField.label} autocomplete="off">{val(s.noteField.id)}</textarea>
+            </details>
+          )}
+
+          {s.steps.map((st) => {
+            const note = stepNoteField(st);
+            return (
+              <>
+                <article class:list={['card', 'step', { 'is-done': isDone(st.id), 'has-write': !!st.write }]} id={st.id} data-id={st.id}>
+                  <label class="step-head">
+                    <input type="checkbox" class="done" aria-label={`Done: step ${st.n}`} checked={isDone(st.id)} autocomplete="off" />
+                    <span class="step-n">{st.n}</span>
+                    <span class="preset-name">{st.title}</span>
+                    {st.write && <span class="badge warn">WRITE → {st.write}</span>}
+                  </label>
+                  <div class="step-body">
+                    <CalBlocks blocks={st.body} />
+                    {st.write && (
+                      <p class="write-check">
+                        <strong>Before [ENTER]:</strong> the destination must say <strong>{st.write}</strong>. Never 01. Do not power off during “EXECUTING...”.
+                      </p>
+                    )}
+                    {st.added && <p class="added">{st.added}</p>}
+                    {st.recall && (
+                      <div class="table-wrap recall">
+                        <table class="tight">
+                          <thead><tr><th>MIXER</th><th>Your step 3 value</th></tr></thead>
+                          <tbody>
+                            {MIXER_FIELDS.filter((f) => st.recall!.includes(f.id)).map((f) => (
+                              <tr><td>{f.label}</td><td class="num"><span data-recall={f.id} class:list={{ empty: !val(f.id) }}>{val(f.id) || '—'}</span></td></tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                    {st.fields && <div class:list={['fields', { grid: st.fields.every((f) => f.kind === 'number') }]}>{st.fields.map((f) => <CalField field={f} value={val(f.id)} />)}</div>}
+                    {st.upload && (
+                      <div class="upload" data-slot={st.upload}>
+                        <h3>Upload the settings to the rig ({st.upload})</h3>
+                        <ol class="tight">{CAL_UPLOAD.howTo.map((h) => <li set:html={calHtml(h)} />)}</ol>
+                        <ul class="tight muted">{CAL_UPLOAD.notes.map((h) => <li set:html={calHtml(h)} />)}</ul>
+                        <div class="row no-print">
+                          <input type="file" accept=".zip,application/zip,application/x-zip-compressed" aria-label={`DATA.zip for the ${st.upload} backup`} />
+                          <button type="button" class="up-btn" style="flex:none">Upload</button>
+                        </div>
+                        <p class="muted" style="font-size:0.8rem">A DATA.zip is {CAL_UPLOAD.typical}; the rig takes up to {fmtMB(CAL_UPLOAD.maxBytes)}.</p>
+                        <p class="save-msg up-msg" role="status"></p>
+                        <ul class="tight up-list" data-slot-list={st.upload}></ul>
+                      </div>
+                    )}
+                  </div>
+                  <details class="step-note" open={!!val(note.id) || !!st.noteAsk}>
+                    <summary>{note.label}</summary>
+                    <textarea rows="2" maxlength={note.max} data-field={note.id} aria-label={`${note.label} (step ${st.n})`} autocomplete="off">{val(note.id)}</textarea>
+                  </details>
+                </article>
+                {st.after && (
+                  <div class="sec-intro">
+                    <CalBlocks blocks={st.after} />
+                  </div>
+                )}
+              </>
+            );
+          })}
+        </details>
+      ))
+    }
+
+    <h2 id="notes">General notes</h2>
+    <div class="card">
+      <p class="muted">Anything that does not belong to one step. The step notes and this box take the place of the notes.txt file.</p>
+      <textarea rows={GENERAL_NOTES.rows} maxlength={GENERAL_NOTES.max} data-field={GENERAL_NOTES.id} aria-label={GENERAL_NOTES.label} autocomplete="off">{val(GENERAL_NOTES.id)}</textarea>
+    </div>
+
+    <h2 id="report">When you are done</h2>
+    <div class="card">
+      {CAL_REPORT.map((p) => <p>{p}</p>)}
+      <ul class="tight status-list" id="status-list">
+        <li data-status="steps">Steps ticked: <strong>{stepsDone} / {CAL_STEP_IDS.length}</strong></li>
+        <li data-status="mixer">MIXER values (step 3)</li>
+        <li data-status="folders">Backup folder names (steps 4 and 31)</li>
+        <li data-status="up-pre">Pre-calibration DATA.zip</li>
+        <li data-status="up-cal">Calibration DATA.zip</li>
+        <li data-status="mc8">Section 12 answers</li>
+      </ul>
+      <p class="muted">Then tell the assistant the calibration is done. It reads all of this with <code>npm run rc505:cal</code> on the desktop PC.</p>
+    </div>
+
+    <ChecksData list="rc505-cal" checks={checks} />
+    <script type="application/json" id="form-values-data" set:html={valuesData} />
+    <script type="application/json" id="form-files-data" set:html={filesData} />
+  </div>
+
+  <script>
+    import { connectChecks } from '../../../lib/checks-client';
+    import { connectFormValues } from '../../../lib/form-values-client';
+    import { checkZipUpload, fileSummary, fmtMB, summaryLine, type FileSpec, type FormFile } from '../../../lib/form-files';
+    import { SaveError, postSave } from '../../../lib/save';
+
+    // ───────────── ticks (rig_checks, list "rc505-cal") ─────────────
+    const tickEls = [...document.querySelectorAll<HTMLElement>('[data-id]')];
+    const isStep = (id: string) => /^cal-\d\d$/.test(id);
+    const stepTotal = tickEls.filter((el) => isStep(el.dataset.id!)).length;
+    let stepsDone = 0;
+    let ready = false;
+
+    const renderTicks = () => {
+      const per: Record<string, { done: number; total: number }> = {};
+      stepsDone = 0;
+      for (const el of tickEls) {
+        const id = el.dataset.id!;
+        const done = checks.has(id);
+        const sec = (per[el.closest<HTMLElement>('[data-sec]')!.dataset.sec!] ??= { done: 0, total: 0 });
+        sec.total++;
+        if (done) sec.done++;
+        if (done && isStep(id)) stepsDone++;
+        (el.querySelector('input.done') as HTMLInputElement).checked = done;
+        el.classList.toggle('is-done', done);
+      }
+      for (const [id, c] of Object.entries(per)) {
+        for (const n of document.querySelectorAll<HTMLElement>(`[data-sec-count="${id}"]`)) {
+          n.textContent = `${c.done}/${c.total}`;
+          n.classList.toggle('full', c.total > 0 && c.done === c.total);
+        }
+        const bar = document.querySelector<HTMLElement>(`[data-sec-bar="${id}"]`);
+        if (bar) bar.style.width = c.total ? `${(100 * c.done) / c.total}%` : '0';
+      }
+      document.getElementById('done-count')!.textContent = String(stepsDone);
+      document.getElementById('done-bar')!.style.width = stepTotal ? `${(100 * stepsDone) / stepTotal}%` : '0';
+      renderStatus();
+    };
+    // Saved on the server through src/lib/checks-client.ts (postSave): a failed save is said in #sync-status.
+    const checks = connectChecks('rc505-cal', () => renderTicks());
+    for (const el of tickEls) {
+      const box = el.querySelector('input.done') as HTMLInputElement;
+      box.addEventListener('change', () => checks.set(el.dataset.id!, box.checked));
+    }
+
+    // ───────────── answers (rig_form_values, form "rc505-cal") ─────────────
+    const filesData = JSON.parse(document.getElementById('form-files-data')!.textContent || '{}') as {
+      form: string;
+      spec: FileSpec;
+      labels: Record<string, string>;
+      files: FormFile[] | null;
+    };
+    let files: FormFile[] = filesData.files ?? [];
+    const answers = connectFormValues(filesData.form, () => renderStatus());
+
+    // ───────────── "When you are done": what is in and what is missing ─────────────
+    const fieldIds = (sel: string) => [...new Set([...document.querySelectorAll<HTMLElement>(sel)].map((el) => el.dataset.field!))];
+    const mixerIds = fieldIds('[data-field^="mix-"]');
+    const mc8Ids = fieldIds('#sec-12 .step input[type="radio"][data-field]');
+
+    function setStatus(key: string, ok: boolean, text: string) {
+      const li = document.querySelector<HTMLElement>(`[data-status="${key}"]`);
+      if (!li) return;
+      li.className = ok ? 'ok' : 'todo';
+      li.textContent = `${ok ? '\u2713' : '\u25cb'} ${text}`;
+    }
+
+    function renderStatus() {
+      // Both connections call this while they start up: wait until the page has finished setting up.
+      if (!ready) return;
+      setStatus('steps', stepsDone === stepTotal, `Steps ticked: ${stepsDone} / ${stepTotal}`);
+      const mixer = mixerIds.filter((id) => answers.get(id)).length;
+      setStatus('mixer', mixer === mixerIds.length, `MIXER values (step 3): ${mixer} / ${mixerIds.length} typed in`);
+      const pre = answers.get('folder-pre');
+      const cal = answers.get('folder-cal');
+      setStatus('folders', !!pre && !!cal, `Backup folder names: ${pre || 'pre-calibration missing'} · ${cal || 'calibration missing'}`);
+      for (const [key, slot] of [['up-pre', 'pre-calibration'], ['up-cal', 'calibration']] as const) {
+        const f = files.find((x) => x.slot === slot);
+        setStatus(key, !!f, `${slot === 'calibration' ? 'Calibration' : 'Pre-calibration'} DATA.zip: ${f ? `on the rig (${fmtMB(f.bytes)})` : 'not uploaded yet'}`);
+      }
+      const mc8 = mc8Ids.filter((id) => answers.get(id)).length;
+      const link = answers.get('s12-mc8');
+      setStatus(
+        'mc8',
+        link === 'ignored' || mc8 === mc8Ids.length,
+        link === 'ignored' ? 'Section 12: the RC-505 ignores the MC8 (reported; sections 0–11 are enough)' : `Section 12 answers: ${mc8} / ${mc8Ids.length}`,
+      );
+    }
+
+    // ───────────── the two backup uploads (R2 + rig_form_files) ─────────────
+    const when = (iso: string) => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+    function renderFiles() {
+      for (const list of document.querySelectorAll<HTMLElement>('[data-slot-list]')) {
+        const mine = files.filter((f) => f.slot === list.dataset.slotList);
+        list.replaceChildren(
+          ...mine.map((f) => {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = `/api/form-files/${f.id}`;
+            a.textContent = f.filename || 'file';
+            a.setAttribute('download', '');
+            li.append('\u2713 On the rig: ', a, ` · ${fmtMB(f.bytes)} · ${when(f.created_at)} · ${summaryLine(fileSummary(f))}`);
+            return li;
+          }),
+        );
+      }
+      renderStatus();
+    }
+
+    function say(box: HTMLElement, kind: '' | 'err' | 'ok', text: string, err?: SaveError) {
+      box.className = `save-msg up-msg ${kind}`.trim();
+      box.replaceChildren(text);
+      if (err && (err.kind === 'signed-out' || err.kind === 'not-json')) {
+        const a = document.createElement('a');
+        a.href = '/';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = 'Sign in again';
+        box.append(' ', a, ' (opens a new tab), then come back and press Upload once more.');
+      }
+    }
+
+    for (const box of document.querySelectorAll<HTMLElement>('.upload')) {
+      const slot = box.dataset.slot!;
+      const input = box.querySelector<HTMLInputElement>('input[type="file"]')!;
+      const btn = box.querySelector<HTMLButtonElement>('.up-btn')!;
+      const msg = box.querySelector<HTMLElement>('.up-msg')!;
+      btn.addEventListener('click', async () => {
+        const file = input.files?.[0] ?? null;
+        if (!file) return say(msg, 'err', 'Not saved: choose the DATA.zip first.');
+        // The same checks the rig makes, before sending anything.
+        const check = checkZipUpload(filesData.spec, slot, file);
+        if (!check.ok) return say(msg, 'err', `Not saved: ${check.error}.`);
+        const fd = new FormData();
+        fd.set('form', filesData.form);
+        fd.set('slot', slot);
+        fd.set('file', file, file.name);
+        btn.disabled = true;
+        say(msg, '', `Uploading ${file.name} (${fmtMB(file.size)})\u2026 keep this page open.`);
+        try {
+          // Allow a slow connection: a minute plus the time 50 kB/s would need.
+          const out = await postSave<{ ok?: boolean; duplicate?: boolean; file?: FormFile; files?: FormFile[]; warnings?: string[] }>('/api/form-files', fd, {
+            timeout: 60000 + file.size / 50,
+          });
+          if (out.ok !== true || !out.file || out.file.bytes !== file.size) throw new SaveError('server', 'the rig did not confirm the whole file');
+          files = Array.isArray(out.files) ? out.files : [out.file, ...files];
+          renderFiles();
+          const warn = out.warnings?.length ? ` Check: ${out.warnings.join(' ')}` : '';
+          say(msg, warn ? 'err' : 'ok', `Saved \u2713 ${file.name} (${fmtMB(file.size)}) is on the rig${out.duplicate ? ' (it was already there)' : ''}: ${summaryLine(fileSummary(out.file))}.${warn}`);
+          input.value = '';
+        } catch (x) {
+          const err = x instanceof SaveError ? x : new SaveError('server', String((x as Error)?.message || x));
+          say(msg, 'err', `Not saved: ${err.message}. The file is still on the laptop; nothing was lost.`, err);
+        }
+        btn.disabled = false;
+      });
+    }
+
+    // ───────────── page ─────────────
+    // A link to a step inside a closed section opens the section.
+    const openTarget = () => {
+      const el = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      for (let d = el?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+      if (el instanceof HTMLDetailsElement) el.open = true;
+    };
+    window.addEventListener('hashchange', openTarget);
+    openTarget();
+
+    // Printing shows everything: closed sections and notes are opened first.
+    const openAll = () => document.querySelectorAll<HTMLDetailsElement>('.cal details').forEach((d) => (d.open = true));
+    window.addEventListener('beforeprint', openAll);
+    document.getElementById('print')!.addEventListener('click', () => {
+      openAll();
+      window.print();
+    });
+
+    ready = true;
+    renderTicks();
+    renderFiles();
+  </script>
+</RigLayout>

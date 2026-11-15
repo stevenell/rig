@@ -1,0 +1,45 @@
+---
+/**
+ * One saved answer on a procedure page: a number box, a text box or a set of
+ * choices. data-field is what src/lib/form-values-client.ts saves it under.
+ * The value is rendered here, so the page is right on first paint.
+ */
+import type { CalField } from '../data/rc505-calibration';
+
+interface Props {
+  field: CalField;
+  value?: string;
+}
+const { field: f, value = '' } = Astro.props;
+---
+
+{
+  f.kind === 'choice' ? (
+    <fieldset class="fld choice" data-field-wrap>
+      <legend>{f.label}</legend>
+      <div class="pills">
+        {f.options.map(([v, label]) => (
+          <label class="pill">
+            <input type="radio" name={f.id} value={v} data-field={f.id} checked={value === v} autocomplete="off" />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  ) : f.kind === 'number' ? (
+    <label class="fld num-fld" data-field-wrap>
+      <span>{f.label}</span>
+      <input type="number" inputmode="numeric" step="1" min={f.min} max={f.max} data-field={f.id} value={value} autocomplete="off" />
+    </label>
+  ) : (f.rows ?? 1) > 1 ? (
+    <label class="fld" data-field-wrap>
+      <span>{f.label}</span>
+      <textarea rows={f.rows} maxlength={f.max} data-field={f.id} placeholder={f.placeholder} autocomplete="off">{value}</textarea>
+    </label>
+  ) : (
+    <label class="fld" data-field-wrap>
+      <span>{f.label}</span>
+      <input type="text" maxlength={f.max} data-field={f.id} value={value} placeholder={f.placeholder} autocomplete="off" spellcheck="false" />
+    </label>
+  )
+}

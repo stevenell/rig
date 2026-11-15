@@ -1,0 +1,106 @@
+/* /gear/rc505/calibration: a procedure worked through on a laptop next to the unit. */
+.cal .cal-bar { position: sticky; top: 52px; z-index: 2; padding: 10px 14px; }
+.cal .bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin: 8px 0 10px; }
+.cal .bar > i { display: block; height: 100%; width: 0; background: var(--good); transition: width 150ms ease; }
+.cal .sec-count { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 400; }
+.cal .sec-count.full { color: var(--good); }
+
+/* The warnings must not be missed. */
+.cal .flag.danger { border-left-color: var(--bad); background: rgba(248, 113, 113, 0.1); font-size: 0.98rem; padding: 10px 12px; }
+.cal .flag.danger strong { color: #fff; }
+.cal .flag.danger li { margin: 4px 0; }
+.cal .flag p { margin: 6px 0 0; }
+
+/* Sections fold away once they are done. */
+.cal .cal-sec { margin-top: 22px; scroll-margin-top: 130px; }
+.cal .cal-sec > summary { list-style: none; cursor: pointer; color: var(--text); font-size: 1rem; }
+.cal .cal-sec > summary::-webkit-details-marker { display: none; }
+.cal .cal-sec > summary h2 { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.cal .cal-sec > summary h2::before { content: "▸"; color: var(--muted); font-size: 0.9rem; }
+.cal .cal-sec[open] > summary h2::before { content: "▾"; }
+.cal .cal-sec > summary small { font-size: 0.9rem; }
+.cal .where { margin: 0 0 8px; font-size: 0.9rem; }
+.cal .sec-intro { margin: 8px 0 10px; }
+.cal .sec-intro p { margin: 0 0 6px; }
+.cal .added { color: var(--accent-2); font-size: 0.9rem; margin: 6px 0; }
+.cal .added::before { content: "Tip: "; font-weight: 600; }
+.cal #menus > summary { color: var(--text); font-size: 1rem; }
+
+/* Steps: a big tick box, the words, then the answers. */
+.cal .step { padding: 0; scroll-margin-top: 130px; }
+.cal .step.has-write { border-color: rgba(251, 191, 36, 0.45); }
+.cal .step-head {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 52px; padding: 10px 14px;
+  font-size: 1rem; color: var(--text); cursor: pointer;
+}
+.cal .step-head input, .cal .tick-col input { width: 26px; height: 26px; flex: none; margin: 0; accent-color: var(--good); }
+.cal .step-n {
+  display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 99px;
+  background: var(--surface-2); color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.85rem; font-weight: 600;
+}
+.cal .step.is-done .step-n { background: var(--good); color: #06160c; }
+.cal .step-body { margin: 0 14px 10px 14px; font-size: 1rem; }
+.cal .step-body > p { margin: 0 0 8px; }
+.cal .step-body strong, .cal .sec-intro strong, .cal .cal-table strong { color: var(--accent); }
+.cal .step.is-done .step-body { opacity: 0.6; }
+.cal .write-check {
+  border-left: 3px solid var(--warn); background: rgba(251, 191, 36, 0.09); padding: 7px 10px; border-radius: 0 8px 8px 0; font-size: 0.92rem;
+}
+.cal .write-check strong { color: var(--warn); }
+.cal tr.row-tick.is-done td:not(.tick-col) { opacity: 0.55; }
+.cal .tick-col { width: 1%; white-space: nowrap; vertical-align: middle; }
+.cal .cell-list { margin: 0; }
+.cal .recall { max-width: 420px; }
+.cal .recall .empty { color: var(--muted); }
+
+/* Answers. */
+.cal .fields { display: grid; gap: 10px; margin: 10px 0; }
+.cal .fields.grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.cal .sec-fields { display: grid; gap: 10px; }
+.cal .fld { font-size: 0.88rem; color: var(--muted); min-width: 0; }
+.cal fieldset.fld { border: 0; padding: 0; margin: 0; }
+.cal fieldset.fld legend { padding: 0; margin-bottom: 5px; color: var(--text); font-size: 0.92rem; }
+.cal .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.cal .pill { display: inline-flex; cursor: pointer; }
+.cal .pill input { position: absolute; opacity: 0; pointer-events: none; }
+.cal .pill span {
+  display: inline-flex; align-items: center; min-height: 38px; padding: 4px 12px; border-radius: 99px;
+  border: 1px solid var(--line); color: var(--text); background: var(--bg); font-size: 0.9rem;
+}
+.cal .pill input:checked + span { background: var(--accent); border-color: var(--accent); color: #1a1206; font-weight: 600; }
+.cal .pill input:focus-visible + span { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.cal .num-fld input { max-width: 150px; font-variant-numeric: tabular-nums; }
+/* Typed here, not confirmed by the rig yet. */
+.cal .unsaved input, .cal .unsaved textarea, .cal .unsaved .pill input:checked + span { border-color: var(--warn); }
+
+.cal .step-note { margin: 0 14px 12px; }
+.cal .step-note.sec-note { margin: 0 0 12px; }
+.cal .step-note > summary { font-size: 0.85rem; }
+.cal .step-note textarea { min-height: 52px; }
+
+/* The backup upload inside steps 4 and 31. */
+.cal .upload { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+.cal .upload h3 { margin: 0 0 6px; }
+.cal .upload .row { margin: 8px 0 4px; }
+.cal .up-msg.ok { color: var(--good); }
+.cal .up-list { list-style: none; padding-left: 0; font-size: 0.88rem; }
+.cal .up-list:empty { display: none; }
+.cal .up-list li { color: var(--good); }
+.cal .status-list { list-style: none; padding-left: 0; }
+.cal .status-list li.ok { color: var(--good); }
+.cal .status-list li.todo { color: var(--warn); }
+.cal .step-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.cal .step-links a {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border-radius: 99px;
+  border: 1px solid var(--line); font-size: 0.88rem;
+}
+
+@media print {
+  .cal .cal-bar { position: static; }
+  .cal .step-note:not([open]) { display: none; }
+  .cal .pill span { border-color: #999; background: #fff; color: #000; }
+  .cal .pill input:checked + span { background: #ddd; color: #000; border-color: #000; }
+  .cal .step.is-done .step-body, .cal tr.row-tick.is-done td:not(.tick-col) { opacity: 1; }
+  .cal .cal-sec > summary h2::before { content: ""; }
+  .cal .upload ol, .cal .upload ul.muted { font-size: 0.9em; }
+}

@@ -4,7 +4,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { editorFor } from '../src/data/editors.ts';
 import { exerciseById } from '../src/data/exercises.ts';
 import { gearById } from '../src/data/gear.ts';
-import { LOOPER_SECTIONS } from '../src/data/looper.ts';
+import { BACKUPS } from '../src/data/backups.ts';
+import { LOOPER_SECTIONS, LOOPER_TROUBLE } from '../src/data/looper.ts';
+import { CAL_SECTIONS, CAL_TICK_IDS } from '../src/data/rc505-calibration.ts';
 import { BANKS } from '../src/data/mc8.ts';
 import { BUILD_BANKS, BUILD_TARGETS } from '../src/data/mc8-build.ts';
 import { ACS1_PRESETS, PEDAL_PRESETS } from '../src/data/pedal-presets.ts';
@@ -42,7 +44,9 @@ const DYNAMIC: Record<string, (a: string) => boolean> = {
   'gear/[id].astro': (a) => /^used-/.test(a) && readFileSync(new URL('../src/components/NightSkyUsed.astro', import.meta.url), 'utf8').includes(`id="${a}"`),
   'setup.astro': (a) => SETUP_SECTIONS.some((s) => s.id === a) || SETUP_STEPS.some((s) => s.id === a),
   'learn/exercises/[id].astro': (a) => /^s-/.test(a),
-  'learn/looper.astro': (a) => LOOPER_SECTIONS.some((s) => s.id === a),
+  'learn/looper.astro': (a) => LOOPER_SECTIONS.some((s) => s.id === a) || LOOPER_TROUBLE.some((t) => t.id === a),
+  'backups.astro': (a) => BACKUPS.some((b) => b.device === a || b.id === a),
+  'gear/rc505/calibration.astro': (a) => CAL_SECTIONS.some((s) => s.id === a) || CAL_TICK_IDS.includes(a),
   'learn/rig.astro': (a) => LESSONS.some((l) => a === `l-${l.id}`) || MC8_OVERVIEW.some((o) => o.id === a),
 };
 

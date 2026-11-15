@@ -13,7 +13,7 @@ const DB = 'dustandstars';
 const require = createRequire(import.meta.url);
 const wranglerBin = join(dirname(require.resolve('wrangler/package.json')), 'bin', 'wrangler.js');
 
-function wrangler(args: string[]): string {
+export function wrangler(args: string[]): string {
   const r = spawnSync(process.execPath, [wranglerBin, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (r.status !== 0) throw new Error(`wrangler ${args.slice(0, 3).join(' ')} failed:\n${r.stderr || r.stdout}`);
   return r.stdout;

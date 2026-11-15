@@ -1,0 +1,71 @@
+---
+/**
+ * Text, lists and tables of a procedure step (src/data/rc505-calibration.ts).
+ * Strings may carry **bold** and `code`; calHtml() escapes everything else.
+ * A table shown with ticks gets a tick box per row (saved like the step ticks).
+ */
+import { CAL_TABLES, LIST_SEP, calHtml, calPlain, type CalBlock } from '../data/rc505-calibration';
+import type { CheckState } from '../lib/checks';
+
+interface Props {
+  blocks: CalBlock[];
+  checks?: CheckState | null;
+}
+const { blocks, checks } = Astro.props;
+---
+
+{
+  blocks.map((b) => {
+    if (typeof b === 'string') return <p set:html={calHtml(b)} />;
+    if ('list' in b) {
+      return (
+        <ul class="tight">
+          {b.list.map((it) =>
+            typeof it === 'string' ? (
+              <li set:html={calHtml(it)} />
+            ) : (
+              <li>
+                <span set:html={calHtml(it.text)} />
+                <ul class="tight">{it.sub.map((x) => <li set:html={calHtml(x)} />)}</ul>
+              </li>
+            ),
+          )}
+        </ul>
+      );
+    }
+    const t = CAL_TABLES[b.table];
+    const ticks = b.ticks ? t.ticks : undefined;
+    return (
+      <div class="table-wrap">
+        <table class="tight cal-table">
+          <thead>
+            <tr>
+              {ticks && <th class="tick-col">Done</th>}
+              {t.head.map((h) => <th>{h}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {t.rows.map((r, i) => (
+              <tr class:list={{ 'row-tick': !!ticks, 'is-done': !!(ticks && checks?.[ticks[i]]) }} id={ticks?.[i]} data-id={ticks?.[i]}>
+                {ticks && (
+                  <td class="tick-col">
+                    <input type="checkbox" class="done" aria-label={`Done: ${t.head[0]} ${calPlain(r[0])}`} checked={!!checks?.[ticks[i]]} autocomplete="off" />
+                  </td>
+                )}
+                {r.map((c, k) =>
+                  k === t.listCol ? (
+                    <td>
+                      <ul class="tight cell-list">{c.split(LIST_SEP).map((x) => <li set:html={calHtml(x)} />)}</ul>
+                    </td>
+                  ) : (
+                    <td class={k === 0 ? 'num' : undefined} set:html={calHtml(c)} />
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  })
+}

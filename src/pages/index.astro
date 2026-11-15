@@ -3,6 +3,8 @@ import { env } from 'cloudflare:workers';
 import RigLayout from '../layouts/RigLayout.astro';
 import { AUDIO_LANES } from '../data/chain';
 import { SONGWRITING } from '../data/links';
+import { CAL_LIST, CAL_PAGE, CAL_STEP_IDS } from '../data/rc505-calibration';
+import { loadChecks } from '../lib/checks-db';
 import { listBackups, listNotes, listRecordings } from '../lib/db';
 
 let recordings: Awaited<ReturnType<typeof listRecordings>> = [];
@@ -14,6 +16,8 @@ try {
 } catch (e: any) {
   dbError = String(e?.message || e);
 }
+// Current task: the RC-505 calibration pass. null when the ticks cannot be read (the link still shows).
+const calDone = await loadChecks(env.DB, CAL_LIST).then((c) => (c ? CAL_STEP_IDS.filter((id) => c[id]).length : null));
 const guitar = AUDIO_LANES[0].nodes;
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 ---
@@ -29,6 +33,11 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'sho
       </div>
     )
   }
+
+  <p class="flag tip" id="now">
+    <a href={CAL_PAGE}><strong>Now: RC-505 calibration pass →</strong></a> The memory 98 procedure, step by step, with the backup upload and the MC8
+    test.{calDone != null && <> {calDone} / {CAL_STEP_IDS.length} steps done.</>}
+  </p>
 
   <div class="tiles">
     <a class="tile" href="/chain"><strong>Signal chain</strong><small>Audio · MIDI · expression · clock</small></a>

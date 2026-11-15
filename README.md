@@ -75,6 +75,7 @@ header (form posts also need a same-origin `Origin` header). Requests without it
 | Auth gate | `src/lib/auth.ts`, `src/middleware.ts` |
 | Tabs library (`/tabs`, URL-slug autofill, files in R2 `tabs/`) | `src/lib/tabs.ts`, `src/lib/tabs-db.ts`, `src/pages/tabs/`, `src/pages/api/tabs/`, `db/tabs.sql` |
 | MC8 lab notes (`/mc8/lab`, `/mc8/lab/<bank>`, `/mc8/lab/inbox`; findings at the board for the next plan version; `npm run lab:notes` prints the open ones) | `src/lib/lab-notes.ts`, `src/lib/lab-notes-db.ts`, `src/data/mc8-lab.ts`, `src/pages/mc8/lab/`, `src/pages/api/lab-notes.ts`, `scripts/lab-notes.ts`, `db/lab.sql` |
+| RC-505 calibration pass (`/gear/rc505/calibration`, short `/calibration`): the 45-step procedure with a tick per step (`rig_checks` list `rc505-cal`), typed-in values and notes (D1 `rig_form_values`), and the two backup ZIPs (R2 under `rc505-calibration/`, listed in D1 `rig_form_files`). `npm run rc505:cal` prints it all; `-- --download <dir>` fetches the ZIPs | `src/data/rc505-calibration.ts`, `src/pages/gear/rc505/calibration.astro`, `src/lib/form-values.ts`, `src/lib/form-files.ts`, `src/lib/form-specs.ts`, `src/lib/forms-db.ts`, `src/lib/form-values-client.ts`, `src/pages/api/form-values.ts`, `src/pages/api/form-files/`, `scripts/rc505-cal.ts`, `db/forms.sql` |
 | Campfire (open chords, capo helper, strums, singalong songs, play mode) | `src/data/campfire.ts`, `src/lib/campfire.ts`, `src/pages/campfire.astro` |
 | Schema | `db/schema.sql` |
 
