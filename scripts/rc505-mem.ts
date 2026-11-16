@@ -53,7 +53,7 @@ if (has('--json')) {
   process.stdout.write(memReport(state));
   const bad = memProblems(state.values);
   if (bad.length) console.log(`\nNot as expected: ${bad.join(', ')} (see the notes above)`);
-  const open = memUnanswered(state.values);
+  const open = memUnanswered(state.values, state.checks);
   if (open.length) console.log(`\nStill unanswered: ${open.join(', ')}`);
   const last = [...ticks, ...answers].map((r) => String(r.updated_at)).sort().pop();
   if (last) console.log(`Last change: ${last}`);

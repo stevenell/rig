@@ -114,6 +114,24 @@
   border: 1px solid var(--line); font-size: 0.88rem;
 }
 
+/* What is still needed (src/lib/step-need.ts). */
+.cal .what-left { border-color: var(--accent); }
+.cal .what-left .left-line { font-weight: 600; margin: 0 0 6px; }
+.cal .what-left ol:empty { display: none; }
+.cal .need-badge { background: var(--surface-2); color: var(--muted); }
+.cal .step.need-optional .need-badge { color: var(--accent-2); }
+.cal .need-why { margin: 0 14px 8px; font-size: 0.9rem; color: var(--muted); }
+.cal .step[data-need-now="not-needed"] { opacity: 0.55; }
+.cal .step[data-need-now="not-needed"] .step-head input { opacity: 0.5; }
+.cal .step.need-optional { border-style: dashed; }
+.cal .original > summary { font-size: 0.85rem; color: var(--muted); cursor: pointer; margin-bottom: 6px; }
+.cal details.original { margin-top: 6px; }
+.cal .step-now + .original { border-top: 1px dashed var(--line); padding-top: 6px; }
+.cal .answered-badge { display: none; background: var(--good); color: #06160c; }
+.cal .step.is-answered .answered-badge { display: inline-flex; }
+.cal .step.is-answered .step-n { background: var(--good); color: #06160c; }
+.cal .where .was { opacity: 0.6; margin-left: 6px; }
+
 @media print {
   .cal .cal-bar { position: static; }
   .cal .step-note:not([open]) { display: none; }

@@ -7,12 +7,12 @@ import {
   CAL_FORM,
   CAL_INTRO,
   CAL_LIST,
-  CAL_MC8_NOTE,
   CAL_NAV,
   CAL_NEEDS,
   CAL_PAGE,
   CAL_REPORT,
   CAL_SECTIONS,
+  CAL_SECTION_NOW,
   CAL_SKIP_RULE,
   CAL_STEPS,
   CAL_STEP_IDS,
@@ -456,18 +456,13 @@ test('sections 6, 7 and 8 open with "Finding your way around"; steps say where t
   assert.ok(page.indexOf('<CalBlocks blocks={st.body} />') < page.indexOf('st.how.map'), 'the step’s own words come first');
 });
 
-test('section 12 opens with the MC8 link check: if the RC-505 ignores the MC8, sections 0–11 are enough', () => {
-  const note = norm(CAL_MC8_NOTE.text.join(' '));
-  assert.match(note, /never confirmed after the cable reseat/);
-  assert.match(note, /KeyStep plugged into the RC-505 worked, the MC8 did not/);
-  assert.match(note, /Finish sections 0–11, upload both backups/);
-  assert.match(note, /Sections 0–11 alone are enough to build the memories/);
-  for (const l of CAL_MC8_NOTE.links) checkLink(l.href, 'section 12 note');
-  assert.deepEqual(CAL_MC8_NOTE.links.map((l) => l.href), ['/learn/looper#t-start', '/learn/looper#t-clock', '/learn/looper#t-assign']);
+test('section 12: the MC8 link is confirmed, so the old "never confirmed" note is gone; the link question stays', () => {
+  for (const s of calStrings()) assert.doesNotMatch(s, /never confirmed after the cable reseat/, s.slice(0, 60));
+  const page = readPage('gear/rc505/calibration.astro');
+  assert.doesNotMatch(page, /id="mc8-link"|CAL_MC8_NOTE/);
   const s12 = CAL_SECTIONS.find((s) => s.id === 'sec-12')!;
   assert.deepEqual(s12.fields!.map((f) => f.id), ['s12-mc8', 's12-mc8-note']);
-  const page = readPage('gear/rc505/calibration.astro');
-  assert.ok(page.indexOf("s.id === 'sec-12'") < page.indexOf('s.steps.map((st) =>'), 'the note is above the section 12 steps');
+  assert.match(CAL_SECTION_NOW['sec-12'].why, /confirmed/);
 });
 
 // ───────────── what Steven types in ─────────────
@@ -988,7 +983,11 @@ test('calReport: progress, every value and note under its step, and the uploads'
   for (const s of CAL_STEPS) assert.ok(text.includes(`${String(s.n).padStart(2)}  ${s.title}`), `step ${s.n}`);
 
   assert.equal(answerLine(MIXER_FIELDS[0], {}), null);
-  assert.deepEqual(unanswered({ 's36-num': 'other' }), ['s37-rec-current', 's37-cleared', 's38-stops', 's38-restarts', 's39-back', 's40-reverse', 's41-n-moment', 's41-n-toggle', 's41-o-moment', 's41-o-toggle']);
+  // Since 2026-11-15 only the needed steps' questions are open: not 38–39 (optional), not O in 41; the fallback once 36 asks for it.
+  const fallback = ['s44-a', 's44-b', 's44-c', 's44-d', 's44-e', 's44-f', 's44-g', 's44-h', 's44-i'];
+  assert.deepEqual(unanswered({ 's36-num': 'other' }), ['s37-rec-current', 's37-cleared', 's40-reverse', 's41-n-moment', 's41-n-toggle', ...fallback]);
+  assert.deepEqual(unanswered({ 's36-num': '5-then-1' }), ['s37-rec-current', 's37-cleared', 's40-reverse', 's41-n-moment', 's41-n-toggle']);
+  assert.deepEqual(unanswered({}), ['s36-num', 's37-rec-current', 's37-cleared', 's40-reverse', 's41-n-moment', 's41-n-toggle']);
   assert.match(calReport({ checks: {}, values: {}, files: [] }), /General notes\n  \(none\)\n$/);
 });
 

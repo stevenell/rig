@@ -11,7 +11,10 @@ import {
   CAL_TICK_IDS,
   CAL_UPLOAD,
   GENERAL_NOTES,
+  calNeedItems,
   calPlain,
+  calQuestions,
+  calStatus,
   sectionTicks,
   stepNoteField,
   type CalField,
@@ -19,6 +22,26 @@ import {
 } from '../data/rc505-calibration.ts';
 import { fileSummary, fmtMB, summaryLine, type FormFile } from './form-files.ts';
 import type { FormValues } from './form-values.ts';
+import { NEED_LABEL, itemName, leftLine, progress, resolveNeed, type Progress, type StepStatus } from './step-need.ts';
+
+/** The needed-left summary both read scripts print under their tick count. */
+export function needLines(p: Progress): string[] {
+  const out = [`Still needed: ${leftLine(p)}`];
+  for (const it of p.left) out.push(`  - ${itemName(it)}`);
+  if (p.optional.length) out.push(`Optional (not counted): ${p.optional.map(itemName).join(' · ')}`);
+  if (p.notNeeded.length) out.push(`Not needed now: ${p.notNeeded.map(itemName).join(' · ')}`);
+  return out;
+}
+
+/** " (optional: why)" after a step line; nothing for a needed step without a change. */
+export function statusNote(s: StepStatus, values: FormValues): string {
+  const need = resolveNeed(s, (f) => values[f]);
+  const tag = s.need === 'conditional' ? `${s.when!.label}${need === 'needed' ? ', needed now' : ', not needed now'}` : need === 'needed' ? (s.now ? 'revised' : '') : NEED_LABEL[need].toLowerCase();
+  return tag ? `  (${tag}${s.title ? `: now “${s.title}”` : ''})` : '';
+}
+
+/** The label a field has on the page now (a revised step may relabel it). */
+const labelOf = (s: StepStatus, f: CalField): CalField => (s.labels?.[f.id] ? { ...f, label: s.labels[f.id] } : f);
 
 export interface CalState {
   /** Ticked ids (rig_checks, list rc505-cal). */
@@ -52,6 +75,7 @@ export function calReport(state: CalState): string {
   const rows = CAL_TICK_IDS.filter((id) => !CAL_STEP_IDS.includes(id));
   out.push(
     `RC-505 calibration pass: ${CAL_STEP_IDS.filter(done).length} / ${CAL_STEP_IDS.length} steps ticked, ${rows.filter(done).length} / ${rows.length} table rows ticked`,
+    ...needLines(progress(calNeedItems(), done, (f) => values[f])),
     '',
     'Uploads (R2 bucket dustandstars-rig)',
   );
@@ -80,10 +104,11 @@ export function calReport(state: CalState): string {
       if (line) out.push(`  note: ${indent(values[s.noteField.id], '        ')}`);
     }
     for (const st of s.steps) {
-      out.push(`  ${box(done(st.id))} ${String(st.n).padStart(2)}  ${st.title}`);
+      const ss = calStatus(st.id);
+      out.push(`  ${box(done(st.id))} ${String(st.n).padStart(2)}  ${st.title}${statusNote(ss, values)}`);
       for (const f of st.fields ?? []) {
         if (f.id === 'folder-pre' || f.id === 'folder-cal') continue;
-        const line = answerLine(f, values);
+        const line = answerLine(labelOf(ss, f), values);
         if (line) out.push(`        ${line}`);
       }
       const note = values[stepNoteField(st).id];
@@ -95,8 +120,10 @@ export function calReport(state: CalState): string {
   return out.join('\n') + '\n';
 }
 
-/** Choice fields of the MC8 test (section 12, without the fallback) that have no answer yet. */
+/**
+ * Choice fields of the MC8 test that have no answer yet, for the steps still needed:
+ * not the optional steps 38–39, not O in step 41, and the fallback only once step 36 asks for it.
+ */
 export function unanswered(values: FormValues): string[] {
-  const s12 = CAL_SECTIONS.find((s) => s.id === 'sec-12')!;
-  return s12.steps.flatMap((st) => (st.fields ?? []).filter((f) => f.kind === 'choice' && !values[f.id]).map((f) => f.id));
+  return calQuestions((f) => values[f]).filter((id) => !values[id]);
 }

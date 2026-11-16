@@ -5,6 +5,7 @@ import RigLayout from '../../../layouts/RigLayout.astro';
 import CalBlocks from '../../../components/CalBlocks.astro';
 import CalField from '../../../components/CalField.astro';
 import ChecksData from '../../../components/ChecksData.astro';
+import WhatLeft from '../../../components/WhatLeft.astro';
 import { backupById, backupHref, fmtSize } from '../../../data/backups';
 import { CAL_PAGE, calHtml } from '../../../data/rc505-calibration';
 import {
@@ -18,17 +19,19 @@ import {
   MEM_MEMORIES,
   MEM_ROLLBACK,
   MEM_SECTIONS,
-  MEM_TICK_IDS,
   MEM_UPLOAD,
   MEM_WARNINGS,
   MEM_ZIP,
+  memNeedItems,
   memNoteField,
+  memStatus,
   type MemSection,
 } from '../../../data/rc505-memories';
 import { loadChecks } from '../../../lib/checks-db';
 import { fmtMB } from '../../../lib/form-files';
 import { formSpec } from '../../../lib/form-specs';
 import { loadFormFiles, loadFormValues } from '../../../lib/forms-db';
+import { NEED_LABEL, itemDone, progress } from '../../../lib/step-need';
 
 // Ticks (rig_checks), answers (rig_form_values) and the upload (rig_form_files) are saved on the rig,
 // so the laptop, the phone and the PC show the same page.
@@ -37,12 +40,16 @@ const isDone = (id: string) => !!checks?.[id];
 const val = (id: string) => values?.[id] ?? '';
 const zip = backupById(MEM_BACKUP_ID)!;
 
-const stepsDone = MEM_TICK_IDS.filter(isDone).length;
-const ticksOf = (s: MemSection) => s.steps.map((st) => st.id);
-const doneIn = (s: MemSection) => ticksOf(s).filter(isDone).length;
-const full = (s: MemSection) => doneIn(s) === ticksOf(s).length;
-const pct = (a: number, b: number) => (b ? `width:${(100 * a) / b}%` : undefined);
-const sec = (id: string) => MEM_SECTIONS.find((s) => s.id === id)!;
+// What is still needed (src/lib/step-need.ts): an answered check counts as done; optional and not-needed steps never count.
+const get = (f: string) => values?.[f];
+const items = memNeedItems();
+const prog = progress(items, isDone, get);
+const secLeft = (s: MemSection) => prog.sections[s.id] ?? { needed: 0, left: 0 };
+const full = (s: MemSection) => secLeft(s).left === 0;
+const secCount = (s: MemSection) => (secLeft(s).needed ? (secLeft(s).left ? `${secLeft(s).left} left` : 'done') : '—');
+const pct = (a: number, b: number) => (b ? `width:${(100 * a) / b}%` : 'width:100%');
+const secPct = (s: MemSection) => pct(secLeft(s).needed - secLeft(s).left, secLeft(s).needed);
+const answered = (id: string) => !isDone(id) && itemDone(items.find((it) => it.id === id)!, isDone, get);
 const slot2 = (n: number) => String(n).padStart(2, '0');
 
 const safe = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c');
@@ -61,10 +68,10 @@ const filesData = safe({ form: MEM_FORM, spec: formSpec(MEM_FORM)!.files, labels
 
     <div class="card cal-bar no-print">
       <div class="row" style="justify-content:space-between">
-        <strong style="flex:none"><span id="done-count">{stepsDone}</span> / {MEM_TICK_IDS.length} steps done</strong>
+        <strong style="flex:none"><span id="left-count">{prog.left.length}</span> needed steps left</strong>
         <button type="button" class="ghost" id="print" style="flex:none">Print / save as PDF</button>
       </div>
-      <div class="bar"><i id="done-bar" style={pct(stepsDone, MEM_TICK_IDS.length)}></i></div>
+      <div class="bar"><i id="done-bar" style={pct(prog.neededDone, prog.needed)}></i></div>
       <p class="sync" id="sync-status" role="status"></p>
       <p class="sync" id="values-status" role="status"></p>
     </div>
@@ -74,12 +81,14 @@ const filesData = safe({ form: MEM_FORM, spec: formSpec(MEM_FORM)!.files, labels
       <ul>{MEM_WARNINGS.map((w) => <li set:html={calHtml(w)} />)}</ul>
     </div>
 
+    <WhatLeft items={items} checks={checks} values={values} rawLabel="steps on this page" />
+
     <nav class="filters no-print">
       <a href="#sec-what">A. The memories</a>
       {
         MEM_SECTIONS.filter((s) => s.label < 'H').map((s) => (
           <a href={`#${s.id}`}>
-            {s.label}. {s.title} <span class:list={['sec-count', { full: full(s) }]} data-sec-count={s.id}>{doneIn(s)}/{ticksOf(s).length}</span>
+            {s.label}. {s.title} <span class:list={['sec-count', { full: full(s) }]} data-sec-count={s.id}>{secCount(s)}</span>
           </a>
         ))
       }
@@ -88,7 +97,7 @@ const filesData = safe({ form: MEM_FORM, spec: formSpec(MEM_FORM)!.files, labels
       {
         MEM_SECTIONS.filter((s) => s.label > 'I').map((s) => (
           <a href={`#${s.id}`}>
-            {s.label}. {s.title} <span class:list={['sec-count', { full: full(s) }]} data-sec-count={s.id}>{doneIn(s)}/{ticksOf(s).length}</span>
+            {s.label}. {s.title} <span class:list={['sec-count', { full: full(s) }]} data-sec-count={s.id}>{secCount(s)}</span>
           </a>
         ))
       }
@@ -133,22 +142,38 @@ const filesData = safe({ form: MEM_FORM, spec: formSpec(MEM_FORM)!.files, labels
             <summary>
               <h2>
                 {s.label}. {s.title}
-                <small class:list={['sec-count', { full: full(s) }]} data-sec-count={s.id}>{doneIn(s)}/{ticksOf(s).length}</small>
+                <small class:list={['sec-count', { full: full(s) }]} data-sec-count={s.id}>{secCount(s)}</small>
               </h2>
             </summary>
-            <div class="bar"><i data-sec-bar={s.id} style={pct(doneIn(s), ticksOf(s).length)}></i></div>
+            <div class="bar"><i data-sec-bar={s.id} style={secPct(s)}></i></div>
             {s.intro && <div class="sec-intro"><CalBlocks blocks={s.intro} /></div>}
             {s.fields && <div class="card sec-fields">{s.fields.map((f) => <CalField field={f} value={val(f.id)} />)}</div>}
             {s.steps.map((st) => {
               const note = memNoteField(st);
+              const ss = memStatus(st.id);
+              const Body = ss.need === 'not-needed' ? 'details' : 'div';
               return (
-                <article class:list={['card', 'step', { 'is-done': isDone(st.id) }]} id={st.id} data-id={st.id}>
+                <article
+                  class:list={['card', 'step', `need-${ss.need}`, { 'is-done': isDone(st.id), 'is-answered': answered(st.id) }]}
+                  id={st.id}
+                  data-id={st.id}
+                  data-need={ss.need}
+                  data-need-now={ss.need}
+                >
                   <label class="step-head">
                     <input type="checkbox" class="done" aria-label={`Done: step ${st.n}`} checked={isDone(st.id)} autocomplete="off" />
                     <span class="step-n">{st.n}</span>
                     <span class="preset-name">{st.title}</span>
+                    {ss.need !== 'needed' && ss.need !== 'conditional' && <span class="badge need-badge">{NEED_LABEL[ss.need]}</span>}
+                    <span class="badge answered-badge">Answered</span>
                   </label>
-                  <div class="step-body">
+                  {ss.why && (
+                    <p class="need-why">
+                      {ss.why} <small>({ss.date})</small>
+                    </p>
+                  )}
+                  <Body class:list={['step-body', { original: Body === 'details' }]}>
+                    {Body === 'details' && <summary>Show the step anyway</summary>}
                     <CalBlocks blocks={st.body} />
                     {st.how && (
                       <div class="how">
@@ -191,8 +216,8 @@ const filesData = safe({ form: MEM_FORM, spec: formSpec(MEM_FORM)!.files, labels
                         <ul class="tight up-list" data-slot-list={st.upload}></ul>
                       </div>
                     )}
-                  </div>
-                  <details class="step-note" open={!!val(note.id) || !!st.noteAsk}>
+                  </Body>
+                  <details class="step-note" open={!!val(note.id) || (!!st.noteAsk && ss.need === 'needed')}>
                     <summary>{note.label}</summary>
                     <textarea rows="2" maxlength={note.max} data-field={note.id} aria-label={`${note.label} (step ${st.n})`} autocomplete="off">{val(note.id)}</textarea>
                   </details>
@@ -217,36 +242,25 @@ const filesData = safe({ form: MEM_FORM, spec: formSpec(MEM_FORM)!.files, labels
 
   <script>
     import { connectChecks } from '../../../lib/checks-client';
+    import { readNeedItems, renderNeed } from '../../../lib/step-need-client';
     import { connectFormValues } from '../../../lib/form-values-client';
     import { checkZipUpload, fileSummary, fmtMB, summaryLine, type FileSpec, type FormFile } from '../../../lib/form-files';
     import { SaveError, postSave } from '../../../lib/save';
 
     // ───────────── ticks (rig_checks, list "rc505-mem") ─────────────
     const tickEls = [...document.querySelectorAll<HTMLElement>('[data-id]')];
+    const need = readNeedItems();
+    let ready = false;
     const renderTicks = () => {
-      const per: Record<string, { done: number; total: number }> = {};
-      let done = 0;
+      // Both connections call this while they start up: wait until the page has finished setting up.
+      if (!ready) return;
       for (const el of tickEls) {
         const on = checks.has(el.dataset.id!);
-        const s = (per[el.closest<HTMLElement>('[data-sec]')!.dataset.sec!] ??= { done: 0, total: 0 });
-        s.total++;
-        if (on) {
-          s.done++;
-          done++;
-        }
         (el.querySelector('input.done') as HTMLInputElement).checked = on;
         el.classList.toggle('is-done', on);
       }
-      for (const [id, c] of Object.entries(per)) {
-        for (const n of document.querySelectorAll<HTMLElement>(`[data-sec-count="${id}"]`)) {
-          n.textContent = `${c.done}/${c.total}`;
-          n.classList.toggle('full', c.total > 0 && c.done === c.total);
-        }
-        const bar = document.querySelector<HTMLElement>(`[data-sec-bar="${id}"]`);
-        if (bar) bar.style.width = c.total ? `${(100 * c.done) / c.total}%` : '0';
-      }
-      document.getElementById('done-count')!.textContent = String(done);
-      document.getElementById('done-bar')!.style.width = tickEls.length ? `${(100 * done) / tickEls.length}%` : '0';
+      // "What is left", the section counts and the top counter: only needed steps; an answered check counts as done.
+      renderNeed(need.items, need.rawLabel, (id) => checks.has(id), (f) => answers.get(f));
     };
     // Saved on the server through src/lib/checks-client.ts (postSave): a failed save is said in #sync-status.
     const checks = connectChecks('rc505-mem', () => renderTicks());
@@ -263,7 +277,7 @@ const filesData = safe({ form: MEM_FORM, spec: formSpec(MEM_FORM)!.files, labels
       files: FormFile[] | null;
     };
     let files: FormFile[] = filesData.files ?? [];
-    connectFormValues(filesData.form);
+    const answers = connectFormValues(filesData.form, () => renderTicks());
 
     // ───────────── the optional backup upload (R2 + rig_form_files) ─────────────
     const when = (iso: string) => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -347,6 +361,7 @@ const filesData = safe({ form: MEM_FORM, spec: formSpec(MEM_FORM)!.files, labels
       window.print();
     });
 
+    ready = true;
     renderTicks();
     renderFiles();
   </script>

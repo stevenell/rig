@@ -16,6 +16,7 @@
  * step id, answers in rig_form_values (form MEM_FORM) under the field id, and
  * the optional backup upload in rig_form_files (form MEM_FORM) under the slot.
  */
+import type { NeedItem, StepStatus } from '../lib/step-need.ts';
 import type { CalBlock, CalField } from './rc505-calibration.ts';
 
 export const MEM_PAGE = '/gear/rc505/memories';
@@ -472,6 +473,7 @@ export function memStrings(): string[] {
     }
   };
   blocks(MEM_ROLLBACK);
+  for (const st of Object.values(MEM_STATUS)) out.push(st.why ?? '');
   for (const s of MEM_SECTIONS) {
     out.push(s.title);
     blocks(s.intro);
@@ -480,5 +482,37 @@ export function memStrings(): string[] {
       blocks(st.body);
     }
   }
-  return out;
+  return out.filter(Boolean);
 }
+
+// ───────────────────────────── what is still needed (2026-11-15) ─────────────────────────────
+
+const DECIDED = '2026-11-15';
+const WHY_FIRST_USE = 'Do it the first time you use that memory: it needs the MX28, the karaoke mic or the headphones set up.';
+
+/** Every step not listed here is needed as written. An answered check counts as done (doneWhen). */
+export const MEM_STATUS: Record<string, StepStatus> = {
+  'mem-09': { need: 'needed', doneWhen: ['m09-names'] },
+  'mem-10': { need: 'needed', doneWhen: ['m10-assign8'] },
+  'mem-11': { need: 'needed', doneWhen: ['m11-trk3'] },
+  'mem-12': { need: 'needed', doneWhen: ['m12-tfx'] },
+  'mem-13': { need: 'needed', doneWhen: ['m13-ifx'] },
+  'mem-14': {
+    need: 'not-needed',
+    date: DECIDED,
+    why: 'The MC8 test (calibration section 12, /gear/rc505/calibration#sec-12) records guitar loops in memory 02, which covers this.',
+  },
+  'mem-15': { need: 'optional', date: DECIDED, why: WHY_FIRST_USE },
+  'mem-16': { need: 'optional', date: DECIDED, why: WHY_FIRST_USE },
+  'mem-17': { need: 'optional', date: DECIDED, why: WHY_FIRST_USE },
+  'mem-18': { need: 'optional', date: DECIDED, why: WHY_FIRST_USE },
+  'mem-19': { need: 'needed', doneWhen: ['m19-elevel'] },
+  'mem-20': { need: 'needed', doneWhen: ['m20-voice'] },
+  'mem-21': { need: 'needed', doneWhen: ['m21-phones-monitor'] },
+  'mem-22': { need: 'needed', doneWhen: ['m22-trk2'] },
+};
+
+export const memStatus = (id: string): StepStatus => MEM_STATUS[id] ?? { need: 'needed' };
+
+/** Every tick on the page with its status, in page order. */
+export const memNeedItems = (): NeedItem[] => MEM_SECTIONS.flatMap((s) => s.steps.map((st) => ({ id: st.id, n: st.n, title: st.title, sec: s.id, status: memStatus(st.id) })));

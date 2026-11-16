@@ -3,10 +3,12 @@ import { env } from 'cloudflare:workers';
 import RigLayout from '../layouts/RigLayout.astro';
 import { AUDIO_LANES } from '../data/chain';
 import { SONGWRITING } from '../data/links';
-import { CAL_PAGE } from '../data/rc505-calibration';
-import { MEM_LIST, MEM_PAGE, MEM_TICK_IDS } from '../data/rc505-memories';
+import { CAL_FORM, CAL_LIST, CAL_PAGE, calNeedItems } from '../data/rc505-calibration';
+import { MEM_FORM, MEM_LIST, MEM_PAGE, memNeedItems } from '../data/rc505-memories';
 import { loadChecks } from '../lib/checks-db';
 import { listBackups, listNotes, listRecordings } from '../lib/db';
+import { loadFormValues } from '../lib/forms-db';
+import { leftLine, progress } from '../lib/step-need';
 
 let recordings: Awaited<ReturnType<typeof listRecordings>> = [];
 let notes: Awaited<ReturnType<typeof listNotes>> = [];
@@ -17,8 +19,17 @@ try {
 } catch (e: any) {
   dbError = String(e?.message || e);
 }
-// Current task: loading RC-505 memories 02–06. null when the ticks cannot be read (the link still shows).
-const memDone = await loadChecks(env.DB, MEM_LIST).then((c) => (c ? MEM_TICK_IDS.filter((id) => c[id]).length : null));
+// Current task: whatever is still needed on the RC-505 pages (memories first, then the MC8 test).
+// null when the ticks cannot be read (the links still show).
+const [memChecks, memValues, calChecks, calValues] = await Promise.all([
+  loadChecks(env.DB, MEM_LIST),
+  loadFormValues(env.DB, MEM_FORM),
+  loadChecks(env.DB, CAL_LIST),
+  loadFormValues(env.DB, CAL_FORM),
+]);
+const memLeft = memChecks ? progress(memNeedItems(), (id) => !!memChecks[id], (f) => memValues?.[f]) : null;
+const calLeft = calChecks ? progress(calNeedItems(), (id) => !!calChecks[id], (f) => calValues?.[f]) : null;
+const nowMem = !memLeft || memLeft.left.length > 0;
 const guitar = AUDIO_LANES[0].nodes;
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 ---
@@ -36,8 +47,19 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'sho
   }
 
   <p class="flag tip" id="now">
-    <a href={MEM_PAGE}><strong>Now: load RC-505 memories 02–06 →</strong></a> Copy the five new memories onto the unit from the laptop, then check
-    them.{memDone != null && <> {memDone} / {MEM_TICK_IDS.length} steps done.</>} Section 12 of the <a href={CAL_PAGE}>calibration pass</a> (the MC8 test) is still open.
+    {
+      nowMem ? (
+        <>
+          <a href={MEM_PAGE}><strong>Now: load RC-505 memories 02–06 →</strong></a> Copy the five new memories onto the unit from the laptop, then check
+          them.{memLeft && <> {leftLine(memLeft)}</>} Then the MC8 test in the <a href={CAL_PAGE}>calibration pass</a>.
+        </>
+      ) : (
+        <>
+          <a href={`${CAL_PAGE}#what-left`}><strong>Now: RC-505 MC8 test (memory 02) →</strong></a>{calLeft && <> {leftLine(calLeft)}</>} Memories 02–06 are
+          loaded and checked (<a href={MEM_PAGE}>memories page</a>); the steps marked optional there can wait.
+        </>
+      )
+    }
   </p>
 
   <div class="tiles">

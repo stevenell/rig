@@ -5,32 +5,35 @@ import RigLayout from '../../../layouts/RigLayout.astro';
 import CalBlocks from '../../../components/CalBlocks.astro';
 import CalField from '../../../components/CalField.astro';
 import ChecksData from '../../../components/ChecksData.astro';
+import WhatLeft from '../../../components/WhatLeft.astro';
 import {
   CAL_FORM,
   CAL_INTRO,
   CAL_LIST,
-  CAL_MC8_NOTE,
   CAL_NAV,
   CAL_NEEDS,
   CAL_REPORT,
   CAL_SECTIONS,
+  CAL_SECTION_NOW,
   CAL_SKIP_RULE,
-  CAL_STEP_IDS,
   CAL_UPLOAD,
   CAL_WARNINGS,
   CAL_WRITE,
   GENERAL_NOTES,
   MIXER_FIELDS,
   calHtml,
-  sectionTicks,
+  calNeedItems,
+  calStatus,
   stepNoteField,
   writeReminder,
+  type CalField,
   type CalSection,
 } from '../../../data/rc505-calibration';
 import { loadChecks } from '../../../lib/checks-db';
 import { fmtMB } from '../../../lib/form-files';
 import { formSpec } from '../../../lib/form-specs';
 import { loadFormFiles, loadFormValues } from '../../../lib/forms-db';
+import { NEED_LABEL, progress, resolveNeed } from '../../../lib/step-need';
 
 // Ticks (rig_checks), answers (rig_form_values) and uploads (rig_form_files) are saved on the rig
 // and rendered here, so they are right on first paint on the laptop, the phone and the PC.
@@ -38,11 +41,18 @@ const [checks, values, files] = await Promise.all([loadChecks(env.DB, CAL_LIST),
 const isDone = (id: string) => !!checks?.[id];
 const val = (id: string) => values?.[id] ?? '';
 
-const stepsDone = CAL_STEP_IDS.filter(isDone).length;
-const doneIn = (s: CalSection) => sectionTicks(s).filter(isDone).length;
-const full = (s: CalSection) => sectionTicks(s).length > 0 && doneIn(s) === sectionTicks(s).length;
+// What is still needed (src/lib/step-need.ts): counted per section and in "What is left".
+const get = (f: string) => values?.[f];
+const items = calNeedItems();
+const prog = progress(items, isDone, get);
+const secLeft = (s: CalSection) => prog.sections[s.id] ?? { needed: 0, left: 0 };
+const full = (s: CalSection) => secLeft(s).left === 0;
+const secCount = (s: CalSection) => (secLeft(s).needed ? (secLeft(s).left ? `${secLeft(s).left} left` : 'done') : '—');
 const heading = (s: CalSection) => (s.label === 'Fallback' ? s.title : `${s.label}. ${s.title}`);
-const pct = (a: number, b: number) => (b ? `width:${(100 * a) / b}%` : undefined);
+const pct = (a: number, b: number) => (b ? `width:${(100 * a) / b}%` : 'width:100%');
+const secPct = (s: CalSection) => pct(secLeft(s).needed - secLeft(s).left, secLeft(s).needed);
+// A step's current fields, in the order its status gives, with the current labels.
+const relabel = (labels: Record<string, string> | undefined, f: CalField): CalField => (labels?.[f.id] ? { ...f, label: labels[f.id] } : f);
 
 // "<" is escaped so nothing in the data can close the script tag.
 const safe = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c');
@@ -55,16 +65,16 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
     <p class="no-print" style="margin:0"><a href="/gear/rc505">← RC-505mkII</a> · <a href="/learn/looper">Looping guide</a> · <a href="/backups#rc505">Backups</a> · <a href="/gear/rc505/memories">Load memories 02–06</a></p>
     <h1>RC-505mkII calibration pass</h1>
     <p class="lede">
-      Memory 98 calibration, then the MC8 test on memory 97. Tick each step as you go. Ticks, answers and uploads are saved on the rig, so
+      Memory 98 calibration, then the MC8 test (in memory 02 since 2026-11-15). Tick each step as you go. Ticks, answers and uploads are saved on the rig, so
       this page shows the same thing on the laptop, the phone and the PC.
     </p>
 
     <div class="card cal-bar no-print">
       <div class="row" style="justify-content:space-between">
-        <strong style="flex:none"><span id="done-count">{stepsDone}</span> / {CAL_STEP_IDS.length} steps done</strong>
+        <strong style="flex:none"><span id="left-count">{prog.left.length}</span> needed steps left</strong>
         <button type="button" class="ghost" id="print" style="flex:none">Print / save as PDF</button>
       </div>
-      <div class="bar"><i id="done-bar" style={pct(stepsDone, CAL_STEP_IDS.length)}></i></div>
+      <div class="bar"><i id="done-bar" style={pct(prog.neededDone, prog.needed)}></i></div>
       <p class="sync" id="sync-status" role="status"></p>
       <p class="sync" id="values-status" role="status"></p>
     </div>
@@ -73,6 +83,8 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
       <strong>Before anything else</strong>
       <ul>{CAL_WARNINGS.map((w) => <li set:html={calHtml(w)} />)}</ul>
     </div>
+
+    <WhatLeft items={items} checks={checks} values={values} rawLabel="ticks on this page (steps and table rows)" />
 
     <div class="card" id="about">
       <h2 style="margin-top:0">What this is and why</h2>
@@ -105,7 +117,7 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
       {
         CAL_SECTIONS.map((s) => (
           <a href={`#${s.id}`}>
-            {heading(s)} <span class:list={['sec-count', { full: full(s) }]} data-sec-count={s.id}>{doneIn(s)}/{sectionTicks(s).length}</span>
+            {heading(s)} <span class:list={['sec-count', { full: full(s) }]} data-sec-count={s.id}>{secCount(s)}</span>
           </a>
         ))
       }
@@ -120,11 +132,23 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
             <h2>
               {heading(s)}
               {s.minutes && <span class="badge">{s.minutes} min</span>}
-              <small class:list={['sec-count', { full: full(s) }]} data-sec-count={s.id}>{doneIn(s)}/{sectionTicks(s).length}</small>
+              <small class:list={['sec-count', { full: full(s) }]} data-sec-count={s.id}>{secCount(s)}</small>
             </h2>
           </summary>
-          <div class="bar"><i data-sec-bar={s.id} style={pct(doneIn(s), sectionTicks(s).length)}></i></div>
-          {s.where && <p class="muted where">{s.where}</p>}
+          <div class="bar"><i data-sec-bar={s.id} style={secPct(s)}></i></div>
+          {CAL_SECTION_NOW[s.id]?.where ? (
+            <p class="muted where">
+              {CAL_SECTION_NOW[s.id].where} <s class="was">{s.where}</s>
+            </p>
+          ) : (
+            s.where && <p class="muted where">{s.where}</p>
+          )}
+          {CAL_SECTION_NOW[s.id] && <p class="added">{CAL_SECTION_NOW[s.id].why}</p>}
+          {CAL_SECTION_NOW[s.id]?.intro && (
+            <div class="sec-intro">
+              <CalBlocks blocks={CAL_SECTION_NOW[s.id].intro!} />
+            </div>
+          )}
           {s.nav && (
             <details class="nav-help" id={`${s.id}-nav`} open>
               <summary><strong>{s.nav.title}</strong> <small>({s.nav.ref})</small></summary>
@@ -132,20 +156,19 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
             </details>
           )}
 
-          {s.id === 'sec-12' && (
-            <div class="flag" id="mc8-link">
-              <strong>Check the MC8 link first</strong>
-              {CAL_MC8_NOTE.text.map((p) => <p set:html={calHtml(p)} />)}
-              <p class="step-links no-print">{CAL_MC8_NOTE.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>
-            </div>
-          )}
           {s.fields && <div class="card sec-fields">{s.fields.map((f) => <CalField field={f} value={val(f.id)} />)}</div>}
 
-          {s.intro && (
-            <div class="sec-intro">
-              <CalBlocks blocks={s.intro} checks={checks} />
-            </div>
-          )}
+          {s.intro &&
+            (CAL_SECTION_NOW[s.id]?.intro ? (
+              <details class="original sec-intro">
+                <summary>Original section text</summary>
+                <CalBlocks blocks={s.intro} checks={checks} />
+              </details>
+            ) : (
+              <div class="sec-intro">
+                <CalBlocks blocks={s.intro} checks={checks} />
+              </div>
+            ))}
           {s.added && <p class="added">{s.added}</p>}
           {s.noteField && (
             <details class="step-note sec-note" open={!!val(s.noteField.id)}>
@@ -156,16 +179,49 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
 
           {s.steps.map((st) => {
             const note = stepNoteField(st);
+            // The status overlay (CAL_STATUS): the current instruction first, the source's step collapsed under it.
+            const ss = calStatus(st.id);
+            const needNow = resolveNeed(ss, get);
+            const tucked = !!ss.now || needNow === 'not-needed';
+            const Orig = tucked ? 'details' : 'div';
+            const order = ss.fields ?? (st.fields ?? []).map((f) => f.id);
+            const nowFields = ss.now ? order.map((id) => st.fields!.find((f) => f.id === id)!).map((f) => relabel(ss.labels, f)) : [];
+            const origFields = (st.fields ?? []).filter((f) => !nowFields.some((x) => x.id === f.id));
             return (
               <>
-                <article class:list={['card', 'step', { 'is-done': isDone(st.id), 'has-write': !!st.write }]} id={st.id} data-id={st.id}>
+                <article
+                  class:list={['card', 'step', `need-${ss.need}`, { 'is-done': isDone(st.id), 'has-write': !!st.write && !ss.now }]}
+                  id={st.id}
+                  data-id={st.id}
+                  data-need={ss.need}
+                  data-need-now={needNow}
+                >
                   <label class="step-head">
                     <input type="checkbox" class="done" aria-label={`Done: step ${st.n}`} checked={isDone(st.id)} autocomplete="off" />
                     <span class="step-n">{st.n}</span>
-                    <span class="preset-name">{st.title}</span>
-                    {st.write && <span class="badge warn">WRITE → {st.write}</span>}
+                    <span class="preset-name">{ss.title ?? st.title}</span>
+                    {ss.need !== 'needed' && <span class="badge need-badge">{ss.need === 'conditional' ? ss.when!.label : NEED_LABEL[ss.need]}</span>}
+                    {st.write && !ss.now && <span class="badge warn">WRITE → {st.write}</span>}
                   </label>
-                  <div class="step-body">
+                  {ss.why && (
+                    <p class="need-why">
+                      {ss.why} <small>({ss.date})</small>
+                    </p>
+                  )}
+                  {ss.now && (
+                    <div class="step-body step-now">
+                      <CalBlocks blocks={ss.now} />
+                      {ss.how && (
+                        <div class="how">
+                          <strong>Where to press</strong>
+                          <ul class="tight">{ss.how!.map((h) => <li set:html={calHtml(h)} />)}</ul>
+                        </div>
+                      )}
+                      {nowFields.length > 0 && <div class="fields">{nowFields.map((f) => <CalField field={f} value={val(f.id)} />)}</div>}
+                    </div>
+                  )}
+                  <Orig class:list={['step-body', { original: tucked }]}>
+                    {tucked && <summary>{needNow === 'not-needed' ? 'Show the step anyway' : 'Original step'}</summary>}
                     <CalBlocks blocks={st.body} />
                     {st.how && (
                       <div class="how">
@@ -194,7 +250,9 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
                         </table>
                       </div>
                     )}
-                    {st.fields && <div class:list={['fields', { grid: st.fields.every((f) => f.kind === 'number') }]}>{st.fields.map((f) => <CalField field={f} value={val(f.id)} />)}</div>}
+                    {origFields.length > 0 && (
+                      <div class:list={['fields', { grid: origFields.every((f) => f.kind === 'number') }]}>{origFields.map((f) => <CalField field={f} value={val(f.id)} />)}</div>
+                    )}
                     {st.upload && (
                       <div class="upload" data-slot={st.upload}>
                         <h3>Upload the settings to the rig ({st.upload})</h3>
@@ -209,13 +267,14 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
                         <ul class="tight up-list" data-slot-list={st.upload}></ul>
                       </div>
                     )}
-                  </div>
-                  <details class="step-note" open={!!val(note.id) || !!st.noteAsk}>
+                    {tucked && st.after && <CalBlocks blocks={st.after} />}
+                  </Orig>
+                  <details class="step-note" open={!!val(note.id) || (!!st.noteAsk && needNow === 'needed')}>
                     <summary>{note.label}</summary>
                     <textarea rows="2" maxlength={note.max} data-field={note.id} aria-label={`${note.label} (step ${st.n})`} autocomplete="off">{val(note.id)}</textarea>
                   </details>
                 </article>
-                {st.after && (
+                {st.after && !tucked && (
                   <div class="sec-intro">
                     <CalBlocks blocks={st.after} />
                   </div>
@@ -237,12 +296,12 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
     <div class="card">
       {CAL_REPORT.map((p) => <p>{p}</p>)}
       <ul class="tight status-list" id="status-list">
-        <li data-status="steps">Steps ticked: <strong>{stepsDone} / {CAL_STEP_IDS.length}</strong></li>
+        <li data-status="steps">Needed steps left: <strong>{prog.left.length}</strong></li>
         <li data-status="mixer">MIXER values (step 3)</li>
         <li data-status="folders">Backup folder names (steps 4 and 31)</li>
         <li data-status="up-pre">Pre-calibration DATA.zip</li>
         <li data-status="up-cal">Calibration DATA.zip</li>
-        <li data-status="mc8">Section 12 answers</li>
+        <li data-status="mc8">Section 12 answers (needed steps only)</li>
       </ul>
       <p class="muted">Then tell the assistant the calibration is done. It reads all of this with <code>npm run rc505:cal</code> on the desktop PC.</p>
     </div>
@@ -257,37 +316,21 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
     import { connectFormValues } from '../../../lib/form-values-client';
     import { checkZipUpload, fileSummary, fmtMB, summaryLine, type FileSpec, type FormFile } from '../../../lib/form-files';
     import { SaveError, postSave } from '../../../lib/save';
+    import { calQuestions } from '../../../data/rc505-calibration';
+    import { readNeedItems, renderNeed } from '../../../lib/step-need-client';
 
     // ───────────── ticks (rig_checks, list "rc505-cal") ─────────────
     const tickEls = [...document.querySelectorAll<HTMLElement>('[data-id]')];
-    const isStep = (id: string) => /^cal-\d\d$/.test(id);
-    const stepTotal = tickEls.filter((el) => isStep(el.dataset.id!)).length;
-    let stepsDone = 0;
+    const need = readNeedItems();
+    let left = 0;
     let ready = false;
 
     const renderTicks = () => {
-      const per: Record<string, { done: number; total: number }> = {};
-      stepsDone = 0;
       for (const el of tickEls) {
-        const id = el.dataset.id!;
-        const done = checks.has(id);
-        const sec = (per[el.closest<HTMLElement>('[data-sec]')!.dataset.sec!] ??= { done: 0, total: 0 });
-        sec.total++;
-        if (done) sec.done++;
-        if (done && isStep(id)) stepsDone++;
+        const done = checks.has(el.dataset.id!);
         (el.querySelector('input.done') as HTMLInputElement).checked = done;
         el.classList.toggle('is-done', done);
       }
-      for (const [id, c] of Object.entries(per)) {
-        for (const n of document.querySelectorAll<HTMLElement>(`[data-sec-count="${id}"]`)) {
-          n.textContent = `${c.done}/${c.total}`;
-          n.classList.toggle('full', c.total > 0 && c.done === c.total);
-        }
-        const bar = document.querySelector<HTMLElement>(`[data-sec-bar="${id}"]`);
-        if (bar) bar.style.width = c.total ? `${(100 * c.done) / c.total}%` : '0';
-      }
-      document.getElementById('done-count')!.textContent = String(stepsDone);
-      document.getElementById('done-bar')!.style.width = stepTotal ? `${(100 * stepsDone) / stepTotal}%` : '0';
       renderStatus();
     };
     // Saved on the server through src/lib/checks-client.ts (postSave): a failed save is said in #sync-status.
@@ -310,7 +353,6 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
     // ───────────── "When you are done": what is in and what is missing ─────────────
     const fieldIds = (sel: string) => [...new Set([...document.querySelectorAll<HTMLElement>(sel)].map((el) => el.dataset.field!))];
     const mixerIds = fieldIds('[data-field^="mix-"]');
-    const mc8Ids = fieldIds('#sec-12 .step input[type="radio"][data-field]');
 
     function setStatus(key: string, ok: boolean, text: string) {
       const li = document.querySelector<HTMLElement>(`[data-status="${key}"]`);
@@ -322,7 +364,9 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
     function renderStatus() {
       // Both connections call this while they start up: wait until the page has finished setting up.
       if (!ready) return;
-      setStatus('steps', stepsDone === stepTotal, `Steps ticked: ${stepsDone} / ${stepTotal}`);
+      // "What is left", the section counts and the top counter: only the steps still needed (src/lib/step-need.ts).
+      left = renderNeed(need.items, need.rawLabel, (id) => checks.has(id), (f) => answers.get(f)).left.length;
+      setStatus('steps', left === 0, left ? `Needed steps left: ${left}` : 'No needed steps left');
       const mixer = mixerIds.filter((id) => answers.get(id)).length;
       setStatus('mixer', mixer === mixerIds.length, `MIXER values (step 3): ${mixer} / ${mixerIds.length} typed in`);
       const pre = answers.get('folder-pre');
@@ -332,6 +376,8 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
         const f = files.find((x) => x.slot === slot);
         setStatus(key, !!f, `${slot === 'calibration' ? 'Calibration' : 'Pre-calibration'} DATA.zip: ${f ? `on the rig (${fmtMB(f.bytes)})` : 'not uploaded yet'}`);
       }
+      // Only the questions of steps still needed (optional steps, O and an unneeded fallback do not count).
+      const mc8Ids = calQuestions((f) => answers.get(f));
       const mc8 = mc8Ids.filter((id) => answers.get(id)).length;
       const link = answers.get('s12-mc8');
       setStatus(

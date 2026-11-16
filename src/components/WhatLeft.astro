@@ -1,0 +1,31 @@
+---
+/**
+ * "What is left" at the top of a procedure page: only the needed steps that are
+ * not done, in order, with jump links (src/lib/step-need.ts). The browser keeps
+ * it current through renderNeed() in src/lib/step-need-client.ts, which reads
+ * #need-data.
+ */
+import { NEED_LABEL, itemName, leftLine, needItemsData, progress, type NeedItem } from '../lib/step-need';
+
+interface Props {
+  items: NeedItem[];
+  checks: Record<string, boolean> | null;
+  values: Record<string, string> | null;
+  /** What the raw tick count is of, e.g. "ticks on this page". */
+  rawLabel?: string;
+}
+const { items, checks, values, rawLabel = 'ticks on this page' } = Astro.props;
+const p = progress(items, (id) => !!checks?.[id], (f) => values?.[f]);
+const names = (l: NeedItem[]) => l.map(itemName).join(' · ');
+const data = JSON.stringify({ items: needItemsData(items), rawLabel }).replace(/</g, '\\u003c');
+---
+
+<div class="card what-left" id="what-left">
+  <h2 style="margin-top:0">What is left</h2>
+  <p class="left-line" data-left-line>{leftLine(p)}</p>
+  <ol class="tight" data-left-list>{p.left.map((it) => <li><a href={`#${it.id}`}>{itemName(it)}</a></li>)}</ol>
+  <p class="muted" data-optional-line hidden={!p.optional.length}>{NEED_LABEL.optional}, not counted: {names(p.optional)}</p>
+  <p class="muted" data-not-needed-line hidden={!p.notNeeded.length}>{NEED_LABEL['not-needed']} now: {names(p.notNeeded)}</p>
+  <p class="muted" data-raw-line>{p.ticked} / {p.total} {rawLabel} ticked.</p>
+</div>
+<script type="application/json" id="need-data" set:html={data} />
