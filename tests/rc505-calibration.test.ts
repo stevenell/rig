@@ -575,7 +575,7 @@ test('calHtml escapes everything and only adds <strong> and <code>', () => {
 // ───────────── saving answers: validation (POST /api/form-values) ─────────────
 
 test('form specs: the calibration form lists exactly its fields, each with its kind', () => {
-  assert.deepEqual(Object.keys(FORMS), ['rc505-cal']);
+  assert.deepEqual(Object.keys(FORMS), ['rc505-cal', 'rc505-mem']);
   const spec = formSpec('rc505-cal')!;
   assert.deepEqual(Object.keys(spec.fields), CAL_FIELDS.map((f) => f.id));
   assert.deepEqual(spec.fields['mix-mic1-in'], { kind: 'number', min: 0, max: 999 });
@@ -1092,8 +1092,8 @@ test('the page is linked from the RC-505 gear page, the looper guide, /backups a
   assert.ok(readPage('learn/looper.astro').includes(`href="${CAL_PAGE}"`));
   assert.ok(readPage('backups.astro').includes(`href="${CAL_PAGE}"`));
   const home = readPage('index.astro');
-  assert.match(home, /<a href=\{CAL_PAGE\}><strong>Now: RC-505 calibration pass →<\/strong><\/a>/);
-  assert.match(home, /loadChecks\(env\.DB, CAL_LIST\)/);
+  // Since Nov 15 2026 the Now line leads to /gear/rc505/memories; the calibration pass stays linked for section 12.
+  assert.match(home, /<a href=\{CAL_PAGE\}>calibration pass<\/a>/);
   assert.match(readPage('calibration.astro'), /Astro\.redirect\(CAL_PAGE, 302\)/);
   for (const href of [CAL_PAGE, '/calibration', '/gear/rc505', '/learn/looper', '/backups#rc505', `${CAL_PAGE}#sec-12`, `${CAL_PAGE}#cal-07`]) checkLink(href, 'calibration');
   const page = readPage('gear/rc505/calibration.astro');

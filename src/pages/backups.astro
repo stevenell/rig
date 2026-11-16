@@ -17,6 +17,7 @@ const total = BACKUPS.reduce((s, b) => s + b.bytes, 0);
     {devices.map((d) => <a href={`#${d}`}>{DEVICE_LABEL[d] ?? d}</a>)}
     <a href="/mc8/history">MC8 history →</a>
     <a href="/gear/rc505/calibration">RC-505 calibration →</a>
+    <a href="/gear/rc505/memories">RC-505 memories 02–06 →</a>
   </nav>
 
   {
@@ -27,6 +28,8 @@ const total = BACKUPS.reduce((s, b) => s + b.bytes, 0);
           <p class="flag tip">
             <a href="/gear/rc505/calibration"><strong>Calibration pass →</strong></a> The pre-calibration and calibration backups (the zipped DATA folder) are
             uploaded from that page, straight from the laptop. They are listed there, not here.
+            <br />
+            <a href="/gear/rc505/memories"><strong>Load memories 02–06 →</strong></a> The new memories below are copied onto the unit with that page’s steps.
           </p>
         )}
         {BACKUPS.filter((b) => b.device === d).map((b) => {

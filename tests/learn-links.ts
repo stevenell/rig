@@ -7,6 +7,7 @@ import { gearById } from '../src/data/gear.ts';
 import { BACKUPS } from '../src/data/backups.ts';
 import { LOOPER_SECTIONS, LOOPER_TROUBLE } from '../src/data/looper.ts';
 import { CAL_SECTIONS, CAL_TICK_IDS } from '../src/data/rc505-calibration.ts';
+import { MEM_SECTIONS, MEM_TICK_IDS } from '../src/data/rc505-memories.ts';
 import { BANKS } from '../src/data/mc8.ts';
 import { BUILD_BANKS, BUILD_TARGETS } from '../src/data/mc8-build.ts';
 import { ACS1_PRESETS, PEDAL_PRESETS } from '../src/data/pedal-presets.ts';
@@ -47,6 +48,7 @@ const DYNAMIC: Record<string, (a: string) => boolean> = {
   'learn/looper.astro': (a) => LOOPER_SECTIONS.some((s) => s.id === a) || LOOPER_TROUBLE.some((t) => t.id === a),
   'backups.astro': (a) => BACKUPS.some((b) => b.device === a || b.id === a),
   'gear/rc505/calibration.astro': (a) => CAL_SECTIONS.some((s) => s.id === a) || CAL_TICK_IDS.includes(a),
+  'gear/rc505/memories.astro': (a) => MEM_SECTIONS.some((s) => s.id === a) || MEM_TICK_IDS.includes(a),
   'learn/rig.astro': (a) => LESSONS.some((l) => a === `l-${l.id}`) || MC8_OVERVIEW.some((o) => o.id === a),
 };
 

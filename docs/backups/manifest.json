@@ -106,6 +106,19 @@
       "uploaded": "2026-11-10T23:03:23.103Z"
     },
     {
+      "id": "rc505-memories-02-06-20261115",
+      "device": "rc505",
+      "name": "RC-505mkII memories 02-06 (TEMPLATE, GUITAR LOOP, BAND LAYER, KARAOKE, PRACTICE)",
+      "file": "RC505_memories_02-06_20261115.zip",
+      "key": "backups/rc505/RC505_memories_02-06_20261115.zip",
+      "date": "2026-11-15",
+      "what": "The five generated memories after the calibration pass: MEMORY002A/B ... MEMORY006A/B under ROLAND/DATA (ten files, counts 0020/0021). Load them with /gear/rc505/memories. Memory 01 is not included.",
+      "restore": "rc505-memories",
+      "bytes": 171271,
+      "sha256": "b43521db735de90e55ffd271d329bbfdbae4ed6c7991f0b0d5e346ee7578f997",
+      "uploaded": "2026-11-16T02:10:33.404Z"
+    },
+    {
       "id": "rc505-memory001a",
       "device": "rc505",
       "name": "MEMORY001A.RC0 (memory 01, current copy)",

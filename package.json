@@ -20,7 +20,8 @@
     "lessons:queue": "node --experimental-strip-types scripts/lessons-queue.ts",
     "lessons:import": "node --experimental-strip-types scripts/lessons-import.ts",
     "lab:notes": "node --experimental-strip-types scripts/lab-notes.ts",
-    "rc505:cal": "node --experimental-strip-types scripts/rc505-cal.ts"
+    "rc505:cal": "node --experimental-strip-types scripts/rc505-cal.ts",
+    "rc505:mem": "node --experimental-strip-types scripts/rc505-mem.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^13.7.0",

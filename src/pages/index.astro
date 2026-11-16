@@ -3,7 +3,8 @@ import { env } from 'cloudflare:workers';
 import RigLayout from '../layouts/RigLayout.astro';
 import { AUDIO_LANES } from '../data/chain';
 import { SONGWRITING } from '../data/links';
-import { CAL_LIST, CAL_PAGE, CAL_STEP_IDS } from '../data/rc505-calibration';
+import { CAL_PAGE } from '../data/rc505-calibration';
+import { MEM_LIST, MEM_PAGE, MEM_TICK_IDS } from '../data/rc505-memories';
 import { loadChecks } from '../lib/checks-db';
 import { listBackups, listNotes, listRecordings } from '../lib/db';
 
@@ -16,8 +17,8 @@ try {
 } catch (e: any) {
   dbError = String(e?.message || e);
 }
-// Current task: the RC-505 calibration pass. null when the ticks cannot be read (the link still shows).
-const calDone = await loadChecks(env.DB, CAL_LIST).then((c) => (c ? CAL_STEP_IDS.filter((id) => c[id]).length : null));
+// Current task: loading RC-505 memories 02–06. null when the ticks cannot be read (the link still shows).
+const memDone = await loadChecks(env.DB, MEM_LIST).then((c) => (c ? MEM_TICK_IDS.filter((id) => c[id]).length : null));
 const guitar = AUDIO_LANES[0].nodes;
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 ---
@@ -35,8 +36,8 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'sho
   }
 
   <p class="flag tip" id="now">
-    <a href={CAL_PAGE}><strong>Now: RC-505 calibration pass →</strong></a> The memory 98 procedure, step by step, with the backup upload and the MC8
-    test.{calDone != null && <> {calDone} / {CAL_STEP_IDS.length} steps done.</>}
+    <a href={MEM_PAGE}><strong>Now: load RC-505 memories 02–06 →</strong></a> Copy the five new memories onto the unit from the laptop, then check
+    them.{memDone != null && <> {memDone} / {MEM_TICK_IDS.length} steps done.</>} Section 12 of the <a href={CAL_PAGE}>calibration pass</a> (the MC8 test) is still open.
   </p>
 
   <div class="tiles">

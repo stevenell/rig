@@ -66,6 +66,7 @@ const lesson = lessonForGear(g.id);
       {lesson && <a class="btn" style="flex:none" href={`/learn/rig#l-${lesson.id}`}>{lesson.id === g.id ? 'Learn this pedal' : `Lesson: ${lesson.title}`}</a>}
       {g.id === 'rc505' && <a class="btn" style="flex:none" href="/learn/looper">Looping guide</a>}
       {g.id === 'rc505' && <a class="btn" style="flex:none" href="/gear/rc505/calibration">Calibration pass (memory 98)</a>}
+      {g.id === 'rc505' && <a class="btn" style="flex:none" href="/gear/rc505/memories">Load memories 02–06</a>}
     </div>
   </div>
 

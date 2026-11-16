@@ -1,0 +1,107 @@
+{
+  "zip": "RC505_memories_02-06_20261115.zip",
+  "bytes": 171271,
+  "sha256": "b43521db735de90e55ffd271d329bbfdbae4ed6c7991f0b0d5e346ee7578f997",
+  "files": [
+    {
+      "file": "MEMORY002A.RC0",
+      "path": "ROLAND/DATA/MEMORY002A.RC0",
+      "bytes": 287794,
+      "sha256": "3baa799c87520c03e2bb0af8da7c6b4194c3e3565668b8083f53c481e2d33cb7",
+      "count": "0020",
+      "memory": 2,
+      "name": "TEMPLATE",
+      "changed": 22
+    },
+    {
+      "file": "MEMORY002B.RC0",
+      "path": "ROLAND/DATA/MEMORY002B.RC0",
+      "bytes": 287794,
+      "sha256": "31f08e82d4d614127f57d901aedc23e2ef10c1e33542cc0d032d43519aed2717",
+      "count": "0021",
+      "memory": 2,
+      "name": "TEMPLATE",
+      "changed": 22
+    },
+    {
+      "file": "MEMORY003A.RC0",
+      "path": "ROLAND/DATA/MEMORY003A.RC0",
+      "bytes": 287795,
+      "sha256": "f6b8b071a9c1e116e71a9e97cdb66f01cfcaa5afeee9fb5a18ce4a1cd9d3082b",
+      "count": "0020",
+      "memory": 3,
+      "name": "GUITAR LOOP",
+      "changed": 35
+    },
+    {
+      "file": "MEMORY003B.RC0",
+      "path": "ROLAND/DATA/MEMORY003B.RC0",
+      "bytes": 287795,
+      "sha256": "46d71a0d0245ad066814ac691419b8b801542a895174256730c3e65506ffb9b6",
+      "count": "0021",
+      "memory": 3,
+      "name": "GUITAR LOOP",
+      "changed": 35
+    },
+    {
+      "file": "MEMORY004A.RC0",
+      "path": "ROLAND/DATA/MEMORY004A.RC0",
+      "bytes": 287794,
+      "sha256": "b5258d812ea7cce5fb74559f20073ee0f4e865e9ab8786c8f5fd34802921c709",
+      "count": "0020",
+      "memory": 4,
+      "name": "BAND LAYER",
+      "changed": 27
+    },
+    {
+      "file": "MEMORY004B.RC0",
+      "path": "ROLAND/DATA/MEMORY004B.RC0",
+      "bytes": 287794,
+      "sha256": "6e6a917b81f9ce28cb00b46694dfd7836000309ecdaf6c2a7eac090938ffce34",
+      "count": "0021",
+      "memory": 4,
+      "name": "BAND LAYER",
+      "changed": 27
+    },
+    {
+      "file": "MEMORY005A.RC0",
+      "path": "ROLAND/DATA/MEMORY005A.RC0",
+      "bytes": 287796,
+      "sha256": "a986ab3cfb2e1da3a01a5d7d3f38e6544c7d7709e94090c58f0a5c77c4652908",
+      "count": "0020",
+      "memory": 5,
+      "name": "KARAOKE",
+      "changed": 30
+    },
+    {
+      "file": "MEMORY005B.RC0",
+      "path": "ROLAND/DATA/MEMORY005B.RC0",
+      "bytes": 287796,
+      "sha256": "938db085260d25bfe61304ebab3c6821fa68547809b9d88531473f3194b0c6be",
+      "count": "0021",
+      "memory": 5,
+      "name": "KARAOKE",
+      "changed": 30
+    },
+    {
+      "file": "MEMORY006A.RC0",
+      "path": "ROLAND/DATA/MEMORY006A.RC0",
+      "bytes": 287792,
+      "sha256": "b0042b9a231f16556e26e8272ce6232539857a9130e333062dd298123ca93cf1",
+      "count": "0020",
+      "memory": 6,
+      "name": "PRACTICE",
+      "changed": 27
+    },
+    {
+      "file": "MEMORY006B.RC0",
+      "path": "ROLAND/DATA/MEMORY006B.RC0",
+      "bytes": 287792,
+      "sha256": "f133eff134d25469ee9f92e341e8d0ef9c5031561675f7738d57d11b47ee2b6f",
+      "count": "0021",
+      "memory": 6,
+      "name": "PRACTICE",
+      "changed": 27
+    }
+  ]
+}

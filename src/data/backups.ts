@@ -6,7 +6,7 @@
  */
 import manifest from '../../docs/backups/manifest.json' with { type: 'json' };
 
-export type RestoreId = 'mc8-all-banks' | 'mc8-plan' | 'mc8-settings' | 'rc505-full' | 'rc505-memory01' | 'rc505-readme' | 'kernom-presets';
+export type RestoreId = 'mc8-all-banks' | 'mc8-plan' | 'mc8-settings' | 'rc505-full' | 'rc505-memory01' | 'rc505-memories' | 'rc505-readme' | 'kernom-presets';
 
 export interface BackupEntry {
   id: string;
@@ -79,6 +79,15 @@ export const RESTORE: Record<RestoreId, { steps: string[]; warning?: string }> =
       'Copy both files into ROLAND\\DATA on the RC-505 drive (replace). Nothing else.',
       'Leave storage mode, then power-cycle. Memory 01 (ASSIGN template) is back.',
     ],
+  },
+  'rc505-memories': {
+    steps: [
+      'Every step with ticks and checks is on /gear/rc505/memories. In short:',
+      'Back up first: MENU → USB → STORAGE, copy the whole ROLAND folder to a new folder on the laptop.',
+      'Extract this ZIP. Copy the ten files in its ROLAND\\DATA (MEMORY002A … MEMORY006B, A and B of each) into ROLAND\\DATA on the RC-505 drive → Replace the files in the destination. Nothing else: no SYSTEM files.',
+      'Eject the drive, [EXIT] out of storage mode, then power-cycle the RC-505.',
+    ],
+    warning: 'Replaces memories 02–06 (empty factory memories before this). Memory 01 is not in the ZIP. MC8 bank 2 buttons H–N act on the current track in these memories (see the page).',
   },
   'rc505-readme': {
     steps: ['What the backup holds: the ASSIGN table and how the A/B files work. Also inside the full zip.'],

@@ -16,7 +16,7 @@ npm run backups:upload -- <file or folder> --device <mc8|rc505|kernom> --what "<
 
 | Option | Meaning |
 |---|---|
-| `--restore <id>` | Restore steps shown on /backups: `mc8-all-banks`, `mc8-plan`, `mc8-settings`, `rc505-full`, `rc505-memory01`, `rc505-readme`, `kernom-presets` (defaults: `mc8-all-banks`, `rc505-full`, `kernom-presets`). Steps live in `RESTORE` in `src/data/backups.ts`. |
+| `--restore <id>` | Restore steps shown on /backups: `mc8-all-banks`, `mc8-plan`, `mc8-settings`, `rc505-full`, `rc505-memory01`, `rc505-memories`, `rc505-readme`, `kernom-presets` (defaults: `mc8-all-banks`, `rc505-full`, `kernom-presets`). Steps live in `RESTORE` in `src/data/backups.ts`. |
 | `--date YYYY-MM-DD` | When the backup was taken (default: the file's modified date). |
 | `--name <text>` | Display name (default: the file name). |
 | `--as <file>` | Stored file name (default: the file name; a folder becomes `<folder>.zip`). |

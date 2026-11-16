@@ -807,11 +807,14 @@ export const CAL_SECTIONS: CalSection[] = [
     label: '11',
     title: 'Put the system back',
     part: 'calibration',
+    added:
+      'Decided 2026-11-15: the four PREFERENCEs (MIC, MAIN, PHONES, RHYTHM) stay at MEMORY, so the new memories 02–06 bring their own settings. Skip step 32 (tick it as skipped). Step 33 still applies: load memory 01 and check. Memory 01 may show PHONES OUT and MASTER OUT 100 (its own factory values); that is expected, do not WRITE memory 01.',
     steps: [
       {
         n: 32,
         id: 'cal-32',
         title: 'PREFERENCE back to SYSTEM',
+        added: 'Skipped since 2026-11-15: leave the PREFERENCEs at MEMORY (see the note above). Tick this step without changing anything.',
         body: [{ list: ['[MENU] → INPUT → SETUP → PREFERENCE: MIC = **SYSTEM**.', '[MENU] → OUTPUT → SETUP → PREFERENCE: MAIN, PHONES, RHYTHM = **SYSTEM**.'] }],
       },
       {
@@ -834,6 +837,7 @@ export const CAL_SECTIONS: CalSection[] = [
     where: 'memory 97: factory tracks + the new targets',
     part: 'mc8',
     intro: ['Memory 98’s odd track settings would get in the way, so the test uses a second scratch memory with factory tracks.'],
+    added: 'Added 2026-11-15: the answers here only change ASSIGN settings. Memories 02–06 are regenerated from them afterwards and loaded again the same way (/gear/rc505/memories).',
     fields: [
       {
         id: 's12-mc8',
