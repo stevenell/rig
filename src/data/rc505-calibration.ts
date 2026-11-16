@@ -662,6 +662,7 @@ export const CAL_SECTIONS: CalSection[] = [
           'MODE: the bank settings ([LOOP] → [▶] → knob [2], under TRACK), with BANK showing A.',
           'Slots: hold TRACK FX [EDIT] and at once press the letter (top line A-A … A-D). The effect name after “Slot” goes in FX TYPE on knob [1].',
           'Slot A’s second “TYPE” (MIX) is BEAT REPEAT’s own TYPE, on the knob next to FX TYPE; LENGTH is beside it.',
+          'LENGTH: THRU, at the far left, is not a length; it means no repeat. The note lengths come after it, longest first, so the shortest is the last one: turn the knob all the way to the right (Parameter Guide p.43).',
         ],
         body: [
           '**Bank A:** MODE **MULTI** (in MULTI the beat FX can only go on slot A).',
