@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GEAR, gearById } from '../src/data/gear.ts';
 import { AUDIO_LANES, SHOPPING, STEREO_NOTES } from '../src/data/chain.ts';
-import { MONITOR_FEED, MONITOR_FEED_GEAR, MONITOR_RUNS } from '../src/data/monitors.ts';
+import { MONITOR_FEED, MONITOR_FEED_GEAR, MONITOR_ROOM, MONITOR_ROOM_FACTS, MONITOR_RUNS } from '../src/data/monitors.ts';
 import { loadFor } from '../src/data/power.ts';
 import { SETUP_STEPS, STILL_TO_VERIFY, type SetupItem } from '../src/data/setup.ts';
 
@@ -66,16 +66,20 @@ test('signal path: RC-505 MAIN → TS-to-RCA → CleanBox → XLR → Kali XLR i
   assert.match(STEREO_NOTES.join('\n'), /RC-505 MAIN L\/R → ART CleanBox → balanced XLR → the Kali LP-8 pair/);
 });
 
-test('level setting: Kali knobs at the 0 dB detent, CleanBox up from fully down, RC-505 OUTPUT LEVEL is the volume', () => {
+test('level setting: Kali knobs at the 0 dB detent, CleanBox up from fully down, right Kali balanced by ear, RC-505 OUTPUT LEVEL is the volume', () => {
   const l = MONITOR_FEED.level;
-  assert.equal(l.length, 7);
+  assert.equal(l.length, 8);
   assert.match(l[0], /CleanBox BALANCED OUTPUT LEVEL fully down, RC-505 OUTPUT LEVEL down/);
   assert.match(l[1], /0 dB centre detent/);
   assert.match(l[2], /then the CleanBox .* then the Kalis/);
   assert.match(l[3], /RC-505 OUTPUT LEVEL up to the position you normally play at/);
   assert.match(l[4], /bring the CleanBox BALANCED OUTPUT LEVEL up slowly/);
   assert.match(l[5], /clipping/);
-  assert.match(l[6], /RC-505 OUTPUT LEVEL is the room volume/);
+  assert.match(l[1], /right one comes up a little in step 7/);
+  assert.match(l[6], /raise the right Kali\u2019s knob above the detent until it sits in the middle: about 2–3 dB/);
+  assert.match(l[6], /CleanBox cannot do this: its one knob sets both channels/);
+  assert.match(l[7], /RC-505 OUTPUT LEVEL is the room volume/);
+  assert.match(MONITOR_FEED.levelNote, /the right one a little above it, for the off-centre playing spot/);
   assert.match(MONITOR_FEED.levelNote, /replaces the old advice/);
   assert.match(MONITOR_FEED.levelNote, /about 14 dB under/);
   assert.match(MONITOR_FEED.levelNote, /up to \+21 dB, ART/);
@@ -95,7 +99,8 @@ test('the old cabling advice is gone: no TS into the Kali TRS inputs, no 3 m pla
 
 test('hum: balanced run lets a Kali use another outlet; the fix is never a lifted mains ground', () => {
   const h = MONITOR_FEED.hum.join('\n');
-  assert.match(h, /far speaker can be on another outlet: the long runs are balanced/);
+  assert.match(h, /Kalis can be on different outlets from the rig: the long runs are balanced/);
+  assert.match(h, /Preferably both Kalis share one outlet with each other \(to confirm\)/);
   assert.match(h, /one-outlet rule still holds for everything else/);
   assert.match(h, /grounded 3-pin outlet/);
   assert.match(h, /no ground-lift switch .* not a transformer or isolator/);
@@ -116,18 +121,96 @@ test('cable routing: away from mains, right-angle crossings, loose coils, slack 
   assert.match(r, /50 cm of slack at the desk/);
 });
 
-test('Kali placement and outlets are marked to confirm, not invented; boundary EQ stays general', () => {
+test('Kali placement is what Steven said: a 3 ft shelf across the room, 12 ft and 16 ft away, on other outlets; the general table stays', () => {
+  assert.deepEqual(MONITOR_ROOM_FACTS, { shelfFt: 3, listenLeftFt: 12, listenRightFt: 16, cabinetMm: 419 });
+  assert.match(MONITOR_ROOM.lede, /shelf about 3 ft \(0\.9 m\) off the floor, on the opposite side of the room from where he plays guitar, on different outlets from the rig/);
+  assert.match(MONITOR_ROOM.lede, /about 12 ft from the left speaker and about 16 ft from the right/);
+  assert.match(MONITOR_ROOM.lede, /small room PA, not near-field monitors/);
   const s = kali.settings!.join('\n');
-  assert.match(s, /moved off the synth desk\u2019s rear corners to positions around the room/);
+  assert.match(s, /In this rig \(since Nov 2026\): both on a shelf about 3 ft \(0\.9 m\) high, on the opposite side of the room from the playing position/);
   assert.match(s, /Boundary EQ \(DIP 1–3\)/);
-  assert.match(s, /Placement: tweeters at ear height/);
-  assert.doesNotMatch(s, /on stands just clear of the synth desk|1\.3–1\.4 m apart|Close to the wall: boundary EQ up, down, down/);
-  assert.match(kali.power!, /which outlets: to confirm/);
+  assert.match(s, /stands close to a wall = up, down, down/, 'the general table is kept');
+  assert.match(s, /Placement, in general \(near-field use\): tweeters at ear height/);
+  assert.match(s, /419 H × 254 W × 286 D mm/, 'the cabinet height the tweeter estimate uses');
+  assert.doesNotMatch(s, /on stands just clear of the synth desk|1\.3–1\.4 m apart|positions around the room|Where each one stands/);
+  assert.match(kali.role, /shelf on the opposite side of the room from the playing position/);
+  assert.match(kali.power!, /far side of the room, different outlet\(s\) from the rig \(Steven\); whether both speakers share one outlet: to confirm/);
+  // Nothing on the site still says the placement is unknown or near the desk.
+  const site = [all(kali), all(box), ...MONITOR_FEED.hookup, MONITOR_FEED.lede, ...MONITOR_FEED.toConfirm, ...STILL_TO_VERIFY].join('\n');
+  assert.doesNotMatch(site, /Where each Kali now stands|Which wall outlet each Kali uses|near where it stands|stand around the room/);
+});
+
+test('shelf and boundary EQ advice: front edge, 9 kg, pads optional, no cubby; up-down-down as a starting point', () => {
+  const sh = MONITOR_ROOM.shelf.join('\n');
+  assert.match(sh, /cabinet is 419 mm tall, so the tweeter, near the top of the cabinet, sits at about 4 ft \(1\.2 m\): close to seated ear height\. An estimate/);
+  assert.match(sh, /about 9 kg per speaker without flexing or rattling/);
+  assert.match(sh, /front edge, so the sound does not bounce off the shelf surface/);
+  assert.match(sh, /Foam isolation pads underneath: optional, about \$15–20 a pair/);
+  assert.match(sh, /port is on the front, so standing close to the wall behind is fine\. An enclosed cubby will sound boomy/);
+  assert.match(sh, /Turn each speaker toward the playing position/);
+  const [start, boom, diagram, confirm] = MONITOR_ROOM.eq;
+  assert.match(start, /^Starting point for the front edge of a shelf close to a wall: DIP 1 up, 2 down, 3 down/);
+  assert.match(boom, /LF trim at −2 dB/);
+  assert.match(diagram, /diagram printed on the speaker wins/);
+  assert.match(confirm, /^To confirm by ear/);
+  assert.match(kali.settings!.find((x) => x.startsWith('Boundary EQ'))!, /This rig, front edge of a shelf close to a wall: start with the "close to a wall" row \(up, down, down\) on both, to confirm by ear/);
+});
+
+test('off-centre balance: right Kali about 2–3 dB up, the one exception to the detent; the numbers follow from the distances', () => {
+  const { listenLeftFt: near, listenRightFt: far } = MONITOR_ROOM_FACTS;
+  const diff = 20 * Math.log10(far / near);
+  assert.ok(diff > 2 && diff < 3, `${diff.toFixed(2)} dB is "about 2–3 dB"`);
+  assert.equal(diff.toFixed(1), '2.5');
+  const b = MONITOR_ROOM.balance.join('\n');
+  assert.match(b, /image leans left/);
+  assert.match(b, /raise the right Kali\u2019s volume knob above the centre detent until it sits in the middle\. Expect about 2–3 dB \(16 ft against 12 ft works out at about 2\.5 dB\)/);
+  assert.match(b, /one exception to "both Kali knobs at the 0 dB detent"/);
+  assert.match(b, /single stereo knob sets both channels/);
+  assert.match(b, /Headphones \(RC-505 PHONES\) remain the place to judge stereo detail/);
+  assert.match(kali.settings!.find((x) => x.startsWith('Level:'))!, /except that the right speaker ends up a little above it \(about 2–3 dB, by ear\)/);
+  assert.match(kali.io!, /−∞ to \+6 dB, centre detent at 0 dB/, 'the knob has the headroom');
+});
+
+test('other players and the vocal mic: centred parts, level for whoever is nearest, feedback rules, outlets', () => {
+  const p = MONITOR_ROOM.players.join('\n');
+  assert.match(p, /drummer sits much nearer the left speaker, and a third player \(bass or vocals\) very near the right/);
+  assert.match(p, /RC-505 track pans centred, Rolls MX28 pans centred/);
+  assert.match(p, /roughly 12 dB louder at 3 ft from a speaker than at 12 ft/);
+  assert.equal(Math.round(20 * Math.log10(MONITOR_ROOM_FACTS.listenLeftFt / 3)), 12);
+  assert.match(p, /about 1 ms per foot, so about 11–14 ms at 12–16 ft/);
+  // Speed of sound about 1125 ft/s: 12 ft and 16 ft.
+  assert.deepEqual([12, 16].map((ft) => Math.round((ft / 1125) * 1000)), [11, 14]);
+  const m = MONITOR_ROOM.mic.join('\n');
+  assert.match(m, /beside or behind the speaker\u2019s front, never in front of it, and point the mic away/);
+  assert.match(m, /memory 05 KARAOKE, whose MIC2 reverb is on as soon as it loads/);
+  assert.match(m, /Phenyx Pro PTU-X wireless XLR sets/);
+  assert.match(m, /bass through the rig near a speaker is fine: there is no microphone/);
+  const o = MONITOR_ROOM.outlets.join('\n');
+  assert.match(o, /grounded wall outlet on that side of the room: different outlet\(s\) from the rig\. That is fine because the feed is balanced/);
+  assert.match(o, /Preferably both Kalis on the same outlet as each other \(to confirm\)/);
+  assert.match(MONITOR_ROOM.basis, /shelf height, the distances and the outlets are Steven\u2019s/);
+  assert.match(MONITOR_ROOM.basis, /not from a Kali document/);
+  assert.match(kali.gotchas!.join('\n'), /vocal mic near the right speaker can feed back/);
+});
+
+test('to confirm: what Steven has now said is off the list, the open points stay', () => {
+  const c = MONITOR_FEED.toConfirm;
+  assert.equal(c.length, 9);
+  for (const re of [/Exact CleanBox model/, /XLR cables: the length of each \(50 ft assumed/, /two 1\/4" TS → RCA are needed/, /Whether both Kalis share one wall outlet/, /how far it is from the wall behind, and whether it is open or an enclosed cubby/, /Boundary EQ: DIP 1 up, 2 down, 3 down is a starting point\. Confirm by ear/, /CleanBox adapter/, /Whether any hum is audible/]) {
+    assert.ok(c.some((x) => re.test(x)), String(re));
+  }
   const u = kali.unverified!.join('\n');
-  for (const re of [/Placement since the move/, /Outlets: which wall outlet/, /XLR cables: 50 ft assumed/]) assert.match(u, re);
-  const c = MONITOR_FEED.toConfirm.join('\n');
-  for (const re of [/Exact CleanBox model/, /XLR cables: the length of each \(50 ft assumed/, /Where each Kali now stands/, /Which wall outlet each Kali uses/, /CleanBox adapter/]) assert.match(c, re);
-  assert.ok(STILL_TO_VERIFY.some((v) => /Kali monitors on the CleanBox/.test(v)));
+  for (const re of [/The shelf: how far it is from the wall behind/, /starting points, not yet set by ear/, /Tweeter height \(about 1\.2 m\): an estimate/, /Whether both speakers share one outlet with each other/, /XLR cables: 50 ft assumed/, /Whether any hum is audible/]) assert.match(u, re);
+  assert.doesNotMatch(u, /Placement since the move|Outlets: which wall outlet/);
+  const v = STILL_TO_VERIFY.find((x) => /Kali monitors on the CleanBox/.test(x))!;
+  assert.match(v, /whether both speakers share one outlet, and the shelf \(distance from the wall, open or enclosed\) are unconfirmed/);
+  assert.doesNotMatch(v, /where the speakers now stand/);
+});
+
+test('wireless ideas are marked untested', () => {
+  const link = gearById('spark-link')!.settings!.join('\n');
+  assert.match(link, /Idea, untested: the two sets could carry the Alesis module\u2019s stereo outs .* into the Rolls MX28\. Start with the module volume low\. The catch: the TX turns off after 15 min of silence/);
+  assert.match(gearById('joyo-jw06')!.settings!.join('\n'), /Idea, untested: it could carry a bass across the room/);
 });
 
 test('purchases: CleanBox and XLRs marked bought, short TS → RCA leads to get, the 3 m Kali TS item is gone', () => {
@@ -152,12 +235,14 @@ test('the section renders on both gear pages and /setup has the step', () => {
   assert.deepEqual(MONITOR_FEED_GEAR, ['cleanbox', 'kali-lp8']);
   for (const id of MONITOR_FEED_GEAR) assert.ok(gearById(id), id);
   const page = readFileSync(new URL('../src/pages/gear/[id].astro', import.meta.url), 'utf8');
-  for (const a of ['monitor-feed', 'monitor-level', 'monitor-hum', 'monitor-routing']) assert.ok(page.includes(`id="${a}"`), a);
+  for (const a of ['monitor-feed', 'monitor-level', 'monitor-hum', 'monitor-routing', 'monitor-room', 'monitor-eq', 'monitor-balance', 'monitor-players', 'monitor-mic']) assert.ok(page.includes(`id="${a}"`), a);
+  assert.ok(page.includes('>Balance for the off-centre spot<'), 'the heading the Kali Level setting points to');
+  for (const k of ['shelf', 'eq', 'balance', 'players', 'mic', 'outlets']) assert.ok(page.includes(`MONITOR_ROOM.${k}.map`), k);
   const step = SETUP_STEPS.find((s) => s.id === 'kali-cleanbox')!;
   assert.deepEqual(step.gear, ['rc505', 'cleanbox', 'kali-lp8']);
   const texts = (items: SetupItem[]) => items.flatMap((i) => (typeof i === 'string' ? [i] : [i.title, ...i.items]));
   const t = texts(step.items);
-  for (const line of [...MONITOR_FEED.hookup, ...MONITOR_FEED.level, ...MONITOR_FEED.routing]) assert.ok(t.includes(line));
+  for (const line of [...MONITOR_ROOM.shelf, ...MONITOR_ROOM.eq, ...MONITOR_FEED.hookup, ...MONITOR_FEED.level, ...MONITOR_FEED.routing]) assert.ok(t.includes(line));
   const cats = GEAR.filter((g) => g.category === 'monitoring').sort((a, b) => (a.chainOrder ?? 99) - (b.chainOrder ?? 99)).map((g) => g.id);
   assert.ok(cats.indexOf('cleanbox') < cats.indexOf('kali-lp8'), 'the CleanBox lists before the Kalis');
 });

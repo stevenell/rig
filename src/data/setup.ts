@@ -15,7 +15,7 @@ import { rigPresets } from './kernom.ts';
 import { LVX, LVX_GLOBALS, LVX_SLOTS } from './lvx.ts';
 import { BANKS, PLAN_VERSION, RC505_ASSIGNS, chOf, nameOf } from './mc8.ts';
 import { BUILD_BANKS, BUILD_TARGETS } from './mc8-build.ts';
-import { MONITOR_FEED } from './monitors.ts';
+import { MONITOR_FEED, MONITOR_ROOM } from './monitors.ts';
 import { LED_LABEL, NS_FIRMWARE, NS_GLOBALS, NS_GLOBALS_STEPS, NS_RESET, NS_VERIFY } from './nightsky.ts';
 import { ACS1_PRESETS, ELIPSE, GATE, PITCH_FORK } from './pedal-presets.ts';
 import { pfRecipeAt } from './pitchfork.ts';
@@ -403,12 +403,17 @@ export const SETUP_SECTIONS: SetupSection[] = [
         gear: ['rc505', 'cleanbox', 'kali-lp8'],
         items: [
           MONITOR_FEED.lede,
+          { title: 'Speakers on the shelf:', items: MONITOR_ROOM.shelf },
+          { title: 'Boundary EQ (a starting point):', items: MONITOR_ROOM.eq },
           { title: 'Hookup:', items: MONITOR_FEED.hookup },
           { title: 'Set the level:', items: MONITOR_FEED.level },
           { title: 'Cable routing:', items: MONITOR_FEED.routing },
           'If a speaker hums, follow the steps at /gear/kali-lp8#monitor-hum. Never lift a mains ground pin.',
+          'With other players in the room, or a vocal mic near the right speaker: read "Other players" and the feedback note on the Kali page first.',
         ],
         links: [
+          { href: '/gear/kali-lp8#monitor-room', label: 'Shelf, EQ and balance' },
+          { href: '/gear/kali-lp8#monitor-players', label: 'Other players and the vocal mic' },
           { href: '/gear/kali-lp8#monitor-feed', label: 'Hookup, level and hum' },
           { href: '/gear/cleanbox', label: 'ART CleanBox' },
         ],
@@ -728,7 +733,7 @@ export const STILL_TO_VERIFY: string[] = [
   `ACS1 gate scale (CC${GATE.cc} = ${GATE.on} for ${GATE.display} and ${GATE.heavy} for ${GATE.heavyDisplay} assume a 0.0–10.0 screen) and CC30 bypass polarity are inferred.`,
   'Tensor PC numbering (0- or 1-based), the Kernom CC28 on/off values and the Volca Drum single-channel note numbers are unconfirmed.',
   'Desk NightSky: the Hotone sweep over MIDI (128 steps) is untested; the fallback is a long TRS to the NightSky EXP jack.',
-  'Kali monitors on the CleanBox: the exact CleanBox model, the XLR cable lengths, where the speakers now stand and which outlets they use are unconfirmed, and no hum test has been done with a speaker on its own outlet (/gear/kali-lp8#monitor-feed).',
+  'Kali monitors on the CleanBox: the exact CleanBox model, the XLR cable lengths, the TS → RCA leads, whether both speakers share one outlet, and the shelf (distance from the wall, open or enclosed) are unconfirmed. The boundary EQ and the right speaker\u2019s extra 2–3 dB are starting points to set by ear, and no hum test has been done with the speakers on outlets across the room (/gear/kali-lp8#monitor-feed).',
 ];
 
 export const SETUP_STEPS: SetupStep[] = SETUP_SECTIONS.flatMap((s) => s.steps);

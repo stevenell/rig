@@ -27,7 +27,7 @@ test('two One Beat strips, each 6 AC + 2 USB-C + 2 USB-A ports listed once', () 
 test('split: board-side gear and the CleanBox on A, desk gear on B, the Kalis off the strips, nothing double-booked', () => {
   const devices = ports.filter((p) => p.device).map((p) => p.device!);
   assert.equal(new Set(devices).size, devices.length, `double-booked: ${devices.join(', ')}`);
-  assert.deepEqual(stripOf('kali-lp8'), [], 'the Kalis moved out into the room: outlets to confirm, not a strip');
+  assert.deepEqual(stripOf('kali-lp8'), [], 'the Kalis moved to a shelf across the room: wall outlets over there, not a strip');
   assert.deepEqual(stripOf('cleanbox').map((p) => p.id), ['a-ac4'], 'the CleanBox adapter took the left Kali outlet');
   assert.equal(ports.find((p) => p.id === 'b-ac3')!.device, undefined, 'the right Kali outlet is spare');
   for (const d of devices) assert.ok(gearById(d), `unknown gear ${d}`);
@@ -88,7 +88,7 @@ test('NightSky: own 9 V center-negative adapter on strip A, off the board supply
 
 test('loads point at the strips, the oraimo is spare and grounded', () => {
   assert.match(loadFor('rc505')!.supply, /strip A/);
-  assert.match(loadFor('kali-lp8')!.supply, /wall outlet near each speaker: to confirm/);
+  assert.match(loadFor('kali-lp8')!.supply, /wall outlets on the far side of the room, different from the rig\u2019s \(whether both speakers share one outlet: to confirm\)/);
   assert.doesNotMatch(loadFor('kali-lp8')!.supply, /strip [AB] AC/);
   assert.match(loadFor('cleanbox')!.supply, /strip A AC 4/);
   assert.equal(loadFor('cleanbox')!.output, undefined);
@@ -128,7 +128,7 @@ test('synth desk layout: everything on the desk, nothing overlapping', () => {
 test('synth desk is the owned FlexiSpot EN1: rack on the top, Kalis no longer drawn at its corners, 3 m patch bay leads to the RC-505', () => {
   assert.equal(gearById(DESK.gear)?.status, 'owned');
   assert.ok(DESK_RACK.x >= 0 && DESK_RACK.x + DESK_RACK.w <= DESK.w && DESK_RACK.y + DESK_RACK.d <= DESK.d);
-  assert.equal((desk as Record<string, unknown>).DESK_KALIS, undefined, 'the Kalis moved off the desk corners: placement to confirm, so nothing is drawn');
+  assert.equal((desk as Record<string, unknown>).DESK_KALIS, undefined, 'the Kalis moved off the desk corners to a shelf across the room, so nothing is drawn');
   assert.ok(!DESK_LAYOUT.some((i) => i.gear === 'kali-lp8'));
   const box = DESK_LAYOUT.find((i) => i.gear === 'cleanbox')!;
   assert.ok(box.planned, 'the CleanBox spot is a suggestion (dashed)');

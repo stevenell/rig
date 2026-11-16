@@ -307,7 +307,7 @@ export const LOADS: Load[] = [
     plug: 'IEC mains cord (one per speaker)',
     mA: null,
     basis: 'Internal switch-mode supply; Kali does not publish the mains draw (100 W of amplifier per speaker). Budgeted at 60 W each',
-    supply: 'A grounded wall outlet near each speaker: to confirm. Off the strips since the speakers moved out around the room',
+    supply: 'Grounded wall outlets on the far side of the room, different from the rig\u2019s (whether both speakers share one outlet: to confirm). Off the strips since the speakers moved to a shelf across the room',
     note: 'Fed over balanced XLR from the CleanBox, so a speaker may be on a different outlet from the rig (see the Kali gear page for hum). Each outlet must be grounded: check with the outlet tester.',
   },
   // ── Bass rig: supply UNKNOWN (see BASS_RIG_POWER) ──
@@ -638,7 +638,7 @@ const spare = (id: string, port: string, kind: StripPortKind, what = 'Spare'): S
  * A (board side) takes everything at the left end: the board's CS11 lead, the RC-505,
  * the NightSky and the ART CleanBox. B (centre rear, under the rack) takes the rack and
  * the KeyStep, so no desk cord crosses the desk. The Kalis left the strips in Nov 2026
- * when they moved out around the room (outlets to confirm).
+ * when they moved to a shelf across the room (different outlets from the rig; whether they share one: to confirm).
  */
 export const STRIPS: StripPlan[] = [
   {
@@ -693,7 +693,7 @@ export const STRIP_NOTES: { buy: string[]; grounding: string[]; cautions: string
   buy: ['Strip B: a second One Beat OB6W3C (same model as strip A), about $15–25 on Amazon (price varies; check it is the 6-outlet, 2× USB-C + 2× USB-A version).'],
   grounding: [
     'Plug both strips into the same wall outlet behind the desk (its two receptacles), or at least outlets on the same circuit: never one on a circuit from another room. Two ground points a long way apart are the classic hum loop through the audio cables: everything from the board to the RC-505 and the CleanBox is joined by unbalanced leads, and the MX28 on strip B feeds the RC-505 on strip A.',
-    'The Kalis are the one exception. Since Nov 2026 they stand around the room, fed from the ART CleanBox over balanced XLR, so each plugs into a grounded wall outlet near it (which outlets: to confirm), even one on another circuit. A balanced input cancels most of the hum that an unbalanced one would pick up between two grounds. The CleanBox is not an isolator, though: if a speaker hums, follow the steps on the Kali gear page. Never lift a mains ground pin to cure it.',
+    'The Kalis are the one exception. Since Nov 2026 they stand on a shelf on the opposite side of the room, fed from the ART CleanBox over balanced XLR, so they plug into grounded wall outlets over there, different from the rig\u2019s, even on another circuit. Preferably both speakers on one outlet (to confirm). A balanced input cancels most of the hum that an unbalanced one would pick up between two grounds. The CleanBox is not an isolator, though: if a speaker hums, follow the steps on the Kali gear page. Never lift a mains ground pin to cure it.',
     'Never plug strip B into strip A (or either into an extension cord or the oraimo). One Beat\u2019s FAQ: "Never connect strip-to-strip"; daisy-chaining defeats the surge protection and the breaker, and UL listings forbid it.',
     'The two strips carry about 60 W (about 180 W for the whole rig with the Kalis, budgeted at 60 W each on their own outlets), far under one 15 A circuit, so sharing the outlet is not a load problem. Some safety guides ask for one strip per duplex outlet: if the room has another grounded outlet on the same circuit within reach, that is just as good.',
   ],
@@ -823,7 +823,7 @@ export function powerWarnings(nameOf: (device: string) => string = (d) => d): st
     'MC8 Pro needs at least 500 mA (600 mA with the relay ports, which are unused): CS11 output 1. Never a 250 mA output.',
     'LVX, ACS1 and POG3 publish only "300 mA minimum" supply ratings (POG3: a 300 mA draw), so they take XP5 outputs 2–4 at 500 mA, nearest them on the left. The NightSky (300 mA minimum) is on the synth desk on its own Strymon 9 V adapter (strip A AC 3), so CS11 output 2 is free. The Ridge and Moho (250 mA minimum, 300 recommended) are on CS11 outputs 11 and 10 at 500 mA, and the Elipse on XP5 5: every Kernom has a 500 mA output.',
     'DIP switches for CS11 outputs 3–6 must all be OFF (9 V). The HM300 and tuner sit on outputs 3–4 (5–6 are spare), and the NightSky/Ridge are 9 V maximum.',
-    'RC-505mkII draws about 1 A: its own PSB-1U only (on One Beat strip A AC 2). The Kali monitors are mains (IEC), each on a wall outlet near it. The ART CleanBox runs on its own included adapter (strip A AC 4). VT-12 is a 3 V device. The KeyStep 37 mk2 is USB-C only and the Alesis module is center-positive: none of these go on the board supply. The Volcas are center-positive too: they live on the synth desk (see "Synth desk" below).',
+    'RC-505mkII draws about 1 A: its own PSB-1U only (on One Beat strip A AC 2). The Kali monitors are mains (IEC), on wall outlets across the room from the rig. The ART CleanBox runs on its own included adapter (strip A AC 4). VT-12 is a 3 V device. The KeyStep 37 mk2 is USB-C only and the Alesis module is center-positive: none of these go on the board supply. The Volcas are center-positive too: they live on the synth desk (see "Synth desk" below).',
     `${s.outputsFree} outputs are free for new pedals (${ALL_OUTPUTS.filter((o) => !outputUse(o.id).loads.length).map((o) => `${o.unit} ${o.n} (${o.mA} mA)`).join(', ')}).`,
     'Bass corner power is UNKNOWN but separate: the second GTP7000 and the Fig Fumb are not on the board supply. See "Bass corner" below.',
   );

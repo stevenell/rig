@@ -55,11 +55,11 @@ export const AUDIO_LANES: Lane[] = [
   },
   {
     title: 'Room monitors',
-    note: `The Kalis stand around the room, so the RC-505\u2019s unbalanced MAIN outputs go into an ART CleanBox beside it, and balanced XLR makes the long runs (about ${MONITOR_RUNS.leftFt} ft to the left speaker, ${MONITOR_RUNS.rightFt} ft to the right). Hookup, level and hum steps on the Kali gear page.`,
+    note: `The Kalis stand on a shelf on the opposite side of the room, so the RC-505\u2019s unbalanced MAIN outputs go into an ART CleanBox beside it, and balanced XLR makes the long runs (about ${MONITOR_RUNS.leftFt} ft to the left speaker, ${MONITOR_RUNS.rightFt} ft to the right). Hookup, level, placement and hum steps on the Kali gear page.`,
     nodes: [
       { label: 'Boss RC-505mkII', sub: 'MAIN L/MONO + R · unbalanced, −10 dBu nominal', gear: 'rc505' },
       { label: 'ART CleanBox', sub: 'UNBALANCED INPUT 1 + 2 (RCA) → BALANCED OUTPUT 1 + 2 (XLR) · one level knob · model to confirm', gear: 'cleanbox', link: '2× 1/4" TS → RCA (0.5–1 m)', signal: 'stereo' },
-      { label: 'Kali LP-8 pair', sub: 'XLR inputs · nothing in TRS · DIP 8 down (RCA off) · volume at 0 dB detent · placement to confirm', gear: 'kali-lp8', link: `2× XLR (${MONITOR_RUNS.cableFt} ft assumed)`, signal: 'stereo' },
+      { label: 'Kali LP-8 pair', sub: 'XLR inputs · nothing in TRS · DIP 8 down (RCA off) · volume at 0 dB detent (right about 2–3 dB up) · on a shelf across the room', gear: 'kali-lp8', link: `2× XLR (${MONITOR_RUNS.cableFt} ft assumed)`, signal: 'stereo' },
     ],
   },
   {

@@ -6,7 +6,7 @@ import NightSkyUsed from '../../components/NightSkyUsed.astro';
 import Notes from '../../components/Notes.astro';
 import { CATEGORY_LABEL, gearById } from '../../data/gear';
 import { KIND_LABEL, fmtBytes, manualHref, manualsFor } from '../../data/manuals';
-import { MONITOR_FEED, MONITOR_FEED_GEAR } from '../../data/monitors';
+import { MONITOR_FEED, MONITOR_FEED_GEAR, MONITOR_ROOM } from '../../data/monitors';
 import { overridesFor } from '../../data/overrides';
 import { loadFor, outputLabel } from '../../data/power';
 import { listNotes } from '../../lib/db';
@@ -106,6 +106,35 @@ const lesson = lessonForGear(g.id);
         <div class="flag">
           <strong>To confirm</strong>
           <ul>{MONITOR_FEED.toConfirm.map((s) => <li>{s}</li>)}</ul>
+        </div>
+        {g.id !== 'kali-lp8' && (
+          <p class="muted">Where the speakers stand, the boundary EQ and the left/right balance: <a href="/gear/kali-lp8#monitor-room">Kali LP-8 page</a>.</p>
+        )}
+      </>
+    )
+  }
+
+  {
+    g.id === 'kali-lp8' && (
+      <>
+        <h2 id="monitor-room">{MONITOR_ROOM.title}</h2>
+        <p class="muted">{MONITOR_ROOM.lede}</p>
+        <div class="card">
+          <h3 style="margin-top:0">On the shelf</h3>
+          <ul class="tight">{MONITOR_ROOM.shelf.map((s) => <li>{s}</li>)}</ul>
+          <h3 id="monitor-eq">Boundary EQ: a starting point</h3>
+          <ul class="tight">{MONITOR_ROOM.eq.map((s) => <li>{s}</li>)}</ul>
+          <h3 id="monitor-balance">Balance for the off-centre spot</h3>
+          <ul class="tight">{MONITOR_ROOM.balance.map((s) => <li>{s}</li>)}</ul>
+          <h3 id="monitor-players">Other players</h3>
+          <ul class="tight">{MONITOR_ROOM.players.map((s) => <li>{s}</li>)}</ul>
+          <h3>Outlets</h3>
+          <ul class="tight">{MONITOR_ROOM.outlets.map((s) => <li>{s}</li>)}</ul>
+        </div>
+        <div class="flag">
+          <strong id="monitor-mic">Vocal mic near the right speaker: feedback risk</strong>
+          <ul>{MONITOR_ROOM.mic.map((s) => <li>{s}</li>)}</ul>
+          <small style="display:block;margin-top:6px">{MONITOR_ROOM.basis} KARAOKE memory: <a href="/gear/rc505/memories">RC-505 memories 02–06</a>.</small>
         </div>
       </>
     )

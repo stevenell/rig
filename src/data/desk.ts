@@ -45,8 +45,8 @@ const tier = { top: DESK_RACK.y + 5, middle: DESK_RACK.y + 100, bottom: DESK_RAC
 
 /**
  * The Kali LP-8 pair is no longer drawn here. Until Nov 2026 the two stood on stands just off the
- * desk's rear corners; they have moved to positions around the room on long XLR runs from the
- * ART CleanBox (placement to confirm: see the Kali gear page and monitors.ts).
+ * desk's rear corners; they have moved to a shelf on the opposite side of the room, on long XLR
+ * runs from the ART CleanBox (see the Kali gear page and monitors.ts).
  */
 
 /** Under the desktop, left rear (board side): One Beat strip A (127 × 48 mm), outlets facing the board. */
@@ -79,9 +79,9 @@ export const DESK_PLACEMENT = [
   'The FlexiSpot EN1 stands against the wall to the right of the board, its left end 20–30 cm from the board\u2019s rear-right corner, where the MOD 2 patch bay is. Turn right from the board and the RC-505 is in front of you.',
   'Volca rack back right, 3–5 cm off the wall so the Volcas\u2019 top-rear jacks and plugs clear it. Its bottom-left slot (the Rolls MX28) sits right behind the RC-505; the KeyStep goes in front of the rack with about 13 cm between them.',
   'Two One Beat strips are screwed under the desktop, so they travel with everything on the desk. Strip A (owned) at the left rear, board side: CS11, RC-505, NightSky adapter, CleanBox adapter. Strip B (to buy) at the centre rear under the rack\u2019s left edge: Volca Mix, MX28, KeyStep, Thru5. Both 5 ft cords drop to the same wall outlet behind the desk\u2019s left end (B\u2019s runs about 40 cm left first): at full height (121 cm) check they still hang loose. The CS11 lead to the board needs about 1.5–1.8 m (see /board#strip).',
-  'Kali LP-8 monitors: no longer at the desk\u2019s rear corners. Since Nov 2026 they stand around the room, fed from the ART CleanBox on the desk over two long XLR runs (about 40 ft to the left speaker, 35 ft to the right, along the edge of the room). Where each stands and which outlet it uses: to confirm (see the Kali gear page).',
+  'Kali LP-8 monitors: no longer at the desk\u2019s rear corners. Since Nov 2026 they stand on a shelf about 3 ft (0.9 m) high on the opposite side of the room from the playing position, fed from the ART CleanBox on the desk over two long XLR runs (about 40 ft to the left speaker, 35 ft to the right, along the edge of the room). They use outlets over there, not the rig\u2019s (see the Kali gear page).',
   'ART CleanBox (117 × 109 mm, 47 mm tall): on the desk beside the RC-505. Suggested spot, to confirm: right behind the RC-505 next to the NightSky, so the two TS → RCA leads from MAIN L/MONO and MAIN R stay short. Its adapter goes on strip A AC 4.',
-  'Kali height, wherever they end up: tweeters at ear height for where you listen, or tilted to point at your ears. They do not move with the desk, so pick for standing with the guitar or for sitting (see the Kali gear page for placement and boundary EQ).',
+  'Kali height: on the 3 ft shelf the tweeters sit at about 4 ft (1.2 m), close to seated ear height (an estimate). They do not move with the desk. Turn each toward the playing position (see the Kali gear page for the shelf, boundary EQ and left/right balance).',
   'Heights: a memory preset for seated synth work (about 71–76 cm) and one for standing with the guitar (start at 95–105 cm, so the RC-505 faders are reachable over the guitar). The rack\u2019s top tier is about 28 cm above the desk top.',
   'Size check: the RC-505 (420 × 234) and the KeyStep (547 × 148) make a 99 cm front row. The rack (about 604 × 285 mm, unverified) fits beside or behind them only on a top at least about 100 × 55 cm; the EN1\u2019s 102 × 61 cm leaves a free corner behind the RC-505, which now holds the NightSky (178 × 114) at its front.',
   'Rack slots (bottom tier = front): bottom Rolls MX28 · Volca Mix · Volca Drum; middle Volca Keys · Volca Bass · Thru5 WC; top three spare. The two mixers sit lowest and nearest your hands, the MX28 on the RC-505 side.',
@@ -122,7 +122,7 @@ export const DESK_CABLES: DeskCable[] = [
   { from: 'RC-505 MAIN L/MONO / R', to: 'ART CleanBox UNBALANCED INPUT 1 / 2 (RCA)', cable: '2× 1/4" TS → RCA', length: '0.5–1 m', note: 'New. Unbalanced, so keep it short: the CleanBox sits beside the RC-505. Its inputs are RCA jacks (or one 3.5 mm stereo jack), not 1/4".' },
   { from: 'ART CleanBox BALANCED OUTPUT 1 / 2 (XLR)', to: 'Kali LP-8 left / right XLR input', cable: '2× XLR microphone cable', length: `${MONITOR_RUNS.cableFt} ft assumed (to confirm)`, note: `Balanced. Around the edge of the room: about ${MONITOR_RUNS.leftFt} ft to the left speaker, ${MONITOR_RUNS.rightFt} ft to the right. 50 cm of slack at the desk for the travel; away from mains cords, crossing them at right angles; spare length coiled loosely away from adapters. Nothing in the Kali TRS inputs.` },
   { from: 'One Beat strip A AC 4 (under the desktop)', to: 'ART CleanBox power jack', cable: 'Included adapter', length: 'included', note: '7.5–12 V AC or DC, under 150 mA (ART). Read the adapter label; cord length to confirm.' },
-  { from: 'Wall outlet near each speaker (to confirm)', to: 'Kali LP-8 left / right', cable: 'Included IEC mains cords', length: 'included', note: 'Off the desk and off the strips since the speakers moved. Grounded outlets only.' },
+  { from: 'Wall outlet(s) on the far side of the room', to: 'Kali LP-8 left / right', cable: 'Included IEC mains cords', length: 'included', note: 'Off the desk and off the strips since the speakers moved to the shelf. Different outlet(s) from the rig; preferably one outlet for both speakers (to confirm). Grounded outlets only.' },
   { from: 'One Beat strip B AC 1 (under the desktop)', to: 'Volca Mix DC IN', cable: 'Included 9 V adapter', length: 'included', note: 'Strip B is right under the rack.' },
   { from: 'One Beat strip B AC 2 (under the desktop)', to: 'Rolls MX28 DC IN', cable: 'Included 12 V adapter', length: 'included', note: 'Center-negative: not interchangeable with the Volca Mix adapter.' },
   { from: 'One Beat strip B USB-C 1 (under the desktop)', to: 'KeyStep 37 mk2', cable: 'USB-C ↔ USB-C', length: '2 m' },
