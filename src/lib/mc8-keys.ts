@@ -9,7 +9,7 @@
  * pedal.
  *
  * Everything shown to the reader goes through these helpers:
- *   full form   "page 2, switch A (CLR1)", with "bank 2, " in front when the
+ *   full form   "page 2, switch A (CLEAR)", with "bank 2, " in front when the
  *               bank is not given by the page or section;
  *   short form  "p2 A", for key columns, chips and dense lists
  *               ("bank 2 p2 A" where the column also holds the bank).
@@ -47,11 +47,11 @@ export const keyShort = (key: string): string => `p${keyPage(key)} ${keySwitch(k
 /** 'I' → 'page 2, switch A'. */
 export const keyWhere = (key: string): string => `page ${keyPage(key)}, switch ${keySwitch(key)}`;
 
-/** Full form without the bank: ('I', 'CLR1') → 'page 2, switch A (CLR1)'. */
+/** Full form without the bank: ('I', 'CLEAR') → 'page 2, switch A (CLEAR)'. */
 export const buttonText = (key: string, name?: string): string => (name ? `${keyWhere(key)} (${name})` : keyWhere(key));
-/** Full form: (2, 'I', 'CLR1') → 'bank 2, page 2, switch A (CLR1)'. */
+/** Full form: (2, 'I', 'CLEAR') → 'bank 2, page 2, switch A (CLEAR)'. */
 export const bankButtonText = (bank: number | string, key: string, name?: string): string => `bank ${bank}, ${buttonText(key, name)}`;
-/** Short form with optional name and bank: ('I', 'CLR1', 2) → 'bank 2 p2 A CLR1'. */
+/** Short form with optional name and bank: ('I', 'CLEAR', 2) → 'bank 2 p2 A CLEAR'. */
 export const buttonShort = (key: string, name?: string, bank?: number | string): string =>
   [bank == null ? '' : `bank ${bank}`, keyShort(key), name ?? ''].filter(Boolean).join(' ');
 
@@ -112,10 +112,10 @@ export const MC8_PAGE_UP = 'B+C';
 export const MC8_PAGES_HOW: string[] = [
   'The MC8 has eight footswitches, marked A to H. Each bank has three pages of eight presets, and the screen shows the names of the page you are on, with the bank and page number.',
   `Press ${MC8_PAGE_UP} together to go to the next page (G+H also pages up; E+F pages down).`,
-  'So a button is written the way you find it at the pedal: the page, the switch letter printed on the MC8, and the name on its screen, for example “page 2, switch A (CLR1)”. Tables shorten that to “p2 A”.',
+  'So a button is written the way you find it at the pedal: the page, the switch letter printed on the MC8, and the name on its screen, for example “page 2, switch A (CLEAR)”. Tables shorten that to “p2 A”.',
 ];
 /** The same in one line, for pages where the buttons are only part of the story. */
-export const MC8_PAGES_LINE = `MC8 buttons are written as page, switch, and the name on the screen: “page 2, switch A (CLR1)”, or “p2 A” in tables. The switch letters A–H are the ones printed on the MC8; press ${MC8_PAGE_UP} together for the next page (E+F pages down).`;
+export const MC8_PAGES_LINE = `MC8 buttons are written as page, switch, and the name on the screen: “page 2, switch A (CLEAR)”, or “p2 A” in tables. The switch letters A–H are the ones printed on the MC8; press ${MC8_PAGE_UP} together for the next page (E+F pages down).`;
 /** For readers who also use the Morningstar editor, which lists the 24 presets of a bank by letter. */
 export const MC8_EDITOR_LETTERS =
   'Only the Morningstar editor uses other letters: it lists the 24 presets of a bank as A to X, so its presets I to P are page 2, switches A to H, and Q to X are page 3, switches A to H.';

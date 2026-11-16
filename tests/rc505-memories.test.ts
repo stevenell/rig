@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BACKUPS, RESTORE, backupById, backupHref } from '../src/data/backups.ts';
-import { BANKS } from '../src/data/mc8.ts';
+import { BANKS, RC505_SEL, onPress } from '../src/data/mc8.ts';
 import { calHtml } from '../src/data/rc505-calibration.ts';
 import {
   MEM_BACKUP_ID,
@@ -181,19 +181,25 @@ test('the memories table: slots 02–06 with the names the files carry', () => {
   for (const m of MEM_MEMORIES) assert.ok(names.includes(`0${m.slot} ${m.name}`), m.name);
 });
 
-test('the H–O table agrees with the MC8 plan: each label is that button today, each CC is what it sends', () => {
+test('the bank 2 table agrees with the MC8 plan: each label is that button today, each CC is what it sends', () => {
   const bank = BANKS.find((b) => b.n === 2)!;
   assert.deepEqual(
     MEM_MC8_ROWS.map((r) => r.key),
-    ['H', 'I', 'J', 'K', 'L', 'M', 'N', 'O'],
+    ['H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'Q', 'R', 'S', 'T', 'U', 'V'],
   );
   for (const r of MEM_MC8_ROWS) {
     const p = bank.presets.find((x) => x.key === r.key)!;
     assert.ok(p, r.key);
     assert.equal(p.name, r.label, r.key);
-    assert.equal(p.msgs.find((m) => m.device === 'rc505' && m.action === 'Press')?.n, r.cc, r.key);
+    assert.equal(p.msgs.find((m) => m.device === 'rc505' && onPress(m))?.n, r.cc, r.key);
   }
   assert.match(MEM_MC8_ROWS.find((r) => r.key === 'I')!.now, /CLEAR/);
+  // The picks send CC 8 with the values in RC505_SEL, track 1 first.
+  for (const [i, k] of ['Q', 'R', 'S', 'T', 'U'].entries()) {
+    const m = bank.presets.find((x) => x.key === k)!.msgs.find((x) => x.device === 'rc505')!;
+    assert.deepEqual([m.action, m.n, m.v], ['Press', 8, RC505_SEL[i]], k);
+  }
+  assert.deepEqual(RC505_SEL, [127, 90, 64, 37, 0]);
 });
 
 test('the decisions are on the page: memory 01 untouched, PREFERENCEs stay MEMORY, SYSTEM files not copied', () => {

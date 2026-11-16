@@ -1,0 +1,205 @@
+---
+import { env } from 'cloudflare:workers';
+import '../../styles/calibration.css';
+import RigLayout from '../../layouts/RigLayout.astro';
+import CalBlocks from '../../components/CalBlocks.astro';
+import CalField from '../../components/CalField.astro';
+import ChecksData from '../../components/ChecksData.astro';
+import WhatLeft from '../../components/WhatLeft.astro';
+import { backupById, backupHref, fmtSize } from '../../data/backups';
+import { PLAN_VERSION } from '../../data/mc8';
+import { CAL_PAGE, calHtml } from '../../data/rc505-calibration';
+import { MEM_PAGE } from '../../data/rc505-memories';
+import {
+  V12_FORM,
+  V12_GENERAL,
+  V12_INTRO,
+  V12_LIST,
+  V12_MEM01_OLD_IDS,
+  V12_ROLLBACK,
+  V12_SECTIONS,
+  V12_WARNINGS,
+  v12NeedItems,
+  v12NoteField,
+  v12Status,
+  type V12Section,
+} from '../../data/mc8-v12';
+import { loadChecks } from '../../lib/checks-db';
+import { loadFormValues } from '../../lib/forms-db';
+import { MC8_PAGES_LINE } from '../../lib/mc8-keys';
+import { NEED_LABEL, itemDone, progress, resolveNeed } from '../../lib/step-need';
+
+// Ticks (rig_checks) and answers (rig_form_values) are saved on the rig, so the laptop, the phone and the PC show the same page.
+const [checks, values] = await Promise.all([loadChecks(env.DB, V12_LIST), loadFormValues(env.DB, V12_FORM)]);
+const isDone = (id: string) => !!checks?.[id];
+const val = (id: string) => values?.[id] ?? '';
+const get = (f: string) => values?.[f];
+const items = v12NeedItems();
+const prog = progress(items, isDone, get);
+const secLeft = (s: V12Section) => prog.sections[s.id] ?? { needed: 0, left: 0 };
+const full = (s: V12Section) => secLeft(s).left === 0;
+const secCount = (s: V12Section) => (secLeft(s).needed ? (secLeft(s).left ? `${secLeft(s).left} left` : 'done') : '—');
+const pct = (a: number, b: number) => (b ? `width:${(100 * a) / b}%` : 'width:100%');
+const secPct = (s: V12Section) => pct(secLeft(s).needed - secLeft(s).left, secLeft(s).needed);
+const answered = (id: string) => !isDone(id) && itemDone(items.find((it) => it.id === id)!, isDone, get);
+const oldFiles = V12_MEM01_OLD_IDS.map((id) => backupById(id)!);
+const valuesData = JSON.stringify({ form: V12_FORM, values }).replace(/</g, '\\u003c');
+---
+
+<RigLayout title={`Load MC8 plan ${PLAN_VERSION}`}>
+  <div class="cal">
+    <p class="no-print" style="margin:0"><a href="/mc8">← MC8 plan</a> · <a href={MEM_PAGE}>RC-505 memories</a> · <a href={CAL_PAGE}>Calibration pass</a> · <a href="/backups">Backups</a></p>
+    <h1>Load MC8 plan {PLAN_VERSION} and RC-505 memory 01</h1>
+    <p class="lede">
+      The MC8 file from the editor, two files onto the RC-505 in storage mode, then five quick checks. Tick each step as you go; ticks and answers are saved on
+      the rig, so the laptop, the phone and the PC show the same page.
+    </p>
+
+    <div class="card cal-bar no-print">
+      <div class="row" style="justify-content:space-between">
+        <strong style="flex:none"><span id="left-count">{prog.left.length}</span> needed steps left</strong>
+        <button type="button" class="ghost" id="print" style="flex:none">Print / save as PDF</button>
+      </div>
+      <div class="bar"><i id="done-bar" style={pct(prog.neededDone, prog.needed)}></i></div>
+      <p class="sync" id="sync-status" role="status"></p>
+      <p class="sync" id="values-status" role="status"></p>
+    </div>
+
+    <div class="flag danger" id="warnings">
+      <strong>Before anything else</strong>
+      <ul>{V12_WARNINGS.map((w) => <li set:html={calHtml(w)} />)}</ul>
+    </div>
+
+    <WhatLeft items={items} checks={checks} values={values} rawLabel="steps on this page" />
+
+    <div class="card" id="sec-what">
+      {V12_INTRO.map((p) => <p set:html={calHtml(p)} />)}
+      <p>{MC8_PAGES_LINE}</p>
+    </div>
+
+    {
+      V12_SECTIONS.map((s) => (
+        <details class="cal-sec" id={s.id} data-sec={s.id} open={!full(s)}>
+          <summary>
+            <h2>
+              {s.label}. {s.title}
+              <small class:list={['sec-count', { full: full(s) }]} data-sec-count={s.id}>{secCount(s)}</small>
+            </h2>
+          </summary>
+          <div class="bar"><i data-sec-bar={s.id} style={secPct(s)}></i></div>
+          {s.intro && <div class="sec-intro"><CalBlocks blocks={s.intro} /></div>}
+          {s.steps.map((st) => {
+            const note = v12NoteField(st);
+            const ss = v12Status(st.id);
+            const now = resolveNeed(ss, get);
+            return (
+              <article
+                class:list={['card', 'step', `need-${ss.need}`, { 'is-done': isDone(st.id), 'is-answered': answered(st.id) }]}
+                id={st.id}
+                data-id={st.id}
+                data-need={ss.need}
+                data-need-now={now}
+              >
+                <label class="step-head">
+                  <input type="checkbox" class="done" aria-label={`Done: step ${st.n}`} checked={isDone(st.id)} autocomplete="off" />
+                  <span class="step-n">{st.n}</span>
+                  <span class="preset-name">{st.title}</span>
+                  {ss.need !== 'needed' && ss.need !== 'conditional' && <span class="badge need-badge">{NEED_LABEL[ss.need]}</span>}
+                  {ss.need === 'conditional' && <span class="badge need-badge">{ss.when!.label}</span>}
+                  <span class="badge answered-badge">Answered</span>
+                </label>
+                {ss.why && (
+                  <p class="need-why">
+                    {ss.why} <small>({ss.date})</small>
+                  </p>
+                )}
+                <div class="step-body">
+                  <CalBlocks blocks={st.body} />
+                  {st.download?.map((id) => {
+                    const b = backupById(id)!;
+                    return (
+                      <div class="upload">
+                        <p>
+                          <a class="btn" href={backupHref(b)} download={b.file}>Download {b.file}</a> <small>{fmtSize(b.bytes)}</small>
+                        </p>
+                        <p class="muted" style="font-size:0.8rem">SHA-256 <code style="word-break:break-all">{b.sha256}</code></p>
+                      </div>
+                    );
+                  })}
+                  {st.links && <p class="no-print">{st.links.map((l, i) => <>{i > 0 && ' · '}<a href={l.href}>{l.label}</a></>)}</p>}
+                  {st.fields && <div class="fields">{st.fields.map((f) => <CalField field={f} value={val(f.id)} />)}</div>}
+                </div>
+                <details class="step-note" open={!!val(note.id) || !!st.noteAsk}>
+                  <summary>{note.label}</summary>
+                  <textarea rows="2" maxlength={note.max} data-field={note.id} aria-label={`${note.label} (step ${st.n})`} autocomplete="off">{val(note.id)}</textarea>
+                </details>
+              </article>
+            );
+          })}
+        </details>
+      ))
+    }
+
+    <div class="card" id="sec-rollback">
+      <h2 style="margin-top:0">D. Rollback</h2>
+      <h3>MC8</h3>
+      <CalBlocks blocks={V12_ROLLBACK.mc8} />
+      <h3>RC-505 memory 01</h3>
+      <CalBlocks blocks={V12_ROLLBACK.rc505} />
+      <p>
+        {oldFiles.map((b, i) => <>{i > 0 && ' '}<a class="btn ghost" href={backupHref(b)} download={b.file}>Download {b.file}</a></>)}
+      </p>
+    </div>
+
+    <h2 id="notes">General notes</h2>
+    <div class="card">
+      <textarea rows={V12_GENERAL.rows} maxlength={V12_GENERAL.max} data-field={V12_GENERAL.id} aria-label={V12_GENERAL.label} autocomplete="off">{val(V12_GENERAL.id)}</textarea>
+      <p class="muted">When you are done, tell the assistant. It reads the ticks and answers with <code>npm run mc8:v12</code> on the desktop PC.</p>
+    </div>
+
+    <ChecksData list="mc8-v12" checks={checks} />
+    <script type="application/json" id="form-values-data" set:html={valuesData} />
+  </div>
+
+  <script>
+    import { connectChecks } from '../../lib/checks-client';
+    import { readNeedItems, renderNeed } from '../../lib/step-need-client';
+    import { connectFormValues } from '../../lib/form-values-client';
+
+    const tickEls = [...document.querySelectorAll<HTMLElement>('[data-id]')];
+    const need = readNeedItems();
+    let ready = false;
+    const renderTicks = () => {
+      if (!ready) return;
+      for (const el of tickEls) {
+        const on = checks.has(el.dataset.id!);
+        (el.querySelector('input.done') as HTMLInputElement).checked = on;
+        el.classList.toggle('is-done', on);
+      }
+      renderNeed(need.items, need.rawLabel, (id) => checks.has(id), (f) => answers.get(f));
+    };
+    const checks = connectChecks('mc8-v12', () => renderTicks());
+    for (const el of tickEls) {
+      const box = el.querySelector('input.done') as HTMLInputElement;
+      box.addEventListener('change', () => checks.set(el.dataset.id!, box.checked));
+    }
+    const answers = connectFormValues('mc8-v12', () => renderTicks());
+
+    const openTarget = () => {
+      const el = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      for (let d = el?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+      if (el instanceof HTMLDetailsElement) el.open = true;
+    };
+    window.addEventListener('hashchange', openTarget);
+    openTarget();
+    const openAll = () => document.querySelectorAll<HTMLDetailsElement>('.cal details').forEach((d) => (d.open = true));
+    window.addEventListener('beforeprint', openAll);
+    document.getElementById('print')!.addEventListener('click', () => {
+      openAll();
+      window.print();
+    });
+
+    ready = true;
+    renderTicks();
+  </script>
+</RigLayout>

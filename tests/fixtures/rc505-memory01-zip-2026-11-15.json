@@ -1,0 +1,27 @@
+{
+  "zip": "RC505_memory01_MC8_TEMPLATE_20261115.zip",
+  "bytes": 34267,
+  "sha256": "f4b5202ff9c5dfea479715c08b475175d902455259abfeec856244c7e451a8eb",
+  "files": [
+    {
+      "file": "MEMORY001A.RC0",
+      "path": "ROLAND/DATA/MEMORY001A.RC0",
+      "bytes": 287794,
+      "sha256": "74d6b8bc5c9d8ca79ad004234540ed4055eaf2a6e9b15019f0c423bb1197384e",
+      "count": "0020",
+      "memory": 1,
+      "name": "MC8 TEMPLATE",
+      "changed": 22
+    },
+    {
+      "file": "MEMORY001B.RC0",
+      "path": "ROLAND/DATA/MEMORY001B.RC0",
+      "bytes": 287794,
+      "sha256": "18bfc9847ad4ac0d4095fa16654b5c8ef7ccc4531790e7ea66090952f7d95f22",
+      "count": "0021",
+      "memory": 1,
+      "name": "MC8 TEMPLATE",
+      "changed": 22
+    }
+  ]
+}

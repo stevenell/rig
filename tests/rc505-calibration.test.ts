@@ -314,7 +314,9 @@ test('the MC8 bank 2 table agrees with the plan: each button sends that CC on th
   const bank = BANKS.find((b) => b.n === 2)!;
   const ccOf = (key: string) => bank.presets.find((p) => p.key === key)?.msgs.find((m) => m.device === 'rc505' && m.action === 'Press')?.n;
   for (const [button, cc] of CAL_TABLES['mc8-bank2'].rows) {
-    if (button === 'A-E') assert.deepEqual(['A', 'B', 'C', 'D', 'E'].map(ccOf), [1, 2, 3, 4, 5]);
+    // Since v12, p1 H is the MC8 tap; CC 8 (the source table's H) comes from p3 A–E.
+    if (button === 'H') assert.deepEqual([ccOf('H'), ...['Q', 'R', 'S', 'T', 'U'].map(ccOf)], [undefined, 8, 8, 8, 8, 8]);
+    else if (button === 'A-E') assert.deepEqual(['A', 'B', 'C', 'D', 'E'].map(ccOf), [1, 2, 3, 4, 5]);
     else if (button === 'EX-P') assert.ok(bank.exp?.some((e) => e.targets.some((t) => t.device === 'rc505' && t.cc === Number(cc))));
     else assert.equal(ccOf(button), Number(cc), `bank 2 ${button}`);
   }
@@ -570,7 +572,7 @@ test('calHtml escapes everything and only adds <strong> and <code>', () => {
 // ───────────── saving answers: validation (POST /api/form-values) ─────────────
 
 test('form specs: the calibration form lists exactly its fields, each with its kind', () => {
-  assert.deepEqual(Object.keys(FORMS), ['rc505-cal', 'rc505-mem']);
+  assert.deepEqual(Object.keys(FORMS), ['rc505-cal', 'rc505-mem', 'mc8-v12']);
   const spec = formSpec('rc505-cal')!;
   assert.deepEqual(Object.keys(spec.fields), CAL_FIELDS.map((f) => f.id));
   assert.deepEqual(spec.fields['mix-mic1-in'], { kind: 'number', min: 0, max: 999 });
@@ -983,9 +985,8 @@ test('calReport: progress, every value and note under its step, and the uploads'
   for (const s of CAL_STEPS) assert.ok(text.includes(`${String(s.n).padStart(2)}  ${s.title}`), `step ${s.n}`);
 
   assert.equal(answerLine(MIXER_FIELDS[0], {}), null);
-  // Since 2026-11-15 only the needed steps' questions are open: not 38–39 (optional), not O in 41; the fallback once 36 asks for it.
-  const fallback = ['s44-a', 's44-b', 's44-c', 's44-d', 's44-e', 's44-f', 's44-g', 's44-h', 's44-i'];
-  assert.deepEqual(unanswered({ 's36-num': 'other' }), ['s37-rec-current', 's37-cleared', 's40-reverse', 's41-n-moment', 's41-n-toggle', ...fallback]);
+  // Since 2026-11-15 only the needed steps' questions are open: not 38–39 (optional), not O in 41, and never the fallback (not needed).
+  assert.deepEqual(unanswered({ 's36-num': 'other' }), ['s37-rec-current', 's37-cleared', 's40-reverse', 's41-n-moment', 's41-n-toggle']);
   assert.deepEqual(unanswered({ 's36-num': '5-then-1' }), ['s37-rec-current', 's37-cleared', 's40-reverse', 's41-n-moment', 's41-n-toggle']);
   assert.deepEqual(unanswered({}), ['s36-num', 's37-rec-current', 's37-cleared', 's40-reverse', 's41-n-moment', 's41-n-toggle']);
   assert.match(calReport({ checks: {}, values: {}, files: [] }), /General notes\n  \(none\)\n$/);

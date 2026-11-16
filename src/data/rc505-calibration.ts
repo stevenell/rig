@@ -23,7 +23,7 @@
  * the uploaded backups in rig_form_files (form CAL_FORM) under the slot id.
  */
 import { MC8_PAGES_LINE, buttonText, keyRangeShort, keyShort, keyWhere } from '../lib/mc8-keys.ts';
-import { openFields, resolveNeed, type Getter, type NeedItem, type StepCondition, type StepStatus } from '../lib/step-need.ts';
+import { openFields, resolveNeed, type Getter, type NeedItem, type StepStatus } from '../lib/step-need.ts';
 
 export const CAL_PAGE = '/gear/rc505/calibration';
 /** rig_checks.list */
@@ -125,7 +125,8 @@ export const calPlain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace
 // ───────────────────────────── MC8 bank 2 as the pedal shows it ─────────────────────────────
 
 /**
- * The names on the MC8 screen in bank 2 (LOOPER) today, by plan key. At the pedal the plan keys
+ * The names on the MC8 screen in bank 2 (LOOPER) on the current plan, by plan key. The test of
+ * 2026-11-15 ran on plan v11 (CAL_V11_NAMES). At the pedal the plan keys
  * I–O are page 2, switches A–G, so the page never shows those letters: b2() writes a button the
  * way it is found there. tests/mc8-display.test.ts checks the names against the plan.
  */
@@ -138,15 +139,17 @@ export const CAL_MC8_NAMES: Record<string, string> = {
   F: 'ALL PLAY',
   G: 'UNDO',
   H: 'TAP',
-  I: 'CLR1',
-  J: 'CLR2',
-  K: 'CLR3',
-  L: 'CLR4',
-  M: 'CLR5',
-  N: 'STOP',
+  I: 'CLEAR',
+  J: 'PLAY/STOP',
+  K: 'MARK',
+  L: 'BACK',
+  M: 'REVERSE',
+  N: 'FX HOLD',
   O: 'RHYTHM',
 };
-/** 'I' → 'page 2, switch A (CLR1)' */
+/** The names plan v11 had on page 1, switch H to page 2, switch F during the test of 2026-11-15. */
+export const CAL_V11_NAMES = 'TAP, CLR1, CLR2, CLR3, CLR4, CLR5, STOP';
+/** 'I' → 'page 2, switch A (CLEAR)' */
 export const b2 = (key: string): string => buttonText(key, CAL_MC8_NAMES[key]);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -251,7 +254,7 @@ export const CAL_MEM02_ROWS: [keys: string, cc: string, target: string][] = [
   ['F', '6', 'ALL ST/STP'],
   ['G', '7', 'CUR.TRK UN/RED'],
   ['H', '8', '**CUR.TRK NUM** (TRACK1-TRACK5)'],
-  ['I', '9', '**CUR.TRK CLEAR**: clears the current track, whichever it is (no longer track 1, as the name says)'],
+  ['I', '9', '**CUR.TRK CLEAR**: clears the current track, whichever it is (on plan v11 the switch was still named CLR1)'],
   ['J', '10', '**CUR.TRK PLY/STP**'],
   ['K', '11', '**CUR.TRK M.SET**'],
   ['L', '12', '**CUR.TRK M.BACK**'],
@@ -260,7 +263,7 @@ export const CAL_MEM02_ROWS: [keys: string, cc: string, target: string][] = [
   ['O', '15', 'RHYTHM ST/STP (unchanged from memory 01; not IN FX A here)'],
   ['EX-P', '16', 'CUR.TRK LEVEL'],
 ];
-/** 'I' → ['p2 A', 'CLR1']; the two rows that are not one button are written out. */
+/** 'I' → ['p2 A', 'CLEAR']; the two rows that are not one button are written out. */
 const mem02Where = (keys: string): [string, string] =>
   keys === 'A-E' ? [keyRangeShort('A', 'E'), 'TRK1 to TRK5'] : keys === 'EX-P' ? ['EX-P pedal', '—'] : [keyShort(keys), CAL_MC8_NAMES[keys]];
 
@@ -1216,8 +1219,8 @@ export function blockText(bs: CalBlock[] = []): string {
 // The page shows `now` as the current instruction and the source's step under "Original step".
 
 const DECIDED = '2026-11-15';
-const FALLBACK_WHEN: StepCondition = { field: 's36-num', not: '5-then-1', label: 'only if step 36 was not “5 then 1”' };
-const WHY_FALLBACK = 'Needed only if step 36 (the NUM test) did not give “5, then 1”.';
+const WHY_FALLBACK_DROPPED =
+  'Not needed (decided 2026-11-15): step 36 gave track 1 for 127 and track 5 for 0, so ASSIGN 8 follows the value (reversed). The values in between are checked once plan v12 is loaded (/mc8/v12).';
 const WHY_NAMED = 'Same step as written; the buttons are named by page, switch and the name on the MC8 screen.';
 const WHY_OPTIONAL_38_39 = 'Only confirms the target works. What MC8 plan v12 needs (how press and release act) comes from steps 36, 40 and 41.';
 
@@ -1272,7 +1275,7 @@ export const CAL_STATUS: Record<string, StepStatus> = {
     title: `CLEAR: ${b2('I')}`,
     why: 'Track 2 instead of track 3 (no loop on track 3 in memory 02).',
     now: [
-      `**CLEAR:** make **track 2** current by pressing its [TRACK] button, then press **${b2('I')}**. The MC8 still calls it CLR1; in memory 02 it clears the current track.`,
+      `**CLEAR:** make **track 2** current by pressing its [TRACK] button, then press **${b2('I')}**. On plan v11 the MC8 called it CLR1; in memory 02 it clears the current track.`,
       { list: ['Track 2 clears: the target works.', `The other question is what you saw at the end of step 35: did recording with ${b2('B')} already make track 2 current?`] },
     ],
     labels: {
@@ -1329,6 +1332,7 @@ export const CAL_STATUS: Record<string, StepStatus> = {
       `Skip **${b2('O')}**: in memory 02 it starts and stops the rhythm.`,
     ],
     fields: ['s41-n-toggle', 's41-n-moment'],
+    doneWhen: ['s41-n-toggle', 's41-n-moment'],
     labels: {
       's41-n-toggle': `${cap(b2('N'))}, track FX A, with SW MODE = TOGGLE`,
       's41-n-moment': `${cap(b2('N'))}, track FX A, with SW MODE = MOMENT`,
@@ -1336,22 +1340,20 @@ export const CAL_STATUS: Record<string, StepStatus> = {
     minutes: 4,
   },
   'cal-42': {
-    need: 'needed',
+    need: 'not-needed',
     date: DECIDED,
     title: 'Leave memory 02 without writing',
-    why: 'The test ran in memory 02, which must keep the generated settings.',
+    why: 'Memory 02 was never written during the test, and the power-off on the v12 loading page (/mc8/v12) drops the test loops.',
     now: [
       'Leave memory 02 without writing: turn knob [1] to another memory (for example 03). The loops are discarded.',
       'Never WRITE in memory 02 during the test.',
-      'If step 36 was not “5 then 1”, do the fallback test below first (it runs in memory 02), or load 02 again for it.',
     ],
     minutes: 1,
   },
   'cal-43': {
-    need: 'conditional',
+    need: 'not-needed',
     date: DECIDED,
-    why: WHY_FALLBACK,
-    when: FALLBACK_WHEN,
+    why: WHY_FALLBACK_DROPPED,
     now: [
       'On the MC8, in a spare empty bank you do not use (e.g. bank 120; not part of the plan), make 9 presets, each with one message: **Press → Control Change, ch 8, CC 8**. Eight go on page 1 and the ninth on page 2 (the Morningstar editor lists them as presets A to I):',
       { list: FALLBACK_PRESETS.map((p, i) => `${cap(keyWhere(p))}: CC 8 value **${FALLBACK_VALUES[i]}**`) },
@@ -1359,10 +1361,9 @@ export const CAL_STATUS: Record<string, StepStatus> = {
     minutes: 5,
   },
   'cal-44': {
-    need: 'conditional',
+    need: 'not-needed',
     date: DECIDED,
-    why: WHY_FALLBACK,
-    when: FALLBACK_WHEN,
+    why: WHY_FALLBACK_DROPPED,
     title: 'Press the nine test presets and note the current track',
     now: [
       'In memory **02** press the nine test presets in turn (page 1, switches A to H, then page 2, switch A) and note the current track after each:',
@@ -1377,7 +1378,7 @@ export const CAL_STATUS: Record<string, StepStatus> = {
     labels: Object.fromEntries(FALLBACK_PRESETS.map((p, i) => [`s44-${p.toLowerCase()}`, `After ${keyWhere(p)}: CC 8 = ${FALLBACK_VALUES[i]}`])),
     minutes: 3,
   },
-  'cal-45': { need: 'conditional', date: DECIDED, why: WHY_FALLBACK, when: FALLBACK_WHEN, minutes: 1 },
+  'cal-45': { need: 'not-needed', date: DECIDED, why: WHY_FALLBACK_DROPPED, minutes: 1 },
 };
 
 /** Section text as it is now (the source's `where` and intro stay, shown under "Original"). */
@@ -1388,12 +1389,12 @@ export const CAL_SECTION_NOW: Record<string, { where?: string; intro?: CalBlock[
     intro: [
       `Memory 02 TEMPLATE carries the Option A targets on ASSIGN 8–14: MC8 bank 2, from ${b2('H')} to ${b2('N')}. Tracks 1 and 2 record the guitar; track 3 records only the MX28. ${cap(b2('O'))} is unchanged from memory 01: RHYTHM ST/STP.`,
       MC8_PAGES_LINE,
-      'The names on the MC8 screen are still the old plan’s, so CLR1 to CLR5 and STOP no longer say what those buttons do in memory 02. The table in step 34 gives both the name and what it does now.',
+      `The test of 2026-11-15 ran on MC8 plan v11, whose screens said ${CAL_V11_NAMES} on those switches. Plan v12 renamed them after what they do in memory 02, and this page uses the new names. On v12, page 1, switch H is the MC8 tap and sends nothing to the RC-505: the track picks moved to page 3, switches A–E. The table in step 34 gives the name and what it does.`,
     ],
   },
   'sec-fallback': {
-    where: 'only if step 36 was not “5 then 1”; in memory 02',
-    why: 'Runs in memory 02 instead of 97.',
+    where: 'not needed (decided 2026-11-15)',
+    why: WHY_FALLBACK_DROPPED,
   },
 };
 

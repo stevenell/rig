@@ -30,10 +30,15 @@ const ids = (l: NeedItem[]) => l.map((it) => it.id);
 test('the decisions of 2026-11-15, step by step (every step and id kept)', () => {
   const need = (id: string) => calStatus(id).need;
   assert.deepEqual(['cal-32', 'cal-33'].map(need), ['not-needed', 'not-needed']);
-  assert.deepEqual(['cal-34', 'cal-35', 'cal-36', 'cal-37', 'cal-40', 'cal-41', 'cal-42'].map(need), Array(7).fill('needed'));
+  assert.deepEqual(['cal-34', 'cal-35', 'cal-36', 'cal-37', 'cal-40', 'cal-41'].map(need), Array(6).fill('needed'));
   assert.deepEqual(['cal-38', 'cal-39'].map(need), ['optional', 'optional']);
-  assert.deepEqual(['cal-43', 'cal-44', 'cal-45'].map(need), ['conditional', 'conditional', 'conditional']);
-  for (const id of ['cal-43', 'cal-44', 'cal-45']) assert.deepEqual(CAL_STATUS[id].when, { field: 's36-num', not: '5-then-1', label: 'only if step 36 was not “5 then 1”' });
+  // After the MC8 test: 42 is covered by the power-off on /mc8/v12, and the fallback is not needed (127 and 0 gave tracks 1 and 5).
+  assert.deepEqual(['cal-42', 'cal-43', 'cal-44', 'cal-45'].map(need), Array(4).fill('not-needed'));
+  for (const id of ['cal-43', 'cal-44', 'cal-45']) {
+    assert.equal(CAL_STATUS[id].when, undefined, id);
+    assert.match(CAL_STATUS[id].why!, /track 1 for 127 and track 5 for 0.*\/mc8\/v12/, id);
+  }
+  assert.match(CAL_STATUS['cal-42'].why!, /\/mc8\/v12/);
   assert.equal(MEM_STATUS['mem-14'].need, 'not-needed');
   assert.match(MEM_STATUS['mem-14'].why!, /calibration section 12/);
   for (const id of ['mem-15', 'mem-16', 'mem-17', 'mem-18']) assert.equal(MEM_STATUS[id].need, 'optional', id);
@@ -85,20 +90,21 @@ test('the memory 02 bank 2 table agrees with the MC8 plan and with the memories 
   assert.deepEqual(t.map((r) => r.slice(0, 2)), old.rows.map((r) => r.slice(0, 2)), 'same buttons and CCs as the source table');
   const bank = BANKS.find((b) => b.n === 2)!;
   for (const [button, cc] of t) {
-    if (button === 'A-E' || button === 'EX-P') continue;
+    // H sent CC 8 on plan v11; since v12 it is the MC8 tap (the track picks are page 3).
+    if (button === 'A-E' || button === 'EX-P' || button === 'H') continue;
     assert.equal(bank.presets.find((p) => p.key === button)?.msgs.find((m) => m.device === 'rc505' && m.action === 'Press')?.n, Number(cc), button);
   }
   // As shown: page and switch, then the name on the MC8 screen; never the plan key of page 2.
   const shown = CAL_TABLES['mc8-bank2-mem02'];
   assert.deepEqual(shown.head, ['Page, switch', 'Name on the MC8', 'CC', 'What it does in memory 02']);
   assert.deepEqual(shown.rows.map((r) => r[0]), ['p1 A–E', 'p1 F', 'p1 G', 'p1 H', 'p2 A', 'p2 B', 'p2 C', 'p2 D', 'p2 E', 'p2 F', 'p2 G', 'EX-P pedal']);
-  assert.deepEqual(shown.rows.slice(3, 11).map((r) => r[1]), ['TAP', 'CLR1', 'CLR2', 'CLR3', 'CLR4', 'CLR5', 'STOP', 'RHYTHM']);
+  assert.deepEqual(shown.rows.slice(3, 11).map((r) => r[1]), ['TAP', 'CLEAR', 'PLAY/STOP', 'MARK', 'BACK', 'REVERSE', 'FX HOLD', 'RHYTHM']);
   for (const [i, [button]] of t.entries()) {
     if (button.length === 1) assert.equal(shown.rows[i][1], bank.presets.find((p) => p.key === button)!.name, button);
     assert.deepEqual(shown.rows[i].slice(2), t[i].slice(1));
   }
   // H–N name the same targets as the memories page's table; O is the rhythm, not IN FX A.
-  for (const r of MEM_MC8_ROWS.filter((x) => x.key !== 'O')) {
+  for (const r of MEM_MC8_ROWS.filter((x) => x.key !== 'O' && t.some((y) => y[0] === x.key))) {
     const target = r.now.match(/\*\*(?:CUR\.TRK )?([A-Z. /]+?)\*\*/)![1];
     assert.ok(t.find((x) => x[0] === r.key)![2].includes(target), `${r.key}: ${target}`);
   }
@@ -107,22 +113,23 @@ test('the memory 02 bank 2 table agrees with the MC8 plan and with the memories 
   assert.match(t.find((x) => x[0] === 'I')![2], /clears the current track/);
 });
 
-test('what is left on 2026-11-15: calibration 34–37, 40–42; nothing on the memories page', () => {
+test('what is left on 2026-11-15: before the MC8 test calibration 34–37, 40–41; after it nothing; nothing on the memories page', () => {
   const cal = progress(calNeedItems(), (id) => CAL_TICKED.has(id), (f) => CAL_VALUES[f]);
-  assert.deepEqual(ids(cal.left), ['cal-34', 'cal-35', 'cal-36', 'cal-37', 'cal-40', 'cal-41', 'cal-42']);
-  assert.equal(leftLine(cal), '7 steps left, about 14 minutes.');
+  assert.deepEqual(ids(cal.left), ['cal-34', 'cal-35', 'cal-36', 'cal-37', 'cal-40', 'cal-41']);
+  assert.equal(leftLine(cal), '6 steps left, about 13 minutes.');
   assert.deepEqual(ids(cal.optional), ['cal-38', 'cal-39']);
-  assert.deepEqual(ids(cal.notNeeded), ['cal-32', 'cal-33', 'cal-43', 'cal-44', 'cal-45']);
+  assert.deepEqual(ids(cal.notNeeded), ['cal-32', 'cal-33', 'cal-42', 'cal-43', 'cal-44', 'cal-45']);
   assert.equal(cal.ticked, 44);
   assert.deepEqual(cal.sections['sec-11'], { needed: 0, left: 0 });
-  assert.deepEqual(cal.sections['sec-12'], { needed: 7, left: 7 });
+  assert.deepEqual(cal.sections['sec-12'], { needed: 6, left: 6 });
   assert.equal(itemName(cal.left[0]), '34 Load memory 02 (no WRITE)');
 
-  // The fallback counts only once step 36 asks for it.
-  const fb = progress(calNeedItems(), (id) => CAL_TICKED.has(id), (f) => ({ ...CAL_VALUES, 's36-num': 'stays-on-5' })[f]);
-  assert.deepEqual(ids(fb.left).slice(-3), ['cal-43', 'cal-44', 'cal-45']);
-  const ok = progress(calNeedItems(), (id) => CAL_TICKED.has(id), (f) => ({ ...CAL_VALUES, 's36-num': '5-then-1' })[f]);
-  assert.ok(!ids(ok.left).includes('cal-43'));
+  // As the MC8 test left it (npm run rc505:cal): 34–40 ticked, 41 answered but not ticked. Nothing is left, whatever step 36 said.
+  const after = new Set([...CAL_TICKED, 'cal-34', 'cal-35', 'cal-36', 'cal-37', 'cal-38', 'cal-39', 'cal-40']);
+  const answers: Record<string, string> = { ...CAL_VALUES, 's36-num': 'other', 's37-rec-current': 'yes', 's37-cleared': 'yes', 's40-reverse': 'edge', 's41-n-toggle': 'held', 's41-n-moment': 'held' };
+  const done = progress(calNeedItems(), (id) => after.has(id), (f) => answers[f]);
+  assert.equal(leftLine(done), 'Nothing needed is left.');
+  assert.ok(itemDone(calNeedItems().find((x) => x.id === 'cal-41')!, (id) => after.has(id), (f) => answers[f]));
   assert.deepEqual(calQuestions((f) => ({ 's36-num': '5-then-1' })[f]), ['s36-num', 's37-rec-current', 's37-cleared', 's40-reverse', 's41-n-moment', 's41-n-toggle']);
 
   const mem = progress(memNeedItems(), (id) => MEM_TICKED.has(id), (f) => MEM_VALUES[f]);
@@ -153,13 +160,13 @@ test('resolveNeed and leftLine', () => {
 
 test('the read scripts report needed-left apart from the raw tick count', () => {
   const cal = calReport({ checks: Object.fromEntries([...CAL_TICKED].map((id) => [id, true])), values: CAL_VALUES, files: [] });
-  assert.match(cal, /^RC-505 calibration pass: 31 \/ 45 steps ticked, 13 \/ 13 table rows ticked\nStill needed: 7 steps left, about 14 minutes\.\n  - 34 Load memory 02 \(no WRITE\)\n/);
-  assert.match(cal, /Optional \(not counted\): 38 PLY\/STP: page 2, switch B \(CLR2\) · 39 MARK: page 2, switch C \(CLR3\) and page 2, switch D \(CLR4\)/);
-  assert.match(cal, /Not needed now: 32 PREFERENCE back to SYSTEM · 33 Load memory 01 and check the system settings · 43 /);
+  assert.match(cal, /^RC-505 calibration pass: 31 \/ 45 steps ticked, 13 \/ 13 table rows ticked\nStill needed: 6 steps left, about 13 minutes\.\n  - 34 Load memory 02 \(no WRITE\)\n/);
+  assert.match(cal, /Optional \(not counted\): 38 PLY\/STP: page 2, switch B \(PLAY\/STOP\) · 39 MARK: page 2, switch C \(MARK\) and page 2, switch D \(BACK\)/);
+  assert.match(cal, /Not needed now: 32 PREFERENCE back to SYSTEM · 33 Load memory 01 and check the system settings · 42 Leave memory 02 without writing · 43 /);
   assert.match(cal, /\[ \] 32  PREFERENCE back to SYSTEM  \(not needed\)/);
-  assert.match(cal, /\[ \] 38  PLY\/STP \(button J\)  \(optional: now “PLY\/STP: page 2, switch B \(CLR2\)”\)/);
-  assert.match(cal, /\[ \] 43  Make nine test presets on the MC8  \(only if step 36 was not “5 then 1”, not needed now\)/);
-  assert.match(cal, /\[ \] 41  FX behaviour \(buttons N and O\)  \(revised: now “FX behaviour: page 2, switch F \(STOP\)”\)/);
+  assert.match(cal, /\[ \] 38  PLY\/STP \(button J\)  \(optional: now “PLY\/STP: page 2, switch B \(PLAY\/STOP\)”\)/);
+  assert.match(cal, /\[ \] 43  Make nine test presets on the MC8  \(not needed\)/);
+  assert.match(cal, /\[ \] 41  FX behaviour \(buttons N and O\)  \(revised: now “FX behaviour: page 2, switch F \(FX HOLD\)”\)/);
 
   const mem = memReport({ checks: Object.fromEntries([...MEM_TICKED].map((id) => [id, true])), values: MEM_VALUES, files: [] });
   assert.match(mem, /^RC-505 memories 02–06: 15 \/ 22 steps ticked\nStill needed: Nothing needed is left\.\nOptional \(not counted\): 15 /);
@@ -187,4 +194,7 @@ test('both pages show "What is left" at the top and recount in the browser', () 
   assert.match(home, /progress\(memNeedItems\(\)/);
   assert.match(home, /progress\(calNeedItems\(\)/);
   assert.match(home, /Now: RC-505 MC8 test \(memory 02\)/);
+  // Once both RC-505 pages have nothing left, the home page points at loading plan v12.
+  assert.match(home, /progress\(v12NeedItems\(\)/);
+  assert.match(home, /href=\{`\$\{V12_PAGE\}#what-left`\}><strong>Now: load MC8 plan \{PLAN_VERSION\} and RC-505 memory 01/);
 });

@@ -7,6 +7,7 @@
 // ".ts" in the paths so the tests and the read script can load this file in plain Node.
 import { CAL_FIELDS, CAL_FORM, CAL_UPLOAD, type CalField } from '../data/rc505-calibration.ts';
 import { MEM_FIELDS, MEM_FORM, MEM_UPLOAD } from '../data/rc505-memories.ts';
+import { V12_FIELDS, V12_FORM } from '../data/mc8-v12.ts';
 import type { FileSpec } from './form-files.ts';
 import type { FieldSpec, FormSpec } from './form-values.ts';
 
@@ -27,6 +28,10 @@ export const FORMS: Record<string, FormEntry> = {
     id: MEM_FORM,
     fields: Object.fromEntries(MEM_FIELDS.map((f) => [f.id, fieldSpec(f)])),
     files: { prefix: MEM_UPLOAD.prefix, slots: [...MEM_UPLOAD.slots], maxBytes: MEM_UPLOAD.maxBytes, expects: 'rc505-data' },
+  },
+  [V12_FORM]: {
+    id: V12_FORM,
+    fields: Object.fromEntries(V12_FIELDS.map((f) => [f.id, fieldSpec(f)])),
   },
 };
 

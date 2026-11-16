@@ -339,7 +339,7 @@ test('lab banks: plan banks carry their names, song banks the template, any othe
   for (const p of b1.presets) assert.equal(home.keys.find((k) => k.key === p.key)!.name, p.name);
   assert.equal(LAB_NAMES.preset!(1, 'F'), b1.presets.find((p) => p.key === 'F')!.name);
   assert.deepEqual(home.pages, [0, 1, 2]);
-  assert.deepEqual(labBank(2).pages, [0, 1], 'LOOPER uses A–P');
+  assert.deepEqual(labBank(2).pages, [0, 1, 2], 'LOOPER uses all three pages since v12');
   assert.deepEqual([labBank(10).kind, labBank(10).name, labBank(10).keys[0].name], ['song', 'SONG', 'INTRO']);
   // Banks 41–49 are for the lab banks to come: the page works before they are in the plan.
   for (const n of [40, 41, 49, 128]) {

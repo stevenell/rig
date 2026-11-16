@@ -19,7 +19,7 @@ import { keysShort } from '../lib/mc8-keys.ts';
  * the entry marked "(current)" in docs/backups/manifest.json (a test keeps the two
  * in step). Lab notes record it as the plan they were written against.
  */
-export const PLAN_VERSION = 'v11';
+export const PLAN_VERSION = 'v12';
 
 export type Action =
   | 'Press'
@@ -81,6 +81,9 @@ export const noteText = (m: Pick<PlanMsg, 'note' | 'show'>): string => m.show ??
 
 export const chOf = (device: string) => gearById(device)?.midi?.plannedChannel;
 export const nameOf = (device: string) => gearById(device)?.name ?? device;
+
+/** A message sent when the switch goes down: Press, or a toggle's first press (Pos 1). */
+export const onPress = (m: PlanMsg): boolean => m.action === 'Press' || m.action === 'Pos 1';
 
 export function msgText(m: PlanMsg): string {
   const target = m.device ? ` → ${nameOf(m.device)} (ch ${chOf(m.device)})` : '';
@@ -336,12 +339,13 @@ export const setToggle = (pos: 'Pos 1' | 'Pos 2', keys: string, note?: string): 
 
 /**
  * The state a scene leaves the pedals in: `device:cc` → last value, `device:pc` → last PC.
+ * A Release message counts too: a held switch (Press 127, Release 0) leaves 0.
  * POG3 CC81 (load + on) also means CC79 = 127; CC82 (load + bypass) CC79 = 0.
  */
 export function sceneState(msgs: PlanMsg[]): Map<string, number> {
   const s = new Map<string, number>();
   for (const m of msgs) {
-    if (!m.device || m.action !== 'Press') continue;
+    if (!m.device || (m.action !== 'Press' && m.action !== 'Release')) continue;
     const v = Number(m.v);
     if (m.type === 'PC') s.set(`${m.device}:pc`, m.n!);
     if (m.type !== 'CC') continue;
@@ -417,6 +421,26 @@ const stereo = (key: string, name: string, slot: number, purpose: string, acs = 
   purpose,
   msgs: [...allOff(), ...amp(acs, gate), ...dly(slot, name), ...verb(ns)],
 });
+
+/**
+ * CC 8 values for bank 2, page 3 SEL TRK1–5 (ASSIGN 8 = CUR.TRK NUM, TARGET MIN TRACK1, MAX TRACK5).
+ *
+ * Calibration step 36 (2026-11-15, memory 02): value 127 picked track 1 and value 0 picked track 5,
+ * the reverse of 127 = MAX. The file is not swapped: memory 02 holds MIN 0 / MAX 4 in the same
+ * fields (I, J) as memory 98, where the values were set by hand on the panel, and ASSIGN 16 keeps
+ * its MAX 100 in J. So the reversal is how the unit maps the value, and the MC8 values follow it.
+ *
+ * Values between 0 and 127 were not tested (the fallback test was skipped). Each middle value picks
+ * the right track under both likely mappings, in the observed direction, whether the unit reverses
+ * the value first or the track index after:
+ *   equal bands  track index = floor(x × 5 / 128)  (bands of 25.6)
+ *   rounding     track index = round(x × 4 / 127)
+ * Track 2 needs 80–101 under both, track 3 52–75, track 4 26–47: 90, 64 and 37 sit in the middle
+ * of each window (symmetric, so the same set works if the direction turns out the other way round,
+ * with the names reversed). The ends are the two tested values. Plain truncation
+ * (floor(x × 4 / 127)) would put 64 on track 2: the loading page's first check would show it.
+ */
+export const RC505_SEL = [127, 90, 64, 37, 0] as const;
 
 const PLAN_BANKS: PlanBank[] = [
   {
@@ -571,26 +595,48 @@ const PLAN_BANKS: PlanBank[] = [
     n: 2,
     name: 'LOOPER',
     purpose:
-      'RC-505mkII transport. Works only in an RC-505 memory that holds the ASSIGN1–16 template (table below; it is stored per memory: template in memory 01, WRITE-copied into each song memory, see /setup). This bank sends no PC, so it acts on whatever memory is loaded. Track buttons fire on Press for tight timing; clears live on page 2 so they cannot be hit by accident.',
+      'RC-505mkII transport for the memories with the MC8 template (01 MC8 TEMPLATE, 02–06; the ASSIGN table below, stored per memory: WRITE-copy memory 01 into each song memory, see /setup). This bank sends no PC, so it acts on whatever memory is loaded. Page 1: record tracks 1–5, all play, undo, and the MC8 tap tempo. Page 2 acts on the current track: clear, play/stop, mark, back to the mark, reverse, FX while held, then the rhythm and HOME. Page 3 picks the current track (SEL TRK1–5) and latches the FX. Recording a track makes it the current track, so the page 3 picks are only needed to reach a track you did not just record. Track buttons fire on Press for tight timing; the clear is on page 2 so it cannot be hit by accident.',
     presets: [
       ...[1, 2, 3, 4, 5].map((t) => ({
         key: 'ABCDE'[t - 1],
         name: `TRK${t}`,
-        purpose: `Track ${t} rec → play → overdub.`,
+        purpose: `Track ${t} rec → play → overdub. Recording a track also makes it the current track (tested 2026-11-15).`,
         msgs: [cc('Press', 'rc505', t, 127), cc('Release', 'rc505', t, 0)],
       })),
       gated('F', 'rc505', 6, 'ALL PLAY', 'All tracks start/stop.'),
       gated('G', 'rc505', 7, 'UNDO', 'Undo/redo on the current track.'),
-      gated('H', 'rc505', 8, 'TAP', 'RC-505 tap tempo (only matters if the RC-505 is not following the MC8 clock).'),
-      ...[1, 2, 3, 4, 5].map((t) => ({
-        key: 'IJKLM'[t - 1],
-        name: `CLR${t}`,
-        purpose: `Clear track ${t}.`,
-        msgs: [cc('Press', 'rc505', 8 + t, 127), cc('Release', 'rc505', 8 + t, 0)],
-      })),
-      gated('N', 'rc505', 14, 'STOP', 'Stop the current track.'),
-      gated('O', 'rc505', 15, 'RHYTHM', 'Rhythm start/stop.'),
+      {
+        ...tap('H'),
+        purpose:
+          'MC8 tap tempo, the same as bank 1, page 1, switch H (TAP). The RC-505 follows the MC8 clock, so this sets the loop tempo: tap it before the first recording, since changing the tempo under recorded loops stretches or drifts them. Since plan v12 this switch sends no CC: ASSIGN 8 is CUR.TRK NUM now (page 3), not the RC-505’s own TAP TEMPO.',
+      },
+      gated('I', 'rc505', 9, 'CLEAR', 'Clear the current track (ASSIGN 9 = CUR.TRK CLEAR): the track you recorded last, or the one picked on page 3.'),
+      gated('J', 'rc505', 10, 'PLAY/STOP', 'Stop the current track; press again to restart it at once (ASSIGN 10 = CUR.TRK PLY/STP, tested 2026-11-15).'),
+      gated('K', 'rc505', 11, 'MARK', 'Set a mark on the current track (ASSIGN 11 = CUR.TRK M.SET).'),
+      gated('L', 'rc505', 12, 'BACK', 'Back to the mark: the current track returns to how it was when you pressed MARK (ASSIGN 12 = CUR.TRK M.BACK, tested 2026-11-15).'),
+      gated('M', 'rc505', 13, 'REVERSE', 'Reverse the current track; it stays reversed until the next press (ASSIGN 13 = CUR.TRK REVERSE, tested 2026-11-15).'),
+      gated(
+        'N',
+        'rc505',
+        14,
+        'FX HOLD',
+        'Track FX A (BEAT REPEAT stutter) on while held, off on release (ASSIGN 14 follows the CC level: 127 on, 0 off, whatever the slot’s SW MODE, tested 2026-11-15). In 05 KARAOKE ASSIGN 14 is the MIC2 reverb instead, which is on at load: releasing this switch turns it off.',
+      ),
+      gated('O', 'rc505', 15, 'RHYTHM', 'Rhythm start/stop (ASSIGN 15 = RHYTHM ST/STP).'),
       jumpHome('P'),
+      ...RC505_SEL.map((v, i) => ({
+        key: 'QRSTU'[i],
+        name: `SEL TRK${i + 1}`,
+        purpose: `Make track ${i + 1} the current track: CC 8 = ${v} (ASSIGN 8 = CUR.TRK NUM). Press only; the value picks the track, see RC505_SEL.`,
+        msgs: [cc('Press', 'rc505', 8, v, `track ${i + 1}`)],
+      })),
+      toggle(
+        'V',
+        'FX LATCH',
+        'Latch the FX on ASSIGN 14: first press on (127), second press off (0). Track FX A (BEAT REPEAT) in 01–04 and 06; in 05 KARAOKE the MIC2 reverb, which loads on, so there the first press keeps it on and the second turns it off. Page 2, switch F (FX HOLD) sends the same CC and leaves the FX off, so it also sets this switch back to “next press on” (Set Toggle).',
+        [cc('Press', 'rc505', 14, 127, 'FX on')],
+        [cc('Press', 'rc505', 14, 0, 'FX off')],
+      ),
     ],
     exp: [
       {
@@ -1143,7 +1189,7 @@ const PLAN_BANKS: PlanBank[] = [
       jumpHome('H'),
       gated('I', 'rc505', 6, 'ALL PLAY', 'All tracks start/stop.'),
       gated('J', 'rc505', 7, 'UNDO', 'Undo/redo on the current track.'),
-      gated('K', 'rc505', 14, 'STOP', 'Stop the current track.'),
+      gated('K', 'rc505', 10, 'PLAY/STOP', 'Stop the current track; press again to restart it (ASSIGN 10, the same as bank 2, page 2, switch B).'),
       toggle(
         'L',
         'ACS BYPASS',
@@ -1196,19 +1242,34 @@ export const BANK_LAYOUT: { banks: string; use: string }[] = [
 ];
 
 /**
- * RC-505mkII ASSIGN table matching bank 2, names as the RC-505 screen shows them
- * (Parameter Guide Ver 1.3+ pp.24–28). Every slot: SW ON, SOURCE MODE MOMENT,
- * SOURCE ACT. LO 0 / HI 127 (Boss's recommended range; LO 64 would leave the
- * heel half of the EX-P on ASSIGN16 dead). `range` = TARGET MIN/MAX where it
- * is not left as shown.
+ * RC-505mkII ASSIGN table matching bank 2 since plan v12 (the "Option A" map), names as the
+ * RC-505 screen shows them (Parameter Guide Ver 1.3+ pp.24–28). This is what the generated
+ * memory files hold: 01 MC8 TEMPLATE and 02–06 (05 KARAOKE differs on ASSIGN 14, see
+ * RC505_MEMORY_ASSIGNS). Every slot: SW ON, SOURCE MODE MOMENT, SOURCE ACT. LO 0 / HI 127
+ * (Boss's recommended range; LO 64 would leave the heel half of the EX-P on ASSIGN16 dead).
+ * `range` = TARGET MIN/MAX where it is not left as shown.
  */
 export const RC505_ASSIGNS: { n: number; source: string; target: string; range?: string }[] = [
   ...[1, 2, 3, 4, 5].map((t) => ({ n: t, source: `MIDI CC#${String(t).padStart(2, '0')}`, target: `TRK${t} REC/PLY` })),
   { n: 6, source: 'MIDI CC#06', target: 'ALL ST/STP' },
   { n: 7, source: 'MIDI CC#07', target: 'CUR.TRK UN/RED' },
-  { n: 8, source: 'MIDI CC#08', target: 'TAP TEMPO' },
-  ...[1, 2, 3, 4, 5].map((t) => ({ n: 8 + t, source: `MIDI CC#${String(8 + t).padStart(2, '0')}`, target: `TRK${t} CLEAR` })),
-  { n: 14, source: 'MIDI CC#14', target: 'CUR.TRK STOP' },
+  { n: 8, source: 'MIDI CC#08', target: 'CUR.TRK NUM', range: 'TARGET MIN TRACK1, MAX TRACK5 (the MC8 sends one value per track: 127 = track 1 … 0 = track 5, as tested)' },
+  { n: 9, source: 'MIDI CC#09', target: 'CUR.TRK CLEAR' },
+  { n: 10, source: 'MIDI CC#10', target: 'CUR.TRK PLY/STP' },
+  { n: 11, source: 'MIDI CC#11', target: 'CUR.TRK M.SET' },
+  { n: 12, source: 'MIDI CC#12', target: 'CUR.TRK M.BACK' },
+  { n: 13, source: 'MIDI CC#13', target: 'CUR.TRK REVERSE' },
+  { n: 14, source: 'MIDI CC#14', target: 'T FX A', range: 'IN FX A in 05 KARAOKE (the MIC2 reverb)' },
   { n: 15, source: 'MIDI CC#15', target: 'RHYTHM ST/STP' },
   { n: 16, source: 'MIDI CC#16', target: 'CUR.TRK LEVEL', range: 'TARGET MIN 0, MAX 100 (toe = normal level; 200 would double it)' },
+];
+
+/** Which RC-505 memories hold which ASSIGN map, as the files on the unit have them (read from the generated and backed-up files). */
+export const RC505_MEMORY_ASSIGNS: { memories: string; assigns: string }[] = [
+  { memories: '01 MC8 TEMPLATE (after the v12 loading page)', assigns: 'The table above. Identical to 02 TEMPLATE apart from the name.' },
+  { memories: '02 TEMPLATE, 03 GUITAR LOOP, 04 BAND LAYER, 06 PRACTICE', assigns: 'The table above.' },
+  { memories: '05 KARAOKE', assigns: 'The table above, except ASSIGN 14 = IN FX A (the MIC2 reverb, on at load).' },
+  { memories: '98 CAL98 (calibration scratch)', assigns: 'ASSIGN 8–14 as above, ASSIGN 15 = IN FX A (not the rhythm).' },
+  { memories: '01 before the v12 loading page (Memory01)', assigns: 'The old map: ASSIGN 8 TAP TEMPO, 9–13 TRK1–5 CLEAR, 14 CUR.TRK STOP (1–7, 15, 16 as above).' },
+  { memories: '07–97, 99 (factory)', assigns: 'No ASSIGNs: bank 2 does nothing there.' },
 ];

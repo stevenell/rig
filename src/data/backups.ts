@@ -6,7 +6,7 @@
  */
 import manifest from '../../docs/backups/manifest.json' with { type: 'json' };
 
-export type RestoreId = 'mc8-all-banks' | 'mc8-plan' | 'mc8-settings' | 'rc505-full' | 'rc505-memory01' | 'rc505-memories' | 'rc505-readme' | 'kernom-presets';
+export type RestoreId = 'mc8-all-banks' | 'mc8-plan' | 'mc8-settings' | 'rc505-full' | 'rc505-memory01' | 'rc505-memory01-template' | 'rc505-memories' | 'rc505-readme' | 'kernom-presets';
 
 export interface BackupEntry {
   id: string;
@@ -77,7 +77,7 @@ export const RESTORE: Record<RestoreId, { steps: string[]; warning?: string }> =
       'Download both MEMORY001A.RC0 and MEMORY001B.RC0.',
       'RC-505mkII: connect USB, MENU → USB → STORAGE.',
       'Copy both files into ROLAND\\DATA on the RC-505 drive (replace). Nothing else.',
-      'Leave storage mode, then power-cycle. Memory 01 (ASSIGN template) is back.',
+      'Leave storage mode, then power-cycle. Memory 01 with the old ASSIGN map (before MC8 plan v12) is back.',
     ],
   },
   'rc505-memories': {
@@ -87,7 +87,16 @@ export const RESTORE: Record<RestoreId, { steps: string[]; warning?: string }> =
       'Extract this ZIP. Copy the ten files in its ROLAND\\DATA (MEMORY002A … MEMORY006B, A and B of each) into ROLAND\\DATA on the RC-505 drive → Replace the files in the destination. Nothing else: no SYSTEM files.',
       'Eject the drive, [EXIT] out of storage mode, then power-cycle the RC-505.',
     ],
-    warning: 'Replaces memories 02–06 (empty factory memories before this). Memory 01 is not in the ZIP. MC8 bank 2, from page 1, switch H to page 2, switch F, acts on the current track in these memories (see the page).',
+    warning: 'Replaces memories 02–06 (empty factory memories before this). Memory 01 is not in the ZIP (it has its own, MC8 TEMPLATE). MC8 bank 2, from page 2, switch A to page 2, switch F, and page 3 act on the current track in these memories (see the page).',
+  },
+  'rc505-memory01-template': {
+    steps: [
+      'Every step, with the MC8 plan v12 that goes with it, is on /mc8/v12. In short:',
+      'Extract this ZIP. RC-505mkII: connect USB, MENU → USB → STORAGE.',
+      'Copy the two files in its ROLAND\\DATA (MEMORY001A.RC0 and MEMORY001B.RC0) into ROLAND\\DATA on the RC-505 drive → Replace the files in the destination. Nothing else.',
+      'Eject the drive, [EXIT] out of storage mode, then power-cycle the RC-505. Memory 01 shows 01 MC8 TEMPLATE.',
+    ],
+    warning: 'Replaces memory 01 with the Option A template, the same settings as 02 TEMPLATE. The old ASSIGN map (TAP TEMPO, TRK1–5 CLEAR, CUR.TRK STOP on ASSIGN 8–14) is gone from 01; the Nov 8 MEMORY001A/B files above bring it back.',
   },
   'rc505-readme': {
     steps: ['What the backup holds: the ASSIGN table and how the A/B files work. Also inside the full zip.'],

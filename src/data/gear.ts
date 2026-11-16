@@ -1283,7 +1283,7 @@ export const GEAR: Gear[] = [
         'Follows the MC8 (the rig clock master): SYNC CLOCK = MIDI, SYNC → OUT = OFF, SYNC START = OFF. Factory defaults are AUTO / OUT ON / START ALL, so all three are real changes. Options: SYNC CLOCK AUTO (MIDI > USB > internal) / INTERNAL / MIDI / USB; SYNC START OFF / ALL / RHYTHM.',
       ccs: [
         { cc: '1–31, 64–95', param: 'Receivable CCs — only via ASSIGN 1–16 (per memory). No fixed CC map.' },
-        { cc: 'ASSIGN', param: 'Per memory. SW ON, SOURCE = MIDI CC#01…, SOURCE MODE = MOMENT or TOGGLE, SOURCE ACT. LO/HI 0–127 (Boss: normally 0/127), TARGET (+ TARGET MIN/MAX) = e.g. TRK1 REC/PLY, TRK1 CLEAR, CUR.TRK STOP, CUR.TRK UN/RED, CUR.TRK LEVEL, ALL ST/STP, TAP TEMPO, RHYTHM ST/STP' },
+        { cc: 'ASSIGN', param: 'Per memory. SW ON, SOURCE = MIDI CC#01…, SOURCE MODE = MOMENT or TOGGLE, SOURCE ACT. LO/HI 0–127 (Boss: normally 0/127), TARGET (+ TARGET MIN/MAX) = e.g. TRK1 REC/PLY, TRK1 CLEAR, CUR.TRK STOP, CUR.TRK CLEAR, CUR.TRK NUM, CUR.TRK UN/RED, CUR.TRK LEVEL, ALL ST/STP, TAP TEMPO, RHYTHM ST/STP, T FX A' },
         { cc: '1–31, 64–127 (out)', param: 'ASSIGN can also transmit these CCs as a TARGET' },
       ],
     },
@@ -1296,7 +1296,9 @@ export const GEAR: Gear[] = [
       'Outputs: MAIN L/MONO and MAIN R → two short 1/4" TS → RCA cables → the ART CleanBox beside it (UNBALANCED INPUT 1 and 2), which sends balanced XLR to the two Kali LP-8s on a shelf across the room (see /gear/cleanbox and /gear/kali-lp8). PHONES → headphones. SUB 1 and SUB 2 are unused. MAIN, SUB and PHONES are unbalanced 1/4" (Boss: −10 dBu nominal, +7 dBu max, 1 kΩ): fine for a short lead to the CleanBox, not for a 35–40 ft run to a speaker.',
       'MENU → INPUT → DYNAMICS → INST 1 NS / INST 2 NS (noise suppressor while loop recording) default to 40. Set INST 1 NS to 0 so recorded loops keep the NightSky/LVX/Tensor tails; the ACS1 gate already cleans up the hiss in the gated scenes.',
       'Per track (press the TRACK button): INPUT turns MIC 1/2, INST1 L/R, INST2 L/R and RHYTHM on/off for that track\u2019s recording, so a bass track can record only INST 2.',
-      'Build one "template" memory (01) with ASSIGN 1–16 (see MC8 → RC-505 ASSIGN template) and WRITE it. There is no separate memory copy: copy by writing 01 to another memory number, which only works while that memory is empty (else NOT EMPTY). Steps on /setup.',
+      'Template memory 01 MC8 TEMPLATE holds ASSIGN 1–16 for MC8 bank 2 (see MC8 → RC-505 ASSIGN template). Since plan v12 it is generated as files and copied in storage mode (/mc8/v12), like memories 02–06; 05 KARAOKE differs only on ASSIGN 14 (the MIC2 reverb). There is no separate memory copy: copy by writing 01 to another memory number, which only works while that memory is empty (else NOT EMPTY). Steps on /setup.',
+      'CUR.TRK NUM (ASSIGN 8, TARGET MIN TRACK1, MAX TRACK5) follows the CC value in reverse on this unit: 127 picked track 1 and 0 picked track 5 (tested 2026-11-15, firmware 1.50). The MC8 sends one value per track (bank 2, page 3).',
+      'The FX on/off targets (T FX A, IN FX A) follow the CC level: 127 on, 0 off, whatever the slot’s SW MODE (tested 2026-11-15). A latch has to come from the MC8 (a toggle preset). CUR.TRK PLY/STP, M.BACK and REVERSE act once per press; the release (0) does nothing.',
       'MENU → SETUP → AUTO OFF = OFF. Firmware 1.50 changed the choices to OFF / 20MIN / 10HRS with 20MIN as the default.',
     ],
     gotchas: [

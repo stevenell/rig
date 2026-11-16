@@ -69,6 +69,7 @@ const lesson = lessonForGear(g.id);
       {g.id === 'rc505' && <a class="btn" style="flex:none" href="/learn/looper">Looping guide</a>}
       {g.id === 'rc505' && <a class="btn" style="flex:none" href="/gear/rc505/calibration">Calibration pass (memory 98)</a>}
       {g.id === 'rc505' && <a class="btn" style="flex:none" href="/gear/rc505/memories">Load memories 02–06</a>}
+      {(g.id === 'rc505' || g.id === 'mc8') && <a class="btn" style="flex:none" href="/mc8/v12">Load MC8 v12 + memory 01</a>}
     </div>
   </div>
 

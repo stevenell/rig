@@ -62,7 +62,7 @@ const filesData = safe({ form: MEM_FORM, spec: formSpec(MEM_FORM)!.files, labels
 
 <RigLayout title="RC-505 memories 02–06">
   <div class="cal">
-    <p class="no-print" style="margin:0"><a href="/gear/rc505">← RC-505mkII</a> · <a href={CAL_PAGE}>Calibration pass</a> · <a href="/backups#rc505">Backups</a></p>
+    <p class="no-print" style="margin:0"><a href="/gear/rc505">← RC-505mkII</a> · <a href={CAL_PAGE}>Calibration pass</a> · <a href="/backups#rc505">Backups</a> · <a href="/mc8/v12">Load MC8 v12 + memory 01</a></p>
     <h1>Load the new memories 02–06</h1>
     <p class="lede">
       Five generated memories, copied onto the RC-505 from the laptop in storage mode. Tick each step as you go. Ticks, answers and the upload are saved on the
@@ -125,15 +125,15 @@ const filesData = safe({ form: MEM_FORM, spec: formSpec(MEM_FORM)!.files, labels
               <div class="flag danger" id="sec-mc8">
                 <h2 style="margin-top:0">H. MC8 bank 2 in memories 02–06</h2>
                 <p>
-                  The MC8 is still on the old plan. Its bank 2 names match memory 01, and they stay right there. In memories 02–06, the seven buttons from
-                  <strong>{memButton('H')}</strong> to <strong>{memButton('N')}</strong> trigger the Option A targets instead, until MC8 plan v12 is loaded. Page 1, switches
-                  A–G, and {memButton('O')} do what they always did.
+                  After MC8 plan v12 the labels match: the names on the MC8 screen say what the buttons do in memories 02–06, and in memory 01 once the
+                  <a href="/mc8/v12">v12 loading page</a> has replaced it. Page 1, switches A–G, and {memButton('O')} do what they always did. The column “On v11” is
+                  what the screen said before.
                 </p>
                 <p>{MC8_PAGES_LINE}</p>
                 <div class="table-wrap">
                   <table class="tight cal-table">
-                    <thead><tr><th>Page, switch</th><th>Name on the MC8</th><th>CC</th><th>In memories 02–06</th></tr></thead>
-                    <tbody>{MEM_MC8_ROWS.map((r) => <tr><td class="num">{memWhere(r.key)}</td><td>{r.label}</td><td class="num">{r.cc}</td><td set:html={calHtml(r.now)} /></tr>)}</tbody>
+                    <thead><tr><th>Page, switch</th><th>Name on the MC8</th><th>On v11</th><th>CC</th><th>In memories 02–06</th></tr></thead>
+                    <tbody>{MEM_MC8_ROWS.map((r) => <tr><td class="num">{memWhere(r.key)}</td><td>{r.label}</td><td>{r.before}</td><td class="num">{r.cc ?? '—'}</td><td set:html={calHtml(r.now)} /></tr>)}</tbody>
                   </table>
                 </div>
               </div>

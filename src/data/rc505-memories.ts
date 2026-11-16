@@ -17,6 +17,7 @@
  * the optional backup upload in rig_form_files (form MEM_FORM) under the slot.
  */
 import { buttonText, keyShort } from '../lib/mc8-keys.ts';
+import { RC505_SEL } from './mc8.ts';
 import type { NeedItem, StepStatus } from '../lib/step-need.ts';
 import type { CalBlock, CalField } from './rc505-calibration.ts';
 
@@ -73,7 +74,7 @@ export const MEM_MEMORIES: MemMemory[] = [
   { slot: 2, name: 'TEMPLATE', does: 'Option A ASSIGNs: seven MC8 bank 2 buttons, from page 1, switch H to page 2, switch F, act on the current track. MIC2 and rhythm off on every track input: tracks 1–2 record the board (INST1), track 3 the MX28 (INST2), track 4 both, track 5 the vocal mic (MIC1). Track FX bank A: BEAT REPEAT, LPF, ISOLATOR, TRANSPOSE (all off).' },
   { slot: 3, name: 'GUITAR LOOP', does: 'Every track records the board only. Tracks 2–5 fit to track 1’s length (MEASURE AUTO). Tracks 4–5 fade in and out. REC goes to overdub on the second press instead of playback.' },
   { slot: 4, name: 'BAND LAYER', does: 'Tracks 1–3 record the MX28, track 4 the board, track 5 the vocal mic. Tracks 3–4 take turns (PLAY MODE SINGLE) and switch at the end of the loop. LPF only on track 1, ISOLATOR only on track 2.' },
-  { slot: 5, name: 'KARAOKE', does: 'Reverb on the karaoke mic (MIC2), ON as soon as the memory loads; harmonist ready on MIC1 (off). MIC2 compressor and 100 Hz low cut. MC8 bank 2, page 2, switch F (STOP) switches the reverb.' },
+  { slot: 5, name: 'KARAOKE', does: 'Reverb on the karaoke mic (MIC2), ON as soon as the memory loads; harmonist ready on MIC1 (off). MIC2 compressor and 100 Hz low cut. MC8 bank 2, page 3, switch F (FX LATCH) sends on, then off: the reverb is already on at load, so the first press changes nothing and the second switches it off. Page 2, switch F (FX HOLD) switches it off on release.' },
   { slot: 6, name: 'PRACTICE', does: 'Track 1 for an imported WAV backing track (keeps its pitch when the tempo changes). Track 2 records the board and loops free of track 1. GUIDE click, heard in the headphones only, not on the Kali monitors.' },
 ];
 
@@ -81,23 +82,32 @@ export const MEM_MEMORIES: MemMemory[] = [
 export const MEM_FILE_NAMES = MEM_MEMORIES.flatMap((m) => ['A', 'B'].map((ab) => `MEMORY${String(m.slot).padStart(3, '0')}${ab}.RC0`));
 
 /**
- * MC8 bank 2, plan keys H–O (page 1, switch H and page 2, switches A–G at the pedal), in
- * memories 02–06. The MC8 is still on the old plan, whose labels match memory 01's ASSIGNs;
- * plan v12 will relabel them. `label` is the name on the MC8 screen today (src/data/mc8.ts,
- * checked by the tests). `key` is the plan key and is never shown: the page writes memWhere(key).
+ * MC8 bank 2 buttons that act on the Option A targets in memories 02–06 (and in memory 01 once
+ * the v12 loading page has replaced it). `label` is the name on the MC8 screen on plan v12
+ * (src/data/mc8.ts, checked by the tests); `before` is what plan v11 called it, when the labels
+ * still matched the old memory 01. `cc` is the RC-505 CC it sends (none for the MC8 tap).
+ * `key` is the plan key and is never shown: the page writes memWhere(key).
  */
 export const memWhere = (key: string): string => keyShort(key);
-/** 'I' → 'page 2, switch A (CLR1)' */
+/** 'I' → 'page 2, switch A (CLEAR)' */
 export const memButton = (key: string): string => buttonText(key, MEM_MC8_ROWS.find((r) => r.key === key)?.label);
-export const MEM_MC8_ROWS: { key: string; cc: number; label: string; now: string }[] = [
-  { key: 'H', cc: 8, label: 'TAP', now: '**CUR.TRK NUM**: picks the current track (range TRACK1–TRACK5). Which track a press and a release pick is what calibration section 12 tests.' },
-  { key: 'I', cc: 9, label: 'CLR1', now: '**CUR.TRK CLEAR**: clears the **current** track, whichever it is, not track 1.' },
-  { key: 'J', cc: 10, label: 'CLR2', now: '**CUR.TRK PLY/STP**: plays or stops the current track.' },
-  { key: 'K', cc: 11, label: 'CLR3', now: '**CUR.TRK M.SET**: sets a mark on the current track.' },
-  { key: 'L', cc: 12, label: 'CLR4', now: '**CUR.TRK M.BACK**: goes back to the mark.' },
-  { key: 'M', cc: 13, label: 'CLR5', now: '**CUR.TRK REVERSE**: reverses the current track.' },
-  { key: 'N', cc: 14, label: 'STOP', now: '**T FX A**: switches track FX effect A (BEAT REPEAT). In 05 KARAOKE: **IN FX A**, the MIC2 reverb.' },
-  { key: 'O', cc: 15, label: 'RHYTHM', now: 'RHYTHM ST/STP, as today (unchanged).' },
+export const MEM_MC8_ROWS: { key: string; cc?: number; label: string; before: string; now: string }[] = [
+  { key: 'H', label: 'TAP', before: 'TAP', now: 'MC8 tap tempo, no RC-505 message. On plan v11 it sent CC 8 (**CUR.TRK NUM**); the track picks are now page 3, switches A–E.' },
+  { key: 'I', cc: 9, label: 'CLEAR', before: 'CLR1', now: '**CUR.TRK CLEAR**: clears the **current** track, whichever it is.' },
+  { key: 'J', cc: 10, label: 'PLAY/STOP', before: 'CLR2', now: '**CUR.TRK PLY/STP**: stops the current track; the next press restarts it at once.' },
+  { key: 'K', cc: 11, label: 'MARK', before: 'CLR3', now: '**CUR.TRK M.SET**: sets a mark on the current track.' },
+  { key: 'L', cc: 12, label: 'BACK', before: 'CLR4', now: '**CUR.TRK M.BACK**: goes back to the mark.' },
+  { key: 'M', cc: 13, label: 'REVERSE', before: 'CLR5', now: '**CUR.TRK REVERSE**: reverses the current track until the next press.' },
+  { key: 'N', cc: 14, label: 'FX HOLD', before: 'STOP', now: '**T FX A**: track FX effect A (BEAT REPEAT) while held. In 05 KARAOKE: **IN FX A**, the MIC2 reverb.' },
+  { key: 'O', cc: 15, label: 'RHYTHM', before: 'RHYTHM', now: 'RHYTHM ST/STP (unchanged).' },
+  ...RC505_SEL.map((v, i) => ({
+    key: 'QRSTU'[i],
+    cc: 8,
+    label: `SEL TRK${i + 1}`,
+    before: '—',
+    now: `**CUR.TRK NUM** value ${v}: makes track ${i + 1} the current track.`,
+  })),
+  { key: 'V', cc: 14, label: 'FX LATCH', before: '—', now: '**T FX A** latched: on with one press, off with the next. In 05 KARAOKE: **IN FX A**, the MIC2 reverb.' },
 ];
 
 // ───────────────────────────── page structure ─────────────────────────────
@@ -151,13 +161,13 @@ export const MEM_WARNINGS: string[] = [
   'Do **not** WRITE anything to memories **02–06** on the unit before copying: the copy replaces them.',
   'Turn the Kali monitors and the headphones **DOWN** before you start, and bring them up slowly for the sound checks.',
   'Copy only the ten files below. **No SYSTEM files**, nothing into WAVE, and nothing for memory 01.',
-  `Seven MC8 bank 2 buttons do something new in memories 02–06, from **${memButton('H')}** to **${memButton('N')}**: table in section H. **${memButton('I').replace(/^p/, 'P')} now clears the current track.**`,
+  `In memories 02–06, MC8 bank 2 from **${memButton('I')}** to **${memButton('N')}** acts on the current track: table in section H. **${memButton('I').replace(/^p/, 'P')} clears the current track.**`,
 ];
 
 export const MEM_INTRO: string[] = [
   'The five memories were generated as files from the calibration pass, so they do not have to be entered knob by knob. You copy them onto the RC-505 in storage mode, the same way as a backup restore.',
   'Slots **02–06** are empty factory memories today (“Memory02” … “Memory06”, no recordings). Memory **01** and memories **07–99** are not touched.',
-  'Memory 01 keeps its current ASSIGNs, which match the MC8’s bank 2 labels. It is replaced with the new template later, together with MC8 plan v12.',
+  'Memory 01 kept its old ASSIGNs here. It is replaced with the new template (01 MC8 TEMPLATE) together with MC8 plan v12, on the v12 loading page (/mc8/v12).',
   'If the MC8 test (calibration section 12) changes how the ASSIGNs should be set, the memories are regenerated and you load them again the same way.',
 ];
 

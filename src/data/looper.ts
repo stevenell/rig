@@ -5,7 +5,7 @@
  * unit"). MC8 buttons are written with btn(), which throws if the plan has no
  * such button, and the bank 2 / bank 36 maps are computed from mc8.ts.
  */
-import { BANKS, RC505_ASSIGNS } from './mc8.ts';
+import { BANKS, RC505_ASSIGNS, onPress } from './mc8.ts';
 import { btn, btnHere, type CourseLink } from './rig-course.ts';
 import { buttonShort } from '../lib/mc8-keys.ts';
 
@@ -48,7 +48,7 @@ export function mc8Map(bank: number): string[][] {
   const rows = b.presets
     .filter((p) => p.msgs.some((m) => m.device === 'rc505' || m.type === 'Real Time' || m.type === 'MIDI Clock Tap' || m.type === 'Bank Jump'))
     .map((p) => {
-      const cc = p.msgs.find((m) => m.device === 'rc505' && m.action === 'Press')?.n;
+      const cc = p.msgs.find((m) => m.device === 'rc505' && onPress(m))?.n;
       const a = RC505_ASSIGNS.find((x) => x.n === cc);
       return [buttonShort(p.key, undefined, bank), p.name, p.purpose, a ? `ASSIGN ${a.n} → ${a.target}` : 'MC8 only'];
     });
@@ -126,13 +126,10 @@ export const LOOPER_SECTIONS: LoopSection[] = [
         text: [
           'The RC-505 is set to follow MIDI clock (SYNC CLOCK = MIDI), and the MC8 is the only clock source. Its tempo shows up on the RC-505 screen.',
           `Tap the tempo on ${btn(1, 'H')}, or on the TAP button of a genre bank (for example ${btn(31, 'L')}) or ${btn(36, 'G')}. ${btn(30, 'C')} jumps straight to 90 BPM, and song banks set their own tempo on enter.`,
-          `Not ${btn(2, 'H')}: that is the RC-505’s own tap tempo, which only matters if the RC-505 is not following the clock.`,
+          `${btn(2, 'H')} is the same MC8 tap (since plan v12), so you can set the tempo without leaving the looper bank. Tap before the first recording: a new tempo under recorded loops stretches or drifts them.`,
           'The tempo cannot change while a track is recording or overdubbing.',
         ],
-        verify: [
-          `What ${btn(2, 'H')} does while the RC-505 follows the MC8 clock (expected: nothing).`,
-          'What the RC-505 does when SYNC CLOCK = MIDI and no clock is running (expected: it keeps the memory tempo).',
-        ],
+        verify: ['What the RC-505 does when SYNC CLOCK = MIDI and no clock is running (expected: it keeps the memory tempo).'],
       },
       {
         title: 'How long the loop will be',
@@ -149,7 +146,7 @@ export const LOOPER_SECTIONS: LoopSection[] = [
       {
         title: 'Record track 1',
         hands: [
-          'Load the memory (memory 01 holds the template; song memories have it copied in).',
+          'Load the memory (memory 01 MC8 TEMPLATE holds the template; song memories have it copied in).',
           'Press track 1 REC/PLAY on beat 1: it turns red.',
           'Play four bars.',
           'Press REC/PLAY on the next beat 1: green, the loop plays.',
@@ -166,8 +163,24 @@ export const LOOPER_SECTIONS: LoopSection[] = [
         title: 'Stop and clear',
         hands: ['STOP stops a track; ALL START/STOP stops or restarts them all.', 'Hold STOP two seconds or more to clear the track.'],
         feet: [
-          `${btn(2, 'N')} stops the current track. ${btn(2, 'F')} starts or stops every track.`,
-          `Clears are on page 2, out of the way: ${btnHere(2, 'I')} to ${btnHere(2, 'M')} clear tracks 1–5.`,
+          `${btn(2, 'J')} stops the current track; press it again and it restarts at once. ${btn(2, 'F')} starts or stops every track.`,
+          `The clear is on page 2, out of the way: ${btnHere(2, 'I')} clears the current track, which is the one you recorded last, or the one you picked on page 3.`,
+        ],
+      },
+      {
+        title: 'The current track: pick, mark, reverse, stutter',
+        text: [
+          'Page 2 of bank 2 acts on the current track, and recording a track makes it the current one. So most of the time the track you just recorded is the one these buttons change.',
+        ],
+        feet: [
+          `Another track: ${btnHere(2, 'Q')} to ${btnHere(2, 'U')} make track 1 to 5 current.`,
+          `${btnHere(2, 'K')} sets a mark; ${btnHere(2, 'L')} takes the track back to how it was at the mark (a deeper undo).`,
+          `${btnHere(2, 'M')} reverses the track until the next press.`,
+          `${btnHere(2, 'N')} stutters it (track FX A, BEAT REPEAT) while you hold it; ${btnHere(2, 'V')} switches the same effect on and leaves it on until the next press.`,
+        ],
+        verify: [
+          `Which track ${btn(2, 'R')}, ${btnHere(2, 'S')} and ${btnHere(2, 'T')} pick: the values in between 127 (track 1) and 0 (track 5) were calculated, not tested (/mc8/v12 checks them).`,
+          'How the play screen marks the current track: the manual’s blinking STOP button did not show on this unit.',
         ],
       },
       {
@@ -382,7 +395,7 @@ export const LOOPER_EXERCISES: LoopExercise[] = [
     id: 'ex-feet',
     title: 'The same loop by foot',
     minutes: 10,
-    steps: [`Bank 2: ${btnHere(2, 'A')} to record and close, ${btnHere(2, 'N')} to stop, ${btnHere(2, 'I')} to clear.`, 'Hands stay on the guitar the whole time.'],
+    steps: [`Bank 2: ${btnHere(2, 'A')} to record and close, ${btnHere(2, 'J')} to stop, ${btnHere(2, 'I')} to clear.`, 'Hands stay on the guitar the whole time.'],
     done: 'You never looked at the RC-505.',
   },
   {
@@ -469,9 +482,9 @@ export const LOOPER_TROUBLE: { id: string; problem: string; checks: string[] }[]
     checks: [
       'Read the memory number on the play screen first. ASSIGNs are stored per memory, so on another memory they look gone.',
       `The MC8 changes the RC-505 memory only from banks that send a PC on ch 8 on enter: the song banks ${BANKS.filter((b) => b.onEnter?.some((m) => m.device === 'rc505' && m.type === 'PC')).map((b) => b.n).join(', ')} (PC = memory − 1). The bank 4 template still sends PC 0, so entering bank 4 loads memory 01. No other bank sends one, and with Load Last Used Bank on Power Up off the MC8 starts on bank 1, so switching the MC8 on does not change the memory.`,
-      'Fix: build the template in memory 01 and WRITE it (/setup#rc505-assign), then WRITE-copy 01 into each song memory before you record there (/setup#rc505-copy).',
+      'Fix: memory 01 MC8 TEMPLATE holds the template (loaded as files, /mc8/v12); WRITE-copy 01 into each song memory before you record there (/setup#rc505-copy).',
       'Unwritten ASSIGNs are lost on any memory change, including one the MC8 sends: WRITE before you change MC8 banks.',
-      'Gone from memory 01 itself: restore it from a storage backup instead of re-entering 16 ASSIGNs. MENU → USB → STORAGE, copy MEMORY001A.RC0 and MEMORY001B.RC0 from the backup’s ROLAND/DATA back onto the RC-505 (nothing else), leave storage mode and power-cycle. That brings back all of memory 01, ASSIGNs included.',
+      'Gone from memory 01 itself: copy it back instead of re-entering 16 ASSIGNs. MENU → USB → STORAGE, copy MEMORY001A.RC0 and MEMORY001B.RC0 (from the MC8 TEMPLATE package on /backups, or from a storage backup’s ROLAND/DATA) onto the RC-505 (nothing else), leave storage mode and power-cycle. That brings back all of memory 01, ASSIGNs included.',
     ],
   },
   {

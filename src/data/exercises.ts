@@ -12,7 +12,7 @@
  */
 import { LVX } from './lvx.ts';
 import { BANKS } from './mc8.ts';
-import { btn, type CourseLink } from './rig-course.ts';
+import { btn, btnHere, type CourseLink } from './rig-course.ts';
 import { MC8_PAGE_UP } from '../lib/mc8-keys.ts';
 
 export type ExerciseTrack = 'guitar' | 'synth' | 'vocals';
@@ -131,7 +131,7 @@ export const EXERCISES: Exercise[] = [
         hear: 'Track 1 goes red while recording, then green: the loop plays.',
         why: 'The RC-505 pulls the start and end onto bar lines, so a press slightly early or late still lands.',
         branches: [
-          { when: 'The loop hiccups at the seam', then: `Press ${btn(36, 'K')}, then go to bank 2 and clear it with ${btn(2, 'I')}. Back to bank 36 and record again; let the last note ring into the press.` },
+          { when: 'The loop hiccups at the seam', then: `Press ${btn(36, 'K')}, then go to bank 2 and clear it with ${btn(2, 'I')}: it clears the current track, and recording track 1 made it current. Back to bank 36 and record again; let the last note ring into the press.` },
           { when: 'Try instead', then: 'Record by hand: track 1 REC/PLAY on the RC-505 itself. Same result, but your hand leaves the guitar.' },
         ],
       },
@@ -188,7 +188,7 @@ export const EXERCISES: Exercise[] = [
       {
         id: 're-record',
         on: 'MC8 · bank 2, then 36',
-        do: `Re-record at the new tempo: in bank 2 press ${btn(2, 'I')} to clear track 1, go back to bank 36, ${btn(36, 'A')}, and record the riff again with ${btn(36, 'E')}.`,
+        do: `Re-record at the new tempo: in bank 2 press ${btnHere(2, 'Q')}, then ${btnHere(2, 'I')} to clear track 1. Back in bank 36, ${btn(36, 'A')}, then record the riff on ${btn(36, 'E')}.`,
         hear: 'A clean loop at the new tempo. Compare it in your head with the stretched one.',
         why: 'A re-recorded take always sounds tighter than a stretched one. Stretching is for trying tempos; re-recording is for keeping.',
       },
@@ -434,7 +434,7 @@ export const EXERCISES: Exercise[] = [
       {
         id: 'vibe',
         on: 'MC8 · bank 2, then 34',
-        do: `Clear track 5 with ${btn(2, 'M')}. Go to bank 34 with ${btn(30, 'L')}, press ${btn(34, 'D')} for the 60s Vibe, and record the same phrase again on ${btn(2, 'E')}.`,
+        do: `Clear track 5 (just recorded, so current) with ${btn(2, 'I')}. Go to bank 34 with ${btn(30, 'L')}, press ${btn(34, 'D')} for the 60s Vibe, and record the same phrase again on ${btn(2, 'E')}.`,
         hear: 'A throbbier, more seasick swirl than the chorus.',
         why: 'Same notes, different movement: you hear the effect, not the part.',
       },
@@ -446,7 +446,7 @@ export const EXERCISES: Exercise[] = [
         why: 'Knob tweaks are not saved: pressing a scene puts the stored sound back.',
         branches: [
           { when: 'If the speed suddenly doubles or halves', then: `Press ${btn(30, 'B')}: the Elipse subdivision survives power cycles.` },
-          { when: 'Found one you like?', then: `Clear with ${btn(2, 'M')} and record it on ${btn(2, 'E')}.` },
+          { when: 'Found one you like?', then: `Clear track 5 with ${btn(2, 'I')} and record it on ${btn(2, 'E')}.` },
         ],
       },
       {
@@ -576,7 +576,7 @@ export const EXERCISES: Exercise[] = [
         do: 'A drop: at the end of a loop, pull every slider down except the bass. Play one loop over the bass alone, then push them all back up on beat 1.',
         hear: 'The space, then everything slamming back in.',
         why: 'Sliders mute instantly and never stop the tracks, so nothing drifts or waits for a bar.',
-        branches: [{ when: 'Try instead', then: `Stop the lead with ${btn(2, 'N')} right after recording it (if it is still the current track), or set a track’s STOP MODE to LOOP so it finishes its pass before stopping.` }],
+        branches: [{ when: 'Try instead', then: `Stop the lead with ${btn(2, 'J')} right after recording it (if it is still the current track), or set a track’s STOP MODE to LOOP so it finishes its pass before stopping.` }],
       },
       {
         id: 'live',

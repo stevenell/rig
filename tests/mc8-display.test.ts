@@ -29,6 +29,7 @@ import { BANKS, noteText, msgText, type PlanBank } from '../src/data/mc8.ts';
 import { BUILD_BANKS } from '../src/data/mc8-build.ts';
 import { CAL_INTRO, CAL_MC8_NAMES, CAL_NEEDS, CAL_NOTES, CAL_SECTIONS, CAL_SECTION_NOW, CAL_STATUS, CAL_STEPS, CAL_TABLES, CAL_WARNINGS, b2, calStrings } from '../src/data/rc505-calibration.ts';
 import { MEM_INTRO, MEM_MC8_ROWS, MEM_MEMORIES, MEM_SECTIONS, MEM_WARNINGS, memButton, memWhere } from '../src/data/rc505-memories.ts';
+import { v12Strings } from '../src/data/mc8-v12.ts';
 import { labFacts, labNotesMarkdown, normalizeCombo, type LabNote } from '../src/lib/lab-notes.ts';
 import { EXPORT_BANKS, bankFile } from '../src/lib/mc8-export.ts';
 import {
@@ -187,6 +188,7 @@ const TEXT: Record<string, string[]> = {
     ...strings(CAL_SECTIONS.map((s) => s.fields)),
   ],
   'rc505-memories': [...MEM_WARNINGS, ...MEM_INTRO, ...MEM_MEMORIES.map((m) => m.does), ...MEM_MC8_ROWS.flatMap((r) => [memWhere(r.key), r.label, r.now]), ...strings(MEM_SECTIONS)],
+  'mc8-v12': v12Strings(),
 };
 
 const BANK_NAMES = [...new Set(ALL.map((b) => b.name))].map(esc).join('|');
@@ -244,7 +246,7 @@ test('the patterns do catch the old forms (and leave the new ones alone)', () =>
     assert.ok(hit(s), s);
   }
   for (const s of [
-    'bank 2, page 2, switch A (CLR1)',
+    'bank 2, page 2, switch A (CLEAR)',
     'page 1, switch H (TAP)',
     'bank 37 p2 F',
     'p1 A to p2 C',
@@ -264,9 +266,9 @@ test('the patterns do catch the old forms (and leave the new ones alone)', () =>
   }
   assert.throws(() => checkButtons('Press 31 A RHYTHM.', 'x'), /plan key/);
   assert.throws(() => checkButtons('Press bank 36 C.', 'x'), /plan key/);
-  assert.throws(() => checkButtons('bank 2, page 2, switch A (CLR2)', 'x'), /is CLR1/);
+  assert.throws(() => checkButtons('bank 2, page 2, switch A (CLR1)', 'x'), /is CLEAR/);
   assert.throws(() => checkButtons('page 2, switch A (NOPE)', 'x'), /no bank has/);
-  assert.equal(checkButtons('bank 2, page 2, switch A (CLR1) then page 2, switch F (STOP) and bank 36 p1 C', 'x'), 3);
+  assert.equal(checkButtons('bank 2, page 2, switch A (CLEAR) then page 2, switch F (FX HOLD) and bank 36 p1 C', 'x'), 3);
 });
 
 test('messages shown on /mc8 and in backups name Set Toggle targets by page and switch', () => {
@@ -293,7 +295,7 @@ test('lab notes, song lessons and build targets show page and switch; the stored
 test('no page prints a plan key as it is: key chips and columns go through the formatter', () => {
   // A stored key may sit in an attribute (data-key={key}) or a template (`${bank}${key}` refs and anchors), never as text.
   const plain = /(?<![$=])\{\s*(?:[\w.!?]+\.)?(?:key|letter)\s*\}/;
-  const pages = ['mc8/index.astro', 'mc8/build.astro', 'mc8/diff.astro', 'mc8/history.astro', 'mc8/backups/[id].astro', 'mc8/lab/index.astro', 'mc8/lab/[bank].astro', 'mc8/lab/inbox.astro', 'learn/rig.astro', 'learn/looper.astro', 'learn/exercises/[id].astro', 'learn/songs/[id].astro', 'setup.astro', 'genres.astro', 'bass.astro', 'gear/[id].astro', 'gear/rc505/calibration.astro', 'gear/rc505/memories.astro', 'gear/lvx/presets.astro', 'gear/pog3/settings.astro', 'gear/pitch-fork-plus/settings.astro'];
+  const pages = ['mc8/index.astro', 'mc8/build.astro', 'mc8/diff.astro', 'mc8/history.astro', 'mc8/backups/[id].astro', 'mc8/lab/index.astro', 'mc8/lab/[bank].astro', 'mc8/lab/inbox.astro', 'learn/rig.astro', 'learn/looper.astro', 'learn/exercises/[id].astro', 'learn/songs/[id].astro', 'setup.astro', 'genres.astro', 'bass.astro', 'gear/[id].astro', 'gear/rc505/calibration.astro', 'gear/rc505/memories.astro', 'mc8/v12.astro', 'gear/lvx/presets.astro', 'gear/pog3/settings.astro', 'gear/pitch-fork-plus/settings.astro'];
   for (const f of pages.filter((p) => existsSync(new URL(`../src/pages/${p}`, import.meta.url)))) {
     const src = readPage(f).replace(/\{lesson\.key\}/g, '');
     assert.doesNotMatch(src, plain, f);
@@ -312,7 +314,7 @@ test('how pages work is said once where buttons are first used, with B+C as the 
   assert.equal(MC8_PAGE_UP, 'B+C');
   assert.match(MC8_PAGES_HOW.join(' '), /eight footswitches, marked A to H/);
   assert.match(MC8_PAGES_HOW.join(' '), /Press B\+C together to go to the next page \(G\+H also pages up; E\+F pages down\)\./);
-  assert.match(MC8_PAGES_HOW.join(' '), /“page 2, switch A \(CLR1\)”.*“p2 A”/);
+  assert.match(MC8_PAGES_HOW.join(' '), /“page 2, switch A \(CLEAR\)”.*“p2 A”/);
   assert.match(MC8_PAGES_LINE, /printed on the MC8; press B\+C together for the next page/);
   assert.match(MC8_EDITOR_LETTERS, /I to P are page 2, switches A to H, and Q to X are page 3/);
   // The MC8 Pro manual, when it is on this machine (docs/manuals is not in the repo).
@@ -323,7 +325,7 @@ test('how pages work is said once where buttons are first used, with B+C as the 
   assert.match(mc8, /id="pages"/);
   assert.match(mc8, /MC8_PAGES_HOW\.join\(' '\)/);
   assert.ok(mc8.indexOf('id="pages"') < mc8.indexOf('PlanPreset preset='), 'near the top, before the bank tables');
-  for (const f of ['mc8/lab/index.astro', 'mc8/lab/inbox.astro', 'mc8/build.astro', 'learn/rig.astro', 'learn/looper.astro', 'learn/exercises/[id].astro', 'gear/rc505/memories.astro', 'mc8/backups/[id].astro']) assert.match(readPage(f), /\{MC8_PAGES_LINE\}/, f);
+  for (const f of ['mc8/lab/index.astro', 'mc8/lab/inbox.astro', 'mc8/build.astro', 'learn/rig.astro', 'learn/looper.astro', 'learn/exercises/[id].astro', 'gear/rc505/memories.astro', 'mc8/v12.astro', 'mc8/backups/[id].astro']) assert.match(readPage(f), /\{MC8_PAGES_LINE\}/, f);
   assert.match(readPage('mc8/lab/[bank].astro'), /MC8_PAGE_UP/);
   assert.ok(course.MC8_OVERVIEW.find((o) => o.id === 'ov-pages')!.body.includes(MC8_PAGES_HOW[1]));
   assert.ok(strings(CAL_SECTION_NOW['sec-12']).includes(MC8_PAGES_LINE), 'calibration section 12');
@@ -334,19 +336,19 @@ test('how pages work is said once where buttons are first used, with B+C as the 
 test('calibration section 12 reads by page, switch and the name on the MC8 screen', () => {
   const bank2 = BANKS.find((b) => b.n === 2)!;
   for (const [key, name] of Object.entries(CAL_MC8_NAMES)) assert.equal(bank2.presets.find((p) => p.key === key)?.name, name, key);
-  assert.deepEqual(['H', 'I', 'M', 'N'].map(b2), ['page 1, switch H (TAP)', 'page 2, switch A (CLR1)', 'page 2, switch E (CLR5)', 'page 2, switch F (STOP)']);
+  assert.deepEqual(['H', 'I', 'M', 'N'].map(b2), ['page 1, switch H (TAP)', 'page 2, switch A (CLEAR)', 'page 2, switch E (REVERSE)', 'page 2, switch F (FX HOLD)']);
   const now = (id: string) => strings([CAL_STATUS[id].now, CAL_STATUS[id].title, CAL_STATUS[id].labels]).join(' ');
   assert.match(now('cal-35'), /\*\*page 1, switch A \(TRK1\)\*\* for track 1, then \*\*page 1, switch B \(TRK2\)\*\* for track 2/);
   assert.match(now('cal-36'), /hold \*\*page 1, switch H \(TAP\)\*\*/);
-  assert.match(now('cal-37'), /press \*\*page 2, switch A \(CLR1\)\*\*.*in memory 02 it clears the current track/);
-  assert.match(now('cal-38'), /Press \*\*page 2, switch B \(CLR2\)\*\*/);
-  assert.match(now('cal-39'), /\*\*page 2, switch C \(CLR3\)\*\* to set the mark.*\*\*page 2, switch D \(CLR4\)\*\*/);
-  assert.match(now('cal-40'), /press and release \*\*page 2, switch E \(CLR5\)\*\*/);
-  assert.match(now('cal-41'), /hold \*\*page 2, switch F \(STOP\)\*\* for 2 s/);
+  assert.match(now('cal-37'), /press \*\*page 2, switch A \(CLEAR\)\*\*.*On plan v11 the MC8 called it CLR1; in memory 02 it clears the current track/);
+  assert.match(now('cal-38'), /Press \*\*page 2, switch B \(PLAY\/STOP\)\*\*/);
+  assert.match(now('cal-39'), /\*\*page 2, switch C \(MARK\)\*\* to set the mark.*\*\*page 2, switch D \(BACK\)\*\*/);
+  assert.match(now('cal-40'), /press and release \*\*page 2, switch E \(REVERSE\)\*\*/);
+  assert.match(now('cal-41'), /hold \*\*page 2, switch F \(FX HOLD\)\*\* for 2 s/);
   assert.match(now('cal-44'), /page 1, switches A to H, then page 2, switch A/);
   assert.equal(CAL_STATUS['cal-44'].labels!['s44-i'], 'After page 2, switch A: CC 8 = 4');
   // Titles the reader sees (the tick line and "What is left") carry no "button I".
-  for (const st of CAL_STEPS.filter((s) => s.n >= 36 && s.n <= 41)) assert.match(CAL_STATUS[st.id].title!, /: page [12], switch [A-H] \([A-Z0-9]+\)/, st.id);
+  for (const st of CAL_STEPS.filter((s) => s.n >= 36 && s.n <= 41)) assert.match(CAL_STATUS[st.id].title!, /: page [12], switch [A-H] \([A-Z0-9 /]+\)/, st.id);
   // The source's own words stay where the source-comparison tests read them.
   const step = (n: number) => CAL_STEPS.find((s) => s.n === n)!;
   assert.equal(step(37).title, 'CLEAR (button I)');
@@ -363,7 +365,7 @@ test('the two notes of 2026-11-15 are on the calibration page, and answer nothin
   assert.match(blink, /\[EXIT\].*stop button \[■\] blinks green.*nothing is blinking green/);
   assert.match(blink, /does not work on firmware 1\.50/);
   assert.match(rec, /track 1 and then track 2 were recorded from the MC8: bank 2, page 1, switch A \(TRK1\), then page 1, switch B \(TRK2\)/);
-  assert.match(rec, /page 2, switch A \(CLR1\), which is CUR\.TRK CLEAR in memory 02, cleared track 2/);
+  assert.match(rec, /page 2, switch A \(CLEAR\), which is CUR\.TRK CLEAR in memory 02, cleared track 2/);
   assert.match(rec, /recording a track makes it the current track, and CUR\.TRK CLEAR works/);
   assert.match(rec, /tracks 1 and 3 as filled shapes, track 2 as an outline with a dot in the centre, tracks 4 and 5 as flat dashes/);
   assert.match(rec, /Not confirmed yet: whether the dot marks the current track or a stopped track\./);
@@ -379,19 +381,21 @@ test('the two notes of 2026-11-15 are on the calibration page, and answer nothin
   assert.match(page, /<div class="card" id="cal-notes">/);
   assert.match(page, /CAL_NOTES\.map/);
   for (const n of CAL_NOTES) assert.ok(calStrings().includes(n.title));
-  for (const s of Object.values(CAL_STATUS)) assert.equal(s.doneWhen, undefined);
+  // Only step 41 counts as done by its answers (both FX lines were answered on 2026-11-15, never ticked).
+  assert.deepEqual(Object.entries(CAL_STATUS).filter(([, s]) => s.doneWhen).map(([id, s]) => [id, s.doneWhen]), [['cal-41', ['s41-n-toggle', 's41-n-moment']]]);
   assert.ok(setup.STILL_TO_VERIFY.some((t) => t.includes('/gear/rc505/calibration#cal-notes')));
 });
 
 test('memories page: bank 2 by page and switch, with what each button does in memories 02–06', () => {
-  assert.deepEqual(MEM_MC8_ROWS.map((r) => memWhere(r.key)), ['p1 H', 'p2 A', 'p2 B', 'p2 C', 'p2 D', 'p2 E', 'p2 F', 'p2 G']);
-  assert.deepEqual(MEM_MC8_ROWS.map((r) => r.key).join(''), 'HIJKLMNO', 'the stored keys stay');
-  assert.equal(memButton('I'), 'page 2, switch A (CLR1)');
-  assert.match(MEM_WARNINGS[3], /from \*\*page 1, switch H \(TAP\)\*\* to \*\*page 2, switch F \(STOP\)\*\*.*\*\*Page 2, switch A \(CLR1\) now clears the current track\.\*\*/);
+  assert.deepEqual(MEM_MC8_ROWS.map((r) => memWhere(r.key)), ['p1 H', 'p2 A', 'p2 B', 'p2 C', 'p2 D', 'p2 E', 'p2 F', 'p2 G', 'p3 A', 'p3 B', 'p3 C', 'p3 D', 'p3 E', 'p3 F']);
+  assert.deepEqual(MEM_MC8_ROWS.map((r) => r.key).join(''), 'HIJKLMNOQRSTUV', 'the stored keys stay');
+  assert.equal(memButton('I'), 'page 2, switch A (CLEAR)');
+  assert.match(MEM_WARNINGS[3], /from \*\*page 2, switch A \(CLEAR\)\*\* to \*\*page 2, switch F \(FX HOLD\)\*\*.*\*\*Page 2, switch A \(CLEAR\) clears the current track\.\*\*/);
+  assert.deepEqual(MEM_MC8_ROWS.map((r) => r.before), ['TAP', 'CLR1', 'CLR2', 'CLR3', 'CLR4', 'CLR5', 'STOP', 'RHYTHM', '—', '—', '—', '—', '—', '—']);
   assert.match(MEM_MC8_ROWS[1].now, /CUR\.TRK CLEAR.*clears the \*\*current\*\* track/);
   assert.match(MEM_MC8_ROWS[6].now, /T FX A/);
   const page = readPage('gear/rc505/memories.astro');
-  assert.match(page, /<th>Page, switch<\/th><th>Name on the MC8<\/th><th>CC<\/th><th>In memories 02–06<\/th>/);
+  assert.match(page, /<th>Page, switch<\/th><th>Name on the MC8<\/th><th>On v11<\/th><th>CC<\/th><th>In memories 02–06<\/th>/);
 });
 
 // ───────────────────────────── the files that go to the MC8 ─────────────────────────────

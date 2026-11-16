@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BANKS, RC505_ASSIGNS } from '../src/data/mc8.ts';
+import { BANKS, RC505_ASSIGNS, onPress } from '../src/data/mc8.ts';
 import { LOOPER_EXERCISES, LOOPER_SECTIONS, LOOPER_TROUBLE, LOOPER_VERIFY, mc8Map } from '../src/data/looper.ts';
 import { keyShort } from '../src/lib/mc8-keys.ts';
 import { checkButtons, checkLink, pathsIn, readPage, strings } from './learn-links.ts';
@@ -30,7 +30,7 @@ test('bank 2 and bank 36 maps: every RC-505 button lands on its ASSIGN, plus the
     const rows = mc8Map(bank);
     const b = BANKS.find((x) => x.n === bank)!;
     for (const p of b.presets.filter((x) => x.msgs.some((m) => m.device === 'rc505'))) {
-      const cc = p.msgs.find((m) => m.device === 'rc505' && m.action === 'Press')!.n!;
+      const cc = p.msgs.find((m) => m.device === 'rc505' && onPress(m))!.n!;
       const row = rows.find((r) => r[0] === `bank ${bank} ${keyShort(p.key)}`)!;
       assert.equal(row[3], `ASSIGN ${cc} → ${RC505_ASSIGNS.find((a) => a.n === cc)!.target}`, `${bank} ${p.key}`);
     }
@@ -41,6 +41,10 @@ test('bank 2 and bank 36 maps: every RC-505 button lands on its ASSIGN, plus the
   assert.deepEqual(
     mc8Map(2).map((r) => r[0]).filter((k) => / p2 /.test(k)),
     ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((s) => `bank 2 p2 ${s}`),
+  );
+  assert.deepEqual(
+    mc8Map(2).map((r) => r[0]).filter((k) => / p3 /.test(k)),
+    ['A', 'B', 'C', 'D', 'E', 'F'].map((s) => `bank 2 p3 ${s}`),
   );
 });
 

@@ -13,7 +13,7 @@ import { editorFor } from './editors.ts';
 import { gearById } from './gear.ts';
 import { rigPresets } from './kernom.ts';
 import { LVX, LVX_GLOBALS, LVX_SLOTS } from './lvx.ts';
-import { BANKS, PLAN_VERSION, RC505_ASSIGNS, chOf, nameOf } from './mc8.ts';
+import { BANKS, PLAN_VERSION, RC505_ASSIGNS, RC505_MEMORY_ASSIGNS, RC505_SEL, chOf, nameOf, onPress } from './mc8.ts';
 import { BUILD_BANKS, BUILD_TARGETS } from './mc8-build.ts';
 import { MONITOR_FEED, MONITOR_ROOM } from './monitors.ts';
 import { LED_LABEL, NS_FIRMWARE, NS_GLOBALS, NS_GLOBALS_STEPS, NS_RESET, NS_VERIFY } from './nightsky.ts';
@@ -87,7 +87,7 @@ const expBanks = (device: string) =>
 /** "bank 2 p1 A · bank 36 p1 E": the MC8 buttons (and EX-P presets) that send this RC-505 CC. */
 const rcButtons = (n: number) =>
   BANKS.flatMap((b) => [
-    ...b.presets.filter((p) => p.msgs.some((m) => m.action === 'Press' && m.type === 'CC' && m.device === 'rc505' && m.n === n)).map((p) => buttonShort(p.key, undefined, b.n)),
+    ...b.presets.filter((p) => p.msgs.some((m) => onPress(m) && m.type === 'CC' && m.device === 'rc505' && m.n === n)).map((p) => buttonShort(p.key, undefined, b.n)),
     ...(b.exp ?? []).filter((e) => e.targets.some((t) => t.device === 'rc505' && t.cc === n)).map((e) => `bank ${b.n} ${e.pedal}`),
   ]).join(' · ');
 const bankList = (ns: (number | string)[]) => {
@@ -354,8 +354,12 @@ export const SETUP_SECTIONS: SetupSection[] = [
         title: 'RC-505mkII C · ASSIGN template in memory 01',
         gear: ['rc505'],
         items: [
-          'Unlike the MENU settings above, ASSIGN is stored in the memory: build it once here, WRITE it (D), then copy it (E).',
-          'Play screen: turn knob [1] to memory 01. It must be empty (every TRACK button unlit). If 01 holds a recording you want to keep, use the next empty memory instead and use that number in D and E.',
+          'Unlike the MENU settings above, ASSIGN is stored in the memory. Since plan v12 memory 01 arrives with the template as files (01 MC8 TEMPLATE, copied in storage mode on /mc8/v12), so there is nothing to enter: go straight to E. The by-hand steps below are for a memory that does not have it.',
+          {
+            title: 'Which memories hold which ASSIGN map, as the files on the unit have them:',
+            items: RC505_MEMORY_ASSIGNS.map((m) => `${m.memories}: ${m.assigns}`),
+          },
+          'By hand: play screen, turn knob [1] to memory 01. It must be empty (every TRACK button unlit). If 01 holds a recording you want to keep, use the next empty memory instead and use that number in D and E.',
           '[MENU] → ◀ ▶ to the page that shows ASSIGN → press the knob under ASSIGN → pick ASSIGN1.',
           {
             title: 'On each ASSIGN, page through with ◀ ▶ and set:',
@@ -365,7 +369,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
               'SOURCE MODE: MOMENT. The MC8 sends 127 on press and 0 on release; MOMENT acts once per press (Roland\u2019s own MIDI example uses it).',
               'SOURCE ACT. LO 0, SOURCE ACT. HI 127: the full CC range, as Boss recommends. It matters on ASSIGN16: with LO 64 the heel half of the EX-P would do nothing.',
               'TARGET: from the table, as it reads on the screen.',
-              'TARGET MIN / MAX: leave as shown, except ASSIGN16 (see the table).',
+              'TARGET MIN / MAX: leave as shown, except ASSIGN8 and ASSIGN16 (see the table).',
             ],
           },
           '[EXIT] once, pick the next ASSIGN, repeat to ASSIGN16. Do not change memory before step D: unwritten ASSIGNs are lost.',
@@ -381,6 +385,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
         title: 'RC-505mkII D · WRITE memory 01',
         gear: ['rc505'],
         items: [
+          'Only after building the template by hand in C. The MC8 TEMPLATE files need no WRITE.',
           '[EXIT] until the play screen.',
           'Press [EXIT] and [ENTER] together: the WRITE screen opens.',
           'Press knob [1] (WRITE). The destination shows 01: leave it.',
@@ -713,7 +718,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
         title: 'RC-505',
         gear: ['rc505'],
         items: [
-          'In memory 01, bank 2: page 1, switches A–E record tracks 1–5, F is all play, G is undo; page 2, switches A–E clear tracks 1–5, F stops the current track, G is the rhythm. EX-P = current track level (toe = normal).',
+          'In memory 01 MC8 TEMPLATE, bank 2: page 1, switches A–E record tracks 1–5, F is all play, G is undo, H taps the MC8 tempo; page 2, switches A–F act on the current track (clear, play/stop, mark, back to the mark, reverse, FX while held), G is the rhythm; page 3, switches A–E pick track 1–5, F latches the FX. EX-P = current track level (toe = normal). The quick checks are on /mc8/v12.',
           `Once a song memory has the copy: enter that song bank, then ${button(2, 'A')} still records track 1.`,
         ],
       },
@@ -732,7 +737,8 @@ export const STILL_TO_VERIFY: string[] = [
   'Preset Studio through the MC8 is untested. The fallback is a CME U2MIDI Pro (/editors#fallback).',
   'RC-505 clock: the 2021 owner\u2019s manual says clock "is output at all times", but the Ver 1.3+ Parameter Guide has SYNC OUT. Check the KeyStep follows the MC8 tempo, not the RC-505.',
   'RC-505 screens: the menu and parameter names come from Boss\u2019s manuals (Parameter Guide Ver 1.3+, current firmware 1.50), which do not say which page or knob each value sits on. If a screen differs, look for the same name with ◀ ▶.',
-  `RC-505 current track: ${button(2, 'G')}, ${button(2, 'N')} and the EX-P act on the current track. Tested 2026-11-15: recording a track from bank 2 makes it the current track. The manual\u2019s way to see it (the current track\u2019s stop button blinks green after [EXIT] on the play screen) did not work on firmware 1.50: nothing blinked. How the play screen marks the current track is still open (/gear/rc505/calibration#cal-notes).`,
+  `RC-505 current track: ${button(2, 'G')}, page 2, switches A–F and the EX-P act on the current track. Tested 2026-11-15: recording a track from bank 2 makes it the current track. The manual\u2019s way to see it (the current track\u2019s stop button blinks green after [EXIT] on the play screen) did not work on firmware 1.50: nothing blinked. How the play screen marks the current track is still open (/gear/rc505/calibration#cal-notes).`,
+  `RC-505 track picks: ${button(2, 'Q')} to page 3, switch E send CC 8 = ${RC505_SEL.join(', ')}. 127 (track 1) and 0 (track 5) were tested; the values in between were calculated. The first check on /mc8/v12 confirms them.`,
   `A long press on ${button(1, 'H')} sends MIDI Start, but with SYNC START OFF the RC-505 rhythm ignores it: start the rhythm with ${button(2, 'O')}. Plan v8 fixed the label.`,
   `ACS1 gate scale (CC${GATE.cc} = ${GATE.on} for ${GATE.display} and ${GATE.heavy} for ${GATE.heavyDisplay} assume a 0.0–10.0 screen) and CC30 bypass polarity are inferred.`,
   'Tensor PC numbering (0- or 1-based), the Kernom CC28 on/off values and the Volca Drum single-channel note numbers are unconfirmed.',

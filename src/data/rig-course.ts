@@ -6,7 +6,7 @@
  */
 import { editorFor } from './editors.ts';
 import { gearById } from './gear.ts';
-import { BANKS, BANK_LAYOUT, CHANNEL_PLAN, RC505_ASSIGNS, allOff, chOf, msgText, nameOf, noteText, type PlanMsg, type PlanPreset } from './mc8.ts';
+import { BANKS, BANK_LAYOUT, CHANNEL_PLAN, RC505_ASSIGNS, allOff, chOf, msgText, nameOf, noteText, onPress, type PlanMsg, type PlanPreset } from './mc8.ts';
 import { BUILD_TARGETS, recallOf } from './mc8-build.ts';
 import { PLAN_VERSIONS } from './kernom.ts';
 import { lvxBySlot } from './lvx.ts';
@@ -215,7 +215,7 @@ function pitchForkRows(): PresetRow[] {
 function rc505Rows(): PresetRow[] {
   return RC505_ASSIGNS.map((a) => {
     const on = BANKS.flatMap((b) =>
-      b.presets.filter((p) => p.msgs.some((m) => m.device === 'rc505' && m.type === 'CC' && m.n === a.n && m.action === 'Press')).map((p) => btnOf(b.n, p)),
+      b.presets.filter((p) => p.msgs.some((m) => m.device === 'rc505' && m.type === 'CC' && m.n === a.n && onPress(m))).map((p) => btnOf(b.n, p)),
     );
     const exp = BANKS.filter((b) => b.exp?.some((e) => e.targets.some((t) => t.device === 'rc505' && t.cc === a.n))).map((b) => `${b.n} EX-P`);
     return { name: a.target, slot: `ASSIGN ${a.n} · ${a.source}`, mc8: [...on, ...exp], sound: '', settings: a.range ?? 'SOURCE MODE MOMENT, ACT. LO 0 / HI 127' };
@@ -867,7 +867,7 @@ export const LESSONS: Lesson[] = [
       steps: [
         'Follow the first exercise in the looping guide: one loop by hand, one by foot from bank 2.',
         `Press ${btn(2, 'A')} at the start of a bar, play two bars of CRUNCH, press ${btn(2, 'A')} again on the next downbeat.`,
-        `Overdub a second part, undo it with ${btn(2, 'G')}, clear with ${btn(2, 'I')}.`,
+        `Overdub a second part, undo it with ${btn(2, 'G')}, clear with ${btn(2, 'I')} (it clears the current track: the one you just recorded).`,
       ],
     },
     save: {

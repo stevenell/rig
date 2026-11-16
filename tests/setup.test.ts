@@ -161,20 +161,24 @@ test('RC-505 table is the full ASSIGN 1–16 template; test-pass names match the
   // Every bank 2 button lands on the ASSIGN with its CC number; the EX-P on 16.
   const b2 = BANKS.find((b) => b.n === 2)!;
   for (const p of b2.presets) {
-    const m = p.msgs.find((x) => x.device === 'rc505' && x.action === 'Press');
+    const m = p.msgs.find((x) => x.device === 'rc505' && (x.action === 'Press' || x.action === 'Pos 1'));
     if (m) assert.ok(rc.table!.rows[m.n! - 1][3].split(' · ').includes(`bank 2 ${keyShort(p.key)}`), `2 ${p.key} → ASSIGN ${m.n}`);
   }
   // Page 2 buttons are written by page and switch: ASSIGN 9 is bank 2, page 2, switch A.
   assert.ok(rc.table!.rows[8][3].split(' · ').includes('bank 2 p2 A'));
+  // Since v12: the five track picks on ASSIGN 8, the hold and the latch both on ASSIGN 14.
+  assert.deepEqual(rc.table!.rows[7][3].split(' · '), ['bank 2 p3 A', 'bank 2 p3 B', 'bank 2 p3 C', 'bank 2 p3 D', 'bank 2 p3 E']);
+  assert.deepEqual(rc.table!.rows[13][3].split(' · ').filter((x) => x.startsWith('bank 2 ')), ['bank 2 p2 F', 'bank 2 p3 F']);
   assert.ok(rc.table!.rows[15][3].includes('bank 2 EX-P'));
   assert.match(rc.table!.rows[15][2], /^CUR\.TRK LEVEL; TARGET MIN 0, MAX 100/);
   // Targets are names from the Parameter Guide's TARGET list (pp.24–27).
-  const pgTargets = /^(TRK[1-5] (REC\/PLY|PLY\/STP|STOP|CLEAR|UN\/RED|LEVEL)|CUR\.TRK (REC\/PLY|PLY\/STP|STOP|CLEAR|UN\/RED|LEVEL)|ALL ST\/STP|TAP TEMPO|RHYTHM ST\/STP)$/;
+  const pgTargets = /^(TRK[1-5] (REC\/PLY|PLY\/STP|STOP|CLEAR|UN\/RED|LEVEL)|CUR\.TRK (REC\/PLY|PLY\/STP|STOP|CLEAR|UN\/RED|LEVEL|NUM|M\.SET|M\.BACK|REVERSE)|ALL ST\/STP|TAP TEMPO|RHYTHM ST\/STP|T FX A)$/;
   for (const a of RC505_ASSIGNS) assert.match(a.target, pgTargets, `ASSIGN ${a.n}`);
   assert.match(gearById('rc505')!.settings!.join(' '), /ASSIGN 1–16/);
   assert.doesNotMatch(gearById('rc505')!.settings!.join(' '), /ASSIGN 1–8\b/);
-  const names = 'ABCDEFGIJKLMNO'.split('').map((k) => preset(2, k).name);
-  assert.deepEqual(names, ['TRK1', 'TRK2', 'TRK3', 'TRK4', 'TRK5', 'ALL PLAY', 'UNDO', 'CLR1', 'CLR2', 'CLR3', 'CLR4', 'CLR5', 'STOP', 'RHYTHM']);
+  const names = 'ABCDEFGHIJKLMNOQRSTUV'.split('').map((k) => preset(2, k).name);
+  assert.deepEqual(names, ['TRK1', 'TRK2', 'TRK3', 'TRK4', 'TRK5', 'ALL PLAY', 'UNDO', 'TAP', 'CLEAR', 'PLAY/STOP', 'MARK', 'BACK', 'REVERSE', 'FX HOLD', 'RHYTHM', 'SEL TRK1', 'SEL TRK2', 'SEL TRK3', 'SEL TRK4', 'SEL TRK5', 'FX LATCH']);
+  for (const n of names) assert.ok(n.length <= 10 && /^[ -~]+$/.test(n), n);
   assert.deepEqual(['C', 'D'].map((k) => preset(36, k).msgs[0].v), ['Start', 'Stop']);
 });
 

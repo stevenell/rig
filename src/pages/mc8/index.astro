@@ -4,12 +4,13 @@ import RigLayout from '../../layouts/RigLayout.astro';
 import PlanPreset from '../../components/PlanPreset.astro';
 import MsgList from '../../components/MsgList.astro';
 import { backupById } from '../../data/backups';
-import { BANKS, BANK_LAYOUT, CHANNEL_NOTES, CHANNEL_PLAN, PLAN_VERSION, PORTS, RC505_ASSIGNS, nameOf } from '../../data/mc8';
+import { BANKS, BANK_LAYOUT, CHANNEL_NOTES, CHANNEL_PLAN, PLAN_VERSION, PORTS, RC505_ASSIGNS, RC505_MEMORY_ASSIGNS, nameOf } from '../../data/mc8';
 import { listNotesByPrefix } from '../../lib/db';
 import { openCounts } from '../../lib/lab-notes';
 import { listLabNotes } from '../../lib/lab-notes-db';
 import { ALL_BANKS_FILE, EXPORT_BANKS, MANUAL_SETTINGS, exportFileName } from '../../lib/mc8-export';
 import { BUILD_BANKS } from '../../data/mc8-build';
+import { V12_PAGE } from '../../data/mc8-v12';
 import { MC8_EDITOR_LETTERS, MC8_PAGES_HOW, MC8_PAGE_UP } from '../../lib/mc8-keys';
 
 const notes = await listNotesByPrefix(env.DB, 'mc8:').catch(() => []);
@@ -65,12 +66,12 @@ const setup = [
     <div class="flag">
       <strong>Restoring a ready-made plan file resets your controller settings</strong> to whatever the backup it was built from had: Omniport
       modes, receive channel, clock ports, USB pass-through and virtual ports. The ready-made files were built from an earlier backup
-      (Nov 8 for v9 to v11, Nov 1 for v7 and v8). Better: back up All Banks now, upload it below and restore the file <strong>Build</strong>
+      (Nov 8 for v9 to v12, Nov 1 for v7 and v8). Better: back up All Banks now, upload it below and restore the file <strong>Build</strong>
       gives you. Your settings stay; only banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} change.
     </div>
     <div class="flag tip">
       Current plan: <strong>{PLAN_VERSION}</strong>{planFile && <> (<code>{planFile.file}</code> on <a href="/backups#mc8">Backups</a>)</>}.
-      It supersedes every earlier file. {planFile?.what}
+      It supersedes every earlier file. {planFile?.what} Loading it, with the RC-505 memory 01 that goes with it: <a href={V12_PAGE}>step by step</a>.
       The bank list below and a file built from your own backup also carry any change made since {PLAN_VERSION}; the ready-made
       {PLAN_VERSION} file does not. The BUILD banks ({BUILD_BANKS.map((b) => b.n).join(', ')}) hold
       {BUILD_BANKS.reduce((n, b) => n + b.presets.length - 2, 0)} buttons, one per pedal preset slot (<a href="/mc8/build">checklist</a>).
@@ -82,7 +83,7 @@ const setup = [
     </p>
     <ol class="tight">
       <li>Controller Backup → Backup your controller → <strong>All Banks</strong>: save your own full backup (and import it under <a href="/mc8/history">History</a>). Restoring it is the undo.</li>
-      <li>Upload that backup below (the ready-made plan files on <a href="/backups#mc8">Backups</a> restore the controller settings of the backup they were built from: Nov 8 for v9 to v11, Nov 1 for v7/v8). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
+      <li>Upload that backup below (the ready-made plan files on <a href="/backups#mc8">Backups</a> restore the controller settings of the backup they were built from: Nov 8 for v9 to v12, Nov 1 for v7/v8). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
       <li>Desktop editor → <strong>Controller Backup</strong> tab → <strong>Restore your data</strong> → <strong>Choose backup file</strong> → pick the file → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
       <li>Check the banks on the controller (1 HOME, 29 STEREO, 30 SETUP, 31–36 genres, {BUILD_BANKS[0].n}–{BUILD_BANKS[BUILD_BANKS.length - 1].n} BUILD), then back up All Banks again and import it under History.</li>
     </ol>
@@ -201,9 +202,9 @@ const setup = [
 
   <h2 id="rc505">RC-505mkII ASSIGN template</h2>
   <p class="muted">
-    ASSIGN is stored per memory. In memory 01: [MENU] → ASSIGN → ASSIGN1–16, each with SW ON, SOURCE and TARGET as below, SOURCE MODE MOMENT,
-    SOURCE ACT. LO 0 / HI 127. WRITE ([EXIT] + [ENTER] → WRITE → [ENTER]), then copy it by writing 01 to each song memory while that memory is
-    still empty. Click-by-click: <a href="/setup#rc505-assign">/setup</a>.
+    ASSIGN is stored per memory. Memory 01 (01 MC8 TEMPLATE) gets this map as files on the <a href="/mc8/v12">v12 loading page</a>; copy it by
+    writing 01 to each song memory while that memory is still empty. By hand: [MENU] → ASSIGN → ASSIGN1–16, each with SW ON, SOURCE and TARGET as
+    below, SOURCE MODE MOMENT, SOURCE ACT. LO 0 / HI 127, then WRITE ([EXIT] + [ENTER] → WRITE → [ENTER]). Click-by-click: <a href="/setup#rc505-assign">/setup</a>.
   </p>
   <div class="table-wrap">
     <table>
@@ -211,12 +212,14 @@ const setup = [
       <tbody>{RC505_ASSIGNS.map((a) => <tr><td class="num">{a.n}</td><td>{a.source}</td><td>{a.target}{a.range && <span class="muted"> · {a.range}</span>}</td></tr>)}</tbody>
     </table>
   </div>
+  <p class="muted">Which memories hold which map:</p>
+  <ul class="tight">{RC505_MEMORY_ASSIGNS.map((m) => <li><strong>{m.memories}</strong>: {m.assigns}</li>)}</ul>
 
   <h2>Notes on presets</h2>
   <p class="muted">
     Attach a note to any preset with ref <code>mc8:&lt;bank&gt;&lt;preset letter&gt;</code> (e.g. <code>mc8:1A</code>) on the <a href="/notes">Notes</a> page,
     or from an imported backup. The ref uses the editor&rsquo;s preset letter, not the switch letter: {MC8_EDITOR_LETTERS}
-    So bank 2, page 2, switch A (CLR1) is <code>mc8:2I</code>. {notes.length} preset note{notes.length === 1 ? '' : 's'} so far.
+    So bank 2, page 2, switch A (CLEAR) is <code>mc8:2I</code>. {notes.length} preset note{notes.length === 1 ? '' : 's'} so far.
     Findings from playing a bank (keep, change or drop, knob positions) go in <a href="/mc8/lab">Lab notes</a>: {labTotal} open.
   </p>
 </RigLayout>

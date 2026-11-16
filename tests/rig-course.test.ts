@@ -86,7 +86,8 @@ test('preset tables come from the plan: one row per BUILD slot, each with a soun
   assert.equal(presetRows('rc505').length, 16);
   assert.ok(presetRows('rc505')[0].mc8.includes('bank 2, page 1, switch A (TRK1)'));
   // ASSIGN 9 is the plan's key I: page 2, switch A at the pedal.
-  assert.ok(presetRows('rc505')[8].mc8.includes('bank 2, page 2, switch A (CLR1)'));
+  assert.ok(presetRows('rc505')[8].mc8.includes('bank 2, page 2, switch A (CLEAR)'));
+  assert.ok(presetRows('rc505')[13].mc8.includes('bank 2, page 3, switch F (FX LATCH)'));
   assert.ok(presetRows('ridge').find((r) => r.name === 'CRUNCH')!.settings.includes('Starting point in Preset Studio'));
 });
 
