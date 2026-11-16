@@ -4,6 +4,7 @@ import RigLayout from '../../../layouts/RigLayout.astro';
 import Notes from '../../../components/Notes.astro';
 import { gearById } from '../../../data/gear';
 import { BANKS } from '../../../data/mc8';
+import { buttonShort, buttonText, keyWhere } from '../../../lib/mc8-keys';
 import { BUILD_TARGETS } from '../../../data/mc8-build';
 import { LVX_AGENT_PLAN, LVX_GLOBALS, LVX_PREDITOR, LVX_SLOTS, LVX_SOURCES } from '../../../data/lvx';
 import { listNotesByPrefix, type NoteRow } from '../../../lib/db';
@@ -13,7 +14,8 @@ const notes = await listNotesByPrefix(env.DB, 'lvx:').catch(() => [] as NoteRow[
 const notesFor = (slot: number) => notes.filter((n) => n.ref === `lvx:${slot}`);
 const bankName = (n: number | string) => BANKS.find((b) => b.n === n)?.name ?? '';
 const keyName = (n: number | string, key: string) => BANKS.find((b) => b.n === n)?.presets.find((p) => p.key === key)?.name ?? '';
-const mc8Label = (n: number | string, key: string) => `${n} ${bankName(n)} ${key} ${keyName(n, key)}`.trim();
+/** "bank 29 STEREO, page 1, switch A (PINGPONG)" */
+const mc8Label = (n: number | string, key: string) => `bank ${n} ${bankName(n)}`.trim() + `, ${buttonText(key, keyName(n, key))}`;
 const build = (slot: number) => BUILD_TARGETS.find((t) => t.device === 'lvx' && t.slot === slot);
 ---
 
@@ -67,7 +69,7 @@ const build = (slot: number) => BUILD_TARGETS.find((t) => t.device === 'lvx' && 
               <td class="num"><a href={`#slot-${s.slot}`}><strong>{s.slot}</strong></a></td>
               <td>{s.name}</td>
               <td><small>{s.source.factory ? `factory ${s.source.factory} ${s.source.factoryName}` : 'BLANK'}</small></td>
-              <td><small>{s.mc8.map((m) => `${m.bank}${m.key}`).join(' · ')}</small></td>
+              <td><small>{s.mc8.map((m) => buttonShort(m.key, undefined, m.bank)).join(' · ')}</small></td>
             </tr>
           ))
         }
@@ -96,7 +98,7 @@ const build = (slot: number) => BUILD_TARGETS.find((t) => t.device === 'lvx' && 
             <dt>MC8</dt>
             <dd>
               {s.mc8.map((m, i) => <>{i > 0 && ' · '}<a href={`/mc8#bank-${m.bank}`}>{mc8Label(m.bank, m.key)}</a></>)}
-              {b && <><br /><small>Build button: bank {b.bank} {b.key} <code>{b.button}</code> (<a href="/mc8/build">checklist</a>)</small></>}
+              {b && <><br /><small>Build button: bank {b.bank}, {keyWhere(b.key)} <code>{b.button}</code> (<a href="/mc8/build">checklist</a>)</small></>}
             </dd>
             <dt>Save</dt><dd><small>Hold C3 → SAVE AS: name "{s.name}", number {s.slot} → hold C3. Then RECEIVE ALL in prEDITOR to keep the backup current.</small></dd>
           </dl>

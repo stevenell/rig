@@ -17,6 +17,7 @@
  * tables, and bank messages use their own action codes.
  */
 import { CHANNEL_MAP, gearById } from '../data/gear.ts';
+import { keysShort, slotShort } from './mc8-keys.ts';
 
 export type MsgCtx = 'preset' | 'bank' | 'exp';
 
@@ -442,7 +443,7 @@ export function describe(m: Msg): string {
       case 'Set Toggle': {
         if (bank) break;
         const { keys, pos } = setToggleOf(m);
-        return `Set Toggle ${keys.join(', ') || '(none)'} → ${SET_TOGGLE_NAMES[pos] ?? `position ${pos}`}`;
+        return `Set Toggle ${keysShort(keys, ', ') || '(none)'} → ${SET_TOGGLE_NAMES[pos] ?? `position ${pos}`}`;
       }
     }
   }
@@ -516,7 +517,7 @@ function diffPresets(a: Preset[], b: Preset[], bankLabel: string, bankIndex: num
     const y = b[i];
     const p = (y ?? x)!;
     const name = y?.shortName || x?.shortName;
-    const where = `${bankLabel} · ${p.letter}${name ? ` "${name}"` : ''}`;
+    const where = `${bankLabel} · ${slotShort(p.letter)}${name ? ` "${name}"` : ''}`;
     const ref = p.letter.startsWith('EXP') ? undefined : presetRef(bankIndex, p.letter);
     diffField(where, ref, 'short name', x?.shortName ?? '', y?.shortName ?? '', out);
     diffField(where, ref, 'toggle name', x?.toggleName ?? '', y?.toggleName ?? '', out);

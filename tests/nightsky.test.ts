@@ -13,6 +13,7 @@ import {
   NS_VERIFY,
 } from '../src/data/nightsky.ts';
 import { SETUP_SECTIONS, SETUP_STEPS, type SetupItem } from '../src/data/setup.ts';
+import { checkButtons } from './learn-links.ts';
 
 const texts = (items: SetupItem[]) => items.flatMap((i) => (typeof i === 'string' ? [i] : [i.title, ...i.items]));
 
@@ -52,7 +53,7 @@ test('the menu steps set SPEED last, after every PRESET button and the other kno
     assert.ok(at(re) >= 0 && at(re) < speed, String(re));
   }
   assert.ok(at(/MC8 on bank 30/) === 0, 'MC8 parked on bank 30 before the menu opens');
-  assert.equal(NS_LEARN_KEY, 'bank 30 G NS CH6');
+  assert.equal(NS_LEARN_KEY, 'bank 30, page 1, switch G (NS CH6)');
   assert.ok(NS_GLOBALS_STEPS[speed].includes(`PC 0 on ch ${chOf('nightsky')}`));
 });
 
@@ -82,5 +83,15 @@ test('factory reset: presets come back as factory, not wiped; the gear page says
 
 test('verification names real MC8 buttons', () => {
   const all = NS_VERIFY.join(' ');
-  for (const k of ['bank 30 G NS CH6', 'bank 1 C LEAD', 'bank 1 N NSKY', 'bank 1 F AMBIENT', 'bank 2 A TRK1', 'bank 30 C CLK 90', 'bank 3 H SEQ']) assert.ok(all.includes(k), k);
+  for (const k of [
+    'bank 30, page 1, switch G (NS CH6)',
+    'bank 1, page 1, switch C (LEAD)',
+    'bank 1, page 2, switch F (NSKY)',
+    'bank 1, page 1, switch F (AMBIENT)',
+    'bank 2, page 1, switch A (TRK1)',
+    'bank 30, page 1, switch C (CLK 90)',
+    'bank 3, page 1, switch H (SEQ)',
+  ])
+    assert.ok(all.includes(k), k);
+  assert.ok(checkButtons(all, 'NS_VERIFY') >= 7);
 });

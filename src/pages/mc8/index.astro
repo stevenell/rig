@@ -10,6 +10,7 @@ import { openCounts } from '../../lib/lab-notes';
 import { listLabNotes } from '../../lib/lab-notes-db';
 import { ALL_BANKS_FILE, EXPORT_BANKS, MANUAL_SETTINGS, exportFileName } from '../../lib/mc8-export';
 import { BUILD_BANKS } from '../../data/mc8-build';
+import { MC8_EDITOR_LETTERS, MC8_PAGES_HOW, MC8_PAGE_UP } from '../../lib/mc8-keys';
 
 const notes = await listNotesByPrefix(env.DB, 'mc8:').catch(() => []);
 const noteCount = (bank: number | string, key: string) => notes.filter((n) => n.ref === `mc8:${bank}${key}`).length;
@@ -32,6 +33,9 @@ const setup = [
     <a href="#download">download it as bank files</a> or type it in.
     What is actually on the controller lives in <a href="/mc8/history">History</a> (imported backups).
   </p>
+  <div class="flag tip" id="pages">
+    <strong>Pages and switches.</strong> {MC8_PAGES_HOW.join(' ')} {MC8_EDITOR_LETTERS}
+  </div>
 
   <div class="tiles">
     <a class="tile" href="#download"><strong>Download for MC8</strong><small>Bank files for the editor</small></a>
@@ -143,10 +147,11 @@ const setup = [
     </table>
   </div>
   <div class="flag tip">
-    Genre banks (31–36) follow the HOME pattern: A–D scenes (rhythm, tight/alt, lead, clean), E–G the stomps that genre uses, H = HOME◂,
-    extras on page 2. Reach them with bank up from SETUP (30) or its page-2 jumps. Settings per genre: <a href="/genres">Genres</a>.
+    Genre banks (31–36) follow the HOME pattern: on page 1, switches A–D are scenes (rhythm, tight/alt, lead, clean), E–G the stomps that
+    genre uses and H = HOME◂; extras are on page 2. Reach them with bank up from SETUP (30) or its page-2 jumps. Settings per genre: <a href="/genres">Genres</a>.
     Every scene that changes the ACS1 preset also sends boost and the gate (CC89: 93 = 7.3, the default; 127 = 10.0 in METAL, HARDCORE and SWEDEATH; 0 = off in Tensor-hold, swell and bass scenes). Each bank with amp scenes has a GATE OFF toggle: threshold 0, press again for the bank&rsquo;s threshold.
-    Page 2 (I–P) is reached with B+C. “Press” fires on the way down; short-press actions that share a switch with a long press go on “Release”.
+    Each preset below is labelled with its page and the switch letter printed on the MC8: <strong>p2 A</strong> is page 2, switch A.
+    Press {MC8_PAGE_UP} together to go to the next page. “Press” fires on the way down; short-press actions that share a switch with a long press go on “Release”.
   </div>
   {
     BANKS.map((b) => (
@@ -209,8 +214,9 @@ const setup = [
 
   <h2>Notes on presets</h2>
   <p class="muted">
-    Attach a note to any preset with ref <code>mc8:&lt;bank&gt;&lt;key&gt;</code> (e.g. <code>mc8:1A</code>) on the <a href="/notes">Notes</a> page,
-    or from an imported backup. {notes.length} preset note{notes.length === 1 ? '' : 's'} so far.
+    Attach a note to any preset with ref <code>mc8:&lt;bank&gt;&lt;preset letter&gt;</code> (e.g. <code>mc8:1A</code>) on the <a href="/notes">Notes</a> page,
+    or from an imported backup. The ref uses the editor&rsquo;s preset letter, not the switch letter: {MC8_EDITOR_LETTERS}
+    So bank 2, page 2, switch A (CLR1) is <code>mc8:2I</code>. {notes.length} preset note{notes.length === 1 ? '' : 's'} so far.
     Findings from playing a bank (keep, change or drop, knob positions) go in <a href="/mc8/lab">Lab notes</a>: {labTotal} open.
   </p>
 </RigLayout>

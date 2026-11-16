@@ -8,6 +8,7 @@ import { BUILD_BANKS, BUILD_TARGETS } from '../src/data/mc8-build.ts';
 import { LVX_SLOTS } from '../src/data/lvx.ts';
 import { POG3_NEW } from '../src/data/pog3.ts';
 import { SETUP_SECTIONS, SETUP_STEPS, STILL_TO_VERIFY, waitingFor, type SetupItem } from '../src/data/setup.ts';
+import { keyRangeShort, keyShort } from '../src/lib/mc8-keys.ts';
 
 const PAGES = new URL('../src/pages/', import.meta.url);
 const read = (f: string) => readFileSync(new URL(f, PAGES), 'utf8');
@@ -107,13 +108,13 @@ test('NightSky learn uses bank 30 G, whose only message is a PC on the NightSky 
   const g = preset(30, 'G');
   assert.equal(g.msgs.length, 1);
   assert.deepEqual([g.msgs[0].type, g.msgs[0].device, g.msgs[0].action], ['PC', 'nightsky', 'Press']);
-  assert.ok(texts(SETUP_STEPS.find((s) => s.id === 'nightsky-midi')!.items).some((t) => t.includes(`bank 30 G ${g.name}`)));
+  assert.ok(texts(SETUP_STEPS.find((s) => s.id === 'nightsky-midi')!.items).some((t) => t.includes(`bank 30, page 1, switch G (${g.name})`)));
   // Why not a BUILD button: they send a PC on another channel before the NightSky's.
   for (const t of BUILD_TARGETS.filter((x) => x.device === 'nightsky')) {
     const firstPc = t.msgs.find((m) => m.type === 'PC')!;
     assert.notEqual(firstPc.device, 'nightsky', `${t.bank} ${t.key}`);
   }
-  assert.match(CHANNEL_PLAN.find((c) => c.device === 'nightsky')!.how, /bank 30 G/);
+  assert.match(CHANNEL_PLAN.find((c) => c.device === 'nightsky')!.how, /bank 30, page 1, switch G \(NS CH6\)/);
 });
 
 test('bank 1 H long press no longer claims to start the RC-505 rhythm; bank 2 O does', () => {
@@ -161,9 +162,11 @@ test('RC-505 table is the full ASSIGN 1–16 template; test-pass names match the
   const b2 = BANKS.find((b) => b.n === 2)!;
   for (const p of b2.presets) {
     const m = p.msgs.find((x) => x.device === 'rc505' && x.action === 'Press');
-    if (m) assert.ok(rc.table!.rows[m.n! - 1][3].split(' · ').includes(`2 ${p.key}`), `2 ${p.key} → ASSIGN ${m.n}`);
+    if (m) assert.ok(rc.table!.rows[m.n! - 1][3].split(' · ').includes(`bank 2 ${keyShort(p.key)}`), `2 ${p.key} → ASSIGN ${m.n}`);
   }
-  assert.ok(rc.table!.rows[15][3].includes('2 EX-P'));
+  // Page 2 buttons are written by page and switch: ASSIGN 9 is bank 2, page 2, switch A.
+  assert.ok(rc.table!.rows[8][3].split(' · ').includes('bank 2 p2 A'));
+  assert.ok(rc.table!.rows[15][3].includes('bank 2 EX-P'));
   assert.match(rc.table!.rows[15][2], /^CUR\.TRK LEVEL; TARGET MIN 0, MAX 100/);
   // Targets are names from the Parameter Guide's TARGET list (pp.24–27).
   const pgTargets = /^(TRK[1-5] (REC\/PLY|PLY\/STP|STOP|CLEAR|UN\/RED|LEVEL)|CUR\.TRK (REC\/PLY|PLY\/STP|STOP|CLEAR|UN\/RED|LEVEL)|ALL ST\/STP|TAP TEMPO|RHYTHM ST\/STP)$/;
@@ -179,7 +182,7 @@ test('preset build steps point at the BUILD buttons that exist', () => {
   for (const [id, device] of [['build-acs1', 'acs1'], ['build-pog3', 'pog3'], ['build-tensor', 'tensor'], ['build-nightsky', 'nightsky']] as const) {
     const ts = BUILD_TARGETS.filter((t) => t.device === device);
     const step = SETUP_STEPS.find((s) => s.id === id)!;
-    assert.ok(step.title.includes(`${ts[0].bank} ${ts[0].key}–${ts[ts.length - 1].key}`), `${id}: ${step.title}`);
+    assert.ok(step.title.includes(`bank ${ts[0].bank}, ${keyRangeShort(ts[0].key, ts[ts.length - 1].key)}`), `${id}: ${step.title}`);
   }
-  assert.match(SETUP_STEPS.find((s) => s.id === 'build-kernom')!.title, /37 L–T/);
+  assert.match(SETUP_STEPS.find((s) => s.id === 'build-kernom')!.title, /bank 37, p2 D to p3 D/);
 });

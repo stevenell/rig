@@ -5,7 +5,11 @@
  *
  * Pure helpers only (validation, grouping, the Markdown export) and no data
  * imports, so the phone page script and the tests can both use them.
+ *
+ * Stored keys and combos are plan keys A–X ('F', 'A C F R'); what the reader
+ * sees is the page and the switch letter printed on the MC8 (src/lib/mc8-keys.ts).
  */
+import { bankButtonText, comboShort, parseKeys } from './mc8-keys.ts';
 
 export const LAB_VERDICTS = ['keep', 'change', 'drop'] as const;
 export type LabVerdict = (typeof LAB_VERDICTS)[number];
@@ -71,16 +75,21 @@ export function parseLabRef(ref: string): { bank: number; key: string | null } |
   return bank >= 1 && bank <= LAB_BANKS_MAX ? { bank, key: m[2] ?? null } : null;
 }
 
-/** 'f, a  C a' → 'A C F' (unique, A–X order); null when a token is not a key. */
+/**
+ * What was typed or tapped → the stored combo: unique plan keys in A–X order.
+ * 'p1 F, p1 A, p3 B' → 'A F R'; plan keys are taken as they are ('f, a  C a' → 'A C F').
+ * null when a token is not a key.
+ */
 export function normalizeCombo(s: string): string | null {
-  const keys = s.toUpperCase().split(/[\s,]+/).filter(Boolean);
-  if (keys.some((k) => k.length !== 1 || !LAB_KEYS.includes(k))) return null;
+  const keys = parseKeys(s);
+  if (!keys) return null;
   return [...LAB_KEYS].filter((k) => keys.includes(k)).join(' ');
 }
 
 /**
  * One MC8 page as the switches sit on the controller: E F G H on the top row,
- * A B C D on the bottom row (page 0), then I–P and Q–X the same way.
+ * A B C D on the bottom row (page 0); pages 1 and 2 hold the next eight plan
+ * keys each, on the same switches.
  */
 export function pageRows(page: number): string[][] {
   const k = LAB_KEYS.slice(page * 8, page * 8 + 8);
@@ -198,7 +207,7 @@ export function parseLabNote(raw: Record<string, unknown>, o: LabParseOptions): 
     bank = Number(bankText);
   }
   let key: string | null = text(raw.key).toUpperCase() || null;
-  if (key && (key.length !== 1 || !LAB_KEYS.includes(key))) return fail('Key must be one letter A–X.');
+  if (key && (key.length !== 1 || !LAB_KEYS.includes(key))) return fail('Key must be one preset: page 1–3 and switch A–H (sent as its plan key, one letter A–X).');
 
   const gear = text(raw.gear).toLowerCase();
   if (gear && (!GEAR_ID.test(gear) || !isGear(gear))) return fail(`No gear with id "${gear.slice(0, 40)}".`);
@@ -227,7 +236,7 @@ export function parseLabNote(raw: Record<string, unknown>, o: LabParseOptions): 
 
   // The main key is always part of the combo.
   const combo = normalizeCombo(`${text(raw.combo)} ${key ?? ''}`);
-  if (combo == null) return fail('Combo must be key letters A–X, e.g. "A C F R".');
+  if (combo == null) return fail('Keys on must be written by page and switch, e.g. "p1 A, p1 C, p3 B".');
   if (combo && bank == null) return fail('A combo needs a bank.');
 
   const verdict = text(raw.verdict).toLowerCase();
@@ -351,12 +360,12 @@ export interface LabNames {
   preset?: (bank: number, key: string) => string | undefined;
 }
 
-/** 'keep · 4/5 · with A C F R · about moho': the short facts of one note, without its text. */
+/** 'keep · 4/5 · with p1 A, p1 C, p1 F, p3 B · about moho': the short facts of one note, without its text. */
 export function labFacts(n: Pick<LabNote, 'verdict' | 'rating' | 'combo' | 'key' | 'gear'>): string[] {
   return [
     n.verdict,
     n.rating != null ? `${n.rating}/5` : '',
-    n.combo && n.combo !== (n.key ?? '') ? `with ${n.combo}` : '',
+    n.combo && n.combo !== (n.key ?? '') ? `with ${comboShort(n.combo, ', ')}` : '',
     n.gear ? `about ${n.gear}` : '',
   ].filter(Boolean);
 }
@@ -374,7 +383,7 @@ export const labStatusText = (n: Pick<LabNote, 'status' | 'applied_in'>) =>
  * Compact Markdown, grouped by bank then key:
  *
  *   ## Bank 1 HOME
- *   - **1F AMBIENT** · change · 4/5 · with A C F R · 2026-11-11 · plan v11
+ *   - **bank 1, page 1, switch F (AMBIENT)** · change · 4/5 · with p1 A, p1 C, p1 F, p3 B · 2026-11-11 · plan v11
  *     Tensor hold too loud under the fuzz.
  *     ended on: moho.fuzz = 10 o'clock; acs1.gate = 7.3
  */
@@ -392,7 +401,7 @@ export function labNotesMarkdown(
     out.push('', g.bank == null ? '## No bank' : `## Bank ${g.bank}${bankName ? ` ${bankName}` : ''}`);
     for (const { key, notes: list } of g.keys) {
       const preset = g.bank != null && key ? o.names?.preset?.(g.bank, key) : undefined;
-      const where = g.bank == null ? key : key ? `${g.bank}${key}${preset ? ` ${preset}` : ''}` : `${g.bank} (whole bank)`;
+      const where = g.bank == null ? key : key ? bankButtonText(g.bank, key, preset) : `bank ${g.bank} (whole bank)`;
       for (const n of list) {
         const head = [
           `**${where}**`,

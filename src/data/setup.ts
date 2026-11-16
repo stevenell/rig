@@ -20,6 +20,7 @@ import { LED_LABEL, NS_FIRMWARE, NS_GLOBALS, NS_GLOBALS_STEPS, NS_RESET, NS_VERI
 import { ACS1_PRESETS, ELIPSE, GATE, PITCH_FORK } from './pedal-presets.ts';
 import { pfRecipeAt } from './pitchfork.ts';
 import { POG3_NEW } from './pog3.ts';
+import { MC8_PAGE_UP, bankButtonText, buttonShort, keyRangeShort, keyShort, keySwitch, keyWhere } from '../lib/mc8-keys.ts';
 
 export interface SetupLink {
   href: string;
@@ -52,19 +53,22 @@ export interface SetupSection {
 const ch = (device: string) => chOf(device)!;
 const chStep = (device: string) => ({ device, ch: ch(device) });
 
-/** "37 A–K": the BUILD buttons for these pedals (they sit together on one bank). */
+/** "bank 37, p1 A to p2 C": the BUILD buttons for these pedals (they sit together on one bank). */
 function keys(...devices: string[]): string {
   const ts = BUILD_TARGETS.filter((t) => devices.includes(t.device));
   const [a, b] = [ts[0], ts[ts.length - 1]];
   if (a.bank !== b.bank) throw new Error(`BUILD buttons for ${devices.join(', ')} span banks ${a.bank} and ${b.bank}`);
-  return a.key === b.key ? `${a.bank} ${a.key}` : `${a.bank} ${a.key}–${b.key}`;
+  return `bank ${a.bank}, ${a.key === b.key ? keyShort(a.key) : keyRangeShort(a.key, b.key)}`;
 }
 const targets = (device: string, status?: string) => BUILD_TARGETS.filter((t) => t.device === device && (!status || t.status === status));
 const keyList = (ts: { bank: number; key: string }[]) =>
-  ts.length === 1 ? `${ts[0].bank} ${ts[0].key}` : `${ts[0].bank} ${ts[0].key}–${ts[ts.length - 1].key}`;
+  `Bank ${ts[0].bank}, ${ts.length === 1 ? keyShort(ts[0].key) : keyRangeShort(ts[0].key, ts[ts.length - 1].key)}`;
 
 const preset = (bank: number, key: string) => BANKS.find((b) => b.n === bank)!.presets.find((p) => p.key === key)!;
 const presetName = (bank: number, key: string) => preset(bank, key).name;
+/** "bank 30, page 1, switch C (CLK 90)": a plan button as the site writes it. */
+const button = (bank: number, key: string) => bankButtonText(bank, key, presetName(bank, key));
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 const NS_LEARN = { bank: 30, key: 'G' };
 const pf = (n: number) => `${n} ${pfRecipeAt(n)!.name}`;
@@ -80,11 +84,11 @@ const LVX_MIDI_GLOBALS = ['MIDI CHANNEL', 'MIDI OUT', 'MIDI CLOCK', 'TEMPO SELEC
 /** Banks whose EX-P #1 (Omniport 3) preset drives this device. */
 const expBanks = (device: string) =>
   BANKS.filter((b) => b.exp?.some((e) => e.port === 'Omniport 3' && e.targets.some((t) => t.device === device))).map((b) => b.n);
-/** "2 A · 36 E": the MC8 buttons (and EX-P presets) that send this RC-505 CC. */
+/** "bank 2 p1 A · bank 36 p1 E": the MC8 buttons (and EX-P presets) that send this RC-505 CC. */
 const rcButtons = (n: number) =>
   BANKS.flatMap((b) => [
-    ...b.presets.filter((p) => p.msgs.some((m) => m.action === 'Press' && m.type === 'CC' && m.device === 'rc505' && m.n === n)).map((p) => `${b.n} ${p.key}`),
-    ...(b.exp ?? []).filter((e) => e.targets.some((t) => t.device === 'rc505' && t.cc === n)).map((e) => `${b.n} ${e.pedal}`),
+    ...b.presets.filter((p) => p.msgs.some((m) => m.action === 'Press' && m.type === 'CC' && m.device === 'rc505' && m.n === n)).map((p) => buttonShort(p.key, undefined, b.n)),
+    ...(b.exp ?? []).filter((e) => e.targets.some((t) => t.device === 'rc505' && t.cc === n)).map((e) => `bank ${b.n} ${e.pedal}`),
   ]).join(' · ');
 const bankList = (ns: (number | string)[]) => {
   const out: string[] = [];
@@ -113,7 +117,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
         items: [
           'Back up All Banks (Controller Backup) and import it under MC8 → History.',
           '/mc8 → Download for MC8: upload that backup → Build → restore the file it gives you. Your controller settings stay as they are; only the plan banks change.',
-          `Check bank ${NS_LEARN.bank} shows ${presetName(NS_LEARN.bank, NS_LEARN.key)} on ${NS_LEARN.key}: the NightSky step needs it.`,
+          `Check bank ${NS_LEARN.bank} shows ${presetName(NS_LEARN.bank, NS_LEARN.key)} on ${keyWhere(NS_LEARN.key)}: the NightSky step needs it.`,
         ],
         links: [{ href: '/mc8#download', label: 'Download for MC8' }],
       },
@@ -304,7 +308,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
               'RX CH RHYTHM 10, RX CH VOICE 1, TX CH RX CTL: leave as is (factory). Nothing sends it notes, and it transmits nothing.',
               'SYNC CLOCK: AUTO → MIDI. Tempo follows the MC8 clock on MIDI IN, never the laptop on USB.',
               'SYNC OUT: ON → OFF. Otherwise it sends its own clock to the KeyStep on top of the MC8\u2019s.',
-              'SYNC START: ALL → OFF. Otherwise every MIDI Start from the MC8 (bank 1 H long press, bank 36 C) starts all loops and the rhythm.',
+              `SYNC START: ALL → OFF. Otherwise every MIDI Start from the MC8 (a long press on ${button(1, 'H')}, or ${button(36, 'C')}) starts all loops and the rhythm.`,
               'PC OUT: ON → OFF. Otherwise every memory change sends a PC down the chain.',
               'THRU MIDI IN: OFF → MIDI OUT. Passes the MC8\u2019s MIDI on to the KeyStep; at OFF the KeyStep gets nothing.',
               'THRU USB IN: OFF. Leave as is (factory).',
@@ -589,7 +593,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
         title: `POG3 · ${keys('pog3')}`,
         gear: ['pog3'],
         items: [
-          ...pog3Old.map((t) => `${t.bank} ${t.key}: check preset ${t.slot} ${t.name}.`),
+          ...pog3Old.map((t) => `${cap(bankButtonText(t.bank, t.key, t.button))}: check preset ${t.slot} ${t.name}.`),
           `${keyList(pog3New)}: create presets ${pog3New[0].slot}–${pog3New[pog3New.length - 1].slot} (${POG3_NEW[0]}–${POG3_NEW[POG3_NEW.length - 1]} on POG3 settings, the rest on /genres).`,
           'Save: hold the NavCoder about 1 s → Save (Save As → the number if you built it in LIVE).',
           'Back up with EHXport to exports/pog3/.',
@@ -649,7 +653,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
         title: 'Stomp toggles',
         gear: ['mc8'],
         items: [
-          `Bank 1 page 2 (B+C): ${['I', 'J', 'K', 'L', 'M', 'N'].map((k) => `${k} ${presetName(1, k)}`).join(', ')}. Each toggles only its own pedal.`,
+          `Bank 1, page 2 (press ${MC8_PAGE_UP} together): ${['I', 'J', 'K', 'L', 'M', 'N'].map((k) => `switch ${keySwitch(k)} (${presetName(1, k)})`).join(', ')}. Each toggles only its own pedal.`,
         ],
       },
       {
@@ -657,8 +661,8 @@ export const SETUP_SECTIONS: SetupSection[] = [
         title: 'Scenes',
         gear: ['mc8'],
         items: [
-          'Step through bank 1 A–G and Q–T, then banks 31–35 A–D.',
-          `After 1 A the ACS1 Gate menu reads ${GATE.display}; after a heavy scene (e.g. 31 A) it reads ${GATE.heavyDisplay}; after 1 F AMBIENT, 0.`,
+          'Step through bank 1 (page 1, switches A–G, then page 3, switches A–D), then banks 31–35 (page 1, switches A–D).',
+          `After ${button(1, 'A')} the ACS1 Gate menu reads ${GATE.display}; after a heavy scene such as ${button(31, 'A')} it reads ${GATE.heavyDisplay}; after ${button(1, 'F')}, 0.`,
         ],
       },
       {
@@ -666,8 +670,8 @@ export const SETUP_SECTIONS: SetupSection[] = [
         title: 'Clock',
         gear: ['mc8', 'nightsky', 'keystep37', 'rc505'],
         items: [
-          `Start the clock: bank 30 C ${presetName(30, 'C')}, or tap bank 1 H.`,
-          `The NightSky sequencer (bank 3 H ${presetName(3, 'H')}), the KeyStep and the RC-505 follow the tempo.`,
+          `Start the clock: ${button(30, 'C')}, or tap ${button(1, 'H')}.`,
+          `The NightSky sequencer on ${button(3, 'H')}, the KeyStep and the RC-505 follow the tempo.`,
         ],
       },
       {
@@ -682,9 +686,9 @@ export const SETUP_SECTIONS: SetupSection[] = [
         title: 'LVX · bank 29 STEREO',
         gear: ['mc8', 'lvx'],
         items: [
-          `Bank 29 A ${presetName(29, 'A')}: LVX preset ${LVX.pingPong} loads and engages (PC ${LVX.pingPong} + CC14 = 127); echoes on both sides at the RC-505. B–E and I–M the same for their presets.`,
-          `29 F ${presetName(29, 'F')} toggles CC14: 0 = bypass (the echoes ring out with DELAY TRAILS on), 127 = engage.`,
-          `Clock: with bank 30 C ${presetName(30, 'C')} running, the 29 A repeats sit on the tempo.`,
+          `${cap(button(29, 'A'))}: LVX preset ${LVX.pingPong} loads and engages (PC ${LVX.pingPong} + CC14 = 127); echoes on both sides at the RC-505. Page 1, switches B–E and page 2, switches A–E the same for their presets.`,
+          `${cap(button(29, 'F'))} toggles CC14: 0 = bypass (the echoes ring out with DELAY TRAILS on), 127 = engage.`,
+          `Clock: with ${button(30, 'C')} running, the repeats of ${button(29, 'A')} sit on the tempo.`,
           `Thru: the NightSky, RC-505 and KeyStep still react to the MC8 with the LVX in the chain. If not, MIDI OUT is not THRU.`,
           `EX-P #1 in bank ${bankList(expBanks('lvx'))} sends LVX CC4 (each preset\u2019s EXP assignments); the LVX EXP jack stays empty.`,
         ],
@@ -694,7 +698,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
         id: 'test-volcas',
         title: 'Volcas',
         gear: ['keystep37', 'volca-keys', 'volca-bass', 'volca-drum'],
-        items: [`Bank 36 C ${presetName(36, 'C')} starts the KeyStep and all three Volcas; D ${presetName(36, 'D')} stops them.`],
+        items: [`${cap(button(36, 'C'))} starts the KeyStep and all three Volcas; ${button(36, 'D')} stops them.`],
       },
       {
         id: 'test-expression',
@@ -709,8 +713,8 @@ export const SETUP_SECTIONS: SetupSection[] = [
         title: 'RC-505',
         gear: ['rc505'],
         items: [
-          'In memory 01: bank 2 A–E record tracks 1–5, F all play, G undo, I–M clear, N stop the current track, O rhythm, EX-P = current track level (toe = normal).',
-          'Once a song memory has the copy: enter that song bank, then bank 2 A still records track 1.',
+          'In memory 01, bank 2: page 1, switches A–E record tracks 1–5, F is all play, G is undo; page 2, switches A–E clear tracks 1–5, F stops the current track, G is the rhythm. EX-P = current track level (toe = normal).',
+          `Once a song memory has the copy: enter that song bank, then ${button(2, 'A')} still records track 1.`,
         ],
       },
       {
@@ -728,8 +732,8 @@ export const STILL_TO_VERIFY: string[] = [
   'Preset Studio through the MC8 is untested. The fallback is a CME U2MIDI Pro (/editors#fallback).',
   'RC-505 clock: the 2021 owner\u2019s manual says clock "is output at all times", but the Ver 1.3+ Parameter Guide has SYNC OUT. Check the KeyStep follows the MC8 tempo, not the RC-505.',
   'RC-505 screens: the menu and parameter names come from Boss\u2019s manuals (Parameter Guide Ver 1.3+, current firmware 1.50), which do not say which page or knob each value sits on. If a screen differs, look for the same name with ◀ ▶.',
-  'RC-505 current track: bank 2 G (undo), N (stop) and the EX-P act on the current track (its stop button blinks green after [EXIT] on the play screen). Check whether recording a track from bank 2 makes it the current track.',
-  'Bank 1 H long press sends MIDI Start, but with SYNC START OFF the RC-505 rhythm ignores it: start the rhythm with bank 2 O. Plan v8 fixed the label.',
+  `RC-505 current track: ${button(2, 'G')}, ${button(2, 'N')} and the EX-P act on the current track. Tested 2026-11-15: recording a track from bank 2 makes it the current track. The manual\u2019s way to see it (the current track\u2019s stop button blinks green after [EXIT] on the play screen) did not work on firmware 1.50: nothing blinked. How the play screen marks the current track is still open (/gear/rc505/calibration#cal-notes).`,
+  `A long press on ${button(1, 'H')} sends MIDI Start, but with SYNC START OFF the RC-505 rhythm ignores it: start the rhythm with ${button(2, 'O')}. Plan v8 fixed the label.`,
   `ACS1 gate scale (CC${GATE.cc} = ${GATE.on} for ${GATE.display} and ${GATE.heavy} for ${GATE.heavyDisplay} assume a 0.0–10.0 screen) and CC30 bypass polarity are inferred.`,
   'Tensor PC numbering (0- or 1-based), the Kernom CC28 on/off values and the Volca Drum single-channel note numbers are unconfirmed.',
   'Desk NightSky: the Hotone sweep over MIDI (128 steps) is untested; the fallback is a long TRS to the NightSky EXP jack.',

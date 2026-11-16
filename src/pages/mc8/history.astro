@@ -23,7 +23,7 @@ const fmt = (s: string) => new Date(s).toLocaleString('en-US', { dateStyle: 'med
     <form class="stack" method="post" action="/api/mc8" enctype="multipart/form-data" id="import-form">
       <input type="file" name="file" accept=".json,application/json" required />
       <label>Label<input type="text" name="label" placeholder="e.g. Looper bank done" /></label>
-      <label>What changed / why<textarea name="note" placeholder="Moved NightSky to ch 6, added FREEZE on 1P…"></textarea></label>
+      <label>What changed / why<textarea name="note" placeholder="Moved NightSky to ch 6, added FREEZE on bank 1, page 2, switch H…"></textarea></label>
       <button type="submit">Import</button>
       <p class="muted" id="import-error" role="alert" style="color:var(--bad)"></p>
     </form>

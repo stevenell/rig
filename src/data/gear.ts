@@ -473,8 +473,8 @@ export const GEAR: Gear[] = [
       'Gate on at the heavy 10.0, like the rest of METAL: the SWEDEATH scene sends CC89 = 127. Full DIST hisses a lot.',
       'C-7 Pro in drop A: turn LOW down (start around 1–2 o\u2019clock instead of max); full LOW on a low A turns to mush. A 6-string in B or C standard takes LOW nearer max.',
       'Also the d-beat / crust punk sound: same settings, played faster and looser.',
-      'No MIDI: step on it by hand. MC8 bank 31 M SWEDEATH sets everything else; step off it before leaving the scene, since no other scene can turn it off.',
-      'After the tuner and the Pitch Fork+, before the Ridge. In that order the Ridge comes after it, so for this sound the Ridge stays off (see MC8 bank 31 M). The Pitch Fork+ before it can drop the tuning (presets 11/12) under the chainsaw.',
+      'No MIDI: step on it by hand. MC8 bank 31, page 2, switch E (SWEDEATH) sets everything else; step off it before leaving the scene, since no other scene can turn it off.',
+      'After the tuner and the Pitch Fork+, before the Ridge. In that order the Ridge comes after it, so for this sound the Ridge stays off (see MC8 bank 31, page 2, switch E). The Pitch Fork+ before it can drop the tuning (presets 11/12) under the chainsaw.',
     ],
     gotchas: [
       'With a battery, plugging into IN switches it on (there is no power switch). Unplug the input to save the battery; on the board use the 9 V supply.',
@@ -534,7 +534,7 @@ export const GEAR: Gear[] = [
         'Tweak a MIDI preset: recall it by PC, turn each knob past its stored value (LED goes solid purple = knob live), then hold ON/OFF: saves into the same slot. Holding PRESET instead saves it to the favorite (PC 0).',
         'New MIDI slot: PRESET LED off, hold ON/OFF until the LED blinks slow blue, then send the PC for the slot (fast blue blink = saved). Hold ON/OFF again to cancel.',
         'Favorite: dial it in, hold PRESET until the LED blinks white.',
-        'MC8 helper: bank 30 SETUP Q–S send only the Ridge slot PC, for the "send the PC" step.',
+        'MC8 helper: bank 30 SETUP, page 3, switches A–C send only the Ridge slot PC, for the "send the PC" step.',
       ],
       select: ['Only by MIDI PC (PC 1–127). PRESET toggles favorite ↔ live knobs.', 'Copy a slot: recall it, hold ON/OFF (slow blue), send the target PC.'],
       reset: [
@@ -606,7 +606,7 @@ export const GEAR: Gear[] = [
     quick: {
       save: [
         'Tweak a MIDI preset: recall by PC, turn each knob past its stored value (solid purple = live), hold ON/OFF = same slot (hold PRESET = favorite instead).',
-        'New MIDI slot: PRESET LED off, hold ON/OFF until slow blue blink, send the PC (bank 30 SETUP T sends Moho PC 2).',
+        'New MIDI slot: PRESET LED off, hold ON/OFF until slow blue blink, send the PC (bank 30 SETUP, page 3, switch D sends Moho PC 2).',
         'Favorite: hold PRESET until white blink.',
       ],
       select: ['Only by MIDI PC 1–127; PRESET toggles favorite ↔ live.'],
@@ -997,16 +997,16 @@ export const GEAR: Gear[] = [
         'Knobs not turned during setup are not swept. Unplugging the pedal leaves the preset at its saved knob settings.',
       ],
       morph: [
-        'MORPH is separate from heel/toe. It is a third knob set per preset, reached by holding the ON footswitch (or MC8 bank 3 G MORPH, CC36): NightSky glides from the current sound to the morph sound at the Morph Speed, and back on release.',
+        'MORPH is separate from heel/toe. It is a third knob set per preset, reached by holding the ON footswitch, or with MC8 bank 3, page 1, switch G (MORPH), which sends CC36: NightSky glides from the current sound to the morph sound at the Morph Speed, and back on release.',
         'Set the morph sound: hold PRESET 2 and PRESET 7 until 1–8 flash GREEN, set the knobs, press any PRESET to exit. Morph Speed: hold ON and turn REVERB. Then save the preset.',
         'Use them for different jobs: heel/toe for a gradual swell under your foot, MORPH for a momentary "throw" (a huge decay or shimmer jump) without moving the pedal. If both are set on the same knob, which wins is not documented: keep MORPH on knobs the pedal does not sweep (e.g. pedal = MIX/DECAY, morph = SIZE/PITCH or LOW CUT).',
       ],
       presets: [
-        { preset: 'Onboard 1 · room (PC 0)', use: 'HOME A, CLEAN, HARDCORE RHYTHM, GRUNGE, PUNK LEAD', heel: 'Saved sound: MIX ~25%, DECAY ~30%, SHIMMER off', toe: 'MIX ~45%, DECAY ~55%. A small lift for a chorus or a ringing last chord, still a room' },
-        { preset: 'Onboard 2 · lead plate (PC 1)', use: 'HOME C LEAD, METAL C/N, HARDCORE C/M, GRUNGE C', heel: 'Saved plate: MIX ~30%, DECAY ~45%', toe: 'MIX ~55%, DECAY ~75%, HIGH CUT a little brighter. Push for long held notes; back off for fast runs' },
-        { preset: 'Onboard 3 · shimmer (PC 2)', use: 'HOME E OCTAVE', heel: 'Shimmer level 0, MIX ~30%: a plain hall under the POG3 organ', toe: 'Shimmer level ~60%, MIX ~60%, DECAY ~80%. Fades the shimmer in instead of having it always on' },
-        { preset: 'Onboard 4 · huge pad (PC 3)', use: 'HOME F AMBIENT, HARDCORE B BREAKDOWN, DOOM A–D', heel: 'MIX ~25%, DECAY ~30%, SHIMMER off (the classic starter from the expression plan)', toe: 'MIX ~70%, DECAY ~90%, shimmer level ~60%. Toe down before FREEZE for the biggest frozen chord' },
-        { preset: 'Onboard 5 · dark (PC 4)', use: 'HOME G GLITCH (under the Tensor)', heel: 'Saved sound: HIGH CUT low, MIX ~35%', toe: 'MIX ~60%, DECAY ~85%, HIGH CUT opened. A dark wash that brightens as you push' },
+        { preset: 'Onboard 1 · room (PC 0)', use: 'The HOME scene (bank 1, page 1, switch A), CLEAN, HARDCORE RHYTHM, GRUNGE, PUNK LEAD', heel: 'Saved sound: MIX ~25%, DECAY ~30%, SHIMMER off', toe: 'MIX ~45%, DECAY ~55%. A small lift for a chorus or a ringing last chord, still a room' },
+        { preset: 'Onboard 2 · lead plate (PC 1)', use: 'HOME LEAD, METAL LEAD and HARMONY, HARDCORE LEAD and HARMONY, GRUNGE LEAD', heel: 'Saved plate: MIX ~30%, DECAY ~45%', toe: 'MIX ~55%, DECAY ~75%, HIGH CUT a little brighter. Push for long held notes; back off for fast runs' },
+        { preset: 'Onboard 3 · shimmer (PC 2)', use: 'HOME OCTAVE', heel: 'Shimmer level 0, MIX ~30%: a plain hall under the POG3 organ', toe: 'Shimmer level ~60%, MIX ~60%, DECAY ~80%. Fades the shimmer in instead of having it always on' },
+        { preset: 'Onboard 4 · huge pad (PC 3)', use: 'HOME AMBIENT, HARDCORE BREAKDOWN, DOOM (page 1, switches A–D)', heel: 'MIX ~25%, DECAY ~30%, SHIMMER off (the classic starter from the expression plan)', toe: 'MIX ~70%, DECAY ~90%, shimmer level ~60%. Toe down before FREEZE for the biggest frozen chord' },
+        { preset: 'Onboard 5 · dark (PC 4)', use: 'HOME GLITCH (under the Tensor)', heel: 'Saved sound: HIGH CUT low, MIX ~35%', toe: 'MIX ~60%, DECAY ~85%, HIGH CUT opened. A dark wash that brightens as you push' },
       ],
       notes: [
         'Starting points, not from Strymon. NightSky knobs have no numbers: the % values are rough knob positions from fully counter-clockwise.',
@@ -1028,7 +1028,7 @@ export const GEAR: Gear[] = [
         'Resets every power-up setting and Live Edit function. The Quick Start says it also replaces all presets with the factory ones (LOOK UP, NEW MOON …), so onboard 1–5 come back as Strymon\u2019s sounds, not empty. Full guide: "Used pedal" below.',
       ],
       setup: [
-        'Globals (hold INFINITE while powering up, release when all three LEDs light): PRESET 1 red (Buffered), 2 green (Persist), 4 red, 5 red, 6 red (5-pin Through). LENGTH → FAVORITE red (TRS MIDI out off). REVERB → INFINITE green (Expression). SPEED → ON blue, then learn ch 6 from MC8 bank 30 G. INFINITE exits. Full table: "Used pedal" below.',
+        'Globals (hold INFINITE while powering up, release when all three LEDs light): PRESET 1 red (Buffered), 2 green (Persist), 4 red, 5 red, 6 red (5-pin Through). LENGTH → FAVORITE red (TRS MIDI out off). REVERB → INFINITE green (Expression). SPEED → ON blue, then learn ch 6 from MC8 bank 30, page 1, switch G (NS CH6). INFINITE exits. Full table: "Used pedal" below.',
         'Live Edit (saved per preset): hold PRESET 1 + 4. Turn SPEED = Respond to MIDI clock (green On); LOW CUT = MIDI expression (On). Equivalent CC63 / CC60.',
         'EXP jack mode (REVERB knob in globals): green Expression (default), blue MIDI, red Preset up/down, white section bypass.',
       ],
@@ -1134,7 +1134,7 @@ export const GEAR: Gear[] = [
       'Room type CC102 0/1/2 = Room/Hall/Spring (manual order 1/2/3).',
       'Amp index order for CC28/29 (assumed manual order: Fullerton, London, Dartford, Red, Citrus, Tread = 0–5).',
       'Gate per preset: the manual says Out EQ and Amp EQ are "stored per preset" but says nothing about the gate. Save it in each preset anyway; the MC8 sends CC89 regardless.',
-      'Gate CC scale: 93 assumes the screen shows threshold 0.0–10.0 (7.3/10 × 127), and the heavy 127 is the same assumption at the top of the scale (10.0/10 × 127). After HOME A, open the Gate menu and check it reads 7.3, and 10.0 after METAL A; each 0.1 is about 1.3 CC steps. If the screen shows another range, both need re-deriving.',
+      'Gate CC scale: 93 assumes the screen shows threshold 0.0–10.0 (7.3/10 × 127), and the heavy 127 is the same assumption at the top of the scale (10.0/10 × 127). After the HOME scene (bank 1, page 1, switch A), open the Gate menu and check it reads 7.3, and 10.0 after bank 31, page 1, switch A (RHYTHM); each 0.1 is about 1.3 CC steps. If the screen shows another range, both need re-deriving.',
       'Threshold 0 = gate effectively off (inferred from "sets the level at which the gate will open"). If the gate menu also has an on/off switch, keep it ON in every preset except BASS.',
     ],
     manual: { label: 'ACS1 MkII manual (PDF)', url: 'https://cdn.shopify.com/s/files/1/0906/8480/files/ACS1_MKII_Digital_Manual.pdf' },
@@ -1753,7 +1753,7 @@ export const GEAR: Gear[] = [
     name: 'MC8',
     maker: 'Morningstar',
     category: 'control',
-    role: 'MIDI brain. Steven\u2019s unit is an MC8 Pro: 128 banks, 24 presets and 32 messages per preset, 4 expression presets per bank (checked against his All Banks backup). The plan uses those limits: all three pages (A–H, I–P, Q–X), banks up to 39 and up to 20 messages in a preset, so it needs the Pro (a plain MC8 stops at 30 banks, 22 presets and 16 messages).',
+    role: 'MIDI brain. Steven\u2019s unit is an MC8 Pro: 128 banks, 24 presets and 32 messages per preset, 4 expression presets per bank (checked against his All Banks backup). The plan uses those limits: all three pages of eight switches (24 presets per bank), banks up to 39 and up to 20 messages in a preset, so it needs the Pro (a plain MC8 stops at 30 banks, 22 presets and 16 messages).',
     io: 'MC8 Pro: 5-pin DIN MIDI In + Out, 3.5 mm TRS MIDI In + Out, 4× 1/4" TRS Omniports (TRS MIDI out / expression in / aux switches), 2 relay ports (A/B), USB-C Device + USB-C Host, Bluetooth MIDI',
     power: 'MC8 Pro: 9–12 V center-negative, at least 500 mA at 9 V (600 mA with the relay ports; more at higher brightness or powering a USB Host device). Never above 12 V. (Plain MC8: 120 mA.)',
     midi: {

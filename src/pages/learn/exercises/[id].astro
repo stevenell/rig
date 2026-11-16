@@ -6,6 +6,7 @@ import LearnNav from '../../../components/LearnNav.astro';
 import KeyText from '../../../components/KeyText.astro';
 import { exercisesFor, exerciseById, neighbours } from '../../../data/exercises';
 import { loadChecks } from '../../../lib/checks-db';
+import { MC8_PAGES_LINE } from '../../../lib/mc8-keys';
 
 const ex = exerciseById(Astro.params.id!);
 if (!ex) return new Response('Not found', { status: 404 });
@@ -25,6 +26,7 @@ const firstOpen = ex.steps.find((s) => !isDone(s.id));
   <p class="lede">{ex.goal} <span class="badge">{ex.minutes} min</span></p>
 
   <div class="flag tip start-from"><strong>Start from:</strong> {ex.startFrom}</div>
+  <p class="muted mc8-pages">{MC8_PAGES_LINE}</p>
 
   <section class="steps" data-ex={ex.id}>
     {

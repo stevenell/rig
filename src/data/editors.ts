@@ -8,6 +8,7 @@ import { chOf } from './mc8.ts';
 import { BUILD_TARGETS, type BuildTarget } from './mc8-build.ts';
 import { APP_FOLDER, KNOBS, LIBRARY_DIR, NOON, OWN_TAG, RIG_FOLDER, rigPresets } from './kernom.ts';
 import type { ThruPort } from '../lib/mc8.ts';
+import { bankButtonText, buttonShort } from '../lib/mc8-keys.ts';
 
 /** How the laptop reaches the device: through the MC8 Pro's USB port, its own USB port, or not at all. */
 export type Link = 'mc8' | 'usb' | 'none';
@@ -422,7 +423,7 @@ export interface StudioSend {
   name: string;
   status: BuildTarget['status'];
   settings: string;
-  /** BUILD button that recalls the slot, e.g. "37 N". */
+  /** BUILD button that recalls the slot, e.g. "bank 37 p2 F". */
   button: string;
   usedIn: string[];
   /** Generated Preset Studio title (My Presets → Rig Plan), if there is one. */
@@ -439,7 +440,7 @@ const studioAction = (t: BuildTarget): string =>
     ? `Send "${fileFor(t)}" (My Presets → ${RIG_FOLDER}) to raw PC ${t.slot}.`
     : t.status === 'factory'
       ? `Nothing to send: the plan uses factory preset ${t.slot}. Sending here replaces the factory sound.`
-      : `Already saved on the pedal. "${fileFor(t)}" is only a starting point: copy the pedal's sound into it first (by ear, from button ${t.bank} ${t.key}), then send to raw PC ${t.slot}. Sending the plan version as is overwrites the real one.`;
+      : `Already saved on the pedal. "${fileFor(t)}" is only a starting point: copy the pedal's sound into it first (by ear, from ${bankButtonText(t.bank, t.key, t.button)}), then send to raw PC ${t.slot}. Sending the plan version as is overwrites the real one.`;
 
 /** Every Kernom slot the plan recalls, in build order. */
 export const STUDIO_SENDS: StudioSend[] = BUILD_TARGETS.filter((t): t is BuildTarget & { device: KernomDevice } =>
@@ -451,7 +452,7 @@ export const STUDIO_SENDS: StudioSend[] = BUILD_TARGETS.filter((t): t is BuildTa
   name: t.name,
   status: t.status,
   settings: t.settings,
-  button: `${t.bank} ${t.key}`,
+  button: buttonShort(t.key, undefined, t.bank),
   usedIn: t.usedIn,
   file: fileFor(t),
   action: studioAction(t),

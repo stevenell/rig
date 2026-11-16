@@ -15,6 +15,7 @@ import {
   presetRows,
   switchesFor,
 } from '../src/data/rig-course.ts';
+import { bankButtonText } from '../src/lib/mc8-keys.ts';
 import { checkButtons, checkLink, pathsIn, readPage, strings } from './learn-links.ts';
 
 test('lesson and overview ids are unique slugs; every lesson is on the page once', () => {
@@ -76,14 +77,16 @@ test('preset tables come from the plan: one row per BUILD slot, each with a soun
     const ts = BUILD_TARGETS.filter((t) => t.device === d);
     assert.equal(rows.length, ts.length, d);
     rows.forEach((r, i) => {
-      assert.equal(r.build, `${ts[i].bank} ${ts[i].key} ${ts[i].button}`);
+      assert.equal(r.build, bankButtonText(ts[i].bank, ts[i].key, ts[i].button));
       assert.ok(r.sound, `${d} ${r.name}: no sound`);
     });
   }
   for (const id of Object.keys(SOUND)) assert.ok(BUILD_TARGETS.some((t) => t.id === id), `SOUND has stale ${id}`);
   assert.equal(presetRows('pitch-fork-plus').length, PF_RECIPES.filter((r) => !r.shares).length);
   assert.equal(presetRows('rc505').length, 16);
-  assert.ok(presetRows('rc505')[0].mc8.includes('2 A TRK1'));
+  assert.ok(presetRows('rc505')[0].mc8.includes('bank 2, page 1, switch A (TRK1)'));
+  // ASSIGN 9 is the plan's key I: page 2, switch A at the pedal.
+  assert.ok(presetRows('rc505')[8].mc8.includes('bank 2, page 2, switch A (CLR1)'));
   assert.ok(presetRows('ridge').find((r) => r.name === 'CRUNCH')!.settings.includes('Starting point in Preset Studio'));
 });
 

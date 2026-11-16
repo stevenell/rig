@@ -1,5 +1,6 @@
 ---
 import type { PlanPreset } from '../data/mc8';
+import { keyPage, keyShort, keyWhere } from '../lib/mc8-keys';
 import MsgList from './MsgList.astro';
 
 interface Props {
@@ -10,13 +11,14 @@ interface Props {
   labCount?: number;
 }
 const { preset, bank, noteCount = 0, labCount = 0 } = Astro.props;
-const page2 = 'IJKLMNOP'.includes(preset.key);
+const page = keyPage(preset.key);
+// The anchor keeps the plan key (notes, lab notes and links point at p-<bank><key>); the label shows page and switch.
 const anchor = typeof bank === 'number' ? `p-${bank}${preset.key}` : undefined;
 ---
 
 <div class="preset" id={anchor}>
   <div class="preset-head">
-    <span class={`key${page2 ? ' p2' : ''}`}>{preset.key}</span>
+    <span class={`key${page > 1 ? ' p2' : ''}`} title={keyWhere(preset.key)}>{keyShort(preset.key)}</span>
     <span class="preset-name">{preset.name}</span>
     {preset.toggle && <span class="badge">toggle</span>}
     {noteCount > 0 && <span class="badge warn">{noteCount} note{noteCount > 1 ? 's' : ''}</span>}

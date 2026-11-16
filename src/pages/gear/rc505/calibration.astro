@@ -12,6 +12,7 @@ import {
   CAL_LIST,
   CAL_NAV,
   CAL_NEEDS,
+  CAL_NOTES,
   CAL_REPORT,
   CAL_SECTIONS,
   CAL_SECTION_NOW,
@@ -94,6 +95,21 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
       <p class="muted">Time: the procedure only gives one for section 0 (5 minutes). Sections 0–11 are the calibration; section 12 is the MC8 test and can be done another day.</p>
     </div>
 
+    <div class="card" id="cal-notes">
+      <h2 style="margin-top:0">Notes from tests at the unit</h2>
+      <p class="muted">What was seen, with the date. These notes tick nothing and answer nothing below.</p>
+      {
+        CAL_NOTES.map((n) => (
+          <div class="cal-note" id={n.id}>
+            <h3>
+              {n.title} <small>({n.date})</small>
+            </h3>
+            <ul class="tight">{n.body.map((p) => <li set:html={calHtml(p)} />)}</ul>
+          </div>
+        ))
+      }
+    </div>
+
     <details class="card" id="menus" open>
       <summary><strong>How the menus and WRITE work</strong> <small>({CAL_NAV.ref})</small></summary>
       <ul class="tight">
@@ -121,6 +137,7 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
           </a>
         ))
       }
+      <a href="#cal-notes">Test notes</a>
       <a href="#notes">Notes</a>
       <a href="#report">When you are done</a>
     </nav>

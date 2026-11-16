@@ -208,7 +208,7 @@ export const CONTROL_LANES: Lane[] = [
   },
   {
     title: 'Clock (MC8 is master)',
-    note: 'One source, one direction. Tap on MC8 bank 1 → H.',
+    note: 'One source, one direction. Tap on MC8 bank 1, page 1, switch H (TAP).',
     nodes: [
       { label: 'MC8 clock', sub: 'Persist ON · BPM per song bank · tap', gear: 'mc8' },
       { label: 'LVX delay', sub: 'GLOBALS MIDI CLOCK = LISTEN', gear: 'lvx', link: 'DIN', signal: 'clock' },

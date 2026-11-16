@@ -15,6 +15,7 @@ import { BANKS, BUILD_BANK_NUMBERS, KERNOM_DEVICES, allOff, cc, jump, jumpHome, 
 import { ACS1_PRESETS, ELIPSE, GATE, LVX, MOHO, NIGHTSKY, PEDAL_PRESETS, POG3, RIDGE, TENSOR, acs1Slot, pog3Load } from './pedal-presets.ts';
 import { POG3_NEW } from './pog3.ts';
 import { asciiText } from '../lib/ascii.ts';
+import { bankButtonText } from '../lib/mc8-keys.ts';
 
 /** Build order: the amp first (everything else is heard through it), then the chain. */
 export const BUILD_DEVICES = ['acs1', 'ridge', 'moho', 'elipse', 'pog3', 'tensor', 'lvx', 'nightsky'] as const;
@@ -48,7 +49,8 @@ export interface Use {
   msgs: PlanMsg[];
 }
 
-export const useLabel = (u: Use) => `${u.bank} ${u.key ? `${u.key} ${u.name}` : 'enter'}`;
+/** "bank 31, page 1, switch A (RHYTHM)", or "bank 4 on enter" for a bank-enter list. */
+export const useLabel = (u: Use) => (u.key ? bankButtonText(u.bank, u.key, u.name) : `bank ${u.bank} on enter`);
 
 /** Every slot the plan recalls, with the scenes (or bank-enter lists) that recall it, in plan order. */
 export function planRecalls(banks: PlanBank[] = BANKS): Map<string, { recall: Recall; uses: Use[] }> {
@@ -357,7 +359,7 @@ function target(r: Recall, uses: Use[]): Omit<BuildTarget, 'bank' | 'key'> {
     settings: d.settings,
     settingsHref: d.settingsHref,
     usedIn: uses.map(useLabel),
-    context: use ? useLabel(use) : '1 A HOME (not recalled by any scene yet)',
+    context: use ? useLabel(use) : `${bankButtonText(1, 'A', 'HOME')}; not recalled by any scene yet`,
     gate,
     button,
     longName: asciiText(`${PREFIX[r.device]} ${r.device === 'acs1' ? `${r.slot} ${acs1Slot(r.slot).replace('Bank ', '')}` : slotNumber(r)} ${d.name}`, 24),
@@ -417,7 +419,7 @@ export const BUILD_BANKS: PlanBank[] = BUILD_LAYOUT.map((list, i) => {
   return {
     n,
     name: `BUILD ${i + 1}`,
-    purpose: `Preset build, part ${i + 1} of ${BUILD_LAYOUT.length}: ${devicesIn(list)}. Each button loads one slot with the other pedals off and the ACS1 on, as played (amp, boost and gate CC89 from the first scene that uses it). Dial it in, save on the pedal, next button. Checklist: /mc8/build. Page 3 W = other BUILD bank, X = HOME<.`,
+    purpose: `Preset build, part ${i + 1} of ${BUILD_LAYOUT.length}: ${devicesIn(list)}. Each button loads one slot with the other pedals off and the ACS1 on, as played (amp, boost and gate CC89 from the first scene that uses it). Dial it in, save on the pedal, next button. Checklist: /mc8/build. Page 3, switch G = other BUILD bank, switch H = HOME<.`,
     presets,
   };
 });

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BANKS, RC505_ASSIGNS } from '../src/data/mc8.ts';
 import { LOOPER_EXERCISES, LOOPER_SECTIONS, LOOPER_TROUBLE, LOOPER_VERIFY, mc8Map } from '../src/data/looper.ts';
+import { keyShort } from '../src/lib/mc8-keys.ts';
 import { checkButtons, checkLink, pathsIn, readPage, strings } from './learn-links.ts';
 
 test('section, exercise and troubleshooting ids are unique slugs; 6–10 exercises', () => {
@@ -30,12 +31,17 @@ test('bank 2 and bank 36 maps: every RC-505 button lands on its ASSIGN, plus the
     const b = BANKS.find((x) => x.n === bank)!;
     for (const p of b.presets.filter((x) => x.msgs.some((m) => m.device === 'rc505'))) {
       const cc = p.msgs.find((m) => m.device === 'rc505' && m.action === 'Press')!.n!;
-      const row = rows.find((r) => r[0] === `${bank} ${p.key}`)!;
+      const row = rows.find((r) => r[0] === `bank ${bank} ${keyShort(p.key)}`)!;
       assert.equal(row[3], `ASSIGN ${cc} → ${RC505_ASSIGNS.find((a) => a.n === cc)!.target}`, `${bank} ${p.key}`);
     }
   }
-  assert.ok(mc8Map(2).some((r) => r[0] === '2 EX-P' && r[3] === 'ASSIGN 16 → CUR.TRK LEVEL'));
-  assert.ok(mc8Map(36).some((r) => r[0] === '36 C' && r[3] === 'MC8 only'));
+  assert.ok(mc8Map(2).some((r) => r[0] === 'bank 2 EX-P' && r[3] === 'ASSIGN 16 → CUR.TRK LEVEL'));
+  assert.ok(mc8Map(36).some((r) => r[0] === 'bank 36 p1 C' && r[3] === 'MC8 only'));
+  // The key column is page and switch: the plan keys I–P of bank 2 are page 2 at the pedal.
+  assert.deepEqual(
+    mc8Map(2).map((r) => r[0]).filter((k) => / p2 /.test(k)),
+    ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((s) => `bank 2 p2 ${s}`),
+  );
 });
 
 test('factory values match the Parameter Guide; open questions are flagged', () => {

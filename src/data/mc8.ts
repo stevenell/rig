@@ -12,6 +12,7 @@
 import { gearById } from './gear.ts';
 import { ACS1, ELIPSE, GATE, LVX, MOHO, NIGHTSKY, PITCH_FORK, POG3, RIDGE, TENSOR, acs1Slot, pog3Load } from './pedal-presets.ts';
 import { PF_EXTRA } from './pitchfork.ts';
+import { keysShort } from '../lib/mc8-keys.ts';
 
 /**
  * The ready-made plan file that is current: MC8_All_Banks_Plan_<PLAN_VERSION>.json,
@@ -35,7 +36,13 @@ export interface PlanMsg {
   device?: string;
   n?: number;
   v?: number | string;
+  /** Exported into the MC8 file as the message info (48 ASCII chars): changing it changes the file. */
   note?: string;
+  /**
+   * What the site shows instead of `note`, when the exported note names a button
+   * by its plan key. Never exported (see noteText).
+   */
+  show?: string;
   /** Messages sharing a group render as one collapsible line. */
   group?: string;
   /** Set Toggle: preset letters in this bank whose toggle position `v` ('Pos 1' | 'Pos 2') is set. */
@@ -69,6 +76,9 @@ export interface PlanBank {
   exp?: PlanExp[];
 }
 
+/** A message's note as the site shows it (`show` when set, else the exported `note`). */
+export const noteText = (m: Pick<PlanMsg, 'note' | 'show'>): string => m.show ?? m.note ?? '';
+
 export const chOf = (device: string) => gearById(device)?.midi?.plannedChannel;
 export const nameOf = (device: string) => gearById(device)?.name ?? device;
 
@@ -76,7 +86,7 @@ export function msgText(m: PlanMsg): string {
   const target = m.device ? ` → ${nameOf(m.device)} (ch ${chOf(m.device)})` : '';
   if (m.type === 'CC') return `CC ${m.n} = ${m.v}${target}`;
   if (m.type === 'PC') return `PC ${m.n}${target}`;
-  if (m.type === 'Set Toggle') return `Set Toggle ${[...(m.keys ?? '')].join(', ')} → ${m.v}`;
+  if (m.type === 'Set Toggle') return `Set Toggle ${keysShort([...(m.keys ?? '')], ', ')} → ${m.v}`;
   return `${m.type}${m.v != null ? ` ${m.v}` : ''}${target}`;
 }
 
@@ -240,7 +250,7 @@ export const CHANNEL_PLAN: { ch: number; device: string; how: string }[] = [
   { ch: 3, device: 'elipse', how: 'Power-up menu, SWIRL knob zone 3.' },
   { ch: 4, device: 'pog3', how: 'Global Settings → MIDI → Channel 4 (leave OMNI and it hears everything). Thru ON.' },
   { ch: 5, device: 'tensor', how: 'Web editor Config tab over USB.' },
-  { ch: 6, device: 'nightsky', how: 'Globals: SPEED knob → blue (learn), then MC8 bank 30 G NS CH6 (sends only PC 0 on ch 6).' },
+  { ch: 6, device: 'nightsky', how: 'Globals: SPEED knob → blue (learn), then MC8 bank 30, page 1, switch G (NS CH6), which sends only PC 0 on ch 6.' },
   { ch: 7, device: 'acs1', how: 'Global Preferences (press Middle + Right encoders) → MIDI → Chnl 7.' },
   { ch: 8, device: 'rc505', how: 'MENU → MIDI → RX CH CTL 8 (rhythm stays on 10).' },
   { ch: 9, device: 'lvx', how: 'GLOBALS (EDIT PAGE, turn C3 left) → MIDI CHANNEL 9; same page MIDI OUT = THRU, MIDI CLOCK = LISTEN.' },
@@ -311,7 +321,7 @@ export const PORTS: { port: string; mode: string; feeds: string; cable: string }
 
 /**
  * Banks for the BUILD presets (src/data/mc8-build.ts), past everything the
- * plan uses or reserves (1–4, 5–28 songs, 30–36). SETUP O/P jump to them.
+ * plan uses or reserves (1–4, 5–28 songs, 30–36). SETUP page 2 G/H and page 3 E jump to them.
  */
 export const BUILD_BANK_NUMBERS = [37, 38, 39] as const;
 
@@ -413,7 +423,7 @@ const PLAN_BANKS: PlanBank[] = [
     n: 1,
     name: 'HOME',
     purpose:
-      `Scenes + recall. A is the "reset to known-good" button that the old board never had. Page 2 (B+C) is per-pedal stomp toggles. ACS1 gate ${GATE.display} in every scene except F AMBIENT, G GLITCH, Q SHIMMER and S ORGAN (Tensor holds and slow swells, gate off); V GATE OFF opens it for a hold and puts ${GATE.display} back. HOME resets everything MIDI; the Pitch Fork+ and HM300 have no MIDI, so check their LEDs are off (Pitch Fork+ off = standard tuning).`,
+      `Scenes + recall. Page 1, switch A (HOME) is the "reset to known-good" button that the old board never had. Page 2 (press B+C together) is per-pedal stomp toggles; page 3 holds four POG3 scenes. ACS1 gate ${GATE.display} in every scene except AMBIENT and GLITCH (page 1, switches F and G) and SHIMMER and ORGAN (page 3, switches A and C): Tensor holds and slow swells, gate off. Page 3, switch F (GATE OFF) opens it for a hold and puts ${GATE.display} back. HOME resets everything MIDI; the Pitch Fork+ and HM300 have no MIDI, so check their LEDs are off (Pitch Fork+ off = standard tuning).`,
     onEnter: nsEnter,
     presets: [
       { key: 'A', name: 'HOME', purpose: `Clean amp + room verb, everything MIDI off. ACS1 gate ${GATE.display}. Step off the Pitch Fork+ and HM300 if lit.`, msgs: homeScene },
@@ -489,10 +499,10 @@ const PLAN_BANKS: PlanBank[] = [
         key: 'H',
         name: 'TAP',
         purpose:
-          'Tap tempo for the MC8 clock (everything synced follows). Long press: MIDI Start for the KeyStep and the Volcas. The RC-505 rhythm ignores it (SYNC START OFF): start that with bank 2 O.',
+          'Tap tempo for the MC8 clock (everything synced follows). Long press: MIDI Start for the KeyStep and the Volcas. The RC-505 rhythm ignores it (SYNC START OFF): start that with bank 2, page 2, switch G (RHYTHM).',
         msgs: [
           { action: 'Press', type: 'MIDI Clock Tap', note: 'MC8 averages 3 taps' },
-          { action: 'Long Press', type: 'Real Time', v: 'Start', note: 'starts KeyStep + Volcas; RC-505 rhythm: bank 2 O' },
+          { action: 'Long Press', type: 'Real Time', v: 'Start', note: 'starts KeyStep + Volcas; RC-505 rhythm: bank 2 O', show: 'starts KeyStep + Volcas; RC-505 rhythm: bank 2, page 2, switch G (RHYTHM)' },
         ],
       },
       stomp('I', 'ridge', 28, 'RIDGE'),
@@ -596,7 +606,7 @@ const PLAN_BANKS: PlanBank[] = [
   {
     n: 3,
     name: 'TEXTURE',
-    purpose: `Hands-on Tensor + NightSky performance controls, plus LVX hold and half speed (Q, R). This bank keeps the last scene\u2019s ACS1 gate (${GATE.display}, ${GATE.heavyDisplay} after METAL/HARDCORE), which chops Tensor holds and loops when the strings stop: S GATE OFF opens it (press again for ${GATE.display}).`,
+    purpose: `Hands-on Tensor + NightSky performance controls, plus LVX hold and half speed (page 3, switches A and B). This bank keeps the last scene\u2019s ACS1 gate (${GATE.display}, ${GATE.heavyDisplay} after METAL/HARDCORE), which chops Tensor holds and loops when the strings stop: page 3, switch C (GATE OFF) opens it (press again for ${GATE.display}).`,
     onEnter: nsEnter,
     presets: [
       gated('A', 'tensor', 80, 'HOLD', 'Tensor HOLD footswitch (gated, like the real switch).'),
@@ -675,7 +685,7 @@ const PLAN_BANKS: PlanBank[] = [
     n: '4–28',
     name: 'SONG: <title>',
     purpose:
-      `One bank per song. On enter: set tempo, recall the RC-505 memory and the song\u2019s base sounds. A–D are song sections, E–H the few stomps that song actually uses, I GATE OFF opens the ACS1 gate for a Tensor hold (H). Copy bank 4 as a template. Tuning: the default is STANDARD (Pitch Fork+ off). The Pitch Fork+ has no MIDI, so the MC8 cannot send a tuning: for a half-step-down song put "-1/2" in the bank name (it shows on the MC8 screen on enter) and engage Pitch Fork+ preset ${PITCH_FORK.halfDown} by hand (${PITCH_FORK.wholeDown} for a whole step).`,
+      `One bank per song. On enter: set tempo, recall the RC-505 memory and the song\u2019s base sounds. Page 1: switches A–D are song sections, E–H the few stomps that song actually uses. Page 2, switch A (GATE OFF) opens the ACS1 gate for a Tensor hold (HOLD is page 1, switch H). Copy bank 4 as a template. Tuning: the default is STANDARD (Pitch Fork+ off). The Pitch Fork+ has no MIDI, so the MC8 cannot send a tuning: for a half-step-down song put "-1/2" in the bank name (it shows on the MC8 screen on enter) and engage Pitch Fork+ preset ${PITCH_FORK.halfDown} by hand (${PITCH_FORK.wholeDown} for a whole step).`,
     onEnter: [
       { action: 'On Bank Enter', type: '…', note: `tuning: STD = Pitch Fork+ off (default); "-1/2" in the bank name = Pitch Fork+ preset ${PITCH_FORK.halfDown} on, by hand (not a MIDI message)` },
       { action: 'On Bank Enter', type: 'MIDI Clock', v: '<song BPM>', note: 'Persist ON in Controller Settings' },
@@ -699,7 +709,7 @@ const PLAN_BANKS: PlanBank[] = [
     n: 29,
     name: 'STEREO',
     purpose:
-      `Meris LVX bank: stereo delays, tremolo, auto-pan, glitch and the LVX looper, each over the clean amp (gate ${GATE.display}; off in L SWELL) and a room verb. The LVX is after the gate, so its repeats and loops are never cut. Page 1: A–E scenes, F LVX on/off, G half speed. Page 2: I–M more scenes, N–Q LVX looper transport (switch the preset to LOOPER first: M), R hold modifier, S tap. Page 3: T GATE OFF. EX-P #1 (Omniport 3) sends LVX CC4 (each preset\u2019s EXP assignments), the Hotone (Omniport 4) the NightSky morph. Presets and recipes: /gear/lvx/presets.`,
+      `Meris LVX bank: stereo delays, tremolo, auto-pan, glitch and the LVX looper, each over the clean amp (gate ${GATE.display}; off in SWELL) and a room verb. The LVX is after the gate, so its repeats and loops are never cut. Page 1: switches A–E are scenes, switch F is LVX on/off, switch G is half speed. Page 2: switches A–E are more scenes (switch E is LOOPER: press it first, it switches the preset to the looper), switches F–H are the LVX looper transport. Page 3: switch A the last looper control (L-FX2), B hold modifier, C tap, D GATE OFF. EX-P #1 (Omniport 3) sends LVX CC4 (each preset\u2019s EXP assignments), the Hotone (Omniport 4) the NightSky morph. Presets and recipes: /gear/lvx/presets.`,
     onEnter: nsEnter,
     presets: [
       stereo('A', 'PINGPONG', LVX.pingPong, `LVX ${LVX.pingPong} PING PONG: dotted-eighth echoes bouncing L/R on the clock.`),
@@ -728,7 +738,7 @@ const PLAN_BANKS: PlanBank[] = [
         NIGHTSKY.pad,
         'off',
       ),
-      stereo('M', 'LOOPER', LVX.looper, `LVX ${LVX.looper} LVX LOOPER: the 60 s stereo looper preset (looper inside the delay). Hold TAP on the pedal also enters looper mode. Then N–Q.`),
+      stereo('M', 'LOOPER', LVX.looper, `LVX ${LVX.looper} LVX LOOPER: the 60 s stereo looper preset (looper inside the delay). Hold TAP on the pedal also enters looper mode. Then page 2, switches F–H and page 3, switch A.`),
       lvxPress('N', 'L-REC', 100, 'LVX looper record / overdub (CC100).'),
       lvxPress('O', 'L-PLAY', 101, 'LVX looper play / stop (CC101).'),
       lvxPress('P', 'L-FX1', 102, 'LVX looper FX1 (CC102: play once / retrigger / exp warp, per preset).'),
@@ -752,7 +762,7 @@ const PLAN_BANKS: PlanBank[] = [
     n: 30,
     name: 'SETUP',
     purpose:
-      'One-off utility presets for getting pedals into a known state (G = the NightSky channel learn, /setup). Page 2: I–N jump to the genre banks, O/P/U to the BUILD banks (37–39: one button per pedal preset to create, checklist on /mc8/build). No TUNE STD / TUNE -1/2 buttons: the Pitch Fork+ has no MIDI, so the MC8 cannot bypass it or load a preset. Tune STD = Pitch Fork+ LED off; -1/2 = its preset 11 on (by hand).',
+      'One-off utility presets for getting pedals into a known state (page 1, switch G = the NightSky channel learn, /setup). Page 2: switches A–F jump to the genre banks, G and H to BUILD 1 and 2; page 3, switch E jumps to BUILD 3 (banks 37–39: one button per pedal preset to create, checklist on /mc8/build). No TUNE STD / TUNE -1/2 buttons: the Pitch Fork+ has no MIDI, so the MC8 cannot bypass it or load a preset. Tune STD = Pitch Fork+ LED off; -1/2 = its preset 11 on (by hand).',
     presets: [
       {
         key: 'A',
@@ -829,7 +839,7 @@ const PLAN_BANKS: PlanBank[] = [
     n: 31,
     name: 'METAL',
     purpose:
-      `C-7 Pro in drop A. Ridge as a tight boost into the Red/Tread amps, ACS1 gate at the heavy threshold ${GATE.heavyDisplay} in every metal scene (D CLEAN gets the general ${GATE.display}); I GATE OFF opens it, press again for ${GATE.heavyDisplay}. POG3 for octave leads (F OCT UP), the harmony fifth (N) and the SWEDEATH sub layer (O). EX-P #1 (MC8) = ACS1 volume swell, the same foot motion as HARDCORE. Bends come from EX-P #2, which is always plugged into the Pitch Fork+ EXP jack (preset ${PITCH_FORK.bend}, by hand: the Pitch Fork+ has no MIDI); hold its BYPASS on preset ${PITCH_FORK.dive} for a momentary dive. Page 2 M = SWEDEATH: step on the HM300 (manual) for Swedish death metal. N = HARMONY: POG3 fifth (preset ${POG3.harm5}). O = SWE SUB: POG3 sub under SWEDEATH.`,
+      `C-7 Pro in drop A. Ridge as a tight boost into the Red/Tread amps, ACS1 gate at the heavy threshold ${GATE.heavyDisplay} in every metal scene (CLEAN gets the general ${GATE.display}); page 2, switch A (GATE OFF) opens it, press again for ${GATE.heavyDisplay}. POG3 for octave leads (OCT UP on page 1, switch F), the harmony fifth (HARMONY) and the SWEDEATH sub layer (SWE SUB). EX-P #1 (MC8) = ACS1 volume swell, the same foot motion as HARDCORE. Bends come from EX-P #2, which is always plugged into the Pitch Fork+ EXP jack (preset ${PITCH_FORK.bend}, by hand: the Pitch Fork+ has no MIDI); hold its BYPASS on preset ${PITCH_FORK.dive} for a momentary dive. Page 2, switch E (SWEDEATH): step on the HM300 (manual) for Swedish death metal. Page 2, switch F (HARMONY): POG3 fifth (preset ${POG3.harm5}). Page 2, switch G (SWE SUB): POG3 sub under SWEDEATH.`,
     onEnter: nsEnter,
     presets: [
       {
@@ -874,7 +884,7 @@ const PLAN_BANKS: PlanBank[] = [
       {
         key: 'M',
         name: 'SWEDEATH',
-        purpose: `Swedish death metal: step on the HM300 (manual, no MIDI). Ridge, Moho, Elipse, POG3 and Tensor off; NightSky off (dry); ACS1 SWEDEATH (PC ${ACS1.swedeath}, ${acs1Slot(ACS1.swedeath)}, London low gain) with the heavy gate like the rest of METAL: CC${GATE.cc} = ${GATE.heavy} (threshold ${GATE.heavyDisplay}), because full DIST hisses. The Ridge stays off because it sits after the HM300, so it cannot tighten its input. Step off the HM300 before pressing another scene. For extra weight press O SWE SUB (POG3 sub); the Pitch Fork+ alternative (octave into the HM300) is its preset ${PF_EXTRA.swedeAlt}, by hand.`,
+        purpose: `Swedish death metal: step on the HM300 (manual, no MIDI). Ridge, Moho, Elipse, POG3 and Tensor off; NightSky off (dry); ACS1 SWEDEATH (PC ${ACS1.swedeath}, ${acs1Slot(ACS1.swedeath)}, London low gain) with the heavy gate like the rest of METAL: CC${GATE.cc} = ${GATE.heavy} (threshold ${GATE.heavyDisplay}), because full DIST hisses. The Ridge stays off because it sits after the HM300, so it cannot tighten its input. Step off the HM300 before pressing another scene. For extra weight press page 2, switch G (SWE SUB), the POG3 sub; the Pitch Fork+ alternative (octave into the HM300) is its preset ${PF_EXTRA.swedeAlt}, by hand.`,
         msgs: [...allOff(), ...amp(ACS1.swedeath, 'heavy'), ...verb(null)],
       },
       {
@@ -893,7 +903,7 @@ const PLAN_BANKS: PlanBank[] = [
       toggle(
         'O',
         'SWE SUB',
-        `POG3 SUB (${POG3.sub}) with the dry full and the −1 voice at about 30%, under M SWEDEATH (after the HM300). Press again to bypass.`,
+        `POG3 SUB (${POG3.sub}) with the dry full and the −1 voice at about 30%, under SWEDEATH (after the HM300). Press again to bypass.`,
         [
           cc('Press', 'pog3', 81, pog3Load(POG3.sub), `load preset ${POG3.sub} SUB + ON`),
           cc('Press', 'pog3', 111, 127, 'dry full'),
@@ -908,7 +918,7 @@ const PLAN_BANKS: PlanBank[] = [
     n: 32,
     name: 'HARDCORE',
     purpose:
-      `C-7 Pro in drop A. Less gain, more mids than METAL; gate at the heavy ${GATE.heavyDisplay} (D CLEAN ${GATE.display}). The NightSky and LVX sit after the gate, so FREEZE (I) and delay tails ring without opening it. F = LEAD DLY on/off. J GATE OFF opens it for a Tensor hold, press again for ${GATE.heavyDisplay}.`,
+      `C-7 Pro in drop A. Less gain, more mids than METAL; gate at the heavy ${GATE.heavyDisplay} (CLEAN ${GATE.display}). The NightSky and LVX sit after the gate, so FREEZE (page 2, switch A) and delay tails ring without opening it. Page 1, switch F (LEAD DLY) turns the lead delay on/off. Page 2, switch B (GATE OFF) opens it for a Tensor hold, press again for ${GATE.heavyDisplay}.`,
     onEnter: nsEnter,
     presets: [
       {
@@ -957,7 +967,7 @@ const PLAN_BANKS: PlanBank[] = [
   {
     n: 33,
     name: 'GRUNGE',
-    purpose: `Avenger in standard. Ridge mid-gain or Moho fuzz into the London crunch, Elipse chorus, POG3 octave up for leads. Gate ${GATE.display}; N GATE OFF opens it for feedback or a Tensor hold.`,
+    purpose: `Avenger in standard. Ridge mid-gain or Moho fuzz into the London crunch, Elipse chorus, POG3 octave up for leads. Gate ${GATE.display}; page 2, switch F (GATE OFF) opens it for feedback or a Tensor hold.`,
     onEnter: nsEnter,
     presets: [
       {
@@ -1007,7 +1017,7 @@ const PLAN_BANKS: PlanBank[] = [
   {
     n: 34,
     name: 'DOOM',
-    purpose: `Avenger in standard (POG3 sub adds the weight). Moho into the dark Citrus crunch, big slow NightSky pad. Gate at the general ${GATE.display}, not the heavy ${GATE.heavyDisplay}: slow riffs let chords ring and decay, and the pad is after the gate so its tails survive. K GATE OFF opens it for feedback or a Tensor drone.`,
+    purpose: `Avenger in standard (POG3 sub adds the weight). Moho into the dark Citrus crunch, big slow NightSky pad. Gate at the general ${GATE.display}, not the heavy ${GATE.heavyDisplay}: slow riffs let chords ring and decay, and the pad is after the gate so its tails survive. Page 2, switch C (GATE OFF) opens it for feedback or a Tensor drone.`,
     onEnter: nsEnter,
     presets: [
       {
@@ -1054,7 +1064,7 @@ const PLAN_BANKS: PlanBank[] = [
   {
     n: 35,
     name: 'PUNK',
-    purpose: `Avenger in standard. Ridge push into a mid-heavy Tread at moderate gain, dry and loud. Gate at the general ${GATE.display}, not the heavy ${GATE.heavyDisplay}: moderate gain, and a higher threshold would clip short chord stabs. I GATE OFF opens it.`,
+    purpose: `Avenger in standard. Ridge push into a mid-heavy Tread at moderate gain, dry and loud. Gate at the general ${GATE.display}, not the heavy ${GATE.heavyDisplay}: moderate gain, and a higher threshold would clip short chord stabs. Page 2, switch A (GATE OFF) opens it.`,
     onEnter: nsEnter,
     presets: [
       {
@@ -1090,7 +1100,7 @@ const PLAN_BANKS: PlanBank[] = [
     n: 36,
     name: 'BASS',
     purpose:
-      `Fake bass from the guitar (A: POG3 sub only, dry off), a real bass through the board (M: REAL BASS), a GUITAR return (B), MC8 clock start/stop for the KeyStep and the three Volcas, and RC-505 track controls (same ASSIGNs as the LOOPER bank). Gate: off in A FAKE BASS and M REAL BASS (bass notes decay slowly and the gate would chop them), ${GATE.display} in B GUITAR. O GATE OFF toggles between 0 and ${GATE.display}; after A or M its first press sets ${GATE.display}. Steven\u2019s own bass goes through the main rig (see /bass#main); the bass corner never touches the MC8.`,
+      `Fake bass from the guitar (page 1, switch A: POG3 sub only, dry off), a real bass through the board (page 2, switch E: REAL BASS), a GUITAR return (page 1, switch B), MC8 clock start/stop for the KeyStep and the three Volcas, and RC-505 track controls (same ASSIGNs as the LOOPER bank). Gate: off in FAKE BASS and REAL BASS (bass notes decay slowly and the gate would chop them), ${GATE.display} in GUITAR. Page 2, switch G (GATE OFF) toggles between 0 and ${GATE.display}; after FAKE BASS or REAL BASS its first press sets ${GATE.display}. Steven\u2019s own bass goes through the main rig (see /bass#main); the bass corner never touches the MC8.`,
     presets: [
       {
         key: 'A',
@@ -1144,13 +1154,13 @@ const PLAN_BANKS: PlanBank[] = [
       {
         key: 'M',
         name: 'REAL BASS',
-        purpose: `An actual bass through the board (miKro or Stiletto into the patch bay): Ridge, Moho, Elipse, POG3 and Tensor off, ACS1 on with BASS (PC ${ACS1.bass}), boost off, gate off, NightSky off. Pitch Fork+ and HM300 off (by hand). N BASS OCT+ adds a POG3 octave-up course. For a fuzz-bass part, bank 1 J MOHO. B GUITAR returns.`,
+        purpose: `An actual bass through the board (miKro or Stiletto into the patch bay): Ridge, Moho, Elipse, POG3 and Tensor off, ACS1 on with BASS (PC ${ACS1.bass}), boost off, gate off, NightSky off. Pitch Fork+ and HM300 off (by hand). Page 2, switch F (BASS OCT+) adds a POG3 octave-up course. For a fuzz-bass part, bank 1, page 2, switch B (MOHO). GUITAR (page 1, switch B) returns.`,
         msgs: [...allOff(), ...amp(ACS1.bass, 'off'), ...verb(null)],
       },
       toggle(
         'N',
         'BASS OCT+',
-        `With M REAL BASS: POG3 OCT UP (${POG3.octUp}) as a bass octave-up course (dry full, +1 at about 35%, other voices off), like an 8-string bass. Press again to bypass.`,
+        `With REAL BASS: POG3 OCT UP (${POG3.octUp}) as a bass octave-up course (dry full, +1 at about 35%, other voices off), like an 8-string bass. Press again to bypass.`,
         [
           cc('Press', 'pog3', 81, pog3Load(POG3.octUp), `load preset ${POG3.octUp} OCT UP + ON`),
           cc('Press', 'pog3', 111, 127, 'dry full'),

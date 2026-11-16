@@ -23,6 +23,7 @@ import {
 } from '../src/lib/mc8-export.ts';
 import { TOGGLE_NAMES, actionName, describe, parseBackup, type Msg } from '../src/lib/mc8.ts';
 import { BANKS, BANK_LAYOUT } from '../src/data/mc8.ts';
+import { keysShort } from '../src/lib/mc8-keys.ts';
 import { ACS1, ACS1_PRESETS, GATE, PITCH_FORK, POG3, pog3Load } from '../src/data/pedal-presets.ts';
 import { gearById } from '../src/data/gear.ts';
 
@@ -59,7 +60,8 @@ function expected(m: PlanMsg, bank: boolean): string {
       body = `Bank Jump → bank ${String(m.v).replace(/\D/g, '')}`;
       break;
     case 'Set Toggle':
-      body = `Set Toggle ${[...m.keys!].join(', ')} → ${m.v === 'Pos 2' ? 'Pos 2 (Engage Toggle)' : 'Pos 1 (Dis-engage Toggle)'}`;
+      // Shown by page and switch (I → p2 A); the bytes in the file are checked in tests/mc8.test.ts.
+      body = `Set Toggle ${keysShort(m.keys!)} → ${m.v === 'Pos 2' ? 'Pos 2 (Engage Toggle)' : 'Pos 1 (Dis-engage Toggle)'}`;
       return `${act} | ${body} | ch ${m.v === 'Pos 2' ? 2 : 1}`;
     default:
       body = m.type;
@@ -402,7 +404,7 @@ test('METAL M SWEDEATH: HM300 is manual, everything else off, ACS1 PC 5 with the
     `Press | CC ${GATE.cc} = 127 | ch 7`,
     'Press | CC 30 = 127 | ch 7',
     'Press | CC 102 = 0 | ch 6',
-    'Press | Set Toggle E, F, G, I, J, O → Pos 1 (Dis-engage Toggle) | ch 1',
+    'Press | Set Toggle p1 E, p1 F, p1 G, p2 A, p2 B, p2 G → Pos 1 (Dis-engage Toggle) | ch 1',
   ]);
   assert.ok(!m.messages.some((x) => x.channel === 1 && x.type === 1), 'no Ridge PC: the Ridge stays off');
 });

@@ -96,7 +96,7 @@ test('MC8 gear text states the limits the plan really uses', () => {
   assert.ok(role.includes(`up to ${maxMsgs} messages in a preset`), `${maxMsgs} messages`);
   assert.ok(role.includes(`banks up to ${maxBank}`), `bank ${maxBank}`);
   assert.equal(lastKey, 'X');
-  assert.ok(role.includes('Q–X'));
+  assert.ok(role.includes('all three pages of eight switches (24 presets per bank)'));
   assert.ok(maxMsgs > LIMITS.msgs && maxMsgs <= PRO_LIMITS.msgs, 'over the plain MC8 limit, within the Pro limit');
   assert.ok(role.includes(`${LIMITS.presets} presets and ${LIMITS.msgs} messages`), 'plain MC8 limits');
   assert.doesNotMatch(role, /≤ 16 messages|also reads on a plain MC8/);
@@ -155,8 +155,12 @@ test('enums and ranges: verdict, status, rating, key, combo', () => {
   for (const rating of ['0', '6', '2.5', 'x', '-1', '11']) assert.match(err({ bank: 1, rating }), /Rating must be 1–5/);
   assert.match(err({ bank: 1, key: 'Y', verdict: 'keep' }), /A–X/);
   assert.match(err({ bank: 1, key: 'AB', verdict: 'keep' }), /A–X/);
-  assert.match(err({ bank: 1, combo: 'A Z', verdict: 'keep' }), /Combo/);
-  assert.match(err({ bank: 1, combo: 'AB', verdict: 'keep' }), /Combo/);
+  assert.match(err({ bank: 1, combo: 'A Z', verdict: 'keep' }), /Keys on must be written by page and switch/);
+  assert.match(err({ bank: 1, combo: 'AB', verdict: 'keep' }), /Keys on/);
+  assert.match(err({ bank: 1, combo: 'p4 A', verdict: 'keep' }), /Keys on/);
+  // Typed by page and switch, stored as plan keys (nothing in the stored rows changes).
+  assert.equal(ok({ bank: 1, combo: 'p1 A, p1 C, p3 B, p2 A', verdict: 'keep' }).combo, 'A C I R');
+  assert.equal(ok({ bank: 1, combo: 'A C R', verdict: 'keep' }).combo, 'A C R');
   assert.match(err({ bank: 1, verdict: 'keep', status: 'done' }), /Status must be one of open, applied, wontfix/);
   assert.match(err({ bank: 1, verdict: 'keep', gear: 'nope' }), /No gear/);
   assert.match(err({ bank: 1, verdict: 'keep', plan_seen: 'eleven' }), /Plan version/);
@@ -304,22 +308,22 @@ test('Markdown export: compact, grouped, with preset names', () => {
       '# MC8 lab notes: 3 open, 1 closed',
       '',
       '## Bank 1 HOME',
-      '- **1 (whole bank)** · keep · 2026-11-11 · plan v11',
+      '- **bank 1 (whole bank)** · keep · 2026-11-11 · plan v11',
       '  Page 1 order works.',
-      '- **1F AMBIENT** · change · 4/5 · with A C F R · 2026-11-11 · plan v11',
+      '- **bank 1, page 1, switch F (AMBIENT)** · change · 4/5 · with p1 A, p1 C, p1 F, p3 B · 2026-11-11 · plan v11',
       '  Hold too loud.',
       '  Try the gate lower.',
       "  ended on: moho.fuzz = 10 o'clock; acs1.gate = 7.3",
       '',
       '## Bank 41',
-      '- **41B** · drop · about tensor · 2026-11-11 · plan v11 · applied in v12',
+      '- **bank 41, page 1, switch B** · drop · about tensor · 2026-11-11 · plan v11 · applied in v12',
       '',
       '## No bank',
       '- **gear:moho** · 5/5 · about moho · 2026-11-11',
       '',
     ].join('\n'),
   );
-  assert.match(labNotesMarkdown(notes, { ids: true }), /- \*\*1F\*\* · change .* · id aaa\n/);
+  assert.match(labNotesMarkdown(notes, { ids: true }), /- \*\*bank 1, page 1, switch F\*\* · change .* · id aaa\n/);
   assert.equal(labNotesMarkdown([], { title: 'T' }), '# T\n\nNo notes.\n');
   // The day comes from the caller when given (the phone's or the laptop's own day).
   assert.match(labNotesMarkdown(notes.slice(1, 2), { day: (iso) => `day of ${iso.slice(11, 13)}h` }), / · keep · day of 10h · plan v11\n/);

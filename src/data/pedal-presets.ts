@@ -64,7 +64,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     pc: ACS1.clean,
     name: 'CLEAN',
     status: 'existing',
-    use: 'HOME clean amp; also the CLEAN scene (D) in every genre bank and the GUITAR scene in BASS.',
+    use: 'HOME clean amp; also the CLEAN scene (page 1, switch D) in every genre bank and the GUITAR scene in BASS.',
     amp: 'as saved (clean)',
     gain: 'as saved',
     eq: 'as saved',
@@ -121,7 +121,7 @@ export const ACS1_PRESETS: Acs1Preset[] = [
     pc: ACS1.swedeath,
     name: 'SWEDEATH',
     status: 'new',
-    use: 'METAL M SWEDEATH: a clean platform for the Behringer HM300 (step on it by hand). The HM300 is the distortion, so the amp stays clean or barely crunchy.',
+    use: 'Bank 31 METAL, page 2, switch E (SWEDEATH): a clean platform for the Behringer HM300 (step on it by hand). The HM300 is the distortion, so the amp stays clean or barely crunchy.',
     amp: 'London (Bluesbreaker) at low gain; Fullerton (Deluxe) if London breaks up too much',
     gain: 'Gain 9–10 o\u2019clock (~20–30%): just on the edge of breakup; Volume to match the other METAL presets',
     eq: 'Bass 30% (down: the HM300 LOW is already huge) · Mid 50% · Treble 50%',
@@ -240,13 +240,14 @@ export { POG3, pog3Load };
  * The slot numbers and settings live in pitchfork.ts with the other recipes.
  */
 import { PITCH_FORK, pfRecipeAt, pfSummary } from './pitchfork.ts';
+import { buttonShort } from '../lib/mc8-keys.ts';
 export { PITCH_FORK };
 
 /** What each MC8-plan slot is used for (the settings come from the recipe). */
 const PF_USED: Record<number, string> = {
   [PITCH_FORK.halfDown]: 'Half-step-down songs (SONG banks), grunge',
   [PITCH_FORK.wholeDown]: 'D standard on the Avenger; drop C = Avenger in drop D + this',
-  [PITCH_FORK.double]: 'GRUNGE M DOUBLE, shoegaze walls',
+  [PITCH_FORK.double]: 'Bank 33 GRUNGE, page 2, switch E (DOUBLE); shoegaze walls',
   [PITCH_FORK.bend]: 'METAL whammy bends with EX-P #2 (standard setup, always in the Pitch Fork+ EXP jack)',
   [PITCH_FORK.dive]: 'Metal dive bombs without an expression pedal',
 };
@@ -325,7 +326,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
     slot: `Preset ${POG3.warp} (CC81 = ${pog3Load(POG3.warp)})`,
     name: 'WARP',
     status: 'new',
-    used: 'Optional: TEXTURE bank O WARP with the Hotone on Omniport 4 (no longer the METAL whammy: bends moved to EX-P #2 → Pitch Fork+)',
+    used: 'Optional: bank 3 TEXTURE, page 2, switch G (WARP) with the Hotone on Omniport 4 (no longer the METAL whammy: bends moved to EX-P #2 → Pitch Fork+)',
     settings:
       'DRY 0, +1 OCT 100%, other voices 0, FOCUS on. EXP mode Warp, Heel Trans 120 (octave down = unison at heel), Toe Trans 0 (+1 octave at toe). EXP enabled. Calibrate the MC8, not the POG3 (the pedal is on the MC8).',
   },
@@ -346,7 +347,7 @@ export const PEDAL_PRESETS: PedalPreset[] = [
       slot: `Preset ${n} (CC81 = ${pog3Load(n)})`,
       name: r.name,
       status: 'new',
-      used: r.mc8.map((m) => `${m.bank} ${m.key}`).join(', ') + ` (was Pitch Fork+: ${r.replaces.replace(/^Pitch Fork\+ /, '')})`,
+      used: r.mc8.map((m) => buttonShort(m.key, undefined, m.bank)).join(', ') + ` (was Pitch Fork+: ${r.replaces.replace(/^Pitch Fork\+ /, '')})`,
       settings: pog3Summary(r),
     };
   }),

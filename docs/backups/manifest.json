@@ -47,7 +47,7 @@
       "file": "MC8_All_Banks_Plan_v9.json",
       "key": "backups/mc8/MC8_All_Banks_Plan_v9.json",
       "date": "2026-11-10",
-      "what": "Rig plan v9 built from the Nov 8 backup: Kernom CC28 = 127 after every scene PC (fixes bank 1 D FUZZ after HOME). Superseded by v10.",
+      "what": "Rig plan v9 built from the Nov 8 backup: Kernom CC28 = 127 after every scene PC, which fixes bank 1, page 1, switch D (FUZZ) after HOME. Superseded by v10.",
       "restore": "mc8-plan",
       "bytes": 11678681,
       "sha256": "f5e39dd6ce7baf05e54a1f337b7f97b82b9831e3f9a59f01caf041240f5d2140",

@@ -4,6 +4,7 @@ import RigLayout from '../../../layouts/RigLayout.astro';
 import Notes from '../../../components/Notes.astro';
 import { gearById } from '../../../data/gear';
 import { BANKS } from '../../../data/mc8';
+import { buttonText } from '../../../lib/mc8-keys';
 import { PEDAL_PRESETS } from '../../../data/pedal-presets';
 import { PF_USE_LABEL, isPfUse, type PfUse } from '../../../data/pitchfork';
 import { PITCH_RULE, POG3_NEW, POG3_RECIPES, pog3Load, pog3NoteRef, pog3Summary, type Pog3Recipe } from '../../../data/pog3';
@@ -19,7 +20,8 @@ const notesFor = (preset: number) => notes.filter((n) => n.ref === pog3NoteRef(p
 const guitar = (id: string) => gearById(id)?.name ?? id;
 const bankName = (n: number | string) => BANKS.find((b) => b.n === n)?.name ?? '';
 const keyName = (n: number | string, key: string) => BANKS.find((b) => b.n === n)?.presets.find((p) => p.key === key)?.name ?? '';
-const mc8Label = (n: number | string, key: string) => `bank ${n} ${bankName(n)} ${key} ${keyName(n, key)}`.trim();
+/** "bank 31 METAL, page 2, switch F (HARMONY)" */
+const mc8Label = (n: number | string, key: string) => `bank ${n} ${bankName(n)}`.trim() + `, ${buttonText(key, keyName(n, key))}`;
 const stored = (n: number) => PEDAL_PRESETS.find((p) => p.gear === 'pog3' && p.n === n);
 const settingsOf = (r: Pog3Recipe) => (r.setup ? pog3Summary(r) : stored(r.preset)?.settings ?? '');
 const firstFor = (preset: number) => POG3_RECIPES.find((r) => r.preset === preset);

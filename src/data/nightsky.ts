@@ -7,6 +7,7 @@
  */
 import { BANKS, chOf } from './mc8.ts';
 import { NIGHTSKY } from './pedal-presets.ts';
+import { bankButtonText } from '../lib/mc8-keys.ts';
 
 export type Led = 'green' | 'amber' | 'red' | 'blue' | 'white';
 
@@ -34,11 +35,11 @@ export interface NsGlobal {
 
 const CH = chOf('nightsky')!;
 
-/** A preset key on an MC8 bank, found by what it sends, so the text follows the plan. */
+/** A button on an MC8 bank ("bank 30, page 1, switch G (NS CH6)"), found by what it sends, so the text follows the plan. */
 function keyWhere(bank: number, ok: (m: { type: string; device?: string; n?: number }) => boolean): string {
   const p = BANKS.find((b) => b.n === bank)?.presets.find((x) => x.msgs.some(ok));
   if (!p) throw new Error(`no bank ${bank} preset matches`);
-  return `bank ${bank} ${p.key} ${p.name}`;
+  return bankButtonText(bank, p.key, p.name);
 }
 const nsPc = (n: number) => (m: { type: string; device?: string; n?: number }) => m.type === 'PC' && m.device === 'nightsky' && m.n === n;
 const nsCc = (n: number) => (m: { type: string; device?: string; n?: number }) => m.type === 'CC' && m.device === 'nightsky' && m.n === n;
@@ -49,18 +50,18 @@ const PAD_KEY = keyWhere(1, nsPc(NIGHTSKY.pad));
 const STOMP_KEY = (() => {
   const p = BANKS.find((b) => b.n === 1)!.presets.find((x) => x.name === 'NSKY' && x.msgs.some(nsCc(102)));
   if (!p) throw new Error('no bank 1 NSKY stomp');
-  return `bank 1 ${p.key} ${p.name}`;
+  return bankButtonText(1, p.key, p.name);
 })();
 const SEQ_KEY = keyWhere(3, nsCc(41));
 const CLOCK_KEY = (() => {
   const p = BANKS.find((b) => b.n === 30)!.presets.find((x) => x.msgs.some((m) => m.type === 'MIDI Clock'));
   if (!p) throw new Error('no bank 30 clock preset');
-  return `bank 30 ${p.key} ${p.name}`;
+  return bankButtonText(30, p.key, p.name);
 })();
 const RC_KEY = (() => {
   const p = BANKS.find((b) => b.n === 2)!.presets.find((x) => x.name === 'TRK1');
   if (!p) throw new Error('no bank 2 TRK1');
-  return `bank 2 ${p.key} ${p.name}`;
+  return bankButtonText(2, p.key, p.name);
 })();
 
 /** Everything the power-up menu holds (manual pp. 15, 29–31). PRESET 3, 7 and 8 have no power-up function. */
@@ -88,7 +89,7 @@ export const NS_GLOBALS: NsGlobal[] = [
       { led: 'red', means: 'Off: the tail stops at bypass or a preset change', factory: true },
     ],
     target: 'green',
-    why: `Most MC8 scenes change the NightSky preset or turn it off (CC102 = 0, e.g. ${STOMP_KEY}). With Persist off, every one of those presses would cut the reverb dead. The ACS1 gate is before it now (the NightSky is on the desk after the LVX), so the gate never cuts its tail.`,
+    why: `Most MC8 scenes change the NightSky preset or turn it off with CC102 = 0, as ${STOMP_KEY} does. With Persist off, every one of those presses would cut the reverb dead. The ACS1 gate is before it now (the NightSky is on the desk after the LVX), so the gate never cuts its tail.`,
     page: 29,
   },
   {
@@ -142,7 +143,7 @@ export const NS_GLOBALS: NsGlobal[] = [
       { led: 'blue', means: 'ch 4–16: takes the channel of the next Program Change it receives' },
     ],
     target: 'blue',
-    why: `The rig plays it on ch ${CH}. Blue covers every channel from 4 to 16, so a used pedal that shows blue could be on any of them: always re-learn with ${NS_LEARN_KEY} (PC 0 on ch ${CH}, nothing else).`,
+    why: `The rig plays it on ch ${CH}. Blue covers every channel from 4 to 16, so a used pedal that shows blue could be on any of them: always re-learn with ${NS_LEARN_KEY}, which sends PC 0 on ch ${CH} and nothing else.`,
     page: 30,
   },
   {
@@ -230,7 +231,7 @@ export const NS_NOT_GLOBAL: { setting: string; where: string; target: string }[]
   {
     setting: 'Tempo',
     where: 'No global tempo: clock only drives the sequencer, per preset (above). FAVORITE taps the sequencer tempo.',
-    target: `Clock from the MC8 (${CLOCK_KEY}, or the song bank).`,
+    target: `Clock from the MC8: ${CLOCK_KEY}, or the song bank.`,
   },
 ];
 
@@ -270,7 +271,7 @@ export const NS_GLOBALS_STEPS: string[] = [
 
 /** How to confirm each setting took (the pedal keeps them through power cycles). */
 export const NS_VERIFY: string[] = [
-  `Channel: ${NS_LEARN_KEY} lights PRESET 1 green; ${LEAD_KEY} (PC 1 on ch ${CH}) lights PRESET 2 green. A press that only changes other pedals must not change the NightSky preset. If it does, it learned the wrong channel: redo the SPEED step.`,
+  `Channel: ${NS_LEARN_KEY} lights PRESET 1 green; ${LEAD_KEY}, PC 1 on ch ${CH}, lights PRESET 2 green. A press that only changes other pedals must not change the NightSky preset. If it does, it learned the wrong channel: redo the SPEED step.`,
   `5-pin Through: ${RC_KEY} starts recording on the RC-505, and the KeyStep follows the MC8 clock. If neither reacts, PRESET 6 is not red.`,
   `Clock: start it with ${CLOCK_KEY}; ${SEQ_KEY} runs the NightSky sequencer in time (needs a preset with clock follow on, which the bank sends on enter).`,
   'Expression (when the Hotone arrives, on MC8 Omniport 4): in a preset with heel/toe stored, rocking the pedal sweeps the knobs over CC100. If nothing moves, MIDI expression (CC60) is off in that preset: re-save it at the BUILD step. On the TRS fallback, if it changes presets or turns sections off instead, the INFINITE LED was not green.',

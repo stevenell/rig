@@ -5,6 +5,7 @@
  */
 import { BANKS, type PlanMsg } from './mc8.ts';
 import { gearById } from './gear.ts';
+import { keyShort } from '../lib/mc8-keys.ts';
 
 export interface Override {
   device: string;
@@ -12,7 +13,7 @@ export interface Override {
   what: string;
   param: string;
   values: string[];
-  /** "1 HOME A", "31 METAL on enter" … */
+  /** "1 HOME p1 A", "31 METAL on enter" … */
   where: string[];
   /** Sent by scene presets / bank enter (true) or only by toggles (false). */
   scene: boolean;
@@ -30,7 +31,7 @@ const WHY: Record<string, string> = {
   'nightsky:CC102': 'Scenes force the NightSky on or bypassed.',
   'lvx:PC': 'Scenes pick LVX presets 82–96 (PC = preset number; PC 0 would bypass it, so the plan never sends it). Edits saved into those presets stick.',
   'lvx:CC14': 'Scenes bypass the LVX (CC14 = 0) unless they load a preset, then engage it (127).',
-  'lvx:CC119': 'HALF SPD (3 R, 29 G) sets half speed on/off; a preset load may reset it (unverified).',
+  'lvx:CC119': 'Half speed is switched on/off by bank 3, page 3, switch B (HALF SPD) and bank 29, page 1, switch G (HALF SPD); a preset load may reset it (unverified).',
   'nightsky:PC': 'Scenes pick onboard presets 1–5 (PC 0–4); knob tweaks saved into those presets stick.',
   'pog3:CC79': 'Scenes bypass the POG3 unless they load a preset.',
   'pog3:CC81': 'Scenes load POG3 presets by number (CC81 = preset − 1) and turn it on; tweaks saved into those presets stick.',
@@ -40,7 +41,7 @@ const WHY: Record<string, string> = {
   'pog3:CC114': 'FAKE BASS forces the fifth = 0.',
   'pog3:CC115': 'FAKE BASS forces +1 oct = 0.',
   'pog3:CC116': 'FAKE BASS forces +2 oct = 0.',
-  'pog3:CC73': 'WARP (TEXTURE O) turns POG3 expression on; it stays on until a preset load resets it.',
+  'pog3:CC73': 'WARP (bank 3 TEXTURE, page 2, switch G) turns POG3 expression on; it stays on until a preset load resets it.',
   'ridge:CC28': 'Every scene sends bypass first; scenes that use the Ridge then send a PC (which turns it on).',
   'ridge:PC': 'Scenes recall Ridge MIDI slots; save knob tweaks into the slot (ON/OFF hold, slow blue blink, then the PC).',
   'moho:CC28': 'Every scene sends bypass first.',
@@ -66,7 +67,7 @@ function collect(): Override[] {
     const msgs: { m: PlanMsg; where: string; scene: boolean }[] = [
       ...(b.onEnter ?? []).map((m) => ({ m, where: `${b.n} ${b.name} on enter`, scene: true })),
       ...b.presets.flatMap((p) =>
-        p.msgs.map((m) => ({ m, where: `${b.n} ${b.name} ${p.key}`, scene: !p.toggle && m.action !== 'Release' })),
+        p.msgs.map((m) => ({ m, where: `${b.n} ${b.name} ${keyShort(p.key)}`, scene: !p.toggle && m.action !== 'Release' })),
       ),
     ];
     for (const { m, where, scene } of msgs) {

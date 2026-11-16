@@ -4,6 +4,18 @@
  * Parameter Guide.
  */
 import { ACS1, PITCH_FORK, POG3, pog3Load } from './pedal-presets.ts';
+import { BANKS } from './mc8.ts';
+import { bankButtonText, buttonText } from '../lib/mc8-keys.ts';
+
+const planName = (bank: number, key: string): string => {
+  const p = BANKS.find((b) => b.n === bank)?.presets.find((x) => x.key === key);
+  if (!p) throw new Error(`MC8 plan has no button ${bank} ${key}`);
+  return p.name;
+};
+/** "page 2, switch E (REAL BASS)": a button on bank 36 BASS, where the sentence names the bank. */
+const sw = (key: string) => buttonText(key, planName(36, key));
+/** "bank 1, page 2, switch B (MOHO)": a button on another bank. */
+const bsw = (bank: number, key: string) => bankButtonText(bank, key, planName(bank, key));
 
 export interface Route {
   id: string;
@@ -29,9 +41,9 @@ export const ROUTES: Route[] = [
   {
     id: 'main',
     name: 'Bass through the main rig (Steven)',
-    lede: 'When Steven plays bass himself he uses the main rig, not the bass corner: the bass goes into the board like the guitar, lands on RC-505 INST 1 and gets looped there. MC8 bank 36 BASS → M REAL BASS sets the board.',
+    lede: `When Steven plays bass himself he uses the main rig, not the bass corner: the bass goes into the board like the guitar, lands on RC-505 INST 1 and gets looped there. MC8 bank 36 BASS, ${sw('M')} sets the board.`,
     path: ['Ibanez miKro (or the Stiletto)', 'patch bay → GTP7000', 'Pitch Fork+ / HM300 off', 'Ridge · Moho · Elipse · POG3 · Tensor off', 'ACS1 BASS (PC 18)', 'LVX off', 'desk NightSky off', 'RC-505 INST 1 → bass track'],
-    mc8: 'Bank 36 BASS → M REAL BASS (back with B GUITAR). Use bank 36 for this: its A FAKE BASS is the guitar-only trick, M is for an actual bass.',
+    mc8: `Bank 36 BASS, ${sw('M')}; back with ${sw('B')}. Use bank 36 for this: its FAKE BASS (page 1, switch A) is the guitar-only trick, REAL BASS is for an actual bass.`,
     steps: [
       {
         title: 'Which bass',
@@ -46,11 +58,11 @@ export const ROUTES: Route[] = [
         items: [
           `Pitch Fork+: OFF by default (step off it). Only for a half-step-down song (preset ${PITCH_FORK.halfDown}, same as the guitar); low-note tracking on a bass is not documented, so test before relying on it.`,
           'HM300: off (HM-2 lows on a bass are mud).',
-          'Ridge and Moho: off. Optional fuzz bass: bank 1 J MOHO for one part; fuzz thins the lows, so blend with a clean bass track on the RC-505 rather than playing it all fuzzed.',
-          `Elipse and Tensor: off. POG3: off by default (no sub on a real bass; 41 Hz is already the low E). For an octave-up course (8-string-bass sheen) press N BASS OCT+: preset ${POG3.octUp} with the dry full and +1 at about 35%; recipe on /gear/pog3/settings#bass8.`,
-          `ACS1: on, BASS (PC ${ACS1.bass}): Fullerton clean, cab 2, LPF 3.5 kHz. If L ACS BYPASS left it bypassed, REAL BASS turns it back on.`,
-          'Gate: off. A bass rings and decays slowly, and threshold 7.3 (the guitar scenes\u2019 default) would chop the tail. O GATE OFF on bank 36 sets 7.3 if you want it.',
-          'LVX and NightSky: off (REAL BASS sends both off). A small room (bank 1 N NSKY) or the LVX (bank 1 U LVX) is fine for ambient bass lines; long tails and echoes blur the low end.',
+          `Ridge and Moho: off. Optional fuzz bass: ${bsw(1, 'J')} for one part; fuzz thins the lows, so blend with a clean bass track on the RC-505 rather than playing it all fuzzed.`,
+          `Elipse and Tensor: off. POG3: off by default (no sub on a real bass; 41 Hz is already the low E). For an octave-up course (8-string-bass sheen) press ${sw('N')}: preset ${POG3.octUp} with the dry full and +1 at about 35%; recipe on /gear/pog3/settings#bass8.`,
+          `ACS1: on, BASS (PC ${ACS1.bass}): Fullerton clean, cab 2, LPF 3.5 kHz. If ${sw('L')} left it bypassed, REAL BASS turns it back on.`,
+          `Gate: off. A bass rings and decays slowly, and threshold 7.3 (the guitar scenes\u2019 default) would chop the tail. ${bsw(36, 'O')} sets 7.3 if you want it.`,
+          `LVX and NightSky: off (REAL BASS sends both off). A small room with ${bsw(1, 'N')}, or the LVX with ${bsw(1, 'U')}, is fine for ambient bass lines; long tails and echoes blur the low end.`,
         ],
       },
       {
@@ -58,7 +70,7 @@ export const ROUTES: Route[] = [
         items: [
           'The bass arrives on INST 1 like the guitar. Pick a bass track (e.g. TRK1): TRACK → INPUT = INST1 L/R only, PAN center, PLAY LEVEL 100–120.',
           'Shape that track, not the shared INST 1 input: Track FX EQ (LO +2 dB, LO-MID −3 dB at 250 Hz), INSERT = that track. The input EQ on INST 1 would also change the guitar.',
-          'Record the bass loop first, press B GUITAR, swap to the guitar and layer on top. The bank 36 TRK1/TRK2 (E/F), ALL PLAY (I), UNDO (J) and STOP (K) are the same ASSIGNs as the LOOPER bank.',
+          `Record the bass loop first, press ${sw('B')}, swap to the guitar and layer on top. On bank 36, ${sw('E')}, ${sw('F')}, ${sw('I')}, ${sw('J')} and ${sw('K')} are the same ASSIGNs as the LOOPER bank.`,
           'INST 1 NS stays at 0, as for the guitar.',
         ],
       },
@@ -120,7 +132,7 @@ export const ROUTES: Route[] = [
     name: 'Fake bass from the guitar',
     lede: 'POG3 sub-octave only with the dry signal off, through the board into INST 1 like the guitar, and shaped on its own RC-505 track.',
     path: ['Avenger (neck, tone rolled off)', 'POG3 −1 oct only', 'ACS1 BASS preset (or bypassed)', 'RC-505 INST 1', 'bass track + Track FX'],
-    mc8: 'Bank 36 BASS → A FAKE BASS (back with B GUITAR).',
+    mc8: `Bank 36 BASS, ${sw('A')}; back with ${sw('B')}.`,
     steps: [
       {
         title: 'Guitar',
@@ -135,7 +147,7 @@ export const ROUTES: Route[] = [
           'Ridge, Moho, Elipse, Tensor and LVX bypassed; NightSky off.',
           `POG3 preset ${POG3.fakeBass} loaded and on (CC81 = ${pog3Load(POG3.fakeBass)}), then DRY level 0 (CC111), −1 OCT 127 (CC113), −2 / +5th / +1 / +2 at 0 (CC112, 114–116). The explicit CCs make it work even before the preset is stored.`,
           `ACS1 BASS (PC ${ACS1.bass}): Fullerton clean, cab 2, LPF 3.5 kHz, gate off.`,
-          'If it sounds thin, the guitar cab IR is cutting the lows: BASS → L ACS BYPASS takes the ACS1 out (B GUITAR turns it back on).',
+          `If it sounds thin, the guitar cab IR is cutting the lows: on bank 36, ${sw('L')} takes the ACS1 out; ${sw('B')} turns it back on.`,
         ],
       },
       {
@@ -156,7 +168,7 @@ export const ROUTES: Route[] = [
     name: 'Volca Bass synth bass',
     lede: 'The Volca Bass on its own sequencer or played from the KeyStep, clocked by the MC8 like everything else, through the Volca Mix into INST 2.',
     path: ['MC8 clock (DIN)', 'POG3 → LVX → NightSky → RC-505 thru', 'KeyStep 37 mk2', 'Thru5 WC THRU 2', 'Volca Bass (ch 12)', 'Volca Mix', 'Rolls MX28', 'RC-505 INST 2 L/R'],
-    mc8: 'Bank 36 BASS → C SYNTH GO (MIDI Start) / D SYNTH STOP. Tempo: TAP (G), a song bank, or SETUP C.',
+    mc8: `Bank 36 BASS, ${sw('C')} for MIDI Start, ${sw('D')} to stop. Tempo: ${sw('G')}, a song bank, or ${bsw(30, 'C')}.`,
     steps: [
       {
         title: 'Clock and notes',

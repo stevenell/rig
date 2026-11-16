@@ -88,8 +88,8 @@ export const POG3_RECIPES: Pog3Recipe[] = [
     tweak: '+5th level first (just under the dry). Add −1 oct at 30% for a thicker, octave-down double.',
     chain: 'After the Ridge tight boost, before the ACS1 amp (boost + lead plate).',
     mc8: [
-      { bank: 31, key: 'N', note: 'METAL N HARMONY loads it.' },
-      { bank: 32, key: 'M', note: 'HARDCORE M HARMONY loads it.' },
+      { bank: 31, key: 'N', note: 'METAL HARMONY loads it.' },
+      { bank: 32, key: 'M', note: 'HARDCORE HARMONY loads it.' },
     ],
     preDriveAlt: 'The Pitch Fork+ sits before the Ridge, so its fifth is shifted clean and tracks tighter; the POG3 shifts the boosted signal. The Ridge here is a low-gain boost, so the difference should be small.',
     unverified: [FIFTH_REGISTER],
@@ -108,7 +108,7 @@ export const POG3_RECIPES: Pog3Recipe[] = [
     why: 'Octaves before a big reverb give it a bright, pitched layer to smear. ATTACK swells the octaves in behind the pick, which replaces the old pedal swell.',
     tweak: '+2 oct level first (glassy and fizzy if high), then ATTACK.',
     chain: 'Elipse vibe → POG3 → Tensor → LVX 93 SHIMMER DLY (octave-up repeats) → NightSky huge pad. Gate off.',
-    mc8: [{ bank: 1, key: 'Q', note: 'HOME Q SHIMMER: POG3 95, Elipse vibe, LVX 93 SHIMMER DLY, NightSky huge pad.' }],
+    mc8: [{ bank: 1, key: 'Q', note: 'HOME SHIMMER: POG3 95, Elipse vibe, LVX 93 SHIMMER DLY, NightSky huge pad.' }],
   },
   {
     id: 'twelve',
@@ -124,7 +124,7 @@ export const POG3_RECIPES: Pog3Recipe[] = [
     why: 'A 12-string pairs low strings with thin octave strings that are never quite in tune. A quiet octave with a little DETUNE (which only moves +1/+2) imitates that.',
     tweak: '+1 oct level: stop just before it sounds like a separate note. On the GS Mini pull it down a notch (piezo octaves get brittle).',
     chain: 'Elipse Classic Chorus → POG3 → NightSky room.',
-    mc8: [{ bank: 1, key: 'R', note: 'HOME R 12 STRING: POG3 96, Elipse chorus, room. For the GS Mini, also try BASS L ACS BYPASS.' }],
+    mc8: [{ bank: 1, key: 'R', note: 'HOME 12 STRING: POG3 96, Elipse chorus, room. For the GS Mini, also try bank 36, page 2, switch D (ACS BYPASS).' }],
   },
   {
     id: 'organ',
@@ -138,9 +138,9 @@ export const POG3_RECIPES: Pog3Recipe[] = [
     replaces: 'Pitch Fork+ 20 ORGAN',
     play: 'Single notes and two-note shapes, slow. ATTACK hides the pick, so it plays like an organ swell.',
     why: 'Octaves and a fifth are organ drawbars, consonant over any root. DRY ATTACK swells the dry too, so there is no pick click at all. Into the vibe it gets close to a rotary speaker.',
-    tweak: '+5th level first (whistly if high), then ATTACK. Preset 1 (HOME E OCTAVE) stays as your existing organ/12-string sound; if it already sounds like this, use it and skip 97.',
+    tweak: '+5th level first (whistly if high), then ATTACK. Preset 1 (the HOME OCTAVE scene) stays as your existing organ/12-string sound; if it already sounds like this, use it and skip 97.',
     chain: 'Elipse 60s Vibe → POG3 → NightSky pad. Gate off.',
-    mc8: [{ bank: 1, key: 'S', note: 'HOME S ORGAN: POG3 97, Elipse vibe, NightSky huge pad.' }],
+    mc8: [{ bank: 1, key: 'S', note: 'HOME ORGAN: POG3 97, Elipse vibe, NightSky huge pad.' }],
     unverified: [FIFTH_REGISTER],
   },
   {
@@ -157,7 +157,7 @@ export const POG3_RECIPES: Pog3Recipe[] = [
     why: 'DRY DETUNE puts the detune on the dry as well as the octave, so the chord loses its edges; ATTACK softens the pick.',
     tweak: 'DETUNE first, then +1 oct level. For the old two-voice unison spread, add Pitch Fork+ 13 DOUBLE (it is the only unison double in the rig).',
     chain: 'Moho fuzz → POG3 (the octave is made from the fuzzed signal: messier, more ring-mod-like) → NightSky pad.',
-    mc8: [{ bank: 1, key: 'T', note: 'HOME T WASH: Moho fuzz, POG3 98, driven amp, NightSky huge pad.' }],
+    mc8: [{ bank: 1, key: 'T', note: 'HOME WASH: Moho fuzz, POG3 98, driven amp, NightSky huge pad.' }],
     preDriveAlt: 'The old Pitch Fork+ wash shifted before the fuzz: cleaner octave, and a second unison voice at −14 cents the POG3 cannot make.',
   },
   {
@@ -174,8 +174,8 @@ export const POG3_RECIPES: Pog3Recipe[] = [
     tweak: 'SUB: −1 oct level. FAKE BASS: the scene sends DRY 0 and −1 full, so tweak FILTER instead.',
     chain: 'After the drives: the octave comes from the distorted signal (91 in DOOM is after the Moho).',
     mc8: [
-      { bank: 34, key: 'F', note: 'DOOM F SUB toggles 91 over any scene.' },
-      { bank: 36, key: 'A', note: 'BASS A FAKE BASS loads 93.' },
+      { bank: 34, key: 'F', note: 'DOOM SUB toggles 91 over any scene.' },
+      { bank: 36, key: 'A', note: 'BASS FAKE BASS loads 93.' },
     ],
     preDriveAlt: 'The Pitch Fork+ version blended dry → octave on EX-P #2 (heel guitar, toe bass) and shifted before the drives. The POG3 has no pedal on it in these banks.',
   },
@@ -189,10 +189,10 @@ export const POG3_RECIPES: Pog3Recipe[] = [
     guitars: ['schecter-avenger', 'schecter-c7-pro'],
     replaces: 'Pitch Fork+ 24 DOOM (its −1 oct part)',
     play: 'Slow riffs on the A, D and G strings, open low strings droning. Add Pitch Fork+ 20 (a fourth below) for the low fifth.',
-    why: 'DOOM B already loads 91 SUB. The fourth below is the only part the POG3 cannot make, so only that stays on the Pitch Fork+.',
+    why: 'DOOM SUB RIFF already loads 91 SUB. The fourth below is the only part the POG3 cannot make, so only that stays on the Pitch Fork+.',
     tweak: '−1 oct level. On the C-7 the ACS1 DOOM HPF (35 Hz) trims the 27.5 Hz under the low A.',
     chain: 'Pitch Fork+ 20 (optional) → Moho doom fuzz → POG3 91 → ACS1 DOOM → NightSky pad.',
-    mc8: [{ bank: 34, key: 'B', note: 'DOOM B SUB RIFF.' }],
+    mc8: [{ bank: 34, key: 'B', note: 'DOOM SUB RIFF.' }],
     preDriveAlt: 'Old slot 24 shifted the octave clean, before the Moho: a tighter sub. The POG3 sub is made from the fuzz: rougher.',
   },
   {
@@ -209,7 +209,7 @@ export const POG3_RECIPES: Pog3Recipe[] = [
     why: 'Reuses 91 SUB and pulls the −1 voice down to about 30%, so it adds weight under the chainsaw without mush.',
     tweak: 'The −1 level in the button (CC113 40). Higher for more weight on the Avenger; on the C-7 in drop A keep it low, since the octave under low A is 27.5 Hz.',
     chain: 'HM300 → POG3 (sub of the distorted signal) → ACS1 SWEDEATH.',
-    mc8: [{ bank: 31, key: 'O', note: 'METAL O SWE SUB toggles it on top of M SWEDEATH.' }],
+    mc8: [{ bank: 31, key: 'O', note: 'METAL SWE SUB toggles it on top of SWEDEATH (page 2, switch E).' }],
     preDriveAlt: 'Pitch Fork+ 21 SWEDE (alt, pre-drive) puts the octave into the HM300 instead: the HM300 distorts both voices together, which is a different, grindier sound.',
   },
   {
@@ -226,7 +226,7 @@ export const POG3_RECIPES: Pog3Recipe[] = [
     why: 'Reuses 90 OCT UP with the +1 voice turned down to about 35% and the dry full; no new preset. Octave up tracks far better on bass than octave down.',
     tweak: 'The +1 level (CC115 45).',
     chain: 'Bass → tuner → POG3 → ACS1 BASS → RC-505 INST 1.',
-    mc8: [{ bank: 36, key: 'N', note: 'BASS N BASS OCT+ toggles it on top of M REAL BASS.' }],
+    mc8: [{ bank: 36, key: 'N', note: 'BASS OCT+ toggles it on top of REAL BASS (page 2, switch E).' }],
     unverified: ['EHX gives no low-note tracking range: test the low E/A strings.'],
   },
 ];

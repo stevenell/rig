@@ -21,6 +21,7 @@ import { getLesson, proposedBanks, songBanksTaken } from '../../../lib/song-less
 import { guitarLabel } from '../../../lib/tabs';
 import { trackUrl } from '../../../lib/spotify';
 import { listNotes } from '../../../lib/db';
+import { buttonText, isMc8Key, slotShort } from '../../../lib/mc8-keys';
 
 const { id = '' } = Astro.params;
 const row = await getLesson(env.DB, id);
@@ -187,7 +188,7 @@ if (lesson) {
                 <tr>
                   <td><a href={`#s-${i}`}>{s.name}</a>{s.bars && <small class="muted"> {s.bars}</small>}</td>
                   <td class="chords-cell">{s.chords}</td>
-                  <td>{s.scene ? <a href={sceneHref(s.scene)}>{s.scene.bank} {s.scene.key} {findPreset(s.scene)?.preset.name}</a> : <span class="muted">direct</span>}</td>
+                  <td>{s.scene ? <a href={sceneHref(s.scene)}>bank {s.scene.bank}, {isMc8Key(s.scene.key) ? buttonText(s.scene.key, findPreset(s.scene)?.preset.name) : s.scene.key}</a> : <span class="muted">direct</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -280,12 +281,12 @@ if (lesson) {
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Key</th><th>Name</th><th>For</th><th>Start from</th><th>Changes</th></tr>
+                <tr><th>Page, switch</th><th>Name</th><th>For</th><th>Start from</th><th>Changes</th></tr>
               </thead>
               <tbody>
                 {lesson.mc8.scenes.map((sc) => (
                   <tr>
-                    <td><span class="key">{sc.key}</span></td>
+                    <td><span class="key">{slotShort(sc.key)}</span></td>
                     <td><code>{sc.name}</code></td>
                     <td>{sc.section}</td>
                     <td>{sc.base ? <a href={sceneHref(sc.base)}>{sceneLabel(sc.base)}</a> : '—'}</td>

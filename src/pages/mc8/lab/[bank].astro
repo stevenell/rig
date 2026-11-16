@@ -7,6 +7,7 @@ import { LAB_PEDALS, isLabBank, labBank } from '../../../data/mc8-lab';
 import { listSongs } from '../../../lib/db';
 import { LAB_BANKS_MAX, LAB_CLOCK, LAB_KEYS, LAB_LIMITS, LAB_VERDICTS, VERDICT_LABEL, pageRows, type LabNote } from '../../../lib/lab-notes';
 import { listLabNotes } from '../../../lib/lab-notes-db';
+import { MC8_PAGE_UP, keySwitch, keyWhere } from '../../../lib/mc8-keys';
 
 const param = Astro.params.bank ?? '';
 const n = Number(param);
@@ -23,7 +24,6 @@ try {
 const song = bank.kind === 'song' ? (await listSongs(env.DB).catch(() => [])).find((s) => s.mc8_bank === n) : undefined;
 const title = `Bank ${n}${bank.name ? ` · ${bank.name}` : ''}${song ? `: ${song.title}` : ''}`;
 const keyOf = (key: string) => bank.keys[LAB_KEYS.indexOf(key)];
-const pageLabel = (p: number) => `${LAB_KEYS[p * 8]}–${LAB_KEYS[p * 8 + 7]}`;
 
 // For the page script. "<" is escaped so note text cannot close the script tag.
 const data = JSON.stringify({
@@ -46,6 +46,8 @@ const data = JSON.stringify({
   <h1>{title}</h1>
   <p class="lede">
     Tap the keys that are on, then Keep, Change or Drop.
+    The grid is laid out like the MC8: the switch letters A–H are the ones printed on it, and each tab is one page
+    (on the MC8, press {MC8_PAGE_UP} together for the next page).
     {bank.kind === 'plan' && <a href={`/mc8#bank-${n}`}>What the keys send →</a>}
     {bank.kind === 'song' && <>Key names are the song template&rsquo;s.</>}
     {bank.kind === 'free' && <>This bank is not in the plan, so the keys have no names.</>}
@@ -59,7 +61,7 @@ const data = JSON.stringify({
         <div class="lab-tabs" role="tablist" aria-label="MC8 page">
           {bank.pages.map((p) => (
             <button type="button" role="tab" data-page={p} aria-selected={p === bank.pages[0] ? 'true' : 'false'}>
-              Page {p + 1} <small>{pageLabel(p)}</small>
+              Page {p + 1}
             </button>
           ))}
         </div>
@@ -71,8 +73,8 @@ const data = JSON.stringify({
           {pageRows(p).flat().map((key) => {
             const k = keyOf(key);
             return (
-              <button type="button" class:list={['lab-key', { empty: !k.name }]} data-key={key} aria-pressed="false" aria-label={`${key} ${k.name}`} title={k.purpose || undefined}>
-                <span class="letter">{key}</span>
+              <button type="button" class:list={['lab-key', { empty: !k.name }]} data-key={key} aria-pressed="false" aria-label={`${keyWhere(key)} ${k.name}`} title={k.purpose || undefined}>
+                <span class="letter">{keySwitch(key)}</span>
                 <span class="name">{k.name}</span>
                 <span class="n" hidden />
               </button>
@@ -140,6 +142,7 @@ const data = JSON.stringify({
 
   <script>
     import { endedOnText, labStatusText, pageOfKey, type LabNote } from '../../../lib/lab-notes';
+    import { buttonText, comboShort, keyShort } from '../../../lib/mc8-keys';
 
     interface Data {
       bank: number;
@@ -203,7 +206,8 @@ const data = JSON.stringify({
     const hint = $('lab-hint');
     const saveBtn = $<HTMLButtonElement>('lab-save');
     const keyBtns = [...document.querySelectorAll<HTMLButtonElement>('.lab-key')];
-    const where = (key: string | null) => (key ? `${key}${data.names[key] ? ` ${data.names[key]}` : ''}` : 'whole bank');
+    /** "page 2, switch A (CLR1)": the stored key as it is found at the pedal. */
+    const where = (key: string | null) => (key ? buttonText(key, data.names[key]) : 'whole bank');
     const hasContent = () => !!(draft.verdict || draft.rating || draft.body.trim() || Object.keys(draft.ended).length);
 
     function renderKeys() {
@@ -232,7 +236,7 @@ const data = JSON.stringify({
         return;
       }
       draft.keys.forEach((k, i) => {
-        const chip = el('button', `lab-chip${i === 0 ? ' main' : ''}`, i === 0 ? `${k} main` : k);
+        const chip = el('button', `lab-chip${i === 0 ? ' main' : ''}`, i === 0 ? `${keyShort(k)} main` : keyShort(k));
         chip.type = 'button';
         chip.title = i === 0 ? 'The note attaches to this key' : 'Make this the main key';
         chip.addEventListener('click', () => {
@@ -309,9 +313,9 @@ const data = JSON.stringify({
         }
       } else {
         const main = draft.keys[0] ?? null;
-        sum.append(el('strong', '', main ? `${data.bank}${where(main)}` : `Bank ${data.bank}`));
+        sum.append(el('strong', '', main ? `Bank ${data.bank}, ${where(main)}` : `Bank ${data.bank}`));
         const facts = [
-          draft.keys.length > 1 ? `with ${draft.keys.slice(1).join(' ')}` : '',
+          draft.keys.length > 1 ? `with ${draft.keys.slice(1).map(keyShort).join(', ')}` : '',
           draft.verdict,
           draft.rating ? `${draft.rating}/5` : '',
           Object.keys(draft.ended).length ? `${Object.keys(draft.ended).length} knob${Object.keys(draft.ended).length === 1 ? '' : 's'}` : '',
@@ -334,7 +338,7 @@ const data = JSON.stringify({
         facts.append(el('span', 'where', where(n.key)));
         if (n.verdict) facts.append(el('span', `badge v-${n.verdict}`, n.verdict[0].toUpperCase() + n.verdict.slice(1)));
         if (n.rating != null) facts.append(el('span', 'badge ch', `${n.rating}/5`));
-        if (n.combo && n.combo !== (n.key ?? '')) facts.append(el('span', 'badge', `with ${n.combo}`));
+        if (n.combo && n.combo !== (n.key ?? '')) facts.append(el('span', 'badge', `with ${comboShort(n.combo, ', ')}`));
         if (n.gear) facts.append(el('span', 'badge', n.gear));
         if (n.status !== 'open') facts.append(el('span', 'badge', labStatusText(n)));
         row.append(facts);
@@ -482,7 +486,7 @@ const data = JSON.stringify({
         saved = draft;
         draft = blank();
         persist();
-        flash = { text: `Saved: ${note.key ? `${data.bank}${note.key}` : `bank ${data.bank}`}.`, cls: 'ok', undo: note.id };
+        flash = { text: `Saved: bank ${data.bank}${note.key ? `, ${where(note.key)}` : ''}.`, cls: 'ok', undo: note.id };
         renderNotes();
       } catch (x) {
         flash = { text: `Not saved: ${(x as Error).message}`, cls: 'err' };

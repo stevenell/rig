@@ -53,7 +53,7 @@ export const RESTORE: Record<RestoreId, { steps: string[]; warning?: string }> =
     steps: [
       'Back up first: desktop editor → Controller Backup → All Banks.',
       'Controller Backup → Restore your data → Choose backup file → pick this file → Ready to upload.',
-      'Then press bank 1 A HOME and check the pedals answer.',
+      'Then press bank 1, page 1, switch A (HOME) and check the pedals answer.',
     ],
     warning: MC8_SETTINGS_WARNING,
   },
@@ -87,7 +87,7 @@ export const RESTORE: Record<RestoreId, { steps: string[]; warning?: string }> =
       'Extract this ZIP. Copy the ten files in its ROLAND\\DATA (MEMORY002A … MEMORY006B, A and B of each) into ROLAND\\DATA on the RC-505 drive → Replace the files in the destination. Nothing else: no SYSTEM files.',
       'Eject the drive, [EXIT] out of storage mode, then power-cycle the RC-505.',
     ],
-    warning: 'Replaces memories 02–06 (empty factory memories before this). Memory 01 is not in the ZIP. MC8 bank 2 buttons H–N act on the current track in these memories (see the page).',
+    warning: 'Replaces memories 02–06 (empty factory memories before this). Memory 01 is not in the ZIP. MC8 bank 2, from page 1, switch H to page 2, switch F, acts on the current track in these memories (see the page).',
   },
   'rc505-readme': {
     steps: ['What the backup holds: the ASSIGN table and how the A/B files work. Also inside the full zip.'],

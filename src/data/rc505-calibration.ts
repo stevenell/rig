@@ -22,6 +22,7 @@
  * step id, answers in rig_form_values (form CAL_FORM) under the field id, and
  * the uploaded backups in rig_form_files (form CAL_FORM) under the slot id.
  */
+import { MC8_PAGES_LINE, buttonText, keyRangeShort, keyShort, keyWhere } from '../lib/mc8-keys.ts';
 import { openFields, resolveNeed, type Getter, type NeedItem, type StepCondition, type StepStatus } from '../lib/step-need.ts';
 
 export const CAL_PAGE = '/gear/rc505/calibration';
@@ -121,12 +122,40 @@ export const calHtml = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>
 /** The same text without the markers. */
 export const calPlain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1');
 
+// ───────────────────────────── MC8 bank 2 as the pedal shows it ─────────────────────────────
+
+/**
+ * The names on the MC8 screen in bank 2 (LOOPER) today, by plan key. At the pedal the plan keys
+ * I–O are page 2, switches A–G, so the page never shows those letters: b2() writes a button the
+ * way it is found there. tests/mc8-display.test.ts checks the names against the plan.
+ */
+export const CAL_MC8_NAMES: Record<string, string> = {
+  A: 'TRK1',
+  B: 'TRK2',
+  C: 'TRK3',
+  D: 'TRK4',
+  E: 'TRK5',
+  F: 'ALL PLAY',
+  G: 'UNDO',
+  H: 'TAP',
+  I: 'CLR1',
+  J: 'CLR2',
+  K: 'CLR3',
+  L: 'CLR4',
+  M: 'CLR5',
+  N: 'STOP',
+  O: 'RHYTHM',
+};
+/** 'I' → 'page 2, switch A (CLR1)' */
+export const b2 = (key: string): string => buttonText(key, CAL_MC8_NAMES[key]);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 // ───────────────────────────── top of the page ─────────────────────────────
 
 export const CAL_INTRO: string[] = [
   'You set a list of known values by hand on scratch memory **98** (a copy of memory 01) and back the unit up before and after. The two backups are then compared file by file, which shows exactly how the RC-505 stores each setting.',
   'With that, the five new memories (template, guitar loop, band layer, karaoke, practice) and the “Option A” ASSIGN map can be generated as files and written to the unit, instead of being entered knob by knob.',
-  'Section 12 is a separate test on scratch memory **97**: you press MC8 bank 2 buttons H–O and note how each new ASSIGN target behaves.',
+  `Section 12 is a separate test on scratch memory **97**: you press the MC8 bank 2 buttons from ${b2('H')} to ${b2('O')} and note how each new ASSIGN target behaves.`,
   'Memories 97 and 98 are empty in the 2026-11-08 backup (no audio, factory settings).',
 ];
 
@@ -211,6 +240,30 @@ export const CAL_SKIP_RULE =
 
 // ───────────────────────────── tables ─────────────────────────────
 
+/**
+ * Not in the source: MC8 bank 2 in memory 02 TEMPLATE, where the test runs since 2026-11-15,
+ * by plan key (the tests compare these with the plan). Read from the generated MEMORY002A.RC0
+ * (ASSIGN n = CC n; 8–14 are Option A, 1–7, 15 and 16 as in memory 01; track FX bank A slot A
+ * loads off, TOGGLE, INSERT ALL). The page shows each row by page, switch and screen name.
+ */
+export const CAL_MEM02_ROWS: [keys: string, cc: string, target: string][] = [
+  ['A-E', '1-5', 'TRK1-5 REC/PLY (unchanged). Track 1 and 2 record the guitar (INST1); track 3 only the MX28 (INST2)'],
+  ['F', '6', 'ALL ST/STP'],
+  ['G', '7', 'CUR.TRK UN/RED'],
+  ['H', '8', '**CUR.TRK NUM** (TRACK1-TRACK5)'],
+  ['I', '9', '**CUR.TRK CLEAR**: clears the current track, whichever it is (no longer track 1, as the name says)'],
+  ['J', '10', '**CUR.TRK PLY/STP**'],
+  ['K', '11', '**CUR.TRK M.SET**'],
+  ['L', '12', '**CUR.TRK M.BACK**'],
+  ['M', '13', '**CUR.TRK REVERSE**'],
+  ['N', '14', '**T FX A** (track FX bank A slot A = BEAT REPEAT, off at load, SW MODE TOGGLE, INSERT ALL)'],
+  ['O', '15', 'RHYTHM ST/STP (unchanged from memory 01; not IN FX A here)'],
+  ['EX-P', '16', 'CUR.TRK LEVEL'],
+];
+/** 'I' → ['p2 A', 'CLR1']; the two rows that are not one button are written out. */
+const mem02Where = (keys: string): [string, string] =>
+  keys === 'A-E' ? [keyRangeShort('A', 'E'), 'TRK1 to TRK5'] : keys === 'EX-P' ? ['EX-P pedal', '—'] : [keyShort(keys), CAL_MC8_NAMES[keys]];
+
 export const CAL_TABLES: Record<CalTableId, CalTable> = {
   tracks: {
     head: ['Track', 'Set'],
@@ -255,27 +308,10 @@ export const CAL_TABLES: Record<CalTableId, CalTable> = {
       ['EX-P', '16', 'CUR.TRK LEVEL'],
     ],
   },
-  /**
-   * Not in the source: the same buttons in memory 02 TEMPLATE, where the test runs since
-   * 2026-11-15. Read from the generated MEMORY002A.RC0 (ASSIGN n = CC n; 8–14 are Option A,
-   * 1–7, 15 and 16 as in memory 01; track FX bank A slot A loads off, TOGGLE, INSERT ALL).
-   */
+  /** Not in the source: CAL_MEM02_ROWS as the pedal shows the buttons (page and switch, then the name on its screen). */
   'mc8-bank2-mem02': {
-    head: ['Button', 'CC', 'Target in memory 02'],
-    rows: [
-      ['A-E', '1-5', 'TRK1-5 REC/PLY (unchanged). Track 1 and 2 record the guitar (INST1); track 3 only the MX28 (INST2)'],
-      ['F', '6', 'ALL ST/STP'],
-      ['G', '7', 'CUR.TRK UN/RED'],
-      ['H', '8', '**CUR.TRK NUM** (TRACK1-TRACK5)'],
-      ['I', '9', '**CUR.TRK CLEAR** (no longer CLR1!)'],
-      ['J', '10', '**CUR.TRK PLY/STP**'],
-      ['K', '11', '**CUR.TRK M.SET**'],
-      ['L', '12', '**CUR.TRK M.BACK**'],
-      ['M', '13', '**CUR.TRK REVERSE**'],
-      ['N', '14', '**T FX A** (track FX bank A slot A = BEAT REPEAT, off at load, SW MODE TOGGLE, INSERT ALL)'],
-      ['O', '15', 'RHYTHM ST/STP (unchanged from memory 01; not IN FX A here)'],
-      ['EX-P', '16', 'CUR.TRK LEVEL'],
-    ],
+    head: ['Page, switch', 'Name on the MC8', 'CC', 'What it does in memory 02'],
+    rows: CAL_MEM02_ROWS.map(([keys, cc, target]) => [...mem02Where(keys), cc, target]),
   },
   'fallback-cc': {
     head: ['Preset', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'],
@@ -794,7 +830,7 @@ export const CAL_SECTIONS: CalSection[] = [
         title: 'Current track = TRACK4',
         how: [
           '[LOOP] → knob [3] (under PLAY) → find CURRENT TRACK ([▶] if it is not on the first page) → turn the knob under it.',
-          'To check: [EXIT] to the play screen, then press [EXIT] once more. The stop button [■] of the current track blinks green.',
+          'To check, read CURRENT TRACK on that same page. The manual’s other check does not work on this unit: [EXIT] on the play screen should make the stop button [■] of the current track blink green, but nothing blinked (firmware 1.50, tried 2026-11-15).',
         ],
         body: ['[LOOP] → PLAY → CURRENT TRACK = **TRACK4**.'],
       },
@@ -866,7 +902,7 @@ export const CAL_SECTIONS: CalSection[] = [
       {
         id: 's12-mc8',
         kind: 'choice',
-        label: 'Does the RC-505 answer the MC8? (step 35: bank 2 A should start track 1 recording)',
+        label: `Does the RC-505 answer the MC8? Step 35: bank 2, ${b2('A')} should start track 1 recording.`,
         options: [
           ['works', 'Yes, it records'],
           ['ignored', 'No, the RC-505 ignores the MC8'],
@@ -1150,6 +1186,7 @@ export function calStrings(): string[] {
     out.push(s.where ?? '', s.why);
     blocks(s.intro);
   }
+  for (const n of CAL_NOTES) out.push(n.title, ...n.body);
   for (const s of CAL_SECTIONS) {
     out.push(s.title, s.where ?? '', s.added ?? '', s.nav?.title ?? '');
     blocks(s.nav?.blocks);
@@ -1180,7 +1217,8 @@ export function blockText(bs: CalBlock[] = []): string {
 
 const DECIDED = '2026-11-15';
 const FALLBACK_WHEN: StepCondition = { field: 's36-num', not: '5-then-1', label: 'only if step 36 was not “5 then 1”' };
-const WHY_FALLBACK = 'Needed only if step 36 (button H) did not give “5, then 1”.';
+const WHY_FALLBACK = 'Needed only if step 36 (the NUM test) did not give “5, then 1”.';
+const WHY_NAMED = 'Same step as written; the buttons are named by page, switch and the name on the MC8 screen.';
 const WHY_OPTIONAL_38_39 = 'Only confirms the target works. What MC8 plan v12 needs (how press and release act) comes from steps 36, 40 and 41.';
 
 /** Every step not listed here is needed as written. */
@@ -1200,7 +1238,7 @@ export const CAL_STATUS: Record<string, StepStatus> = {
       { list: ['On the play screen turn knob [1] to memory **02** (the display says `02 TEMPLATE`).', 'Change nothing and do **not** WRITE: the loops of this test are thrown away at the end.'] },
       'In memory 02, MC8 **bank 2** sends this (all on ch 8, Press = 127, Release = 0):',
       { table: 'mc8-bank2-mem02' },
-      'The current track is marked in TRACK STATUS on the play screen (Owner’s Manual p.8). Write down what happens at each step.',
+      'The Owner’s Manual (p.8) says the current track is marked in TRACK STATUS on the play screen. What that mark looks like on this unit is not confirmed yet (see the notes of 2026-11-15 at the top of the page). Write down what happens at each step.',
     ],
     minutes: 1,
   },
@@ -1210,63 +1248,91 @@ export const CAL_STATUS: Record<string, StepStatus> = {
     title: 'Record two short loops',
     why: 'Track 3 in memory 02 records only INST2 (the MX28), so the guitar would not record there.',
     now: [
-      'Record short guitar loops: **A** (track 1), then **B** (track 2). Each: press, play a bar or two, press again (it plays).',
-      'Skip **C**: track 3 in memory 02 records only the MX28.',
-      'Right after recording B, look at TRACK STATUS: is track 2 now the current track? That is the first question of step 37.',
+      `Record short guitar loops: **${b2('A')}** for track 1, then **${b2('B')}** for track 2. Each: press, play a bar or two, press again (it plays).`,
+      `Skip **${b2('C')}**: track 3 in memory 02 records only the MX28.`,
+      'Right after recording track 2, look at the play screen: is track 2 now the current track? That is the first question of step 37.',
     ],
     minutes: 3,
   },
-  'cal-36': { need: 'needed', minutes: 2 },
+  'cal-36': {
+    need: 'needed',
+    date: DECIDED,
+    title: `NUM with 127/0: ${b2('H')}`,
+    why: WHY_NAMED,
+    now: [
+      `**NUM with 127/0:** hold **${b2('H')}** and look at the current track, then release and look again.`,
+      { list: ['Press shows 5 and release shows 1: the value is mapped (127 = MAX, 0 = MIN).', 'Anything else (no change, step by one, stays on 5): note it.'] },
+    ],
+    labels: { 's36-num': `Current track while holding ${b2('H')}, then after releasing` },
+    minutes: 2,
+  },
   'cal-37': {
     need: 'needed',
     date: DECIDED,
+    title: `CLEAR: ${b2('I')}`,
     why: 'Track 2 instead of track 3 (no loop on track 3 in memory 02).',
     now: [
-      '**CLEAR:** make **track 2** current by pressing its [TRACK] button, then press **I**.',
-      { list: ['Track 2 clears: the target works.', 'The other question is what you saw at the end of step 35: did recording on B already make track 2 current?'] },
+      `**CLEAR:** make **track 2** current by pressing its [TRACK] button, then press **${b2('I')}**. The MC8 still calls it CLR1; in memory 02 it clears the current track.`,
+      { list: ['Track 2 clears: the target works.', `The other question is what you saw at the end of step 35: did recording with ${b2('B')} already make track 2 current?`] },
     ],
     labels: {
-      's37-rec-current': 'Right after recording B (step 35): was track 2 already the current track?',
-      's37-cleared': 'Did track 2 clear when you pressed I?',
+      's37-rec-current': `Right after recording with ${b2('B')} in step 35: was track 2 already the current track?`,
+      's37-cleared': `Did track 2 clear when you pressed ${b2('I')}?`,
     },
     minutes: 2,
   },
   'cal-38': {
     need: 'optional',
     date: DECIDED,
+    title: `PLY/STP: ${b2('J')}`,
     why: WHY_OPTIONAL_38_39,
-    now: ['**PLY/STP:** make **track 1** current with its [TRACK] button (track 2 was just cleared), press **J** (stops?) and **J** again (restarts? at once or on the bar?).'],
-    labels: { 's38-stops': 'First press of J: did track 1 stop?' },
+    now: [`**PLY/STP:** make **track 1** current with its [TRACK] button (track 2 was just cleared). Press **${b2('J')}**: does track 1 stop? Press it again: does it restart, at once or on the bar?`],
+    labels: { 's38-stops': `First press of ${b2('J')}: did track 1 stop?`, 's38-restarts': 'Second press: did it restart?' },
   },
-  'cal-39': { need: 'optional', date: DECIDED, why: WHY_OPTIONAL_38_39 },
+  'cal-39': {
+    need: 'optional',
+    date: DECIDED,
+    title: `MARK: ${b2('K')} and ${b2('L')}`,
+    why: WHY_OPTIONAL_38_39,
+    now: [
+      `**MARK:** on track 1 overdub once: **${b2('A')}**, play, the same switch again. Press **${b2('K')}** to set the mark, overdub again, then press **${b2('L')}**. Expected: back to the first-overdub state.`,
+    ],
+    labels: { 's39-back': `After ${b2('L')}: back to the first-overdub state?` },
+  },
   'cal-40': {
     need: 'needed',
     date: DECIDED,
+    title: `REVERSE: ${b2('M')}`,
     why: 'Unchanged; on track 1, because track 2 was cleared in step 37.',
     now: [
       'Make **track 1** current with its [TRACK] button (if it is not already).',
-      '**REVERSE:** press and release **M**.',
-      { list: ['Reverses on press and back on release: level-based.', 'Stays reversed until the next press: edge toggle.', 'Press **M** again to undo.'] },
+      `**REVERSE:** press and release **${b2('M')}**.`,
+      { list: ['Reverses on press and back on release: level-based.', 'Stays reversed until the next press: edge toggle.', 'Press it again to undo.'] },
     ],
+    labels: { 's40-reverse': `What ${b2('M')} did` },
     minutes: 1,
   },
   'cal-41': {
     need: 'needed',
     date: DECIDED,
-    title: 'FX behaviour (button N)',
-    why: 'Only N is needed. In memory 02, O starts and stops the rhythm (ASSIGN 15 as in memory 01), not IN FX A, and IN FX A would work the same way as N.',
+    title: `FX behaviour: ${b2('N')}`,
+    why: `Only ${b2('N')} is needed. ${cap(b2('O'))} is not IN FX A in memory 02: it starts and stops the rhythm, as ASSIGN 15 does in memory 01. IN FX A would work the same way as T FX A.`,
     how: [
       'Track FX A: hold TRACK FX [EDIT] and at once press its [A], then [▶] to the page with SW MODE. The top line should say “TRACK FX:FX A-A”.',
-      'If the top line starts with another bank letter, note it: N works on effect A of whichever bank is selected (Parameter Guide p.25-26).',
+      'If the top line starts with another bank letter, note it: the MC8 button works on effect A of whichever bank is selected (Parameter Guide p.25-26).',
     ],
     now: [
       'Memory 02 loads track FX bank A slot A as **BEAT REPEAT**, **off**, SW MODE **TOGGLE**, INSERT ALL. So the first try answers the TOGGLE line.',
-      '**FX behaviour:** with track 1 playing, hold **N** for 2 s, then release.',
+      `**FX behaviour:** with track 1 playing, hold **${b2('N')}** for 2 s, then release.`,
       { list: ['On only while held: level-based (127 on / 0 off).', 'Turns on and stays on: edge toggle.'] },
-      'If the effect stayed on, press **N** again to switch it off. Then set track FX bank A slot A SW MODE to **MOMENT** on the panel (do NOT write) and repeat: that answers the MOMENT line.',
-      'Skip **O**: in memory 02 it starts and stops the rhythm.',
+      'If the effect stayed on, press the same switch again to switch it off. Then set track FX bank A slot A SW MODE to **MOMENT** on the panel (do NOT write) and repeat: that answers the MOMENT line.',
+      `Skip **${b2('O')}**: in memory 02 it starts and stops the rhythm.`,
     ],
     fields: ['s41-n-toggle', 's41-n-moment'],
+    labels: {
+      's41-n-toggle': `${cap(b2('N'))}, track FX A, with SW MODE = TOGGLE`,
+      's41-n-moment': `${cap(b2('N'))}, track FX A, with SW MODE = MOMENT`,
+    },
     minutes: 4,
   },
   'cal-42': {
@@ -1281,22 +1347,34 @@ export const CAL_STATUS: Record<string, StepStatus> = {
     ],
     minutes: 1,
   },
-  'cal-43': { need: 'conditional', date: DECIDED, why: WHY_FALLBACK, when: FALLBACK_WHEN, minutes: 5 },
-  'cal-44': {
+  'cal-43': {
     need: 'conditional',
     date: DECIDED,
     why: WHY_FALLBACK,
     when: FALLBACK_WHEN,
     now: [
-      'In memory **02** press A-I in turn and note the current track after each:',
+      'On the MC8, in a spare empty bank you do not use (e.g. bank 120; not part of the plan), make 9 presets, each with one message: **Press → Control Change, ch 8, CC 8**. Eight go on page 1 and the ninth on page 2 (the Morningstar editor lists them as presets A to I):',
+      { list: FALLBACK_PRESETS.map((p, i) => `${cap(keyWhere(p))}: CC 8 value **${FALLBACK_VALUES[i]}**`) },
+    ],
+    minutes: 5,
+  },
+  'cal-44': {
+    need: 'conditional',
+    date: DECIDED,
+    why: WHY_FALLBACK,
+    when: FALLBACK_WHEN,
+    title: 'Press the nine test presets and note the current track',
+    now: [
+      'In memory **02** press the nine test presets in turn (page 1, switches A to H, then page 2, switch A) and note the current track after each:',
       {
         list: [
-          'A-E give 1..5: linear scaling, so use 0/32/64/96/127.',
-          'F-I give 2..5: direct index, so use 0-4.',
+          'The first five (page 1, switches A to E) give 1..5: linear scaling, so use 0/32/64/96/127.',
+          'The last four (page 1, switches F to H, and page 2, switch A) give 2..5: direct index, so use 0-4.',
           'Only 1 and 5 ever appear: binary. Then option A falls back to option B.',
         ],
       },
     ],
+    labels: Object.fromEntries(FALLBACK_PRESETS.map((p, i) => [`s44-${p.toLowerCase()}`, `After ${keyWhere(p)}: CC 8 = ${FALLBACK_VALUES[i]}`])),
     minutes: 3,
   },
   'cal-45': { need: 'conditional', date: DECIDED, why: WHY_FALLBACK, when: FALLBACK_WHEN, minutes: 1 },
@@ -1306,14 +1384,51 @@ export const CAL_STATUS: Record<string, StepStatus> = {
 export const CAL_SECTION_NOW: Record<string, { where?: string; intro?: CalBlock[]; why: string }> = {
   'sec-12': {
     where: 'memory 02 TEMPLATE: loaded, never written',
-    why: 'Since 2026-11-15 the test runs in memory 02: it already has the Option A targets, so no memory 97 is made. The MC8 controls the RC-505 (confirmed: bank 2 A started track 1 recording).',
-    intro: ['Memory 02 TEMPLATE carries the Option A targets on ASSIGN 8–14 (MC8 bank 2 H–N). Tracks 1 and 2 record the guitar; track 3 records only the MX28. O is unchanged from memory 01 (RHYTHM ST/STP).'],
+    why: `Since 2026-11-15 the test runs in memory 02: it already has the Option A targets, so no memory 97 is made. The MC8 controls the RC-505: confirmed, bank 2, ${b2('A')} started track 1 recording.`,
+    intro: [
+      `Memory 02 TEMPLATE carries the Option A targets on ASSIGN 8–14: MC8 bank 2, from ${b2('H')} to ${b2('N')}. Tracks 1 and 2 record the guitar; track 3 records only the MX28. ${cap(b2('O'))} is unchanged from memory 01: RHYTHM ST/STP.`,
+      MC8_PAGES_LINE,
+      'The names on the MC8 screen are still the old plan’s, so CLR1 to CLR5 and STOP no longer say what those buttons do in memory 02. The table in step 34 gives both the name and what it does now.',
+    ],
   },
   'sec-fallback': {
     where: 'only if step 36 was not “5 then 1”; in memory 02',
     why: 'Runs in memory 02 instead of 97.',
   },
 };
+
+/** A dated note from a test at the unit. It records what was seen; it ticks and answers nothing. */
+export interface CalNote {
+  id: string;
+  date: string;
+  title: string;
+  body: string[];
+}
+
+/** Shown on the page under id="cal-notes" (linked from /setup and the looping guide). */
+export const CAL_NOTES: CalNote[] = [
+  {
+    id: 'note-exit-blink',
+    date: '2026-11-15',
+    title: 'The [EXIT] check for the current track does not work on this unit',
+    body: [
+      'The Owner’s Manual says that pressing [EXIT] on the play screen shows the current track: its stop button [■] blinks green. Tried on this unit: nothing is blinking green.',
+      'The tip was in step 29 and in the looping guide. Both now say that it does not work on firmware 1.50. To read the current track, use [LOOP] → PLAY → CURRENT TRACK.',
+    ],
+  },
+  {
+    id: 'note-rec-current',
+    date: '2026-11-15',
+    title: 'Recording a track makes it the current track, and CUR.TRK CLEAR works',
+    body: [
+      `In memory 02, track 1 and then track 2 were recorded from the MC8: bank 2, ${b2('A')}, then ${b2('B')}. After that ${b2('I')}, which is CUR.TRK CLEAR in memory 02, cleared track 2.`,
+      'So recording a track makes it the current track, and CUR.TRK CLEAR works.',
+      'The play screen at that moment (photo): tracks 1 and 3 as filled shapes, track 2 as an outline with a dot in the centre, tracks 4 and 5 as flat dashes.',
+      'Not confirmed yet: whether the dot marks the current track or a stopped track.',
+      'Nothing on this page was ticked or answered from this test. Steps 35 and 37 and their questions are still to be filled in at the unit.',
+    ],
+  },
+];
 
 /** The status of a step: needed as written unless CAL_STATUS says otherwise. */
 export const calStatus = (id: string): StepStatus => CAL_STATUS[id] ?? { need: 'needed' };

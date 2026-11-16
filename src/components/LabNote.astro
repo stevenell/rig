@@ -3,10 +3,11 @@ import '../styles/mc8-lab.css';
 import { PLAN_VERSION } from '../data/mc8';
 import { LAB_PEDALS } from '../data/mc8-lab';
 import { LAB_STATUSES, LAB_VERDICTS, STATUS_LABEL, VERDICT_LABEL, endedOnText, labStatusText, nextVersion, type LabNote } from '../lib/lab-notes';
+import { comboShort } from '../lib/mc8-keys';
 
 interface Props {
   note: LabNote;
-  /** Where the note sits ("1F AMBIENT"), shown in front of the facts; with `href` it links there. */
+  /** Where the note sits ("bank 1, page 1, switch F (AMBIENT)"), shown in front of the facts; with `href` it links there. */
   where?: string;
   href?: string;
   /** Edit form and the applied / won't-fix / reopen / delete actions (the inbox). */
@@ -25,7 +26,7 @@ const others = n.combo && n.combo !== (n.key ?? '');
     {where && (href ? <a class="where" href={href}>{where}</a> : <span class="where">{where}</span>)}
     {n.verdict && <span class={`badge v-${n.verdict}`}>{VERDICT_LABEL[n.verdict]}</span>}
     {n.rating != null && <span class="badge ch">{n.rating}/5</span>}
-    {others && <span class="badge">with {n.combo}</span>}
+    {others && <span class="badge">with {comboShort(n.combo, ', ')}</span>}
     {n.gear && <a class="badge" href={`/gear/${n.gear}`}>{n.gear}</a>}
     {n.status !== 'open' && <span class="badge">{labStatusText(n)}</span>}
   </div>
@@ -66,7 +67,7 @@ const others = n.combo && n.combo !== (n.key ?? '');
               <textarea name="ended_on_text" placeholder="moho.fuzz = 10 o'clock">{endedOnText(n.ended_on, '\n')}</textarea>
             </label>
             <div class="row">
-              <label>Keys on<input type="text" name="combo" value={n.combo} placeholder="A C F" autocapitalize="characters" /></label>
+              <label>Keys on (page and switch)<input type="text" name="combo" value={comboShort(n.combo, ', ')} placeholder="p1 A, p1 C, p2 F" autocapitalize="none" /></label>
               <label>About pedal
                 <select name="gear">
                   <option value="">none</option>

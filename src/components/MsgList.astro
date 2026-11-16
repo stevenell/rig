@@ -1,6 +1,6 @@
 ---
 import type { PlanMsg } from '../data/mc8';
-import { msgText, nameOf } from '../data/mc8';
+import { msgText, nameOf, noteText } from '../data/mc8';
 
 interface Props {
   msgs: PlanMsg[];
@@ -27,7 +27,7 @@ for (const m of msgs) {
           <span class="act">{actionLabel ?? r.msg.action}</span>
           <span>
             {msgText(r.msg)}
-            {r.msg.note && <small> · {r.msg.note}</small>}
+            {noteText(r.msg) && <small> · {noteText(r.msg)}</small>}
           </span>
         </li>
       ) : (

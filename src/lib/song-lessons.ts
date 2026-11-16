@@ -10,6 +10,7 @@
 import { BANKS, type PlanBank, type PlanPreset } from '../data/mc8.ts';
 import { SCALES } from '../lab/lib/theory.ts';
 import { circleUrl, labRoot } from './learn-theory.ts';
+import { buttonText, isMc8Key, keyWhere } from './mc8-keys.ts';
 import { GUITARS } from './tabs.ts';
 
 // ───────────────────────────── Queue ─────────────────────────────
@@ -631,7 +632,9 @@ export function lessonLabUrl(s: Pick<ScaleSuggestion, 'root' | 'scale'>, tuning?
   return `/lab?${p}`;
 }
 
+/** "bank 31 METAL, page 1, switch A (RHYTHM)": the scene as it is found at the pedal (the stored ref keeps the plan key). */
 export const sceneLabel = (ref: SceneRef) => {
   const f = findPreset(ref);
-  return f ? `${f.bank.n} ${f.bank.name} · ${ref.key} ${f.preset.name}` : `${ref.bank} ${ref.key}`;
+  if (f) return `bank ${f.bank.n} ${f.bank.name}, ${buttonText(ref.key, f.preset.name)}`;
+  return `bank ${ref.bank}, ${isMc8Key(ref.key) ? keyWhere(ref.key) : ref.key}`;
 };

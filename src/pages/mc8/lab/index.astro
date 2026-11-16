@@ -7,6 +7,7 @@ import { LAB_PLAN_BANKS, labBank } from '../../../data/mc8-lab';
 import { listSongs, type SongRow } from '../../../lib/db';
 import { LAB_BANKS_MAX, openCounts, type LabNote } from '../../../lib/lab-notes';
 import { listLabNotes } from '../../../lib/lab-notes-db';
+import { MC8_PAGES_LINE } from '../../../lib/mc8-keys';
 
 let notes: LabNote[] = [];
 let songs: SongRow[] = [];
@@ -35,6 +36,7 @@ const banks = [...planNumbers, ...others].sort((a, b) => a - b).map(labBank);
     Play a bank, tweak the pedals, and write down what you found, on the phone at the board. The open notes become the next plan version
     (the MC8 is on {PLAN_VERSION}).
   </p>
+  <p class="muted">{MC8_PAGES_LINE}</p>
   {dbError && <div class="flag">Database not ready: <code>{dbError}</code>. Run <code>db/lab.sql</code> once.</div>}
 
   <div class="tiles">
@@ -79,7 +81,7 @@ const banks = [...planNumbers, ...others].sort((a, b) => a - b).map(labBank);
   <h2>How it works</h2>
   <div class="card">
     <ol class="tight" style="margin:0; padding-left:20px">
-      <li>Open the bank you are playing. Tap the keys that are on: the first one is the key the note belongs to.</li>
+      <li>Open the bank you are playing. Each tab is one MC8 page, and the grid shows the eight switches A–H with the names on the MC8 screen. Tap the keys that are on: the first one is the key the note belongs to.</li>
       <li>Tap Keep, Change or Drop. A rating, a few words and the knob positions you ended on are optional.</li>
       <li>Save. The note goes to the <a href="/mc8/lab/inbox">inbox</a> as open, and shows on <a href="/mc8">/mc8</a> and the pedal&rsquo;s gear page.</li>
       <li>When a plan version deals with it, mark it applied with that version, or won&rsquo;t fix.</li>

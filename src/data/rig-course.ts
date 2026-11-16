@@ -6,13 +6,14 @@
  */
 import { editorFor } from './editors.ts';
 import { gearById } from './gear.ts';
-import { BANKS, BANK_LAYOUT, CHANNEL_PLAN, RC505_ASSIGNS, allOff, chOf, msgText, nameOf, type PlanMsg, type PlanPreset } from './mc8.ts';
+import { BANKS, BANK_LAYOUT, CHANNEL_PLAN, RC505_ASSIGNS, allOff, chOf, msgText, nameOf, noteText, type PlanMsg, type PlanPreset } from './mc8.ts';
 import { BUILD_TARGETS, recallOf } from './mc8-build.ts';
 import { PLAN_VERSIONS } from './kernom.ts';
 import { lvxBySlot } from './lvx.ts';
 import { ACS1_PRESETS, GATE } from './pedal-presets.ts';
 import { PF_RECIPES, PF_TWEAK_STEPS, pfSummary } from './pitchfork.ts';
 import { PITCH_RULE } from './pog3.ts';
+import { MC8_EDITOR_LETTERS, MC8_PAGES_HOW, bankButtonText, buttonText, keyRangeWhere, keyWhere } from '../lib/mc8-keys.ts';
 
 export interface CourseLink {
   href: string;
@@ -24,15 +25,30 @@ export interface CourseLink {
 /** The plan preset on a button, or undefined. */
 export const presetAt = (bank: number, key: string): PlanPreset | undefined => BANKS.find((b) => b.n === bank)?.presets.find((p) => p.key === key);
 
-/**
- * "31 A RHYTHM": a button as the course writes it. Throws when the plan has no
- * such button, so a renamed or moved preset breaks the build instead of the page.
- */
-export function btn(bank: number, key: string): string {
+const planPreset = (bank: number, key: string): PlanPreset => {
   const p = presetAt(bank, key);
   if (!p) throw new Error(`MC8 plan has no button ${bank} ${key}`);
-  return `${bank} ${key} ${p.name}`;
+  return p;
+};
+
+/**
+ * "bank 31, page 1, switch A (RHYTHM)": a button as the site writes it, the way
+ * it is found at the pedal (page, the switch letter printed on the MC8, the name
+ * on its screen). The key is the plan key A–X; it is never shown (src/lib/mc8-keys.ts).
+ * Throws when the plan has no such button, so a renamed or moved preset breaks
+ * the build instead of the page.
+ */
+export function btn(bank: number, key: string): string {
+  return bankButtonText(bank, key, planPreset(bank, key).name);
 }
+
+/** The same without the bank, for a sentence that has just named it: "page 2, switch A (CLR1)". */
+export function btnHere(bank: number, key: string): string {
+  return buttonText(key, planPreset(bank, key).name);
+}
+
+/** Any plan preset as a button. */
+export const btnOf = (bank: number | string, p: Pick<PlanPreset, 'key' | 'name'>): string => bankButtonText(bank, p.key, p.name);
 
 const bankName = (n: number) => {
   const b = BANKS.find((x) => x.n === n);
@@ -51,13 +67,13 @@ export interface OverviewPart {
 
 const genreBanks = BANKS.filter((b) => typeof b.n === 'number' && b.n >= 31 && b.n <= 36);
 
-/** "1 B CRUNCH" broken into the lines the MC8 sends, the all-off group as one line. */
+/** A scene (bank 1 CRUNCH) broken into the lines the MC8 sends, the all-off group as one line. */
 function sceneLines(bank: number, key: string): string[][] {
   const p = presetAt(bank, key)!;
   const rows: string[][] = [];
   const off = p.msgs.filter((m) => m.group === 'all off');
   if (off.length) rows.push(['all off', off.map((m) => `${nameOf(m.device!)} CC ${m.n} = ${m.v}`).join(' · '), 'every on/off pedal off first']);
-  for (const m of p.msgs.filter((x) => x.group !== 'all off')) rows.push([m.action, msgText(m), m.note ?? '']);
+  for (const m of p.msgs.filter((x) => x.group !== 'all off')) rows.push([m.action, msgText(m), noteText(m)]);
   return rows;
 }
 
@@ -78,9 +94,11 @@ export const MC8_OVERVIEW: OverviewPart[] = [
     id: 'ov-pages',
     title: 'Pages and switches',
     body: [
-      'Each bank has up to three pages of eight: page 1 is A–H, page 2 is I–P, page 3 is Q–X. Page 1 holds the scenes you hit most; page 2 holds per-pedal stomps and extras, so a missed stomp cannot change the whole sound. In HOME, page 3 (Q–T) holds four POG3 scenes.',
+      ...MC8_PAGES_HOW,
+      'Page 1 holds the scenes you hit most; page 2 holds per-pedal stomps and extras, so a missed stomp cannot change the whole sound. In HOME, page 3 (switches A–D) holds four POG3 scenes.',
       'On the MC8 Pro: A+B is bank down, C+D bank up, E+F page down, G+H (or B+C) page up, E+H opens the menu. These are Morningstar’s defaults; check them on the controller if one does not respond.',
-      'The genre banks follow HOME’s shape: A–D are the main scenes (rhythm, an alternative, lead, clean), E–G are stomps, H is HOME<, and page 2 holds extras such as GATE OFF, NSKY and TAP.',
+      'The genre banks follow HOME’s shape: on page 1, switches A–D are the main scenes (rhythm, an alternative, lead, clean), E–G are stomps and H is HOME<; page 2 holds extras such as GATE OFF, NSKY and TAP.',
+      MC8_EDITOR_LETTERS,
     ],
   },
   {
@@ -98,7 +116,7 @@ export const MC8_OVERVIEW: OverviewPart[] = [
     title: 'The “all off” pattern',
     body: [
       `Almost every scene starts with the same ${allOff().length} messages: ${allOff().map((m) => `${nameOf(m.device!)} CC ${m.n} = 0`).join(', ')}. Then it turns on only what it needs, sends the ACS1 preset with boost and gate set explicitly, loads an LVX preset if the scene has a delay, and finally loads a NightSky preset or switches the reverb off.`,
-      'The result: a scene sounds the same no matter what you pressed before. If a stomp was left on, the next scene switches it off. That is why HOME (1 A) is the reset button.',
+      `The result: a scene sounds the same no matter what you pressed before. If a stomp was left on, the next scene switches it off. That is why ${btn(1, 'A')} is the reset button.`,
       'What all-off does not cover: the pedals without MIDI (Pitch Fork+, HM300), NightSky FREEZE and INFINITE, a Tensor loop, and an LVX looper loop. Glance at those LEDs when a scene sounds wrong.',
       `Channels: ${CHANNEL_PLAN.filter((c) => c.device !== 'mc8').map((c) => `${c.ch} ${nameOf(c.device)}`).join(' · ')}.`,
     ],
@@ -123,7 +141,7 @@ export const MC8_OVERVIEW: OverviewPart[] = [
 export interface PresetRow {
   name: string;
   slot: string;
-  /** Buttons that recall it, as "31 A RHYTHM". */
+  /** Buttons that recall it, as btn() writes them. */
   mc8: string[];
   /** BUILD-bank button for editing it. */
   build?: string;
@@ -172,7 +190,7 @@ function buildRows(device: string): PresetRow[] {
       name: t.name,
       slot: t.slotLabel,
       mc8: t.usedIn,
-      build: `${t.bank} ${t.key} ${t.button}`,
+      build: bankButtonText(t.bank, t.key, t.button),
       sound: acs?.use ?? SOUND[t.id] ?? (device === 'lvx' ? lvxBySlot(t.slot as number)?.job : undefined) ?? '',
       settings: settings + gate,
       href: t.settingsHref,
@@ -197,7 +215,7 @@ function pitchForkRows(): PresetRow[] {
 function rc505Rows(): PresetRow[] {
   return RC505_ASSIGNS.map((a) => {
     const on = BANKS.flatMap((b) =>
-      b.presets.filter((p) => p.msgs.some((m) => m.device === 'rc505' && m.type === 'CC' && m.n === a.n && m.action === 'Press')).map((p) => `${b.n} ${p.key} ${p.name}`),
+      b.presets.filter((p) => p.msgs.some((m) => m.device === 'rc505' && m.type === 'CC' && m.n === a.n && m.action === 'Press')).map((p) => btnOf(b.n, p)),
     );
     const exp = BANKS.filter((b) => b.exp?.some((e) => e.targets.some((t) => t.device === 'rc505' && t.cc === a.n))).map((b) => `${b.n} EX-P`);
     return { name: a.target, slot: `ASSIGN ${a.n} · ${a.source}`, mc8: [...on, ...exp], sound: '', settings: a.range ?? 'SOURCE MODE MOMENT, ACT. LO 0 / HI 127' };
@@ -250,13 +268,13 @@ const recalls = (p: PlanPreset, device: string) => mine(p, device).some((m) => r
 /** Stomps and gated switches that act on the device without recalling one of its presets. */
 export function switchesFor(device: string): SwitchRow[] {
   return BANKS.flatMap((b) =>
-    b.presets.filter((p) => mine(p, device).length && isSwitch(p) && !recalls(p, device)).map((p) => ({ button: `${b.n} ${p.key} ${p.name}`, what: p.purpose })),
+    b.presets.filter((p) => mine(p, device).length && isSwitch(p) && !recalls(p, device)).map((p) => ({ button: btnOf(b.n, p), what: p.purpose })),
   );
 }
 
 /** Other scenes that send the device a control without loading a preset (e.g. the NightSky reverb-off scenes). */
 export function alsoTouchedBy(device: string): string[] {
-  return BANKS.flatMap((b) => b.presets.filter((p) => mine(p, device).length && !isSwitch(p) && !recalls(p, device)).map((p) => `${b.n} ${p.key} ${p.name}`));
+  return BANKS.flatMap((b) => b.presets.filter((p) => mine(p, device).length && !isSwitch(p) && !recalls(p, device)).map((p) => btnOf(b.n, p)));
 }
 
 // ───────────────────────────── Lessons ─────────────────────────────
@@ -291,7 +309,7 @@ const truth = (device: string) => {
 
 const buildKeys = (device: string) => {
   const ts = BUILD_TARGETS.filter((t) => t.device === device);
-  return `${ts[0].bank} ${ts[0].key}–${ts[ts.length - 1].key}`;
+  return `bank ${ts[0].bank}, ${ts.length === 1 ? keyWhere(ts[0].key) : keyRangeWhere(ts[0].key, ts[ts.length - 1].key)}`;
 };
 
 const KERNOM_PITFALLS = [
@@ -313,7 +331,7 @@ export const LESSONS: Lesson[] = [
       'Learn it first: every other lesson uses its buttons.',
     ],
     controls: [
-      { name: 'Switches A–H', what: 'Press fires the button shown on the screen. Some buttons also act on release (gated switches like the RC-505 track buttons) or long press (1 H: tap on press, MIDI Start on long press).' },
+      { name: 'Switches A–H', what: `Press fires the button shown on the screen. Some buttons also act on release (gated switches like the RC-505 track buttons) or long press (${btn(1, 'H')}: tap on press, MIDI Start on long press).` },
       { name: 'A+B / C+D', what: 'Bank down / bank up.' },
       { name: 'E+F / G+H', what: 'Page down / page up (B+C also pages up on the Pro).' },
       { name: 'E+H', what: 'Menu: expression calibration and controller settings.' },
@@ -325,10 +343,10 @@ export const LESSONS: Lesson[] = [
       steps: [
         `Press ${btn(1, 'A')}. Look along the board: the ACS1 is on, every other MIDI pedal (LVX included) is off; on the desk the NightSky is on.`,
         `Press ${btn(1, 'B')}, then ${btn(1, 'D')}. Watch the Ridge LED go out as the Moho lights: that is the all-off pattern at work.`,
-        `Page up to page 2 and press ${btn(1, 'I')} twice: on, then off. Page down again.`,
-        `Bank up to 30 SETUP (the screen shows each bank name as you pass). On page 2 press ${btn(30, 'I')}: you jump to bank 31. Press ${btn(31, 'H')} to return to HOME.`,
+        `Page up (B+C) and press ${btn(1, 'I')} twice: on, then off. Page down again (E+F).`,
+        `Bank up to 30 SETUP (the screen shows each bank name as you pass). Page up and press ${btn(30, 'I')}: you jump to bank 31. Press ${btn(31, 'H')} to return to HOME.`,
         `Tap ${btn(1, 'H')} four times at a slow, steady tempo and watch the tempo on the screen follow you.`,
-        'Finish on 1 A HOME.',
+        `Finish on ${btn(1, 'A')}.`,
       ],
     },
     save: {
@@ -340,11 +358,11 @@ export const LESSONS: Lesson[] = [
       backup: 'After every editor session: Editor → Controller Backup → All Banks, then import the file under /mc8/history.',
     },
     pitfalls: [
-      'A long press also fires the press action first, so a long press on 1 H also counts as one tap (Morningstar behaviour; check on the controller).',
+      `A long press also fires the press action first, so a long press on ${btn(1, 'H')} also counts as one tap (Morningstar behaviour; check on the controller).`,
       'Toggles remember their own state. If a scene turned a pedal on, the page 2 stomp still thinks it is off, so the first press may send “on” again: press twice.',
       'Restoring a full backup also restores controller settings. Use the bank files from /mc8 for plan updates.',
     ],
-    mastery: ['Reach any bank and page without looking it up.', 'Explain what 1 A sends and why it is the reset button.', 'Back up All Banks and import it under /mc8/history.'],
+    mastery: ['Reach any bank and page without looking it up.', `Explain what ${btn(1, 'A')} sends and why it is the reset button.`, 'Back up All Banks and import it under /mc8/history.'],
     links: [
       { href: '/mc8#banks', label: 'All banks' },
       { href: '/mc8#channels', label: 'Channels' },
@@ -453,7 +471,7 @@ export const LESSONS: Lesson[] = [
     },
     save: { master: 'The knob positions are the only settings.', steps: ['Photograph the knobs when you find a sound you like.'], backup: 'Note the knob positions on the HM300 gear page.' },
     pitfalls: [
-      'Into a high-gain amp (31 A, 31 B) it turns to mush: it is meant for the SWEDEATH amp only.',
+      `Into a high-gain amp (${btn(31, 'A')} or ${btn(31, 'B')}) it turns to mush: it is meant for the SWEDEATH amp only.`,
       'No scene can turn it off: step off before leaving SWEDEATH.',
       'The bypass is electronic, so it stays in the chain when off.',
     ],
@@ -489,7 +507,7 @@ export const LESSONS: Lesson[] = [
         `Press ${btn(31, 'A')} and chug. Toggle ${btn(31, 'E')} off and on: with the Ridge the low end tightens and the attack gets sharper.`,
         'With the Ridge on, turn PRE TONE past its stored value (watch for solid purple) and sweep it: hear the lows tighten and loosen. Do not save.',
         `Press ${btn(31, 'A')} again: the stored sound comes back. Re-pressing the scene is how you undo a tweak.`,
-        `Compare ${btn(1, 'B')} (slot 1 into the driven amp) with ${btn(33, 'A')} (slot 4 into the grunge amp): same pedal, two different jobs.`,
+        `Compare ${btn(1, 'B')}, slot 1 into the driven amp, with ${btn(33, 'A')}, slot 4 into the grunge amp: same pedal, two different jobs.`,
         `On ${btn(1, 'B')}, sweep MOOD and hear the clipping change from clean push to raw.`,
       ],
     },
@@ -499,7 +517,7 @@ export const LESSONS: Lesson[] = [
         'Tweak on the pedal, hold ON/OFF until it confirms: saved into the slot you recalled.',
         'Open the matching “RIG n …” file in Preset Studio (My Presets → Rig Plan), copy the knob positions in, save.',
         'Run npm run kernom:export to back up the library.',
-        `To build or rebuild a slot from scratch, use its BUILD button (${buildKeys('ridge')}).`,
+        `To build or rebuild a slot from scratch, use its BUILD button: ${buildKeys('ridge')}.`,
       ],
       backup: 'npm run kernom:export copies the Preset Studio library into exports/kernom/. The pedal cannot be read back.',
     },
@@ -533,7 +551,7 @@ export const LESSONS: Lesson[] = [
         `Press ${btn(1, 'D')}. Turn ELECTRICITY past its stored value, then go left (octave down) and right (octave up).`,
         'Sweep MOOD slowly: the first zone sounds broken (it is gated on purpose), the middle is fuzz, the end is ring mod.',
         `Press ${btn(1, 'D')} to get the stored sound back.`,
-        `Compare ${btn(33, 'B')} (slot 1) with ${btn(34, 'A')} (slot 2): listen for the darker POST TONE and the extra gain in doom.`,
+        `Compare ${btn(33, 'B')}, which is slot 1, with ${btn(34, 'A')}, which is slot 2: listen for the darker POST TONE and the extra gain in doom.`,
         `Try ${btn(1, 'T')}: the Moho into the POG3 wash makes a shoegaze wall.`,
       ],
     },
@@ -567,7 +585,7 @@ export const LESSONS: Lesson[] = [
       steps: [
         `Press ${btn(33, 'A')}, then toggle ${btn(33, 'G')} on: chorus over crunch. Turn SPEED and DEPTH past their stored values and find the slowest setting that still moves.`,
         `Press ${btn(34, 'D')} then ${btn(34, 'I')}: the vibe on a clean doom part.`,
-        `Compare ${btn(1, 'R')} (chorus plus POG3 12-string) with ${btn(33, 'D')} (chorus alone on clean).`,
+        `Compare ${btn(1, 'R')}, chorus plus POG3 12-string, with ${btn(33, 'D')}, chorus alone on clean.`,
       ],
     },
     save: {
@@ -579,11 +597,11 @@ export const LESSONS: Lesson[] = [
       backup: 'npm run kernom:export (exports/kernom/).',
     },
     pitfalls: [
-      'The subdivision setting (CC86) survives power cycles and is not saved in presets: if the speed is suddenly double or half, press 30 B EL 1:1.',
+      `The subdivision setting (CC86) survives power cycles and is not saved in presets: if the speed is suddenly double or half, press ${btn(30, 'B')}.`,
       'With the expression pedal at toe the knobs seem dead (the pedal holds them at the toe preset).',
       'Footswitch “reactive” mode disables all preset saving.',
     ],
-    mastery: ['Set a chorus you like on 33 A and know whether to save it over factory 4.', 'Fix a doubled speed with 30 B.'],
+    mastery: [`Set a chorus you like on ${btn(33, 'A')} and know whether to save it over factory 4.`, `Fix a doubled speed with ${btn(30, 'B')}.`],
     links: [{ href: '/gear/elipse', label: 'Gear page' }],
   },
   {
@@ -649,7 +667,7 @@ export const LESSONS: Lesson[] = [
     practice: {
       minutes: 15,
       steps: [
-        `Press ${btn(1, 'F')} (Tensor preset 1 on).`,
+        `Press ${btn(1, 'F')}: Tensor preset 1 comes on.`,
         `Bank up to 3 TEXTURE. Play a chord and hold ${btn(3, 'A')}: the chord is captured. Release it.`,
         `Try ${btn(3, 'K')}, then ${btn(3, 'L')} and ${btn(3, 'M')}. Clear with ${btn(3, 'J')}.`,
         'Rock EX-P #1: in bank 3 it morphs the Tensor between the preset’s heel and toe settings.',
@@ -659,16 +677,16 @@ export const LESSONS: Lesson[] = [
     save: {
       master: truth('tensor'),
       steps: [
-        'Tweak, then hold HOLD + ON together for several seconds and press the scene that loads the slot (1 F for preset 1, 1 G for preset 2): its PC saves there.',
+        `Tweak, then hold HOLD + ON together for several seconds and press the scene that loads the slot (${btn(1, 'F')} for preset 1, ${btn(1, 'G')} for preset 2): its PC saves there.`,
         `BUILD buttons: ${buildKeys('tensor')}.`,
         'Update the written settings on its gear page.',
       ],
       backup: 'No file backup: the written settings are the only copy.',
     },
     pitfalls: [
-      'Whether PC 0 is preset 1 is not confirmed in the manual: check that 1 F loads what you saved.',
+      `Whether PC 0 is preset 1 is not confirmed in the manual: check that ${btn(1, 'F')} loads what you saved.`,
       'Hold time is about 9.4 s in the rig’s Mono In / Stereo Out mode; only Stereo In / Stereo Out halves it to about 4.7 s (per Red Panda; not measured).',
-      `Most scenes gate at ${GATE.display} (${GATE.heavyDisplay} in METAL and HARDCORE), and that chops a quiet hold: open it with a GATE OFF button (${btn(3, 'S')} on the TEXTURE bank, ${btn(31, 'I')} in METAL). ${btn(1, 'F')} AMBIENT and ${btn(1, 'G')} GLITCH already send gate off.`,
+      `Most scenes gate at ${GATE.display} (${GATE.heavyDisplay} in METAL and HARDCORE), and that chops a quiet hold: open it with a GATE OFF button: ${btn(3, 'S')} on the TEXTURE bank, ${btn(31, 'I')} in METAL. ${btn(1, 'F')} and ${btn(1, 'G')} already send gate off.`,
       'Its CTRL jack does one job at a time. It is set to MIDI In for the MC8, so it cannot also take an expression pedal.',
     ],
     mastery: ['Capture, reverse and clear a hold from bank 3.', 'Save a tweak into preset 1.'],
@@ -751,7 +769,7 @@ export const LESSONS: Lesson[] = [
         `Press ${btn(29, 'B')}, then ${btn(29, 'C')}: the same volume element, first pulsing (tremolo), then sweeping left to right (auto-pan). Rock EX-P #1: in bank 29 it drives each preset’s EXP assignments (CC4).`,
         `Press ${btn(29, 'G')} while echoes ring: they drop an octave and slow down. Press it again.`,
         `In bank 1, press ${btn(1, 'C')} for the lead delay, then ${btn(1, 'U')} to bypass the LVX: with DELAY TRAILS on, the echoes ring out.`,
-        `Press ${btn(32, 'A')} (gate on) and toggle ${btn(32, 'F')}: the repeats ring through the gated scene, because the LVX is after the ACS1.`,
+        `Press ${btn(32, 'A')}, which has the gate on, and toggle ${btn(32, 'F')}: the repeats ring through the gated scene, because the LVX is after the ACS1.`,
       ],
     },
     save: {
@@ -802,7 +820,7 @@ export const LESSONS: Lesson[] = [
         `Press ${btn(1, 'F')}, play a chord, press ${btn(1, 'P')}: the chord freezes. Play over it, then press ${btn(1, 'P')} again.`,
         `Turn DECAY and MIX on the pedal, then press ${btn(1, 'F')}: the stored sound returns.`,
         `Play a chord and press ${btn(1, 'N')} to switch the reverb off: the tail should ring out (Persist). If it cuts, Persist is off.`,
-        `Press ${btn(32, 'A')} (gate on), strum a chord and press ${btn(32, 'I')}: the frozen chord holds, because the NightSky is after the gate. Mute the strings: the gate still cleans up the guitar. Press ${btn(32, 'I')} again to release.`,
+        `Press ${btn(32, 'A')}, which has the gate on, strum a chord and press ${btn(32, 'I')}: the frozen chord holds, because the NightSky is after the gate. Mute the strings: the gate still cleans up the guitar. Press ${btn(32, 'I')} again to release.`,
         `When the Hotone arrives: on ${btn(1, 'F')} rock it heel to toe and hear the pad change. If nothing moves, MIDI expression (CC60) is off in that preset.`,
       ],
     },
@@ -810,7 +828,7 @@ export const LESSONS: Lesson[] = [
       master: truth('nightsky'),
       steps: [
         'Hold FAVORITE until it flashes blue, release, press FAVORITE again: saved to the current preset.',
-        `BUILD buttons (${buildKeys('nightsky')}) also set MIDI expression and clock-follow so they save with the preset.`,
+        `The BUILD buttons, ${buildKeys('nightsky')}, also set MIDI expression and clock-follow so they save with the preset.`,
         'Heel/toe: see the expression setup on the gear page.',
       ],
       backup: 'No backup tool exists. Write the knob positions and heel/toe settings on the NightSky gear page.',

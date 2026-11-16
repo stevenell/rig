@@ -333,7 +333,7 @@ test('everything outside the steps is there too: notes between steps verbatim, f
 
   // Purpose → "What this is and why".
   const intro = norm(CAL_INTRO.join(' '));
-  for (const q of [/scratch memory 98/, /copy of memory 01/, /back the unit up before and after/, /template, guitar loop, band layer, karaoke, practice/, /Option A/, /memory 97/, /H–O/]) assert.match(intro, q);
+  for (const q of [/scratch memory 98/, /copy of memory 01/, /back the unit up before and after/, /template, guitar loop, band layer, karaoke, practice/, /Option A/, /memory 97/, /from page 1, switch H \(TAP\) to page 2, switch G \(RHYTHM\)/]) assert.match(intro, q);
   assert.ok(intro.includes('Memories 97 and 98 are empty in the 2026-11-08 backup (no audio, factory settings).'));
   // Navigation: the manual pages, then the five lines as written (what to press is added under them).
   assert.match(norm(CAL_NAV.ref), /Owner's Manual p\.4, p\.13-17/);
@@ -976,7 +976,7 @@ test('calReport: progress, every value and note under its step, and the uploads'
   assert.match(text, /  \[x\] ASSIGN 8 → CUR\.TRK NUM\n  \[ \] ASSIGN 9 → CUR\.TRK CLEAR/);
   assert.match(text, /  \[ \] 15  REC, PLAY and RHYTHM settings\n        note: BEAT stayed at 4\/4\n              for this pattern/);
   assert.match(text, /\n12\. MC8 test \(0\/9\)\n  Does the RC-505 answer the MC8\?.* = Yes, it records \[works\]/);
-  assert.match(text, /        Current track while holding H, then after releasing = Steps by one \[steps-by-one\]/);
+  assert.match(text, /        Current track while holding page 1, switch H \(TAP\), then after releasing = Steps by one \[steps-by-one\]/);
   assert.match(text, /\nFallback NUM test \(0\/3\)\n/);
   assert.match(text, /\nGeneral notes\n  did it in two sittings\n$/);
   // Every step is listed, ticked or not.

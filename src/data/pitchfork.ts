@@ -124,7 +124,7 @@ export const PF_RECIPES: PfRecipe[] = [
     chain: 'Tuner → Pitch Fork+ (on for the whole song) → HM300 / drives. Everything after it hears the lower guitar, so fuzz and amp react as if the guitar were tuned down.',
     mc8: [
       { bank: '4–28', note: 'Song banks with "-1/2" in the name: step on it at the start, off at the end.' },
-      { bank: 33, key: 'M', note: 'GRUNGE M DOUBLE for an Eb song: use this slot instead of 13.' },
+      { bank: 33, key: 'M', note: 'GRUNGE DOUBLE for an Eb song: use this slot instead of 13.' },
     ],
   },
   {
@@ -171,7 +171,7 @@ export const PF_RECIPES: PfRecipe[] = [
     tweak: 'Test tight palm-muted chugs first: the low A (55 Hz) is the hardest note for any pitch shifter, and EHX gives no low-range tracking figure. If it smears, keep this for slower parts and play fast ones in real drop A.',
     chain: 'Tuner → Pitch Fork+ → Ridge tight boost → ACS1 METAL / HC presets (gate 10.0).',
     mc8: [
-      { bank: 31, key: 'A', note: 'METAL RHYTHM / B TIGHT: pick 11 or 12 by hand first.' },
+      { bank: 31, key: 'A', note: 'METAL RHYTHM or TIGHT (switch B): pick 11 or 12 by hand first.' },
       { bank: 32, key: 'B', note: 'HARDCORE BREAKDOWN in drop G for extra weight.' },
     ],
     unverified: ['Tracking on the C-7\u2019s low A string is not documented. Chord-and-riff tracking is good on the 6-string; check the 7-string by ear.'],
@@ -201,8 +201,8 @@ export const PF_RECIPES: PfRecipe[] = [
     tweak: 'Cents first: 8 is tight, 12–15 is wider and seasick (factory preset 3, −23c / +12c, is a ready-made wide one). Then the two levels.',
     chain: 'Before the fuzz, so the Moho thickens all three voices. Elipse and NightSky after.',
     mc8: [
-      { bank: 33, key: 'M', note: 'GRUNGE M DOUBLE names this slot.' },
-      { bank: 1, key: 'D', note: 'HOME D FUZZ for a shoegaze wall.' },
+      { bank: 33, key: 'M', note: 'GRUNGE DOUBLE names this slot.' },
+      { bank: 1, key: 'D', note: 'HOME FUZZ for a shoegaze wall.' },
     ],
   },
   {
@@ -230,8 +230,8 @@ export const PF_RECIPES: PfRecipe[] = [
     tweak: 'Slots were renumbered: if you already saved the bend in the old slot 15, copy it into 14 (load, PRESET, turn to 14, hold VALUE). If that older save uses FREQ = SHF1 and bends the right way, keep it. Otherwise level match first (the two knobs equal), then SHIFT 2 for other targets (P5, −1OC for a pedal dive).',
     chain: 'Before every drive: the amp distorts the bent note, which tracks far better than shifting a distorted signal.',
     mc8: [
-      { bank: 31, key: 'C', note: 'METAL C LEAD (and A RHYTHM): METAL\u2019s purpose names this slot for bends.' },
-      { bank: 32, key: 'C', note: 'HARDCORE C LEAD.' },
+      { bank: 31, key: 'C', note: 'METAL LEAD (and RHYTHM, switch A): METAL\u2019s purpose names this slot for bends.' },
+      { bank: 32, key: 'C', note: 'HARDCORE LEAD.' },
     ],
   },
   {
@@ -258,7 +258,7 @@ export const PF_RECIPES: PfRecipe[] = [
     why: 'Two octaves is the range a Whammy-style solo uses; with no dry there is nothing to clash, so it is key-proof.',
     tweak: 'Only the target: 2OCT (squeal), P12, or -2OC for a pedal dive bomb. Then the knob levels.',
     chain: 'As slot 14: before the drives, into the Ridge tight boost and the METAL/HC amps.',
-    mc8: [{ bank: 31, key: 'C', note: 'METAL C LEAD: swap from 14 by hand for the solo.' }],
+    mc8: [{ bank: 31, key: 'C', note: 'METAL LEAD: swap from 14 by hand for the solo.' }],
   },
   {
     id: 'dive',
@@ -286,7 +286,7 @@ export const PF_RECIPES: PfRecipe[] = [
     chain: 'Before the drives, so the dive is distorted after it.',
     mc8: [
       { bank: 31, note: 'METAL\u2019s purpose: hold BYPASS on this slot for a momentary dive.' },
-      { bank: 32, key: 'B', note: 'HARDCORE B BREAKDOWN endings.' },
+      { bank: 32, key: 'B', note: 'HARDCORE BREAKDOWN endings.' },
     ],
   },
   {
@@ -314,8 +314,8 @@ export const PF_RECIPES: PfRecipe[] = [
     tweak: 'RISE and FALL first. Release BYPASS to bypass: the dry stays, the octave sinks back slowly.',
     chain: 'Pitch Fork+ → Elipse vibe → Tensor → NightSky huge pad (or FREEZE the result).',
     mc8: [
-      { bank: 1, key: 'F', note: 'HOME F AMBIENT.' },
-      { bank: 3, key: 'E', note: 'TEXTURE E FREEZE to hold the risen chord.' },
+      { bank: 1, key: 'F', note: 'HOME AMBIENT.' },
+      { bank: 3, key: 'E', note: 'TEXTURE FREEZE to hold the risen chord.' },
     ],
     unverified: ['RISE/FALL values are on a 0–100 scale from 4 ms to 8 s; the curve in between is not published, so 70/85 is a guess at "a few seconds".'],
   },
@@ -344,8 +344,8 @@ export const PF_RECIPES: PfRecipe[] = [
     tweak: 'Keep both knobs equal so the swap does not jump in level. If the swap is too abrupt or too slow, change RISE/FALL under LATCH → MOME.',
     chain: 'Before the drives (the POG3 fifth comes after them).',
     mc8: [
-      { bank: 31, key: 'N', note: 'METAL N HARMONY: step on 17 for a third instead of (or on top of) the POG3 fifth.' },
-      { bank: 33, key: 'C', note: 'GRUNGE C LEAD.' },
+      { bank: 31, key: 'N', note: 'METAL HARMONY: step on 17 for a third instead of (or on top of) the POG3 fifth.' },
+      { bank: 33, key: 'C', note: 'GRUNGE LEAD.' },
     ],
     unverified: ['How USER 1XF2 behaves with TOGL set to latch (one press = flip and stay) is inferred from the TOGL description; the manual says holding acts like a pseudo expression pedal.'],
   },
@@ -374,8 +374,8 @@ export const PF_RECIPES: PfRecipe[] = [
     tweak: 'SHIFT 2 level first. For standard pitch on the Gretsch use slot 13 DOUBLE instead.',
     chain: 'Pitch Fork+ → Ridge grunge / Moho fuzz → ACS1 GRUNGE (London). Gate 7.3.',
     mc8: [
-      { bank: 33, key: 'A', note: 'GRUNGE A CRUNCH / B FUZZ in an Eb song.' },
-      { bank: 33, key: 'M', note: 'GRUNGE M DOUBLE in Eb: this slot replaces 11 + 13.' },
+      { bank: 33, key: 'A', note: 'GRUNGE CRUNCH or FUZZ (switch B) in an Eb song.' },
+      { bank: 33, key: 'M', note: 'GRUNGE DOUBLE in Eb: this slot replaces 11 + 13.' },
     ],
     unverified: ['Whether S2D2 detune adds above or below a negative interval is not stated; either way it is a slight detune.'],
   },
@@ -399,11 +399,11 @@ export const PF_RECIPES: PfRecipe[] = [
       latch: 'LATC',
     },
     pedal: 'Not used.',
-    play: 'Single notes and fifths on the A, D and G strings with open strings droning, under DOOM B SUB RIFF.',
+    play: 'Single notes and fifths on the A, D and G strings with open strings droning, under DOOM SUB RIFF.',
     why: 'Root, an octave below (POG3 91 SUB) and a fourth below make a power chord spread downward. The POG3 has no fourth, so this one voice stays here; the octave moved to the POG3.',
     tweak: 'SHIFT 1 level first: keep it under the dry.',
     chain: 'Pitch Fork+ (this slot) → Moho doom fuzz → POG3 91 SUB → ACS1 DOOM → NightSky pad.',
-    mc8: [{ bank: 34, key: 'B', note: 'DOOM B SUB RIFF loads the POG3 sub; step on 20 for the low fourth.' }],
+    mc8: [{ bank: 34, key: 'B', note: 'DOOM SUB RIFF loads the POG3 sub; step on 20 for the low fourth.' }],
   },
   {
     id: 'swede-alt',
@@ -426,11 +426,11 @@ export const PF_RECIPES: PfRecipe[] = [
       latch: 'LATC',
     },
     pedal: 'Not used.',
-    play: 'Tremolo-picked riffs and d-beat chords with the HM300 on. Use METAL O SWE SUB (the POG3) first; this is the alternative.',
-    why: 'The default octave is the POG3 (METAL O), made after the HM300. Here the octave goes into the HM300, which distorts both voices together: grindier and more intermodulated. Only worth keeping if you prefer that.',
-    tweak: 'SHIFT 1 level: keep it under the dry or it turns to mush. Do not use it together with METAL O.',
+    play: 'Tremolo-picked riffs and d-beat chords with the HM300 on. Use bank 31, page 2, switch G (SWE SUB), the POG3, first; this is the alternative.',
+    why: 'The default octave is the POG3 (METAL SWE SUB), made after the HM300. Here the octave goes into the HM300, which distorts both voices together: grindier and more intermodulated. Only worth keeping if you prefer that.',
+    tweak: 'SHIFT 1 level: keep it under the dry or it turns to mush. Do not use it together with METAL SWE SUB.',
     chain: 'Tuner → Pitch Fork+ (this slot) → HM300 → ACS1 SWEDEATH.',
-    mc8: [{ bank: 31, key: 'M', note: 'METAL M SWEDEATH (alternative to O SWE SUB).' }],
+    mc8: [{ bank: 31, key: 'M', note: 'METAL SWEDEATH (alternative to SWE SUB on page 2, switch G).' }],
   },
 ];
 

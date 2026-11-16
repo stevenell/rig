@@ -5,6 +5,7 @@ import ChecksData from '../../components/ChecksData.astro';
 import LearnNav from '../../components/LearnNav.astro';
 import { loadChecks } from '../../lib/checks-db';
 import { gearById } from '../../data/gear';
+import { MC8_PAGES_LINE } from '../../lib/mc8-keys';
 import {
   CHAIN_LESSONS,
   EXTRA_LESSONS,
@@ -36,6 +37,7 @@ const doneTotal = ['overview', ...lessons.map((l) => l.id)].filter(isDone).lengt
     One lesson per pedal: what it does in the chain, its controls, the presets the MC8 recalls, a short hands-on exercise, how to save a tweak,
     and the traps. Tick a lesson once you can do it without this page.
   </p>
+  <p class="muted mc8-pages">{MC8_PAGES_LINE} More under <a href="#ov-pages">Pages and switches</a>.</p>
   <p class="flag tip"><a href="/learn/exercises"><strong>Rather do than read? Start the exercises →</strong></a> Step-by-step walkthroughs that build a loop across the whole board.</p>
 
   <div class="card setup-bar">
@@ -164,7 +166,7 @@ const doneTotal = ['overview', ...lessons.map((l) => l.id)].filter(isDone).lengt
                       <td data-label="Name"><strong>{r.href ? <a href={r.href}>{r.name}</a> : r.name}</strong></td>
                       <td data-label="Slot / PC">{r.slot}</td>
                       <td data-label="MC8 button">
-                        {r.mc8.length ? r.mc8.join(', ') : <span class="muted">by hand only</span>}
+                        {r.mc8.length ? r.mc8.join(' · ') : <span class="muted">by hand only</span>}
                         {r.build && <small class="muted build">edit: {r.build}</small>}
                       </td>
                       {l.id !== 'rc505' && <td data-label="Sound">{r.sound}</td>}
@@ -181,7 +183,7 @@ const doneTotal = ['overview', ...lessons.map((l) => l.id)].filter(isDone).lengt
               <ul class="tight">{switches.map((s) => <li><strong>{s.button}</strong>: {s.what}</li>)}</ul>
             </details>
           )}
-          {also.length > 0 && <p class="muted also">Also sent to by: {also.join(', ')}.</p>}
+          {also.length > 0 && <p class="muted also">Also sent to by: {also.join(' · ')}.</p>}
 
           <h3>Practice <small class="muted">{l.practice.minutes} min</small></h3>
           <ol class="practice">{l.practice.steps.map((s) => <li>{s}</li>)}</ol>

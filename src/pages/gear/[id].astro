@@ -15,6 +15,7 @@ import { lessonForGear } from '../../data/rig-course';
 import LabNote from '../../components/LabNote.astro';
 import { LAB_NAMES, LAB_PEDALS } from '../../data/mc8-lab';
 import { listLabNotesForGear } from '../../lib/lab-notes-db';
+import { bankButtonText } from '../../lib/mc8-keys';
 
 const g = gearById(Astro.params.id!);
 if (!g) return new Response('Not found', { status: 404 });
@@ -24,7 +25,7 @@ const notes = await listNotes(env.DB, ref).catch(() => []);
 // Lab notes (/mc8/lab) about this pedal, or with an "ended on" value for it. Open ones first.
 const findings = (await listLabNotesForGear(env.DB, g.id).catch(() => [])).sort((a, b) => Number(a.status !== 'open') - Number(b.status !== 'open'));
 const labWhere = (n: (typeof findings)[number]) =>
-  n.bank == null ? n.ref : n.key ? `${n.bank}${n.key} ${LAB_NAMES.preset?.(n.bank, n.key) ?? ''}`.trim() : `Bank ${n.bank}`;
+  n.bank == null ? n.ref : n.key ? bankButtonText(n.bank, n.key, LAB_NAMES.preset?.(n.bank, n.key) ?? undefined) : `Bank ${n.bank}`;
 const m = g.midi;
 const title = `${g.maker.startsWith('(') || g.maker === '—' ? '' : g.maker + ' '}${g.name}`;
 const docs = manualsFor(g.id);

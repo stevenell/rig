@@ -46,8 +46,8 @@ test('the arc: fake bass first at a slow tempo, then the tempo fix, and saving l
   assert.equal(g[1].id, 'too-slow');
   assert.equal(g.at(-1)!.id, 'save');
   const first = strings(g[0]).join(' ');
-  assert.match(first, /36 A FAKE BASS/);
-  assert.match(first, /36 G TAP/);
+  assert.match(first, /bank 36, page 1, switch A \(FAKE BASS\)/);
+  assert.match(first, /page 1, switch G \(TAP\)/);
   assert.match(strings(g[1]).join(' '), /TEMPO SYNC/);
 });
 
@@ -68,12 +68,13 @@ test('every link and site path resolves', () => {
 });
 
 test('splitButtons marks exact plan labels as keys and leaves the rest as text', () => {
-  const parts = splitButtons('Press 36 A FAKE BASS, then 2 P HOME< and track 1 REC/PLAY at 60 BPM.');
-  assert.deepEqual(parts.filter((p) => p.key).map((p) => p.text), ['36 A FAKE BASS', '2 P HOME<']);
-  assert.equal(parts.map((p) => p.text).join(''), 'Press 36 A FAKE BASS, then 2 P HOME< and track 1 REC/PLAY at 60 BPM.');
+  const text = 'Press bank 36, page 1, switch A (FAKE BASS), then page 2, switch H (HOME<) and track 1 REC/PLAY at 60 BPM (page 2, switch A is not a label without its name).';
+  const parts = splitButtons(text);
+  assert.deepEqual(parts.filter((p) => p.key).map((p) => p.text), ['bank 36, page 1, switch A (FAKE BASS)', 'page 2, switch H (HOME<)']);
+  assert.equal(parts.map((p) => p.text).join(''), text);
   for (const e of EXERCISES)
     for (const s of e.steps) {
-      const refs = [...s.do.matchAll(/\b\d{1,2} [A-X] [A-Z]/g)].length;
+      const refs = [...s.do.matchAll(/\bpage [123], switch [A-H] \(/g)].length;
       assert.equal(splitButtons(s.do).filter((p) => p.key).length, refs, `${e.id}/${s.id}: every button reference becomes a key`);
     }
 });

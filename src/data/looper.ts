@@ -6,7 +6,8 @@
  * such button, and the bank 2 / bank 36 maps are computed from mc8.ts.
  */
 import { BANKS, RC505_ASSIGNS } from './mc8.ts';
-import { btn, type CourseLink } from './rig-course.ts';
+import { btn, btnHere, type CourseLink } from './rig-course.ts';
+import { buttonShort } from '../lib/mc8-keys.ts';
 
 export interface LoopBlock {
   title: string;
@@ -49,12 +50,12 @@ export function mc8Map(bank: number): string[][] {
     .map((p) => {
       const cc = p.msgs.find((m) => m.device === 'rc505' && m.action === 'Press')?.n;
       const a = RC505_ASSIGNS.find((x) => x.n === cc);
-      return [`${bank} ${p.key}`, p.name, p.purpose, a ? `ASSIGN ${a.n} → ${a.target}` : 'MC8 only'];
+      return [buttonShort(p.key, undefined, bank), p.name, p.purpose, a ? `ASSIGN ${a.n} → ${a.target}` : 'MC8 only'];
     });
   for (const e of b.exp ?? [])
     for (const t of e.targets.filter((x) => x.device === 'rc505')) {
       const a = RC505_ASSIGNS.find((x) => x.n === t.cc)!;
-      rows.push([`${bank} EX-P`, e.name, 'Heel = silent, toe = the track’s normal level.', `ASSIGN ${a.n} → ${a.target}`]);
+      rows.push([`bank ${bank} EX-P`, e.name, 'Heel = silent, toe = the track’s normal level.', `ASSIGN ${a.n} → ${a.target}`]);
     }
   return rows;
 }
@@ -96,7 +97,7 @@ export const LOOPER_SECTIONS: LoopSection[] = [
           'RHYTHM [START/STOP] and [EDIT]: the built-in drums. START/STOP cycles on (lit), off, ready (blinking).',
           'INPUT FX and TRACK FX: four effects each on [A]–[D]; [EDIT] opens the settings, hold [EDIT] to change the FX bank.',
           '[MENU] = system settings; [LOOP] = this memory’s settings (TRACK, REC, PLAY, INPUT FX, TRACK FX, RHYTHM, NAME); [EXIT], [ENTER] and knobs [1]–[4] move through screens.',
-          'On the play screen, [ENTER] opens the MIXER, and [EXIT] shows the current track (its STOP button blinks green).',
+          'On the play screen, [ENTER] opens the MIXER. The manual says [EXIT] shows the current track (its STOP button blinks green); on this unit (firmware 1.50, tried 2026-11-15) nothing blinked.',
         ],
       },
       {
@@ -159,14 +160,14 @@ export const LOOPER_SECTIONS: LoopSection[] = [
         title: 'Overdub, undo, redo',
         hands: ['Press REC/PLAY while it plays: amber, you are overdubbing. Press again to go back to playing.', 'Undo the last pass: press UNDO/REDO, then that track’s REC/PLAY (green). Press it again (red) to redo.'],
         feet: [`${btn(2, 'A')} toggles overdub on track 1.`, `${btn(2, 'G')} undoes, and presses again redo, on the current track.`],
-        verify: ['Whether recording a track from bank 2 makes it the current track (undo, stop and the EX-P act on the current track).'],
+        verify: ['Tested 2026-11-15: recording a track from bank 2 makes it the current track (undo, stop and the EX-P act on the current track). How the play screen marks the current track is not confirmed yet.'],
       },
       {
         title: 'Stop and clear',
         hands: ['STOP stops a track; ALL START/STOP stops or restarts them all.', 'Hold STOP two seconds or more to clear the track.'],
         feet: [
           `${btn(2, 'N')} stops the current track. ${btn(2, 'F')} starts or stops every track.`,
-          `Clears are on page 2, out of the way: ${btn(2, 'I')} to ${btn(2, 'M')} clear tracks 1–5.`,
+          `Clears are on page 2, out of the way: ${btnHere(2, 'I')} to ${btnHere(2, 'M')} clear tracks 1–5.`,
         ],
       },
       {
@@ -193,12 +194,12 @@ export const LOOPER_SECTIONS: LoopSection[] = [
       },
       {
         title: 'Track 1: rhythm',
-        feet: [`${btn(30, 'C')} for 90 BPM, then ${btn(1, 'B')} (or ${btn(1, 'A')} for a clean part).`, `Bank 2: ${btn(2, 'A')}, four bars of Em–C–G–D, ${btn(2, 'A')}.`],
+        feet: [`${btn(30, 'C')} for 90 BPM, then ${btn(1, 'B')}, or ${btn(1, 'A')} for a clean part.`, `Bank 2: ${btnHere(2, 'A')}, four bars of Em–C–G–D, ${btnHere(2, 'A')} again.`],
       },
       {
         title: 'Track 2: bass',
         feet: [
-          `Fake bass: ${btn(36, 'A')}, neck pickup with the tone rolled off. Record with ${btn(36, 'F')} (bank 36 has its own track 1 and 2 buttons, so you never leave the bank). Play roots on beat 1 and 3.`,
+          `Fake bass: ${btn(36, 'A')}, neck pickup with the tone rolled off. Record with ${btn(36, 'F')}: bank 36 has its own track 1 and 2 buttons, so you never leave the bank. Play roots on beat 1 and 3.`,
           `Real bass on INST 1: ${btn(36, 'M')} sends the bass through the board; record with ${btn(36, 'F')}.`,
           `Back to guitar with ${btn(36, 'B')}.`,
         ],
@@ -269,7 +270,7 @@ export const LOOPER_SECTIONS: LoopSection[] = [
             ['REC', 'QUANTIZE', 'MEASURE', 'Pulls recording start and end onto bar lines (with rhythm, a sync track or MIDI sync).'],
             ['REC', 'AUTO REC', 'OFF', 'Starts recording when you start playing.'],
             ['PLAY', 'FADE TIME IN / OUT', '2 bars', 'Length of START/STOP MODE fades.'],
-            ['PLAY', 'ALL START TRK / ALL STOP TRK', 'all ON', 'Which tracks ALL START/STOP (and bank 2 F) affect.'],
+            ['PLAY', 'ALL START TRK / ALL STOP TRK', 'all ON', `Which tracks ALL START/STOP affect, from the panel and from ${btn(2, 'F')}.`],
             ['PLAY', 'LOOP LENGTH', 'AUTO', 'A fixed loop length for LOOP SYNC MODE = LOOP LENGTH.'],
           ],
         },
@@ -374,14 +375,14 @@ export const LOOPER_EXERCISES: LoopExercise[] = [
     id: 'ex-first',
     title: 'One clean loop by hand',
     minutes: 10,
-    steps: [`${btn(30, 'C')} (90 BPM), then ${btn(1, 'A')}.`, 'Record four bars of Em–C–G–D on track 1 with the RC-505 buttons.', 'Let it play four times. Listen to the seam between bar 4 and bar 1.', 'Stop, then hold STOP to clear.'],
+    steps: [`${btn(30, 'C')} for 90 BPM, then ${btn(1, 'A')}.`, 'Record four bars of Em–C–G–D on track 1 with the RC-505 buttons.', 'Let it play four times. Listen to the seam between bar 4 and bar 1.', 'Stop, then hold STOP to clear.'],
     done: 'Three loops in a row with no hiccup at the seam.',
   },
   {
     id: 'ex-feet',
     title: 'The same loop by foot',
     minutes: 10,
-    steps: [`Bank 2: ${btn(2, 'A')} to record and close, ${btn(2, 'N')} to stop, ${btn(2, 'I')} to clear.`, 'Hands stay on the guitar the whole time.'],
+    steps: [`Bank 2: ${btnHere(2, 'A')} to record and close, ${btnHere(2, 'N')} to stop, ${btnHere(2, 'I')} to clear.`, 'Hands stay on the guitar the whole time.'],
     done: 'You never looked at the RC-505.',
   },
   {
@@ -448,7 +449,7 @@ export const LOOPER_TROUBLE: { id: string; problem: string; checks: string[] }[]
   {
     id: 't-drift',
     problem: 'Loops drift against the Volcas',
-    checks: ['MENU → MIDI → SYNC CLOCK must be MIDI (it is AUTO from the factory).', 'Keep TEMPO SYNC ON for the tracks.', 'The MC8 clock must be running: tap 1 H, or enter a song bank that sends its tempo.'],
+    checks: ['MENU → MIDI → SYNC CLOCK must be MIDI (it is AUTO from the factory).', 'Keep TEMPO SYNC ON for the tracks.', `The MC8 clock must be running: tap ${btn(1, 'H')}, or enter a song bank that sends its tempo.`],
   },
   {
     id: 't-clock',
@@ -479,7 +480,7 @@ export const LOOPER_TROUBLE: { id: string; problem: string; checks: string[] }[]
     checks: [
       'The RC-505 fades the very start and end of a recording slightly: let a chord ring past the end and catch the tail on the next overdub pass (REC ACTION REC→DUB does this automatically).',
       'NightSky Persist and LVX DELAY TRAILS must be on, or scene changes cut the reverb and echoes before they reach the looper.',
-      'The ACS1 gate sits before the LVX and NightSky, so it never cuts their tails, but in gated scenes it does cut a quiet Tensor hold before it is recorded. Press the bank\u2019s GATE OFF button first (bank 3 S on the TEXTURE bank), or use a gate-off scene such as 1 F AMBIENT.',
+      `The ACS1 gate sits before the LVX and NightSky, so it never cuts their tails, but in gated scenes it does cut a quiet Tensor hold before it is recorded. Press the bank\u2019s GATE OFF button first (${btn(3, 'S')} on the TEXTURE bank), or use a gate-off scene such as ${btn(1, 'F')}.`,
     ],
   },
   {

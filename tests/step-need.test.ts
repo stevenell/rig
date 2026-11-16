@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BANKS } from '../src/data/mc8.ts';
-import { CAL_SECTION_NOW, CAL_STATUS, CAL_STEPS, CAL_TABLES, CAL_TICK_IDS, blockText, calNeedItems, calQuestions, calStatus, calStrings } from '../src/data/rc505-calibration.ts';
+import { CAL_MEM02_ROWS, CAL_SECTION_NOW, CAL_STATUS, CAL_STEPS, CAL_TABLES, CAL_TICK_IDS, blockText, calNeedItems, calQuestions, calStatus, calStrings } from '../src/data/rc505-calibration.ts';
 import { MEM_MC8_ROWS, MEM_STATUS, MEM_STEPS, MEM_TICK_IDS, memNeedItems } from '../src/data/rc505-memories.ts';
 import { calReport } from '../src/lib/rc505-cal-report.ts';
 import { memReport, memUnanswered } from '../src/lib/rc505-mem-report.ts';
@@ -64,10 +64,10 @@ test('revised steps keep their field ids; labels and order are an overlay', () =
   // Step 41: N only, TOGGLE first (memory 02 loads track FX A with SW MODE TOGGLE); O stays under the original.
   assert.deepEqual(CAL_STATUS['cal-41'].fields, ['s41-n-toggle', 's41-n-moment']);
   assert.match(blockText(CAL_STATUS['cal-41'].now), /SW MODE \*\*TOGGLE\*\*/);
-  assert.match(blockText(CAL_STATUS['cal-41'].now), /Skip \*\*O\*\*/);
+  assert.match(blockText(CAL_STATUS['cal-41'].now), /Skip \*\*page 2, switch G \(RHYTHM\)\*\*/);
   // Step 34: load 02, no WRITE; 35 skips C; 42 leaves 02 unwritten; 44 runs in 02.
   assert.match(blockText(CAL_STATUS['cal-34'].now), /memory \*\*02\*\*.*do \*\*not\*\* WRITE/);
-  assert.match(blockText(CAL_STATUS['cal-35'].now), /Skip \*\*C\*\*/);
+  assert.match(blockText(CAL_STATUS['cal-35'].now), /Skip \*\*page 1, switch C \(TRK3\)\*\*/);
   assert.match(blockText(CAL_STATUS['cal-42'].now), /Never WRITE in memory 02/);
   assert.match(blockText(CAL_STATUS['cal-44'].now), /In memory \*\*02\*\*/);
   for (const s of Object.values(CAL_STATUS)) assert.doesNotMatch(blockText(s.now ?? []), /\b97\b/);
@@ -79,21 +79,32 @@ test('revised steps keep their field ids; labels and order are an overlay', () =
 });
 
 test('the memory 02 bank 2 table agrees with the MC8 plan and with the memories page', () => {
-  const t = CAL_TABLES['mc8-bank2-mem02'];
+  // By plan key (CAL_MEM02_ROWS): the same buttons and CCs as the source table, and what the plan sends.
+  const t = CAL_MEM02_ROWS;
   const old = CAL_TABLES['mc8-bank2'];
-  assert.deepEqual(t.rows.map((r) => r.slice(0, 2)), old.rows.map((r) => r.slice(0, 2)), 'same buttons and CCs as the source table');
+  assert.deepEqual(t.map((r) => r.slice(0, 2)), old.rows.map((r) => r.slice(0, 2)), 'same buttons and CCs as the source table');
   const bank = BANKS.find((b) => b.n === 2)!;
-  for (const [button, cc] of t.rows) {
+  for (const [button, cc] of t) {
     if (button === 'A-E' || button === 'EX-P') continue;
     assert.equal(bank.presets.find((p) => p.key === button)?.msgs.find((m) => m.device === 'rc505' && m.action === 'Press')?.n, Number(cc), button);
+  }
+  // As shown: page and switch, then the name on the MC8 screen; never the plan key of page 2.
+  const shown = CAL_TABLES['mc8-bank2-mem02'];
+  assert.deepEqual(shown.head, ['Page, switch', 'Name on the MC8', 'CC', 'What it does in memory 02']);
+  assert.deepEqual(shown.rows.map((r) => r[0]), ['p1 A–E', 'p1 F', 'p1 G', 'p1 H', 'p2 A', 'p2 B', 'p2 C', 'p2 D', 'p2 E', 'p2 F', 'p2 G', 'EX-P pedal']);
+  assert.deepEqual(shown.rows.slice(3, 11).map((r) => r[1]), ['TAP', 'CLR1', 'CLR2', 'CLR3', 'CLR4', 'CLR5', 'STOP', 'RHYTHM']);
+  for (const [i, [button]] of t.entries()) {
+    if (button.length === 1) assert.equal(shown.rows[i][1], bank.presets.find((p) => p.key === button)!.name, button);
+    assert.deepEqual(shown.rows[i].slice(2), t[i].slice(1));
   }
   // H–N name the same targets as the memories page's table; O is the rhythm, not IN FX A.
   for (const r of MEM_MC8_ROWS.filter((x) => x.key !== 'O')) {
     const target = r.now.match(/\*\*(?:CUR\.TRK )?([A-Z. /]+?)\*\*/)![1];
-    assert.ok(t.rows.find((x) => x[0] === r.key)![2].includes(target), `${r.key}: ${target}`);
+    assert.ok(t.find((x) => x[0] === r.key)![2].includes(target), `${r.key}: ${target}`);
   }
-  assert.match(t.rows.find((x) => x[0] === 'O')![2], /^RHYTHM ST\/STP/);
-  assert.match(t.rows.find((x) => x[0] === 'N')![2], /BEAT REPEAT, off at load, SW MODE TOGGLE/);
+  assert.match(t.find((x) => x[0] === 'O')![2], /^RHYTHM ST\/STP/);
+  assert.match(t.find((x) => x[0] === 'N')![2], /BEAT REPEAT, off at load, SW MODE TOGGLE/);
+  assert.match(t.find((x) => x[0] === 'I')![2], /clears the current track/);
 });
 
 test('what is left on 2026-11-15: calibration 34–37, 40–42; nothing on the memories page', () => {
@@ -143,12 +154,12 @@ test('resolveNeed and leftLine', () => {
 test('the read scripts report needed-left apart from the raw tick count', () => {
   const cal = calReport({ checks: Object.fromEntries([...CAL_TICKED].map((id) => [id, true])), values: CAL_VALUES, files: [] });
   assert.match(cal, /^RC-505 calibration pass: 31 \/ 45 steps ticked, 13 \/ 13 table rows ticked\nStill needed: 7 steps left, about 14 minutes\.\n  - 34 Load memory 02 \(no WRITE\)\n/);
-  assert.match(cal, /Optional \(not counted\): 38 PLY\/STP \(button J\) · 39 MARK \(buttons K and L\)/);
+  assert.match(cal, /Optional \(not counted\): 38 PLY\/STP: page 2, switch B \(CLR2\) · 39 MARK: page 2, switch C \(CLR3\) and page 2, switch D \(CLR4\)/);
   assert.match(cal, /Not needed now: 32 PREFERENCE back to SYSTEM · 33 Load memory 01 and check the system settings · 43 /);
   assert.match(cal, /\[ \] 32  PREFERENCE back to SYSTEM  \(not needed\)/);
-  assert.match(cal, /\[ \] 38  PLY\/STP \(button J\)  \(optional\)/);
+  assert.match(cal, /\[ \] 38  PLY\/STP \(button J\)  \(optional: now “PLY\/STP: page 2, switch B \(CLR2\)”\)/);
   assert.match(cal, /\[ \] 43  Make nine test presets on the MC8  \(only if step 36 was not “5 then 1”, not needed now\)/);
-  assert.match(cal, /\[ \] 41  FX behaviour \(buttons N and O\)  \(revised: now “FX behaviour \(button N\)”\)/);
+  assert.match(cal, /\[ \] 41  FX behaviour \(buttons N and O\)  \(revised: now “FX behaviour: page 2, switch F \(STOP\)”\)/);
 
   const mem = memReport({ checks: Object.fromEntries([...MEM_TICKED].map((id) => [id, true])), values: MEM_VALUES, files: [] });
   assert.match(mem, /^RC-505 memories 02–06: 15 \/ 22 steps ticked\nStill needed: Nothing needed is left\.\nOptional \(not counted\): 15 /);

@@ -13,6 +13,7 @@
 import { LVX } from './lvx.ts';
 import { BANKS } from './mc8.ts';
 import { btn, type CourseLink } from './rig-course.ts';
+import { MC8_PAGE_UP } from '../lib/mc8-keys.ts';
 
 export type ExerciseTrack = 'guitar' | 'synth' | 'vocals';
 
@@ -94,7 +95,7 @@ export const EXERCISES: Exercise[] = [
       {
         id: 'bank',
         on: 'MC8',
-        do: `Go to bank 30 SETUP (bank up or down with C+D / A+B), page 2, and press ${btn(30, 'N')}.`,
+        do: `Go to bank 30 SETUP (bank up or down with C+D / A+B), go to page 2 (${MC8_PAGE_UP} together), and press ${btn(30, 'N')}.`,
         hear: 'The MC8 screen shows bank 36 BASS.',
         why: 'Bank 36 has the fake bass, tap tempo and RC-505 track buttons on one page, so you never leave it.',
       },
@@ -238,7 +239,7 @@ export const EXERCISES: Exercise[] = [
         hear: 'A driven amp, room reverb.',
         branches: [
           { when: 'Try instead', then: `${btn(1, 'D')} for a fuzzier wall, or ${btn(1, 'A')} for a clean part.` },
-          { when: 'Want a genre flavour?', then: `${btn(33, 'A')} (grunge) or ${btn(35, 'A')} (punk). Each genre bank has its own TAP and HOME< button.` },
+          { when: 'Want a genre flavour?', then: `${btn(33, 'A')} for grunge, or ${btn(35, 'A')} for punk. Each genre bank has its own TAP and HOME< button.` },
         ],
       },
       {
@@ -279,7 +280,7 @@ export const EXERCISES: Exercise[] = [
       },
     ],
     done: 'Bass and rhythm loop together and you can hear both.',
-    verify: ['Whether recording a track from bank 2 makes it the current track (the EX-P and undo act on the current track).'],
+    verify: ['Tested 2026-11-15: recording a track from bank 2 makes it the current track (the EX-P and undo act on the current track). How the play screen marks the current track is not confirmed yet.'],
     links: [{ href: '/learn/looper#layering', label: 'Layering a song' }],
   },
   {
@@ -421,7 +422,7 @@ export const EXERCISES: Exercise[] = [
       {
         id: 'phrase',
         on: 'MC8 · bank 33 + guitar',
-        do: `Go to bank 33 (${btn(30, 'K')} on bank 30 page 2) and press ${btn(33, 'D')}. Pick a simple clean phrase: a slow arpeggio across one chord, two bars long. Play it the same way each time from here on.`,
+        do: `Go to bank 33 with ${btn(30, 'K')}, and press ${btn(33, 'D')}. Pick a simple clean phrase: a slow arpeggio across one chord, two bars long. Play it the same way each time from here on.`,
         hear: 'Clean amp with the Elipse Classic Chorus.',
       },
       {
@@ -433,7 +434,7 @@ export const EXERCISES: Exercise[] = [
       {
         id: 'vibe',
         on: 'MC8 · bank 2, then 34',
-        do: `Clear track 5 with ${btn(2, 'M')}. Go to bank 34 (${btn(30, 'L')}), press ${btn(34, 'D')} for the 60s Vibe, and record the same phrase again on ${btn(2, 'E')}.`,
+        do: `Clear track 5 with ${btn(2, 'M')}. Go to bank 34 with ${btn(30, 'L')}, press ${btn(34, 'D')} for the 60s Vibe, and record the same phrase again on ${btn(2, 'E')}.`,
         hear: 'A throbbier, more seasick swirl than the chorus.',
         why: 'Same notes, different movement: you hear the effect, not the part.',
       },
@@ -465,7 +466,7 @@ export const EXERCISES: Exercise[] = [
       {
         id: 'nightsky',
         on: 'MC8 · bank 3',
-        do: `Still in bank 3: press ${btn(3, 'H')} (the NightSky sequencer, in time with the loop) or ${btn(3, 'G')}, and play the phrase into it.`,
+        do: `Still in bank 3: press ${btn(3, 'H')}, the NightSky sequencer in time with the loop, or ${btn(3, 'G')}, and play the phrase into it.`,
         hear: 'The reverb itself moves: rhythmic steps with SEQ, a slow shift with MORPH.',
         branches: [{ when: 'Hands free?', then: 'The NightSky sits on the desk beside the RC-505: turn its SIZE/PITCH or DECAY while the sequence runs. Re-pressing a scene puts the stored sound back.' }],
       },
@@ -670,12 +671,14 @@ export const exercisesFor = (track: ExerciseTrack) => EXERCISES.filter((e) => e.
 /** localStorage key the pages used before the ticks moved to the server; now the fallback cache (LEGACY_KEYS in src/lib/checks.ts). */
 export const EX_STORE = 'rig:exercises';
 
-const LABELS = BANKS.filter((b) => typeof b.n === 'number')
-  .flatMap((b) => b.presets.map((p) => `${b.n} ${p.key} ${p.name}`))
-  .sort((a, b) => b.length - a.length);
-const LABEL_RE = new RegExp(`(?<![\\w])(${LABELS.map((l) => l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\w])`, 'g');
+/** Every name a plan button shows on the MC8 screen, longest first, escaped for a regex. */
+const NAMES = [...new Set(BANKS.flatMap((b) => b.presets.map((p) => p.name)))]
+  .sort((a, b) => b.length - a.length)
+  .map((l) => l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+/** A button as btn() and btnHere() write it: "bank 36, page 1, switch A (FAKE BASS)" or "page 2, switch A (CLR1)". */
+const LABEL_RE = new RegExp(`(?<![\\w])((?:bank \\d{1,3}, )?page [123], switch [A-H] \\((?:${NAMES.join('|')})\\))`, 'g');
 
-/** Text split into plain runs and MC8 button labels ("36 A FAKE BASS"), so the page can show buttons as keys. */
+/** Text split into plain runs and MC8 button labels ("bank 36, page 1, switch A (FAKE BASS)"), so the page can show buttons as keys. */
 export function splitButtons(text: string): { text: string; key?: true }[] {
   const out: { text: string; key?: true }[] = [];
   let last = 0;

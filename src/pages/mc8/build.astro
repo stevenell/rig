@@ -12,10 +12,10 @@ import { STUDIO_FILES, STUDIO_FORMAT_NOTE, STUDIO_SENDS, STUDIO_TEST, studioSend
 import { ELIPSE_FACTORY } from '../../data/kernom';
 import { PF_SLOTS, pfRecipe } from '../../data/pitchfork';
 import { POG3_NEW } from '../../data/pog3';
+import { MC8_PAGES_LINE, bankButtonText, keyPage, keyShort, keyWhere } from '../../lib/mc8-keys';
 
 const PF_OPTIONAL = PF_SLOTS.filter((x) => !x.core);
 
-const page = (key: string) => Math.floor((key.charCodeAt(0) - 65) / 8) + 1;
 const STATUS = { new: 'badge ch', existing: 'badge', factory: 'badge exp' } as const;
 const STATUS_LABEL = { new: 'create', existing: 'existing: check / re-save', factory: 'factory' } as const;
 const gateText = (v: number) => (v === GATE.off ? 'gate off' : `gate ${v === GATE.heavy ? GATE.heavyDisplay : GATE.display}`);
@@ -53,9 +53,11 @@ const doneTotal = [...BUILD_TARGETS.map((t) => t.id), ...MANUAL_BUILDS.map((p) =
     <strong>How the BUILD banks work.</strong>
     <ul>
       <li>
-        Banks {BUILD_BANKS.map((b) => b.n).join(', ')} ({BUILD_TARGETS.length} buttons). Get there from bank 30 SETUP page 2: O = BUILD 1, P = BUILD 2, U = BUILD 3.
-        On each BUILD bank, page 3 W jumps to the next one (BUILD 3 back to BUILD 1) and X goes HOME.
+        Banks {BUILD_BANKS.map((b) => b.n).join(', ')} ({BUILD_TARGETS.length} buttons). Get there from bank 30 SETUP: page 2, switch G (BUILD 1),
+        page 2, switch H (BUILD 2) and page 3, switch E (BUILD 3).
+        On each BUILD bank, page 3, switch G jumps to the next one (BUILD 3 back to BUILD 1) and page 3, switch H goes HOME.
       </li>
+      <li>{MC8_PAGES_LINE}</li>
       <li>
         Each button turns the other MIDI pedals off and the NightSky off (so you hear the pedal alone), keeps the ACS1 on, and loads the amp the
         slot is played with: ACS1 preset, boost and gate CC{GATE.cc} copied from the first scene that uses it. Then it loads the target slot
@@ -146,9 +148,9 @@ const doneTotal = [...BUILD_TARGETS.map((t) => t.id), ...MANUAL_BUILDS.map((p) =
           <article class="card build-item" data-id={t.id} id={t.id} style={doneStyle(t.id)}>
             <div class="preset-head">
               <input type="checkbox" class="done" aria-label={`Done: ${t.button}`} style="width:22px;height:22px;flex:none" checked={isDone(t.id)} autocomplete="off" />
-              <span class={page(t.key) === 2 ? 'key p2' : 'key'}>{t.bank} {t.key}</span>
+              <span class={keyPage(t.key) > 1 ? 'key p2' : 'key'} title={`bank ${t.bank}, ${keyWhere(t.key)}`}>{keyShort(t.key)}</span>
               <span class="preset-name">{t.button}</span>
-              <small>page {page(t.key)}</small>
+              <small>bank {t.bank}, {keyWhere(t.key)}</small>
               <span class={STATUS[t.status]}>{STATUS_LABEL[t.status]}</span>
               <span class={t.gate === GATE.off ? 'badge' : 'badge warn'}>{gateText(t.gate)}</span>
             </div>
@@ -156,7 +158,7 @@ const doneTotal = [...BUILD_TARGETS.map((t) => t.id), ...MANUAL_BUILDS.map((p) =
               <dt>Pedal</dt><dd><a href={`/gear/${t.device}`}>{nameOf(t.device)}</a> · {t.slotLabel}</dd>
               <dt>Save as</dt><dd><strong>{t.name}</strong> <small class="muted">(MC8 long name: {t.longName})</small></dd>
               <dt>Target</dt><dd>{t.settings} <a href={t.settingsHref}>Full settings →</a></dd>
-              <dt>Amp from</dt><dd>bank {t.context}{t.usedIn.length > 1 && <small class="muted"> · also used in {t.usedIn.filter((u) => u !== t.context).join(', ')}</small>}</dd>
+              <dt>Amp from</dt><dd>{t.context}{t.usedIn.length > 1 && <small class="muted"> · also used in {t.usedIn.filter((u) => u !== t.context).join(' · ')}</small>}</dd>
             </dl>
             <ol class="tight" style="padding-left:18px">{t.how.map((s) => <li>{s}</li>)}</ol>
             {studioSendFor(t.device, t.slot) && (
@@ -180,8 +182,8 @@ const doneTotal = [...BUILD_TARGETS.map((t) => t.id), ...MANUAL_BUILDS.map((p) =
 
   <h2 id="pitch-fork">Pitch Fork+ presets (by hand, no button)</h2>
   <p class="muted">
-    No MIDI, so the MC8 cannot load these. Build them on the pedal. The rest of the board can sit on any BUILD button (e.g. 37 A ACS CLEAN), or
-    the scene that uses the preset. Full recipes, the slot plan and "my tweaks" notes:
+    No MIDI, so the MC8 cannot load these. Build them on the pedal. The rest of the board can sit on any BUILD button, for example
+    {bankButtonText(BUILD_TARGETS[0].bank, BUILD_TARGETS[0].key, BUILD_TARGETS[0].button)}, or the scene that uses the preset. Full recipes, the slot plan and "my tweaks" notes:
     <a href="/gear/pitch-fork-plus/settings">Pitch Fork+ settings to try</a>.
   </p>
   {

@@ -114,7 +114,7 @@ test('ACS1 gate on each build button is the preset\u2019s own threshold; scenes 
 
 test('non-ACS1 buttons replay the amp of the scene that uses the slot', () => {
   const ridgeTight = BUILD_TARGETS.find((t) => t.id === 'ridge-3')!;
-  assert.equal(ridgeTight.context, '31 A RHYTHM');
+  assert.equal(ridgeTight.context, 'bank 31, page 1, switch A (RHYTHM)');
   assert.ok(ridgeTight.msgs.some((m) => m.device === 'acs1' && m.type === 'PC' && m.n === 3));
   assert.equal(ridgeTight.gate, GATE.heavy);
   const fake = BUILD_TARGETS.find((t) => t.id === 'pog3-93')!;

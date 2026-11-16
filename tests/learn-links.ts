@@ -16,6 +16,7 @@ import { POG3_NEW } from '../src/data/pog3.ts';
 import { PF_RECIPES } from '../src/data/pitchfork.ts';
 import { LESSONS, MC8_OVERVIEW } from '../src/data/rig-course.ts';
 import { SETUP_SECTIONS, SETUP_STEPS } from '../src/data/setup.ts';
+import { keyAt } from '../src/lib/mc8-keys.ts';
 
 const ALL_BANKS = [...BANKS, ...BUILD_BANKS];
 
@@ -73,23 +74,45 @@ export const strings = (v: unknown): string[] =>
 
 const NOT_A_BANK = /(?:track|Track|tracks|INST|MIC|slot|Slot|slots|preset|Preset|presets|PC|CC|memory|ASSIGN|knob|onboard|Onboard|session|bank \d+–)\s$/;
 
+const presetAt = (bank: number, page: number, sw: string) => ALL_BANKS.find((b) => b.n === bank)?.presets.find((x) => x.key === keyAt(page, sw));
+const near = (text: string, at: number) => text.slice(Math.max(0, at - 10), at + 50);
+const PLAN_NAMES = [...new Set(ALL_BANKS.flatMap((b) => b.presets.map((p) => p.name)))].sort((a, b) => b.length - a.length).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+/** "31 A RHYTHM": bank number, plan letter, then a name some button carries. */
+const OLD_FORM = new RegExp(`(?<![\\w./–-])(\\d{1,2}) ([A-X]) (?:${PLAN_NAMES.join('|')})(?![\\w])`, 'g');
+
 /**
- * Every "31 A RHYTHM"-style reference must be a real button whose name follows
- * the key, and every "bank 36 C" must exist. Returns how many were checked.
+ * MC8 buttons are written the way they are found at the pedal (src/lib/mc8-keys.ts):
+ * "bank 31, page 1, switch A (RHYTHM)", "page 2, switch A (CLR1)" where the bank is
+ * named nearby, and "bank 36 p1 C" in tables. Every one must be a real button with
+ * that name. The plan's key letters ("31 A RHYTHM", "bank 36 C", "2 I") are not a
+ * way to write a button any more: I–X mean nothing at the pedal. Returns how many
+ * references were checked.
  */
 export function checkButtons(text: string, where: string): number {
   let n = 0;
-  for (const m of text.matchAll(/(?<![\w./–-])(\d{1,2}) ([A-X])(?= [A-Z0-9])/g)) {
+  // Full form, with the bank: the button exists and carries that name.
+  for (const m of text.matchAll(/\bbank (\d{1,3}), page ([123]), switch ([A-H])(?: \(([^)]+)\))?/gi)) {
+    const p = presetAt(Number(m[1]), Number(m[2]), m[3]);
+    assert.ok(p, `${where}: no MC8 button at bank ${m[1]}, page ${m[2]}, switch ${m[3]} (in "${near(text, m.index!)}")`);
+    if (m[4]) assert.equal(m[4], p!.name, `${where}: bank ${m[1]}, page ${m[2]}, switch ${m[3]} is ${p!.name} (in "${near(text, m.index!)}")`);
+    n++;
+  }
+  // Without the bank: some bank has that name on that page and switch.
+  for (const m of text.matchAll(/(?<!bank \d{1,3}, )\bpage ([123]), switch ([A-H]) \(([^)]+)\)/gi)) {
+    const key = keyAt(Number(m[1]), m[2]);
+    assert.ok(ALL_BANKS.some((b) => b.presets.some((x) => x.key === key && x.name === m[3])), `${where}: no bank has ${m[3]} on page ${m[1]}, switch ${m[2]} (in "${near(text, m.index!)}")`);
+    n++;
+  }
+  // Short form with the bank: "bank 36 p1 C".
+  for (const m of text.matchAll(/\bbank (\d{1,3}) p([123]) ([A-H])\b/g)) {
+    assert.ok(presetAt(Number(m[1]), Number(m[2]), m[3]), `${where}: no MC8 button bank ${m[1]} p${m[2]} ${m[3]}`);
+    n++;
+  }
+  // The old forms are gone: a bank number, a plan letter and a name from the plan ("9 V DC" and "2 A USB" are not buttons).
+  for (const m of text.matchAll(OLD_FORM)) {
     if (NOT_A_BANK.test(text.slice(Math.max(0, m.index! - 12), m.index!))) continue;
-    const bank = ALL_BANKS.find((b) => b.n === Number(m[1]));
-    const p = bank?.presets.find((x) => x.key === m[2]);
-    assert.ok(p, `${where}: no MC8 button ${m[1]} ${m[2]} (in "${text.slice(m.index!, m.index! + 40)}")`);
-    assert.ok(text.slice(m.index! + m[0].length + 1).startsWith(p!.name), `${where}: ${m[1]} ${m[2]} is ${p!.name} (in "${text.slice(m.index!, m.index! + 40)}")`);
-    n++;
+    assert.fail(`${where}: "${m[0]}" names a button by its plan key (in "${near(text, m.index!)}")`);
   }
-  for (const m of text.matchAll(/\bbank (\d{1,2}) ([A-X])\b/g)) {
-    assert.ok(ALL_BANKS.find((b) => b.n === Number(m[1]))?.presets.some((x) => x.key === m[2]), `${where}: no MC8 button bank ${m[1]} ${m[2]}`);
-    n++;
-  }
+  for (const m of text.matchAll(/\bbank (\d{1,3}) ([A-X])\b/g)) assert.fail(`${where}: "${m[0]}" names a button by its plan key (in "${near(text, m.index!)}")`);
   return n;
 }

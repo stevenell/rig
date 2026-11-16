@@ -5,6 +5,7 @@ import ChangeList from '../../../components/ChangeList.astro';
 import Notes from '../../../components/Notes.astro';
 import { getBackup, listBackups, listNotes, listNotesByPrefix } from '../../../lib/db';
 import { TOGGLE_NAMES, actionName, describeFull, diffSnapshots, isUsed, presetRef, type Msg } from '../../../lib/mc8';
+import { MC8_PAGES_LINE, isMc8Key, keyPage, keyWhere, slotShort } from '../../../lib/mc8-keys';
 
 const id = Astro.params.id!;
 const backup = await getBackup(env.DB, id);
@@ -69,6 +70,7 @@ const desc = (m: Msg, ctx: Msg['ctx']) => describeFull({ ...m, ctx: m.ctx ?? ctx
   <p class="muted">
     {showAll ? <a href="?">Show only presets with messages</a> : <a href="?all=1">Show empty presets too</a>}
   </p>
+  <p class="muted">{MC8_PAGES_LINE} The grey <code>mc8:</code> reference next to a name is the note key; it keeps the editor’s preset letter.</p>
   {
     snap.banks.map((bank) => {
       const presets = bank.presets.filter((p) => showAll || isUsed(p) || notesFor(presetRef(bank.index, p.letter)).length);
@@ -90,7 +92,7 @@ const desc = (m: Msg, ctx: Msg['ctx']) => describeFull({ ...m, ctx: m.ctx ?? ctx
             return (
               <div class="preset">
                 <div class="preset-head">
-                  <span class={`key${'IJKLMNOPTUV'.includes(p.letter) ? ' p2' : ''}`}>{p.letter}</span>
+                  <span class={`key${isMc8Key(p.letter) && keyPage(p.letter) > 1 ? ' p2' : ''}`} title={isMc8Key(p.letter) ? keyWhere(p.letter) : undefined}>{slotShort(p.letter)}</span>
                   <span class="preset-name">{p.shortName || '—'}</span>
                   {p.toggleName && <small>/ {p.toggleName}</small>}
                   {p.toToggle && <span class="badge">toggle</span>}

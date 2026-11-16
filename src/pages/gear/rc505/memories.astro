@@ -16,6 +16,8 @@ import {
   MEM_INTRO,
   MEM_LIST,
   MEM_MC8_ROWS,
+  memButton,
+  memWhere,
   MEM_MEMORIES,
   MEM_ROLLBACK,
   MEM_SECTIONS,
@@ -32,6 +34,7 @@ import { fmtMB } from '../../../lib/form-files';
 import { formSpec } from '../../../lib/form-specs';
 import { loadFormFiles, loadFormValues } from '../../../lib/forms-db';
 import { NEED_LABEL, itemDone, progress } from '../../../lib/step-need';
+import { MC8_PAGES_LINE } from '../../../lib/mc8-keys';
 
 // Ticks (rig_checks), answers (rig_form_values) and the upload (rig_form_files) are saved on the rig,
 // so the laptop, the phone and the PC show the same page.
@@ -122,13 +125,15 @@ const filesData = safe({ form: MEM_FORM, spec: formSpec(MEM_FORM)!.files, labels
               <div class="flag danger" id="sec-mc8">
                 <h2 style="margin-top:0">H. MC8 bank 2 in memories 02–06</h2>
                 <p>
-                  The MC8 is still on the old plan. Its bank 2 labels match memory 01, and they stay right there. In memories 02–06, buttons <strong>H–N</strong> trigger the
-                  Option A targets instead, until MC8 plan v12 is loaded. Buttons A–G (and O) do what they always did.
+                  The MC8 is still on the old plan. Its bank 2 names match memory 01, and they stay right there. In memories 02–06, the seven buttons from
+                  <strong>{memButton('H')}</strong> to <strong>{memButton('N')}</strong> trigger the Option A targets instead, until MC8 plan v12 is loaded. Page 1, switches
+                  A–G, and {memButton('O')} do what they always did.
                 </p>
+                <p>{MC8_PAGES_LINE}</p>
                 <div class="table-wrap">
                   <table class="tight cal-table">
-                    <thead><tr><th>Button</th><th>CC</th><th>Label today</th><th>In memories 02–06</th></tr></thead>
-                    <tbody>{MEM_MC8_ROWS.map((r) => <tr><td class="num">{r.key}</td><td class="num">{r.cc}</td><td>{r.label}</td><td set:html={calHtml(r.now)} /></tr>)}</tbody>
+                    <thead><tr><th>Page, switch</th><th>Name on the MC8</th><th>CC</th><th>In memories 02–06</th></tr></thead>
+                    <tbody>{MEM_MC8_ROWS.map((r) => <tr><td class="num">{memWhere(r.key)}</td><td>{r.label}</td><td class="num">{r.cc}</td><td set:html={calHtml(r.now)} /></tr>)}</tbody>
                   </table>
                 </div>
               </div>

@@ -6,6 +6,7 @@ import { PLAN_VERSION } from '../../../data/mc8';
 import { LAB_NAMES, isLabBank, labBank } from '../../../data/mc8-lab';
 import { LAB_STATUSES, STATUS_LABEL, groupLabNotes, isLabStatus, labNotesMarkdown, type LabNote as Note } from '../../../lib/lab-notes';
 import { listLabNotes } from '../../../lib/lab-notes-db';
+import { MC8_PAGES_LINE, keyShort } from '../../../lib/mc8-keys';
 
 let all: Note[] = [];
 let dbError = '';
@@ -54,6 +55,7 @@ const mdData = JSON.stringify({
     Findings from the board, by bank then key, oldest first. Open notes are the list for the next plan version: mark each one applied
     (with the version) or won&rsquo;t fix once it is dealt with.
   </p>
+  <p class="muted">{MC8_PAGES_LINE}</p>
   {dbError && <div class="flag">Database not ready: <code>{dbError}</code>.</div>}
   {error && <div class="flag" role="alert">Not saved: {error}</div>}
 
@@ -89,7 +91,7 @@ const mdData = JSON.stringify({
             return (
               <div class="preset">
                 <div class="preset-head">
-                  {b && key ? <span class="key">{key}</span> : <span class="badge">{b ? 'whole bank' : key}</span>}
+                  {b && key ? <span class="key">{keyShort(key)}</span> : <span class="badge">{b ? 'whole bank' : key}</span>}
                   {k?.name && <span class="preset-name">{k.name}</span>}
                 </div>
                 {notes.map((n) => <LabNote note={n} actions returnTo={returnTo} />)}

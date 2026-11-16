@@ -40,7 +40,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
 
   <div class="flag tip">
     <strong>Gate rule.</strong> The ACS1 sits after the Tensor, so its noise gate can cut Tensor holds; the LVX and the desk NightSky come after it, so delay and reverb tails and freezes always ring out.
-    Gate <strong>on at {GATE.display}</strong> in every scene (clean, crunch, fuzz, lead), <strong>{GATE.heavyDisplay}</strong> in the heavy ones (METAL, HARDCORE, SWEDEATH), and <strong>off</strong> only where the point is a Tensor hold or a slow swell (HOME F, G, Q, S; STEREO L) and in the bass scenes.
+    Gate <strong>on at {GATE.display}</strong> in every scene (clean, crunch, fuzz, lead), <strong>{GATE.heavyDisplay}</strong> in the heavy ones (METAL, HARDCORE, SWEDEATH), and <strong>off</strong> only where the point is a Tensor hold or a slow swell (HOME AMBIENT, GLITCH, SHIMMER and ORGAN; STEREO SWELL) and in the bass scenes.
     Off is also a button: <strong>GATE OFF</strong> in each bank opens it (threshold 0) and a second press puts that bank's threshold back. Every MC8 scene sends
     the ACS1 preset, then boost, then CC{GATE.cc} ({GATE.on} = {GATE.display}, {GATE.heavy} = {GATE.heavyDisplay}, {GATE.off} = off), so a heavy bank's threshold never leaks into HOME.
   </div>
@@ -117,7 +117,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
   <h3>ACS1 MkII</h3>
   <div class="card">
     <ol class="tight">
-      <li>Select the slot: press a scene that sends its PC (e.g. METAL A sends PC 3), or Global Sound menu (Left + Middle encoders) → Preset → bank → slot.</li>
+      <li>Select the slot: press a scene that sends its PC (bank 31 METAL, page 1, switch A sends PC 3), or Global Sound menu (Left + Middle encoders) → Preset → bank → slot.</li>
       <li>Dial in the amp, gain, EQ and cab with the knobs; Amp EQ, Out EQ, Room and Gate are in the same Global Sound menu.</li>
       <li>Gate: Threshold as marked below ({GATE.display}, or {GATE.heavyDisplay} in the METAL, HARDCORE and SWEDEATH presets); Release short (about 20–30%) to start.</li>
       <li>Boost amount (optional): press Boost, set Gain/Volume, press Boost again to confirm.</li>
@@ -174,7 +174,7 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
     </table>
   </div>
   <ul class="tight muted">
-    <li>Kernom MIDI slot: preset LED off, hold ON/OFF until the slow blue blink, then send the PC. MC8 bank 30 SETUP, presets Q–T, send exactly those PCs and nothing else.</li>
+    <li>Kernom MIDI slot: preset LED off, hold ON/OFF until the slow blue blink, then send the PC. MC8 bank 30 SETUP, page 3, switches A–D, send exactly those PCs and nothing else.</li>
     <li>POG3: set the sliders and buttons, then hold the NavCoder about 1 s and pick the preset number. The MC8 loads it with CC81 = preset − 1.</li>
     <li>LVX: build each slot from its recipe on <a href="/gear/lvx/presets">the slot map</a>, then hold C3 → SAVE AS → hold C3. The MC8 loads it with PC = preset number and CC14 = 127 (PC 0 is bypass, never sent).</li>
     <li>
@@ -188,10 +188,10 @@ const STATE: Record<PedalState, { label: string; cls: string }> = {
     <strong>Unverified / to confirm</strong>
     <ul>
       <li>ACS1 gate per preset: the manual says Out EQ and Amp EQ are stored per preset but says nothing about the gate. Save it in each preset anyway; the MC8 sends CC{GATE.cc} in every scene either way.</li>
-      <li>ACS1 gate scale (unverified): CC {GATE.on} assumes the threshold shows 0.0–10.0 (7.3 / 10 × 127), and the heavy CC {GATE.heavy} is the same assumption at the top of the scale (10.0 / 10 × 127). After HOME A, open the Gate menu and check it reads {GATE.display}; after METAL A it should read {GATE.heavyDisplay}. If the screen uses another range, both values need re-deriving.</li>
+      <li>ACS1 gate scale (unverified): CC {GATE.on} assumes the threshold shows 0.0–10.0 (7.3 / 10 × 127), and the heavy CC {GATE.heavy} is the same assumption at the top of the scale (10.0 / 10 × 127). After the HOME scene (bank 1, page 1, switch A), open the Gate menu and check it reads {GATE.display}; after the METAL RHYTHM scene (bank 31, page 1, switch A) it should read {GATE.heavyDisplay}. If the screen uses another range, both values need re-deriving.</li>
       <li>Threshold 0 = gate effectively off (inferred). There is no gate on/off CC.</li>
       <li>Kernom knob names come from the CC map; MOOD and ELECTRICITY zones are described in the manuals only loosely, so set them by ear.</li>
-      <li>SETUP Q–T are on the third page; on the MC8 Pro, check how your firmware reaches it (or press the scene that sends the PC instead).</li>
+      <li>Those four SETUP buttons are on page 3 (page up twice from page 1: B+C together each time); if the MC8 Pro does not get there, press the scene that sends the PC instead.</li>
     </ul>
   </div>
 </RigLayout>

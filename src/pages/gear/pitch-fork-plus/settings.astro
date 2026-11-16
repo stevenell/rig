@@ -4,6 +4,7 @@ import RigLayout from '../../../layouts/RigLayout.astro';
 import Notes from '../../../components/Notes.astro';
 import { gearById } from '../../../data/gear';
 import { BANKS } from '../../../data/mc8';
+import { buttonText } from '../../../lib/mc8-keys';
 import {
   PF_FACTS,
   PF_RECIPES,
@@ -30,7 +31,8 @@ const notesFor = (slot: number) => notes.filter((n) => n.ref === pfNoteRef(slot)
 const guitar = (id: string) => gearById(id)?.name ?? id;
 const bankName = (n: number | string) => BANKS.find((b) => b.n === n)?.name ?? '';
 const keyName = (n: number | string, key?: string) => (key ? BANKS.find((b) => b.n === n)?.presets.find((p) => p.key === key)?.name ?? '' : '');
-const mc8Label = (n: number | string, key?: string) => `${typeof n === 'number' ? 'bank ' + n : 'song banks ' + n} ${bankName(n)}${key ? ` ${key} ${keyName(n, key)}` : ''}`.trim();
+/** "bank 33 GRUNGE, page 2, switch E (DOUBLE)"; a whole bank or the song banks without a key. */
+const mc8Label = (n: number | string, key?: string) => `${typeof n === 'number' ? 'bank ' + n : 'song banks ' + n} ${bankName(n)}`.trim() + (key ? `, ${buttonText(key, keyName(n, key))}` : '');
 const mc8Href = (n: number | string) => `/mc8#bank-${n}`;
 const sharedWith = (slot: number) => PF_RECIPES.filter((r) => r.shares && r.slot === slot);
 ---
