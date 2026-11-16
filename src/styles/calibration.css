@@ -26,6 +26,25 @@
 .cal .added::before { content: "Tip: "; font-weight: 600; }
 .cal #menus > summary { color: var(--text); font-size: 1rem; }
 
+/* What to press and what the display shows: from the manuals, kept apart from the procedure's own words. */
+.cal .nav-help {
+  border: 1px solid var(--line); border-left: 3px solid var(--accent-2); border-radius: 0 10px 10px 0;
+  background: var(--surface-2); padding: 10px 14px; margin: 8px 0 12px; font-size: 0.95rem; scroll-margin-top: 130px;
+}
+.cal .nav-help > summary { cursor: pointer; color: var(--text); font-size: 1rem; }
+.cal .nav-help > summary small, .cal .nav-help h3 small { color: var(--muted); font-weight: 400; }
+.cal .nav-help h3 { margin: 0 0 6px; }
+.cal .nav-help p { margin: 8px 0 0; }
+.cal .nav-help strong { color: var(--accent); }
+.cal .nav-help > summary strong, .cal .how > strong { color: var(--accent-2); }
+.cal .nav-sub { color: var(--muted); font-size: 0.93rem; }
+.cal .sub-head { font-weight: 600; color: var(--text); }
+.cal ol.presses { padding-left: 1.4em; }
+.cal ol.presses li { margin: 3px 0; }
+.cal .how { border-left: 3px solid var(--accent-2); padding: 4px 10px; margin: 0 0 8px; font-size: 0.92rem; }
+.cal .how ul { margin: 2px 0 0; }
+.cal .write-how { display: block; margin-top: 4px; }
+
 /* Steps: a big tick box, the words, then the answers. */
 .cal .step { padding: 0; scroll-margin-top: 130px; }
 .cal .step.has-write { border-color: rgba(251, 191, 36, 0.45); }

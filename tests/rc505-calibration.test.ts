@@ -20,6 +20,7 @@ import {
   CAL_TICK_IDS,
   CAL_UPLOAD,
   CAL_WARNINGS,
+  CAL_WRITE,
   GENERAL_NOTES,
   LIST_SEP,
   MIXER_FIELDS,
@@ -31,6 +32,7 @@ import {
   noteFieldId,
   sectionTicks,
   stepNoteField,
+  writeReminder,
   type CalField,
 } from '../src/data/rc505-calibration.ts';
 import { CHECK_LISTS, isCheckItem, isCheckList } from '../src/lib/checks.ts';
@@ -202,8 +204,8 @@ test('tick ids are permanent: ticks saved under them must keep finding their ste
   assert.deepEqual(CAL_SECTIONS.flatMap(sectionTicks), CAL_TICK_IDS);
 });
 
-test('each step says what the source says, word for word (four steps are reworded on purpose)', () => {
-  assert.deepEqual(Object.keys(REWORDED).map(Number), [3, 4, 31, 34]);
+test('each step says what the source says, word for word (six steps are reworded on purpose)', () => {
+  assert.deepEqual(Object.keys(REWORDED).map(Number), [3, 4, 6, 22, 31, 34]);
   for (const s of CAL_STEPS) {
     const src = SOURCE.steps.get(s.n)!;
     const mine = norm(blockText(s.body));
@@ -238,6 +240,12 @@ test('the reworded steps: laptop folders instead of desktop paths, the page inst
     at = i;
   }
   for (const part of order.filter((p) => !/laptop|pre-calibration\\/.test(p))) assert.ok(src(4).toLowerCase().includes(part.toLowerCase()), `step 4 source has "${part}"`);
+
+  // 6: the first WRITE says which presses are "together" and that knob [1] is pressed; the rest is as written.
+  assert.equal(step(6).replace('press [EXIT] and [ENTER] together → press knob [1] (under WRITE on the display)', '[EXIT] + [ENTER] → knob [1] (WRITE)'), src(6));
+
+  // 22: only the remark in brackets changed. In MULTI the beat FX are limited to FX A (Parameter Guide p.43); they do not "need" MULTI.
+  assert.equal(step(22).replace('(in MULTI the beat FX can only go on slot A)', '(beat FX need MULTI)'), src(22));
 
   // 31: same, and the notes.txt file is replaced by the notes on the page.
   assert.match(src(31), /Put a notes\.txt beside it listing anything skipped or shown differently\./);
@@ -312,24 +320,34 @@ test('the MC8 bank 2 table agrees with the plan: each button sends that CC on th
   }
 });
 
-test('everything outside the steps is there too: notes between steps verbatim, four paragraphs reworded', () => {
-  const reworded = [/^Purpose:/, /^Navigation used below/, /^If an option below does not exist/, /^Report back:/];
+test('everything outside the steps is there too: notes between steps verbatim, five paragraphs reworded', () => {
+  const reworded = [/^Purpose:/, /^Navigation used below/, /^If an option below does not exist/, /^Bank-level settings are on the BANK page/, /^Report back:/];
   const changed: string[] = [];
   for (const p of SOURCE.loose) {
     if (ALL.includes(norm(p))) continue;
     assert.ok(reworded.some((r) => r.test(p)), `not on the page: "${p.slice(0, 80)}"`);
     changed.push(p);
   }
-  assert.equal(changed.length, reworded.length, 'exactly the four expected paragraphs differ');
+  assert.equal(changed.length, reworded.length, 'exactly the five expected paragraphs differ');
   for (const b of bolds(SRC)) assert.ok(ALL.includes(norm(b)), `value "${b}" is nowhere on the page`);
 
   // Purpose → "What this is and why".
   const intro = norm(CAL_INTRO.join(' '));
   for (const q of [/scratch memory 98/, /copy of memory 01/, /back the unit up before and after/, /template, guitar loop, band layer, karaoke, practice/, /Option A/, /memory 97/, /H–O/]) assert.match(intro, q);
   assert.ok(intro.includes('Memories 97 and 98 are empty in the 2026-11-08 backup (no audio, factory settings).'));
-  // Navigation: the manual pages, then the five lines as written.
+  // Navigation: the manual pages, then the five lines as written (what to press is added under them).
   assert.match(norm(CAL_NAV.ref), /Owner's Manual p\.4, p\.13-17/);
   assert.equal(CAL_NAV.items.length, 5);
+  for (const p of SOURCE.loose.slice(SOURCE.loose.findIndex((x) => /^Navigation used below/.test(x)) + 1).slice(0, 5)) {
+    assert.ok(CAL_NAV.items.some((i) => norm(i.text) === norm(p)), `navigation line changed: "${p.slice(0, 50)}"`);
+  }
+  // Section 6's three lines (the "BANK page", per slot, change bank) became "Finding your way around":
+  // every setting they name is still named, and the bank switch is as the manual has it.
+  const nav6 = norm(blockText(CAL_SECTIONS[6].nav!.blocks));
+  for (const name of ['BANK', 'SW', 'MODE', 'FX TARGET', 'FX A', 'SW MODE', 'INSERT', 'FX TYPE']) assert.ok(nav6.includes(name), `section 6 help names ${name}`);
+  assert.match(nav6, /Hold \[EDIT\] until one of \[A\]-\[D\] lights blue/);
+  assert.match(nav6, /Press the letter of the bank you want/);
+  assert.match(nav6, /Press \[EDIT\] once, briefly, to finish/);
   // Skipped options go into the step note instead of notes.txt.
   assert.ok(CAL_SKIP_RULE.startsWith('If an option below does not exist or will not take the value, skip it and note what the screen offered'));
   // Report back: folder names, notes, steps 36–44, all on the page.
@@ -359,6 +377,83 @@ test('warnings stay prominent: destination 98 (or 97), never 01, never power off
   assert.match(page, /class="flag danger" id="warnings"/);
   assert.match(page, /the destination must say <strong>\{st\.write\}<\/strong>\. Never 01\./);
   assert.ok(page.indexOf('id="warnings"') < page.indexOf('CAL_SECTIONS.map((s) => ('), 'the warnings come before the steps');
+});
+
+// ───────────── what to press (from the manuals, kept apart from the source's words) ─────────────
+
+test('WRITE is spelled out once, and every step that WRITEs carries the short reminder with its own destination', () => {
+  assert.equal(CAL_WRITE.steps.length, 4);
+  assert.match(CAL_WRITE.ref, /Owner’s Manual p\.12/);
+  const how = norm(CAL_WRITE.steps.join(' '));
+  assert.match(how, /^Press \[EXIT\] and \[ENTER\] at the same time/);
+  assert.match(how, /WRITE on the left, CLEAR on the right/);
+  assert.match(how, /Press knob \[1\]/);
+  assert.match(how, /Never knob \[3\] or \[4\]: they are under CLEAR, which erases a memory/);
+  assert.match(how, /Turn any of the knobs \[1\]-\[4\] until the number is the destination/);
+  assert.match(how, /then press \[ENTER\]\. "EXECUTING\.\.\." shows while it saves: do not power off/);
+  assert.match(norm(CAL_WRITE.notes.join(' ')), /To back out before \[ENTER\]: press \[EXIT\]/);
+
+  for (const dest of [98, 97]) {
+    const r = norm(writeReminder(dest));
+    assert.match(r, /^\[EXIT\] \+ \[ENTER\] together → press knob \[1\]/);
+    assert.ok(r.includes(`until the number says ${dest} → [ENTER]`), r);
+    assert.doesNotMatch(r, /\b01\b/);
+  }
+  const page = readPage('gear/rc505/calibration.astro');
+  assert.equal(CAL_WRITE.id, 'write-how');
+  assert.match(page, /<div class="nav-help" id="write-how">/);
+  assert.match(page, /calHtml\(writeReminder\(st\.write\)\)/, 'the reminder names the step’s own destination');
+  assert.match(page, /href=\{`#\$\{CAL_WRITE\.id\}`\}/);
+  assert.ok(page.indexOf('id="write-how"') < page.indexOf('CAL_SECTIONS.map((s) => ('), 'the full WRITE steps come before the sections');
+  checkLink(`${CAL_PAGE}#${CAL_WRITE.id}`, 'WRITE reminder');
+});
+
+test('sections 6, 7 and 8 open with "Finding your way around"; steps say where to press without touching a value', () => {
+  assert.deepEqual(CAL_SECTIONS.filter((s) => s.nav).map((s) => s.id), ['sec-6', 'sec-7', 'sec-8']);
+  for (const s of CAL_SECTIONS.filter((x) => x.nav)) {
+    assert.equal(s.nav!.title, 'Finding your way around');
+    assert.match(s.nav!.ref, /Owner’s Manual p\.[\d, p.]+ · Parameter Guide p\.\d/, s.id);
+    // Help only: the values to set live in the step bodies and the tables.
+    assert.doesNotMatch(blockText(s.nav!.blocks), /\*\*/, `${s.id} help sets no value`);
+  }
+  const [input, track] = [6, 7].map((i) => norm(blockText(CAL_SECTIONS[i].nav!.blocks)));
+  // The label on the display is bank first, then the effect: the A-B / B-A mix-up.
+  assert.match(input, /"INPUT FX:FX A-B" is bank A, effect B; "B-A" is bank B, effect A/);
+  assert.match(track, /"TRACK FX:FX A-B" is bank A, effect B/);
+  // The bank settings: [LOOP], second page, the knob under INPUT / TRACK.
+  assert.match(input, /\[LOOP\] \(left of the display, under \[MENU\]\)/);
+  assert.match(input, /Press \[▶\] once\. It now shows INPUT and TRACK joined by a small "FX" line/);
+  assert.match(input, /Press knob \[1\], the one under INPUT\./);
+  assert.match(track, /Press knob \[2\], the one under TRACK\./);
+  // One effect: [EDIT] held and the letter at once; a letter on its own switches the effect.
+  for (const t of [input, track]) {
+    assert.match(t, /Hold \[EDIT\] down and at once press the effect's letter/);
+    assert.match(t, /lit red or pink is on, unlit is off/);
+    assert.match(t, /The manuals name the bank settings but print no picture of that screen/);
+  }
+  // Parameter Guide p.43: in MULTI the beat FX are limited to effect A (Track FX only).
+  assert.match(track, /while MODE is MULTI they can only be chosen on effect A/);
+  assert.doesNotMatch(input, /BEAT REPEAT, BEAT SHIFT/);
+
+  // Section 8: the plain "T FX A" / "IN FX A", not the look-alikes.
+  const assign = norm(blockText(CAL_SECTIONS[8].nav!.blocks));
+  assert.match(assign, /SW, SOURCE, SOURCE MODE, SOURCE ACT\. LO, SOURCE ACT\. HI, TARGET, TARGET MIN, TARGET MAX/);
+  assert.match(assign, /Not T FX AA \/ IN FX AA/);
+
+  // "Where to press" hints: on existing steps only, never a value in bold, never a WRITE of their own.
+  const hinted = CAL_STEPS.filter((s) => s.how);
+  assert.deepEqual(hinted.map((s) => s.n), [7, 15, 17, 19, 20, 22, 23, 24, 25, 27, 28, 29, 41]);
+  for (const s of hinted) {
+    for (const h of s.how!) {
+      assert.doesNotMatch(h, /\*\*/, `step ${s.n} hint sets no value`);
+      assert.doesNotMatch(h, /\bWRITE\b/, `step ${s.n} hint`);
+    }
+  }
+  const page = readPage('gear/rc505/calibration.astro');
+  assert.match(page, /<CalBlocks blocks=\{s\.nav\.blocks\} \/>/);
+  assert.ok(page.indexOf('s.nav.blocks') < page.indexOf('s.steps.map((st) =>'), 'the help is above the section’s steps');
+  assert.match(page, /st\.how\.map\(\(h\) => <li set:html=\{calHtml\(h\)\} \/>\)/);
+  assert.ok(page.indexOf('<CalBlocks blocks={st.body} />') < page.indexOf('st.how.map'), 'the step’s own words come first');
 });
 
 test('section 12 opens with the MC8 link check: if the RC-505 ignores the MC8, sections 0–11 are enough', () => {

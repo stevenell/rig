@@ -18,11 +18,13 @@ import {
   CAL_STEP_IDS,
   CAL_UPLOAD,
   CAL_WARNINGS,
+  CAL_WRITE,
   GENERAL_NOTES,
   MIXER_FIELDS,
   calHtml,
   sectionTicks,
   stepNoteField,
+  writeReminder,
   type CalSection,
 } from '../../../data/rc505-calibration';
 import { loadChecks } from '../../../lib/checks-db';
@@ -82,7 +84,20 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
 
     <details class="card" id="menus" open>
       <summary><strong>How the menus and WRITE work</strong> <small>({CAL_NAV.ref})</small></summary>
-      <ul class="tight">{CAL_NAV.items.map((n) => <li>{n}</li>)}</ul>
+      <ul class="tight">
+        {CAL_NAV.items.map((n) => (
+          <li>
+            <span set:html={calHtml(n.text)} />
+            {n.sub && <ul class="tight nav-sub">{n.sub.map((x) => <li set:html={calHtml(x)} />)}</ul>}
+          </li>
+        ))}
+        {CAL_NAV.more.map((n) => <li set:html={calHtml(n)} />)}
+      </ul>
+      <div class="nav-help" id="write-how">
+        <h3>{CAL_WRITE.title} <small>({CAL_WRITE.ref})</small></h3>
+        <ol class="tight presses">{CAL_WRITE.steps.map((n) => <li set:html={calHtml(n)} />)}</ol>
+        <ul class="tight">{CAL_WRITE.notes.map((n) => <li set:html={calHtml(n)} />)}</ul>
+      </div>
       <p style="margin-top:8px">{CAL_SKIP_RULE}</p>
     </details>
 
@@ -110,6 +125,12 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
           </summary>
           <div class="bar"><i data-sec-bar={s.id} style={pct(doneIn(s), sectionTicks(s).length)}></i></div>
           {s.where && <p class="muted where">{s.where}</p>}
+          {s.nav && (
+            <details class="nav-help" id={`${s.id}-nav`} open>
+              <summary><strong>{s.nav.title}</strong> <small>({s.nav.ref})</small></summary>
+              <CalBlocks blocks={s.nav.blocks} />
+            </details>
+          )}
 
           {s.id === 'sec-12' && (
             <div class="flag" id="mc8-link">
@@ -146,9 +167,18 @@ const filesData = safe({ form: CAL_FORM, spec: formSpec(CAL_FORM)!.files, labels
                   </label>
                   <div class="step-body">
                     <CalBlocks blocks={st.body} />
+                    {st.how && (
+                      <div class="how">
+                        <strong>Where to press</strong>
+                        <ul class="tight">{st.how.map((h) => <li set:html={calHtml(h)} />)}</ul>
+                      </div>
+                    )}
                     {st.write && (
                       <p class="write-check">
                         <strong>Before [ENTER]:</strong> the destination must say <strong>{st.write}</strong>. Never 01. Do not power off during “EXECUTING...”.
+                        <span class="write-how">
+                          <strong>WRITE:</strong> <span set:html={calHtml(writeReminder(st.write))} /> <a href={`#${CAL_WRITE.id}`} class="no-print">All the presses</a>
+                        </span>
                       </p>
                     )}
                     {st.added && <p class="added">{st.added}</p>}

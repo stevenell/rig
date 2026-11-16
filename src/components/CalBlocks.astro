@@ -25,8 +25,12 @@ const { blocks, checks } = Astro.props;
               <li set:html={calHtml(it)} />
             ) : (
               <li>
-                <span set:html={calHtml(it.text)} />
-                <ul class="tight">{it.sub.map((x) => <li set:html={calHtml(x)} />)}</ul>
+                <span class:list={{ 'sub-head': !!it.ordered }} set:html={calHtml(it.text)} />
+                {it.ordered ? (
+                  <ol class="tight presses">{it.sub.map((x) => <li set:html={calHtml(x)} />)}</ol>
+                ) : (
+                  <ul class="tight">{it.sub.map((x) => <li set:html={calHtml(x)} />)}</ul>
+                )}
               </li>
             ),
           )}

@@ -7,6 +7,14 @@
  * source wording and every value; tests/rc505-calibration.test.ts compares the
  * two and names the few steps that were reworded on purpose (REWORDED below).
  *
+ * The source was written from the manuals without the unit in hand, and its
+ * navigation was too thin to follow at the unit. What to press is kept apart
+ * from the source's words: CAL_NAV and CAL_WRITE (top of the page), a section's
+ * `nav` ("Finding your way around") and a step's `how` ("Where to press").
+ * These come from the Owner's Manual and Parameter Guide (docs/manuals/rc505,
+ * both eng04, the current downloads); each block names its pages. They never
+ * carry a value to set: the values stay in the step bodies and the tables.
+ *
  * Text may use **bold** (a value to set) and `code` (a name to type); calHtml()
  * turns those into tags, calPlain() removes them.
  *
@@ -23,7 +31,8 @@ export const CAL_FORM = 'rc505-cal';
 
 // ───────────────────────────── types ─────────────────────────────
 
-export type CalItem = string | { text: string; sub: string[] };
+/** A bullet, or a bullet with bullets under it (ordered: numbered presses, done in that order). */
+export type CalItem = string | { text: string; sub: string[]; ordered?: boolean };
 export type CalTableId = 'tracks' | 'assign' | 'mc8-bank2' | 'fallback-cc';
 /** A paragraph, a bullet list, or one of CAL_TABLES (ticks: show the row tick boxes). */
 export type CalBlock = string | { list: CalItem[] } | { table: CalTableId; ticks?: boolean };
@@ -34,6 +43,13 @@ export type CalField =
   | { id: string; kind: 'text'; label: string; max: number; rows?: number; placeholder?: string };
 
 export type CalSlot = 'pre-calibration' | 'calibration';
+
+/** What to press and what the display shows. Not in the source: written from the manual pages in `ref`. */
+export interface CalNavBlock {
+  title: string;
+  ref: string;
+  blocks: CalBlock[];
+}
 
 export interface CalStep {
   /** Step number in the source, 1–45. */
@@ -46,6 +62,8 @@ export interface CalStep {
   body: CalBlock[];
   /** This step ends in a WRITE: the destination to check before [ENTER]. */
   write?: 97 | 98;
+  /** Where to press for this step (not in the source; never a value to set). */
+  how?: string[];
   /** Things to type in or choose on this step. */
   fields?: CalField[];
   /** Fields from an earlier step, shown again here (step 33 shows the step 3 MIXER values). */
@@ -71,6 +89,8 @@ export interface CalSection {
   minutes?: number;
   /** calibration = sections 0–11 (enough to build the memories); mc8 = section 12 and the fallback test. */
   part: 'calibration' | 'mc8';
+  /** "Finding your way around": shown first in the section. */
+  nav?: CalNavBlock;
   intro?: CalBlock[];
   /** A hint that is not in the source. */
   added?: string;
@@ -124,17 +144,64 @@ export const CAL_WARNINGS: string[] = [
   'Switching memory or powering off before WRITE loses all edits.',
 ];
 
-/** "Navigation used below" in the source. */
-export const CAL_NAV: { ref: string; items: string[] } = {
+/**
+ * "Navigation used below" in the source: its five lines as written (`text`), each
+ * with what to press and what the display shows (`sub`, from the manual), and two
+ * lines the source does not have (`more`). WRITE in full is CAL_WRITE.
+ */
+export const CAL_NAV: { ref: string; items: { text: string; sub?: string[] }[]; more: string[] } = {
   ref: 'Owner’s Manual p.4, p.13-17',
   items: [
-    'Menus: press the knob under a name to open it, turn the knob to change the value above it, [◀]/[▶] change page, [EXIT] goes back.',
-    'Track settings: press that track’s [TRACK] button (Parameter Guide p.2-3).',
-    'Memory settings: [LOOP] → TRACK / REC / PLAY / INPUT FX / TRACK FX / RHYTHM / NAME.',
-    'WRITE: [EXIT] + [ENTER] together → knob [1] (WRITE) → turn [1]-[4] to the destination number → [ENTER]. Never power off during “EXECUTING...”.',
-    'Switching memory or powering off before WRITE loses all edits.',
+    {
+      text: 'Menus: press the knob under a name to open it, turn the knob to change the value above it, [◀]/[▶] change page, [EXIT] goes back.',
+      sub: [
+        'The four knobs under the display are [1] to [4], left to right. Each belongs to the name the display shows above it.',
+        'Hold a knob pressed while you turn it to change the value in bigger steps.',
+        '[◀] and [▶] are below [EXIT] and [ENTER], right of the display. A small arrow at the top right of the display means there are more pages.',
+        '[EXIT] a few times always gets you back to the play screen.',
+      ],
+    },
+    { text: 'Track settings: press that track’s [TRACK] button (Parameter Guide p.2-3).' },
+    {
+      text: 'Memory settings: [LOOP] → TRACK / REC / PLAY / INPUT FX / TRACK FX / RHYTHM / NAME.',
+      sub: [
+        '[LOOP] is left of the display, under [MENU]. The first page shows TRACK, REC, PLAY on knobs [1] to [3].',
+        'Press [▶] for the second page: INPUT and TRACK joined by a small “FX” line (INPUT FX on knob [1], TRACK FX on knob [2]), then RHYTHM on knob [3] and NAME on knob [4].',
+      ],
+    },
+    {
+      text: 'WRITE: [EXIT] + [ENTER] together → knob [1] (WRITE) → turn [1]-[4] to the destination number → [ENTER]. Never power off during “EXECUTING...”.',
+      sub: ['Every press, and what the display shows each time: “How to WRITE” below.'],
+    },
+    { text: 'Switching memory or powering off before WRITE loses all edits.' },
+  ],
+  more: [
+    'System settings: [MENU]. The first page shows INPUT, OUTPUT, MIXER; [▶] for the pages with CTL FUNC, ASSIGN, USB, MIDI and SETUP.',
+    'There are three [EDIT] buttons: INPUT FX (top left, above its [A]-[D]), RHYTHM (right of the display, above [START/STOP]) and TRACK FX (top right, above its [A]-[D]).',
   ],
 };
+
+/** WRITE, spelled out once (Owner's Manual p.12). Every step that WRITEs shows writeReminder() and links here. */
+export const CAL_WRITE: { id: string; title: string; ref: string; steps: string[]; notes: string[] } = {
+  id: 'write-how',
+  title: 'How to WRITE (save the memory)',
+  ref: 'Owner’s Manual p.12',
+  steps: [
+    'Press [EXIT] and [ENTER] **at the same time**: the two buttons right of the display, with “WRITE” printed between them. The display says WRITE at the top and shows two pictures: **WRITE** on the left, **CLEAR** on the right.',
+    'Press knob [1] (the one under the WRITE picture). **Never knob [3] or [4]**: they are under CLEAR, which erases a memory.',
+    'The display now says “WRITE:ENTER” at the top right, with a memory number and its name below (for example `01 Memory01`). Turn any of the knobs [1]-[4] until the number is the destination.',
+    'Read the number once more, then press [ENTER]. “EXECUTING...” shows while it saves: do not power off.',
+  ],
+  notes: [
+    'If the screen only went back one step, [EXIT] landed first; if the MIXER screen appeared, [ENTER] landed first (press [EXIT]). Press both together again.',
+    'To back out before [ENTER]: press [EXIT]. Nothing is written.',
+    'Before a long pause, WRITE to 98 first. The unit can switch itself off when nobody touches it (AUTO OFF; from firmware 1.50 the default is 20 minutes), and edits that were not written are lost.',
+  ],
+};
+
+/** The one-line reminder on each step that WRITEs. */
+export const writeReminder = (dest: number) =>
+  `[EXIT] + [ENTER] together → press knob [1] (WRITE; never [3] or [4], that is CLEAR) → turn a knob until the number says **${dest}** → [ENTER].`;
 
 /** Source: "…skip it and note what the screen offered (write it in notes.txt next to the backup)". The notes are on the page instead. */
 export const CAL_SKIP_RULE =
@@ -236,6 +303,82 @@ const FALLBACK_VALUES = CAL_TABLES['fallback-cc'].rows[0].slice(1);
 
 const WRITE_98: CalBlock[] = ['WRITE to 98.'];
 
+/**
+ * "Finding your way around" for sections 6 (INPUT FX) and 7 (TRACK FX): the same
+ * layout on the two FX corners of the panel.
+ *
+ * From the manuals: the panel presses (Owner's Manual p.4-5, p.11, p.16), the
+ * LOOP screen (p.13) and the names of the settings (Parameter Guide p.5-6).
+ * Not in the manuals: a picture of the bank settings screen, and which page of
+ * an effect holds SW, SW MODE and INSERT. The text says so where it matters.
+ */
+const fxNav = (kind: 'INPUT' | 'TRACK'): CalNavBlock => {
+  const fx = `${kind} FX`;
+  const input = kind === 'INPUT';
+  return {
+    title: 'Finding your way around',
+    ref: input ? 'Owner’s Manual p.4, p.11, p.13, p.16 · Parameter Guide p.5' : 'Owner’s Manual p.5, p.11, p.13, p.16 · Parameter Guide p.6, p.43',
+    blocks: [
+      `${fx} has four banks (A-D), and each bank has four effects (the slots A-D in the steps). The top line of the display says which one you are on, bank first: “${fx}:FX A-B” is bank A, effect B; “B-A” is bank B, effect A.`,
+      input
+        ? 'Use the INPUT FX corner (top left): its [EDIT] button, printed “FX BANK: HOLD”, and the [A] [B] [C] [D] buttons below it. The [EDIT] buttons by RHYTHM and TRACK FX are different buttons.'
+        : 'Same layout as section 6, on the TRACK FX corner (top right): its own [EDIT] button, printed “FX BANK: HOLD”, and its own [A] [B] [C] [D]. The letters on the left belong to INPUT FX.',
+      {
+        list: [
+          {
+            text: 'Open one effect (its FX TYPE and values, SW MODE, INSERT, SW):',
+            ordered: true,
+            sub: [
+              'Press [EDIT] once. The display shows the effect you were on last.',
+              'Hold [EDIT] down and at once press the effect’s letter, then let both go. Do not wait before pressing the letter: if a letter turns blue, you are choosing banks instead (see “Change bank”).',
+              `The top line shows the bank and then that letter, for example “${fx}:FX A-B”. The first page has FX TYPE on knob [1] and that type’s values on the other knobs.`,
+              '[▶] and [◀] go through the effect’s other pages: more values, and SW, SW MODE and INSERT. The manuals do not show which page each is on.',
+              'Another effect in the same bank: hold [EDIT] and press its letter.',
+            ],
+          },
+          {
+            text: 'Change bank:',
+            ordered: true,
+            sub: [
+              'Hold [EDIT] until one of [A]-[D] lights blue. The blue one is the bank you are in, and the letters now choose the bank.',
+              'Press the letter of the bank you want. It lights blue.',
+              'Press [EDIT] once, briefly, to finish. The letters are effects again, and the top line starts with the new bank (for example “C-A”).',
+            ],
+          },
+          {
+            text: 'The bank settings (MODE, FX TARGET, SW, BANK, and FX A-D on/off):',
+            ordered: true,
+            sub: [
+              '[EXIT] until the play screen, then [LOOP] (left of the display, under [MENU]). The display says LOOP and shows TRACK, REC, PLAY.',
+              'Press [▶] once. It now shows INPUT and TRACK joined by a small “FX” line, then RHYTHM and NAME.',
+              `Press knob ${input ? '[1], the one under INPUT' : '[2], the one under TRACK'}.`,
+              'Find these names above the knobs, on this page and the next ([▶]): FX A, FX B, FX C, FX D (each OFF or ON), BANK, SW, MODE (SINGLE or MULTI) and FX TARGET. Turn the knob under a name to change it.',
+              'If the display offers a choice first instead, press the knob under the one for the bank (the Parameter Guide calls this group “BANK A-D” and the single effects “FX A-D”).',
+              'MODE, FX TARGET and SW are kept per bank: set BANK to the bank you are working on before you change them.',
+            ],
+          },
+          {
+            text: 'Turn an effect on or off:',
+            sub: [
+              'On the bank settings: the knob under FX A (or B, C, D). The same switch is called SW in the effect’s own pages.',
+              'Or press its letter on its own: lit red or pink is on, unlit is off. With SW MODE = MOMENT it is on only while you hold the button.',
+              'A letter pressed on its own always switches that effect. To look at an effect without switching it, use [EDIT] + letter.',
+            ],
+          },
+        ],
+      },
+      'Where a step says TYPE for the effect itself (REVERB, LPF, BEAT REPEAT…), the display says FX TYPE.',
+      ...(input
+        ? []
+        : [
+            'BEAT SCATTER, BEAT REPEAT, BEAT SHIFT and VINYL FLICK are Track FX only, and while MODE is MULTI they can only be chosen on effect A. BEAT SCATTER, BEAT REPEAT and BEAT SHIFT each have a value of their own called TYPE, on the knob next to FX TYPE. INSERT offers ALL or TRACK1-5 here.',
+          ]),
+      'Showing “B-A” when you want “A-B”? You are in bank B. Change bank to A (hold [EDIT] until a letter is blue, press [A], press [EDIT]), then hold [EDIT] and at once press [B].',
+      'The manuals name the bank settings but print no picture of that screen. If it looks different (other names, or something to choose first), type what the top line and the names say into the step’s note box.',
+    ],
+  };
+};
+
 export const CAL_SECTIONS: CalSection[] = [
   {
     id: 'sec-0',
@@ -293,13 +436,14 @@ export const CAL_SECTIONS: CalSection[] = [
         title: 'WRITE memory 01 to 98',
         write: 98,
         body: [
-          'WRITE: [EXIT] + [ENTER] → knob [1] (WRITE) → turn the knobs until the destination shows **98** → [ENTER]. Check the play screen now shows **98**; if it still shows 01, turn knob [1] to 98.',
+          'WRITE: press [EXIT] and [ENTER] together → press knob [1] (under WRITE on the display) → turn the knobs until the destination shows **98** → [ENTER]. Check the play screen now shows **98**; if it still shows 01, turn knob [1] to 98.',
         ],
       },
       {
         n: 7,
         id: 'cal-07',
         title: 'Name it CAL98',
+        how: ['[LOOP] → [▶] → knob [4], under NAME.'],
         body: ['[LOOP] → NAME: make the name `CAL98` (knob [4] moves the cursor, knob [3] picks the character, press knob [1] to delete the extra characters). [EXIT].'],
       },
       {
@@ -395,6 +539,10 @@ export const CAL_SECTIONS: CalSection[] = [
         id: 'cal-15',
         title: 'REC, PLAY and RHYTHM settings',
         noteAsk: 'If BEAT cannot change for this pattern, type what it shows',
+        how: [
+          '[LOOP] opens on the page with TRACK, REC, PLAY: knob [2] is REC, knob [3] is PLAY. [◀]/[▶] for the pages inside each.',
+          'RHYTHM [EDIT] is the button right of the display, above [START/STOP] (not the [EDIT] buttons in the two FX corners).',
+        ],
         body: [
           {
             list: [
@@ -434,16 +582,19 @@ export const CAL_SECTIONS: CalSection[] = [
     title: 'Input FX',
     where: '[LOOP] → INPUT FX; slot pages via [EDIT] + [A]-[D]',
     part: 'calibration',
-    intro: [
-      'Bank-level settings are on the BANK page (BANK, SW, MODE, FX TARGET, FX A-D on/off).',
-      'Per slot: SW, SW MODE, INSERT, FX TYPE, then that type’s parameters.',
-      'To change bank on the panel: hold INPUT FX [EDIT] until [A]-[D] light blue, press the bank letter, press [EDIT].',
-    ],
+    // The source's three lines here (BANK page; per slot; change bank on the panel) are the nav block, corrected.
+    nav: fxNav('INPUT'),
     steps: [
       {
         n: 17,
         id: 'cal-17',
         title: 'Input FX bank A',
+        how: [
+          'MODE and FX TARGET: the bank settings ([LOOP] → [▶] → knob [1]), with BANK showing A.',
+          'Slots A-D: hold INPUT FX [EDIT] and at once press the letter. The top line must say A-A, A-B, A-C, A-D in turn.',
+          'Slot A ON: the “bank page” in this step is the bank settings: turn the knob under FX A to ON there.',
+          'INSERT and CARRIER list INST1-L, INST1-R, INST2-L, INST2-R only while STEREO LINK is off ([MENU] → INPUT → SETUP; Parameter Guide p.5, p.9). If yours shows just INST1 and INST2, that is why: leave STEREO LINK alone and note what the screen offered.',
+        ],
         body: [
           '**Bank A:** MODE **SINGLE**, FX TARGET **C**.',
           {
@@ -461,12 +612,20 @@ export const CAL_SECTIONS: CalSection[] = [
         n: 19,
         id: 'cal-19',
         title: 'Input FX bank C',
+        how: [
+          'Change bank to C: hold INPUT FX [EDIT] until a letter lights blue, press [C], press [EDIT].',
+          'Then hold [EDIT] and at once press [A]. The top line must say “INPUT FX:FX C-A”.',
+        ],
         body: ['**Bank C:** slot A: TYPE **LPF**, SW MODE **MOMENT**, INSERT **INST1-L**, CUTOFF **20**, RESONANCE **80**.'],
       },
       {
         n: 20,
         id: 'cal-20',
         title: 'Input FX bank D',
+        how: [
+          'Change bank to D (hold INPUT FX [EDIT] until blue, [D], [EDIT]). For each slot hold [EDIT] + its letter (top line D-A … D-D) and change only FX TYPE, on knob [1].',
+          'Bank SW is the setting called SW on the bank settings ([LOOP] → [▶] → knob [1]). Check that BANK there says D before you flip SW.',
+        ],
         body: [
           '**Bank D:** slot A **TAPE ECHO2**, slot B **ROLL2**, slot C **FREEZE**, slot D **GRANULAR DELAY** (types only). Bank SW: flip it to the opposite of what it shows and note which way it was.',
         ],
@@ -492,14 +651,20 @@ export const CAL_SECTIONS: CalSection[] = [
     title: 'Track FX',
     where: '[LOOP] → TRACK FX; same layout',
     part: 'calibration',
+    nav: fxNav('TRACK'),
     steps: [
       {
         n: 22,
         id: 'cal-22',
         title: 'Track FX bank A',
         added: 'Worth a note: which LENGTH value turned out to be the shortest.',
+        how: [
+          'MODE: the bank settings ([LOOP] → [▶] → knob [2], under TRACK), with BANK showing A.',
+          'Slots: hold TRACK FX [EDIT] and at once press the letter (top line A-A … A-D). The effect name after “Slot” goes in FX TYPE on knob [1].',
+          'Slot A’s second “TYPE” (MIX) is BEAT REPEAT’s own TYPE, on the knob next to FX TYPE; LENGTH is beside it.',
+        ],
         body: [
-          '**Bank A:** MODE **MULTI** (beat FX need MULTI).',
+          '**Bank A:** MODE **MULTI** (in MULTI the beat FX can only go on slot A).',
           {
             list: [
               'Slot A: **BEAT REPEAT**, SW MODE **TOGGLE**, INSERT **TRACK1**, TYPE **MIX**, LENGTH = the shortest value.',
@@ -514,14 +679,29 @@ export const CAL_SECTIONS: CalSection[] = [
         n: 23,
         id: 'cal-23',
         title: 'Track FX bank B',
+        how: [
+          'Change bank to B: hold TRACK FX [EDIT] until a letter lights blue, press [B], press [EDIT].',
+          'MODE and FX TARGET: the bank settings ([LOOP] → [▶] → knob [2]), with BANK showing B.',
+          'Slot A: hold TRACK FX [EDIT] + [A] (top line B-A). The “TYPE” (P3) is BEAT SCATTER’s own TYPE, on the knob next to FX TYPE.',
+        ],
         body: ['**Bank B:** MODE MULTI, FX TARGET **D**. Slot A: **BEAT SCATTER**, SW MODE **MOMENT**, INSERT **ALL**, TYPE **P3**.'],
       },
-      { n: 24, id: 'cal-24', title: 'Track FX bank C', body: ['**Bank C:** slot A **VINYL FLICK**, FLICK **80**.'] },
+      {
+        n: 24,
+        id: 'cal-24',
+        title: 'Track FX bank C',
+        how: ['Change bank to C (hold TRACK FX [EDIT] until blue, [C], [EDIT]), then hold [EDIT] + [A]: the top line must say “TRACK FX:FX C-A”.'],
+        body: ['**Bank C:** slot A **VINYL FLICK**, FLICK **80**.'],
+      },
       {
         n: 25,
         id: 'cal-25',
         title: 'Track FX bank D',
         noteAsk: 'If SINGLE is refused or slot A changes type, type what happened',
+        how: [
+          'Change bank to D (hold TRACK FX [EDIT] until blue, [D], [EDIT]), then hold [EDIT] + [A] (top line D-A) and set FX TYPE.',
+          'MODE: the bank settings ([LOOP] → [▶] → knob [2]), with BANK showing D. Afterwards open D-A again and look at FX TYPE.',
+        ],
         body: ['**Bank D:** slot A **BEAT SHIFT**, then MODE **SINGLE**. If SINGLE is refused or slot A changes type, note it.'],
       },
       { n: 26, id: 'cal-26', title: 'WRITE to 98', write: 98, body: WRITE_98 },
@@ -533,6 +713,20 @@ export const CAL_SECTIONS: CalSection[] = [
     title: 'ASSIGN',
     where: 'per memory; [MENU] → ASSIGN → ASSIGN n → TARGET page',
     part: 'calibration',
+    nav: {
+      title: 'Finding your way around',
+      ref: 'Owner’s Manual p.4, p.17 · Parameter Guide p.24-28',
+      blocks: [
+        {
+          list: [
+            'Press [MENU], then [▶] until ASSIGN shows; press the knob under it and open the ASSIGN number you want (8 to 15). The manuals do not picture these screens: if the way in looks different, note it.',
+            'Each ASSIGN has, in this order: SW, SOURCE, SOURCE MODE, SOURCE ACT. LO, SOURCE ACT. HI, TARGET, TARGET MIN, TARGET MAX. Press [▶] until TARGET shows and turn the knob under it.',
+            'The TARGET list is long. Hold the knob pressed while you turn it to move in bigger steps. In the Parameter Guide’s list the CUR.TRK names come after the TRK1-5 ones, then IN FX, then T FX.',
+            'T FX A and IN FX A: take the plain name with nothing after the A. Not T FX AA / IN FX AA (those are fixed to bank A, effect A), and not the ones ending in CTL, TYPE, SW MODE or PRM.',
+          ],
+        },
+      ],
+    },
     intro: [
       'Sources stay as copied from 01 (ASSIGN n = MIDI CC#n, SW ON, MOMENT, 0/127). Change only TARGET:',
       { table: 'assign', ticks: true },
@@ -549,9 +743,36 @@ export const CAL_SECTIONS: CalSection[] = [
     part: 'calibration',
     intro: ['Do these last, in this order, touching nothing else afterwards:'],
     steps: [
-      { n: 27, id: 'cal-27', title: 'Input FX bank = C', body: ['[LOOP] → INPUT FX → BANK = **C**.'] },
-      { n: 28, id: 'cal-28', title: 'Track FX bank = B', body: ['[LOOP] → TRACK FX → BANK = **B**.'] },
-      { n: 29, id: 'cal-29', title: 'Current track = TRACK4', body: ['[LOOP] → PLAY → CURRENT TRACK = **TRACK4**.'] },
+      {
+        n: 27,
+        id: 'cal-27',
+        title: 'Input FX bank = C',
+        how: [
+          'On the screen: [LOOP] → [▶] → knob [1] (under INPUT) → turn the knob under BANK.',
+          'Or on the panel, which does the same: hold INPUT FX [EDIT] until a letter lights blue, press the bank’s letter, press [EDIT]. The top line then starts with that bank (“INPUT FX:FX C-…”).',
+        ],
+        body: ['[LOOP] → INPUT FX → BANK = **C**.'],
+      },
+      {
+        n: 28,
+        id: 'cal-28',
+        title: 'Track FX bank = B',
+        how: [
+          'On the screen: [LOOP] → [▶] → knob [2] (under TRACK) → turn the knob under BANK.',
+          'Or on the panel: hold TRACK FX [EDIT] until a letter lights blue, press the bank’s letter, press [EDIT]. The top line then starts with that bank (“TRACK FX:FX B-…”).',
+        ],
+        body: ['[LOOP] → TRACK FX → BANK = **B**.'],
+      },
+      {
+        n: 29,
+        id: 'cal-29',
+        title: 'Current track = TRACK4',
+        how: [
+          '[LOOP] → knob [3] (under PLAY) → find CURRENT TRACK ([▶] if it is not on the first page) → turn the knob under it.',
+          'To check: [EXIT] to the play screen, then press [EXIT] once more. The stop button [■] of the current track blinks green.',
+        ],
+        body: ['[LOOP] → PLAY → CURRENT TRACK = **TRACK4**.'],
+      },
       { n: 30, id: 'cal-30', title: 'Final WRITE to 98', write: 98, body: ['WRITE to **98**. Check the destination says 98 before pressing [ENTER].'] },
     ],
   },
@@ -735,6 +956,11 @@ export const CAL_SECTIONS: CalSection[] = [
         title: 'FX behaviour (buttons N and O)',
         noteAsk: 'Anything else you saw (optional)',
         added: 'Read SW MODE on the screen before each try, so you know which line below you are answering.',
+        how: [
+          'Track FX A: hold TRACK FX [EDIT] and at once press its [A], then [▶] to the page with SW MODE. The top line should say “TRACK FX:FX A-A”.',
+          'Input FX A: the same with INPUT FX [EDIT] and its [A] (“INPUT FX:FX A-A”).',
+          'If a top line starts with another bank letter, note it: N and O work on effect A of whichever bank is selected (Parameter Guide p.25-26).',
+        ],
         body: [
           '**FX behaviour:** with loops playing, hold **N** for 2 s, then release.',
           { list: ['On only while held: level-based (127 on / 0 off).', 'Turns on and stays on: edge toggle.'] },
@@ -886,6 +1112,8 @@ export const CAL_FIELDS: CalField[] = [
 export const REWORDED: Record<number, string> = {
   3: '"Write down" became "Type … into the boxes below": the values are saved on the page.',
   4: 'The desktop path became a folder on the laptop; the steps are a list; "USB cable to the PC" became "to the laptop".',
+  6: 'The first WRITE says to press both buttons together and to press knob [1]: "[EXIT] + [ENTER] → knob [1] (WRITE)" was not enough to find the WRITE screen.',
+  22: '"(beat FX need MULTI)" was wrong: Parameter Guide p.43 says that in MULTI the beat FX can only be used on FX A. The value (MULTI) is unchanged.',
   31: 'The desktop path became a folder on the laptop; notes.txt became the step notes on the page.',
   34: 'The source says "as in step 8 (table above)", which is the ASSIGN table of section 8; step 8 is a WRITE.',
 };
@@ -899,13 +1127,15 @@ export function calStrings(): string[] {
       else if ('list' in b) for (const it of b.list) out.push(...(typeof it === 'string' ? [it] : [it.text, ...it.sub]));
     }
   };
-  out.push(...CAL_INTRO, ...CAL_WARNINGS, ...CAL_NAV.items, CAL_SKIP_RULE, ...CAL_MC8_NOTE.text, ...CAL_REPORT);
+  out.push(...CAL_INTRO, ...CAL_WARNINGS, ...CAL_NAV.items.flatMap((i) => [i.text, ...(i.sub ?? [])]), ...CAL_NAV.more, CAL_SKIP_RULE, ...CAL_MC8_NOTE.text, ...CAL_REPORT);
+  out.push(CAL_WRITE.title, ...CAL_WRITE.steps, ...CAL_WRITE.notes, writeReminder(98), writeReminder(97));
   for (const t of Object.values(CAL_TABLES)) out.push(...t.head, ...t.rows.flat());
   for (const s of CAL_SECTIONS) {
-    out.push(s.title, s.where ?? '', s.added ?? '');
+    out.push(s.title, s.where ?? '', s.added ?? '', s.nav?.title ?? '');
+    blocks(s.nav?.blocks);
     blocks(s.intro);
     for (const st of s.steps) {
-      out.push(st.title, st.added ?? '');
+      out.push(st.title, st.added ?? '', ...(st.how ?? []));
       blocks(st.body);
       blocks(st.after);
     }
