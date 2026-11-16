@@ -18,9 +18,11 @@ import { bankButtonText, buttonText, keyRangeWhere } from '../lib/mc8-keys.ts';
 import { MANUAL_SETTINGS } from '../lib/mc8-export.ts';
 import type { NeedItem, StepStatus } from '../lib/step-need.ts';
 import { GATE } from './pedal-presets.ts';
-import { BANKS, PLAN_VERSION, RC505_SEL } from './mc8.ts';
+import { BANKS, RC505_SEL } from './mc8.ts';
 import type { CalBlock, CalField } from './rc505-calibration.ts';
 
+/** This page is about one plan version, whatever PLAN_VERSION says now. */
+export const V12 = 'v12';
 export const V12_PAGE = '/mc8/v12';
 /** rig_checks.list */
 export const V12_LIST = 'mc8-v12';
@@ -90,7 +92,7 @@ export const V12_WARNINGS: string[] = [
 ];
 
 export const V12_INTRO: string[] = [
-  `Plan **${PLAN_VERSION}** renames MC8 bank 2 after what the buttons do in the Option A memories: page 2 acts on the current track, page 3 picks the track (SEL TRK1 to SEL TRK5) and latches the FX. It also carries everything changed since v11 (the ACS1 gate on in the guitar scenes, a GATE OFF toggle per bank).`,
+  `Plan **${V12}** renames MC8 bank 2 after what the buttons do in the Option A memories: page 2 acts on the current track, page 3 picks the track (SEL TRK1 to SEL TRK5) and latches the FX. It also carries everything changed since v11 (the ACS1 gate on in the guitar scenes, a GATE OFF toggle per bank).`,
   'Memory **01** is replaced with **01 MC8 TEMPLATE**: the same settings as 02 TEMPLATE, so bank 2 does the same in 01 as in 02–06. Memories 02–06 stay as they are; they need no reload.',
 ];
 
@@ -117,7 +119,7 @@ export const V12_SECTIONS: V12Section[] = [
       {
         id: 'v12-02',
         n: 2,
-        title: `Load plan ${PLAN_VERSION}`,
+        title: `Load plan ${V12}`,
         body: [
           {
             list: [

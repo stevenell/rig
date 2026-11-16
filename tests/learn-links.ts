@@ -10,6 +10,7 @@ import { CAL_SECTIONS, CAL_TICK_IDS } from '../src/data/rc505-calibration.ts';
 import { MEM_SECTIONS, MEM_TICK_IDS } from '../src/data/rc505-memories.ts';
 import { BANKS } from '../src/data/mc8.ts';
 import { BUILD_BANKS, BUILD_TARGETS } from '../src/data/mc8-build.ts';
+import { isLabBank } from '../src/data/mc8-lab.ts';
 import { ACS1_PRESETS, PEDAL_PRESETS } from '../src/data/pedal-presets.ts';
 import { LVX_SLOTS } from '../src/data/lvx.ts';
 import { POG3_NEW } from '../src/data/pog3.ts';
@@ -29,6 +30,8 @@ export function pageFile(path: string): string | null {
   if (gear && !existsSync(new URL(`gear/${gear[1]}.astro`, PAGES))) return gearById(gear[1]) ? 'gear/[id].astro' : null;
   const ex = path.match(/^\/learn\/exercises\/([\w-]+)$/);
   if (ex) return exerciseById(ex[1]) ? 'learn/exercises/[id].astro' : null;
+  const lab = path.match(/^\/mc8\/lab\/(\d{1,3})$/);
+  if (lab) return isLabBank(Number(lab[1])) ? 'mc8/lab/[bank].astro' : null;
   const p = path === '/' ? '/index' : path.replace(/\/$/, '');
   for (const f of [`${p.slice(1)}.astro`, `${p.slice(1)}/index.astro`]) if (existsSync(new URL(f, PAGES))) return f;
   return null;

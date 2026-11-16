@@ -1,0 +1,98 @@
+---
+/**
+ * The Lost + Found's own sections on its gear page: the trial, the twelve modes,
+ * the hidden layer and the DIP switches (src/data/lost-found.ts, from the manuals).
+ */
+import { LF_BANK, LF_CHANNEL, LF_DIPS, LF_HIDDEN, LF_MODES, LF_TRIAL, LF_VALUE } from '../data/lost-found';
+import { TRIAL_LAB, TRIAL_LOAD, TRIAL_PAGE } from '../data/lost-found-trial';
+---
+
+<div class="flag tip" id="trial">
+  <strong>One-week trial, {LF_TRIAL.start} to {LF_TRIAL.end}</strong>
+  <p style="margin:6px 0">
+    On the board beside the Tensor, before the amp sim, on MIDI channel {LF_CHANNEL}, driven from MC8 bank {LF_BANK}. Everything on this page is from the
+    manuals; nothing has been checked on this unit yet.
+  </p>
+  <p style="margin:0">
+    <a href={TRIAL_PAGE}><strong>Trial page →</strong></a> · <a href={TRIAL_LOAD}>Load MC8 plan {LF_TRIAL.plan} →</a> · <a href={TRIAL_LAB}>Lab notes, bank {LF_BANK} →</a>
+  </p>
+</div>
+
+<h2 id="controls">Controls</h2>
+<div class="card">
+  <ul class="tight">
+    <li>Two channels, left and right, each with its own footswitch, effects toggle (three effect types) and TIME and MODIFY knobs.</li>
+    <li>The left channel holds types 1–3 (reverb, pitch, warp), the right 4–6 (delay, synth, bend). A SWAP DIP switch gives a channel the other side’s types.</li>
+    <li>MODIFY picks the mode as well as setting it: counter-clockwise of noon is the A mode, clockwise the B mode, and noon is nothing.</li>
+    <li>Routing toggle: series left into right, parallel, or series right into left.</li>
+    <li>MIX: dry to wet for both channels. BLEND: the balance of the two in parallel; in series, how much of the second effect.</li>
+    <li>Hold a footswitch for that channel’s hold function (freeze, pause, infinite, tape stop: see the table).</li>
+  </ul>
+</div>
+
+<h2 id="modes">The twelve modes</h2>
+<p class="muted">“Only here” marks the four the rig has no answer to. TIME, MODIFY and ALT mean something different in each mode.</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Mode</th><th>What it is</th><th>TIME</th><th>MODIFY</th><th>ALT</th><th>Hold</th><th>In the rig already</th></tr></thead>
+    <tbody>
+      {
+        LF_MODES.map((m) => (
+          <tr>
+            <td>
+              <strong>{m.id} {m.name}</strong><br />
+              <small>{m.typeName} · {m.type <= 3 ? 'left' : 'right'} channel</small>
+              {m.unique && <><br /><span class="badge warn">only here</span></>}
+            </td>
+            <td>{m.what}</td>
+            <td>{m.time.param}<br /><small>{m.time.range}</small></td>
+            <td>{m.modify.param}<br /><small>{m.modify.range}</small></td>
+            <td>{m.alt.param}<br /><small>{m.alt.range}</small></td>
+            <td><small>{m.hold}</small></td>
+            <td><small>{m.rig}</small></td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<h2 id="hidden">Hidden layer</h2>
+<p class="muted">Hold both footswitches until both LEDs turn green; the controls then mean this. Over MIDI each has its own CC, so the MC8 never needs the gesture.</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Control</th><th>Becomes</th><th>What it does</th><th>Default</th></tr></thead>
+    <tbody>{LF_HIDDEN.map((h) => <tr><td>{h.control}</td><td><strong>{h.becomes}</strong></td><td>{h.does}</td><td>{h.default}</td></tr>)}</tbody>
+  </table>
+</div>
+
+<h2 id="dips">DIP switches</h2>
+<p class="muted">Sixteen, in two banks of eight. Each also has a CC, which is how the scenes set the SWAPs and UNSYNC.</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Switch</th><th>CC</th><th>What it does</th><th>For the trial</th></tr></thead>
+    <tbody>
+      {
+        LF_DIPS.map((d) => (
+          <tr>
+            <td><strong>{d.name}</strong><br /><small>{d.bank} bank</small></td>
+            <td class="num">{d.cc}</td>
+            <td>{d.does}</td>
+            <td>{d.trial}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<h2 id="value">Used value</h2>
+<div class="card">
+  <dl class="kv">
+    <dt>Realistic sale</dt><dd>{LF_VALUE.used} <small>(as of {LF_VALUE.date})</small></dd>
+    <dt>Asking</dt><dd>{LF_VALUE.asks}</dd>
+    <dt>Sold</dt><dd>{LF_VALUE.sold}</dd>
+    <dt>New</dt><dd>{LF_VALUE.launch}</dd>
+    <dt>Trend</dt><dd>{LF_VALUE.trend}</dd>
+  </dl>
+</div>

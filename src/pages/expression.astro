@@ -1,5 +1,6 @@
 ---
 import RigLayout from '../layouts/RigLayout.astro';
+import LfTrialNote from '../components/LfTrialNote.astro';
 import { CURVE_NOTES, EXP_JACKS, PLACEMENTS } from '../data/expression';
 import { nameOf } from '../data/mc8';
 ---
@@ -13,6 +14,8 @@ import { nameOf } from '../data/mc8';
     <a href="/gear/ampero-press-25k">Hotone Ampero Press 25kΩ</a> → MC8 Omniport 4 (CC100 to the NightSky on the desk; calibrate heel/toe in Controller Settings).
     Both EX-Ps: polarity switch on "M-Audio", range knob fully counter-clockwise. The LVX EXP jack stays empty: the MC8 sends it CC4 in bank 29.
   </p>
+
+  <LfTrialNote page="expression" />
 
   <h2>Placement</h2>
   {

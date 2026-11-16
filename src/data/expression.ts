@@ -103,7 +103,7 @@ export const EXP_JACKS: ExpJack[] = [
   },
   {
     device: 'mc8',
-    jack: '4 Omniports (Voltage Divider for TRS): 3 = EX-P #1, 4 = Hotone',
+    jack: '4 Omniports (Voltage Divider for TRS): 3 = EX-P #1, 4 = Hotone (unplugged during the Lost + Found trial from 2026-11-16: Omniport 4 is then a MIDI output)',
     wiring: 'Tip = wiper',
     pot: '10k ideal, 10–25k fine; > 25k may jitter (lower Sensitivity)',
     exP: 'Ideal',
@@ -133,7 +133,7 @@ export const PLACEMENTS = [
   },
   {
     title: 'Hotone 25K → MC8 Omniport 4 (standard)',
-    body: 'The NightSky moved to the synth desk (the LVX took its board spot), so the Hotone stays on the floor and plugs into the MC8. Every bank\u2019s exp slot 4 sends CC100 0–127 to the NightSky on ch 6 over DIN; the heel/toe morph is still saved inside each NightSky preset. Bank 3 "Big swell" also sweeps the Tensor blend CC23 (0–90), POG3 CC4 and LVX CC4. Classic ambient move: heel = dry-ish room, toe = huge shimmer with longer decay and higher mix.',
+    body: 'Trial only (from 2026-11-16): unplugged, because Omniport 4 carries the Lost + Found\u2019s MIDI for the week; /gear/lost-found/trial#after puts it back. Normally: the NightSky moved to the synth desk (the LVX took its board spot), so the Hotone stays on the floor and plugs into the MC8. Every bank\u2019s exp slot 4 sends CC100 0–127 to the NightSky on ch 6 over DIN; the heel/toe morph is still saved inside each NightSky preset. Bank 3 "Big swell" also sweeps the Tensor blend CC23 (0–90), POG3 CC4 and LVX CC4. Classic ambient move: heel = dry-ish room, toe = huge shimmer with longer decay and higher mix.',
     settings: [
       'MC8: Omniport 4 is already Expression in the Nov 8 backup. Controller Settings → calibrate Omniport 4 (Voltage Divider: heel → Next, toe → Next). Sensitivity High; Medium if it jitters (25k is above the MC8\u2019s ideal 10k).',
       'NightSky: MIDI expression (CC60) on in every preset. Bank enter sends CC60 = 127; the BUILD step saves it into onboard 1–5.',

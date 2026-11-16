@@ -202,6 +202,8 @@ export const EXPORT_BANKS: ExportBank[] = [
   { index: 34, name: 'PUNK', slug: 'punk', plan: planBank(35) },
   { index: 35, name: 'BASS', slug: 'bass', plan: planBank(36) },
   ...BUILD_BANKS.map((b, i) => ({ index: Number(b.n) - 1, name: b.name, slug: `build-${i + 1}`, plan: b })),
+  // Lost + Found trial (plan v13). Banks 40–44 stay untouched.
+  { index: 44, name: 'LAB LOST+FOUND', slug: 'lab-lost-found', plan: planBank(45) },
 ];
 
 const MC8_BANKS = 30;
@@ -209,6 +211,7 @@ const MC8_BANKS = 30;
 /** Settings a bank file cannot carry; set them by hand in Controller Settings. */
 export const MANUAL_SETTINGS = [
   'Configure Omniports: Omniport 1 = MIDI Out – Standard (Type A), Omniport 2 = MIDI Out – Tip Active, Omniport 3 = Expression (then Calibrate, Voltage Divider), Omniport 4 = Expression (Hotone Ampero Press 25K; already Expression in the Nov 8 backup, Calibrate heel/toe once it is plugged in).',
+  'Lost + Found trial only (from 2026-11-16, /gear/lost-found/trial): Omniport 4 = MIDI Out – Ring Active instead, then restart the MC8. The ready-made plan files put it back to Expression, so set it again after loading one. When the trial ends: Omniport 4 = Expression, restart, plug the Hotone back in and calibrate heel/toe.',
   'General Configuration: MIDI Channel 15, MIDI Clock Persist ON, Ignore MIDI Clock ON.',
   'MIDI Clock port settings: DIN (5-pin) checked, Omniports unchecked.',
   'Optional, for laptop editors (/editors): USB Virtual MIDI Ports = 2 and MIDI Thru Settings Matrix USB Device → Omniport, then restart. These come from the backup you build from, so a file built from a backup taken before you turned them on turns them off again.',

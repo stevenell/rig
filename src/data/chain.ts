@@ -26,7 +26,7 @@ export interface Lane {
 export const AUDIO_LANES: Lane[] = [
   {
     title: 'Guitar',
-    note: 'Mono until the Tensor\u2019s TRS output; stereo from there to the RC-505. The NightSky is the last stage, on the synth desk beside the RC-505.',
+    note: 'Mono until the Tensor\u2019s TRS output; stereo from there to the RC-505. The NightSky is the last stage, on the synth desk beside the RC-505. Trial only (from 2026-11-16): the Chase Bliss Lost + Found sits between the POG3 and the Tensor, mono (/gear/lost-found/trial).',
     nodes: [
       { label: 'Schecter Avenger FR-S', gear: 'schecter-avenger' },
       { label: 'On-Stage GTP7000', sub: 'tuner · true bypass', gear: 'tuner', link: '1/4" TS', signal: 'mono' },
@@ -178,6 +178,14 @@ export const MIDI_LANES: Lane[] = [
       { label: 'Red Panda Tensor', sub: 'ch 5 · CTRL = MIDI In (TRS) · end of line', gear: 'tensor', link: '1/4" TRS–TRS', signal: 'midi' },
     ],
   },
+  {
+    title: 'Omniport 4 — Ring Active (Lost + Found trial)',
+    note: 'Trial only, from 2026-11-16: Omniport 4 is the Hotone\u2019s port, set to MIDI Out – Ring Active by hand for the week. Every MC8 message leaves this port too; the pedal acts only on ch 14. No clock: the MC8 sends clock on the 5-pin output only. Steps and how to put it back: /gear/lost-found/trial#midi.',
+    nodes: [
+      { label: 'Morningstar MC8', sub: 'Omniport 4 = MIDI Out Ring Active (trial only)', gear: 'mc8' },
+      { label: 'Chase Bliss Lost + Found', sub: 'ch 14 · MIDI/AUX jack · end of line', gear: 'lost-found', link: '1/4" TRS–TRS (the Hotone\u2019s cable)', signal: 'midi' },
+    ],
+  },
 ];
 
 export const CONTROL_LANES: Lane[] = [
@@ -199,7 +207,7 @@ export const CONTROL_LANES: Lane[] = [
   },
   {
     title: 'Expression 3 (Hotone → MC8 Omniport 4)',
-    note: 'The NightSky is on the desk, so the Hotone stays on the floor and drives it over MIDI. If the 128-step sweep is audible, fallback: a 3 m TRS straight to the NightSky EXP.',
+    note: 'Trial only (from 2026-11-16): the Hotone is unplugged and Omniport 4 carries the Lost + Found\u2019s MIDI (/gear/lost-found/trial#after puts it back). Normally: the NightSky is on the desk, so the Hotone stays on the floor and drives it over MIDI. If the 128-step sweep is audible, fallback: a 3 m TRS straight to the NightSky EXP.',
     nodes: [
       { label: 'Hotone Ampero Press 25K', sub: 'EXP OUT (25k)', gear: 'ampero-press-25k' },
       { label: 'MC8 Omniport 4', sub: 'Expression · calibrate heel/toe once', gear: 'mc8', link: '1/4" TRS', signal: 'exp' },

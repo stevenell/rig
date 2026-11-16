@@ -1,0 +1,224 @@
+---
+/**
+ * The one-week Lost + Found trial on one page: hookup, MIDI port, channel learn,
+ * first checks, the bank 45 keys, every scene and the decision. Reference only:
+ * the ticks and saved answers are on /mc8/v13, the notes per scene on /mc8/lab/45.
+ */
+import RigLayout from '../../../layouts/RigLayout.astro';
+import { LF_BANK, LF_CHANNEL, LF_NAME, LF_TRIAL, LF_UNVERIFIED, LF_VALUE, lfEngineLine, lfMixLine, type LfScene } from '../../../data/lost-found';
+import {
+  TRIAL_AFTER,
+  TRIAL_DECIDE_NOTES,
+  TRIAL_GROUPS,
+  TRIAL_KEY_NOTES,
+  TRIAL_LAB,
+  TRIAL_LEARN_NOTES,
+  TRIAL_LEDE,
+  TRIAL_LOAD,
+  TRIAL_NOT_INCLUDED,
+  TRIAL_ORDER,
+  TRIAL_PLACE,
+  TRIAL_PORT_NOTES,
+  TRIAL_PORT_STEPS,
+  TRIAL_POSITIONS,
+  TRIAL_POWER,
+  TRIAL_START_WHY,
+  TRIAL_TONIGHT,
+  lfSceneBtn,
+  trialChecks,
+  trialDecision,
+  trialLearnSteps,
+  trialScenes,
+  type TrialCable,
+} from '../../../data/lost-found-trial';
+import { BANKS } from '../../../data/mc8';
+import { outputLabel } from '../../../data/power';
+import { calHtml } from '../../../data/rc505-calibration';
+import { MC8_PAGES_LINE, keySwitch } from '../../../lib/mc8-keys';
+
+const bank = BANKS.find((b) => b.n === LF_BANK)!;
+const pages = [1, 2, 3].map((n) => ({ n, presets: bank.presets.slice((n - 1) * 8, n * 8) }));
+const PAGE_TITLE = ['', 'Page 1: BASE, six scenes, the way out', 'Page 2: variation keys, the same in every scene', 'Page 3: four more scenes, the amp and the gate'];
+const HAVE: Record<TrialCable['have'], string> = { owned: 'owned', spare: 'owned if you have a spare', buy: 'to buy' };
+const sceneCount = (g: LfScene['group']) => trialScenes(g).length;
+---
+
+<RigLayout title={`${LF_NAME} trial`}>
+  <p style="margin:0"><a href="/gear/lost-found">← {LF_NAME}</a> · <a href={TRIAL_LOAD}>Load MC8 plan {LF_TRIAL.plan}</a> · <a href={TRIAL_LAB}>Lab notes, bank {LF_BANK}</a></p>
+  <h1>{LF_NAME}: one-week trial</h1>
+  <p class="lede">{TRIAL_LEDE}</p>
+
+  <div class="flag">
+    Everything here comes from the manuals and the plan. Nothing has been tried on your pedal yet: the <a href="#checks">first checks</a> find out, and the
+    <a href="#unverified">unverified list</a> says what is still a guess.
+  </div>
+
+  <div class="card" id="order">
+    <h2 style="margin-top:0">In order</h2>
+    <ol class="tight">{TRIAL_ORDER.map((o) => <li><a href={o.href}>{o.text}</a></li>)}</ol>
+    <p><a class="btn" href={TRIAL_LOAD}>Steps with ticks: load {LF_TRIAL.plan} and set up</a></p>
+    <p class="muted">{MC8_PAGES_LINE}</p>
+  </div>
+
+  <h2 id="hookup">Hookup: where it goes</h2>
+  <p>{TRIAL_PLACE}</p>
+  <p>{TRIAL_START_WHY}</p>
+  {
+    TRIAL_POSITIONS.map((p) => (
+      <section class="card" id={`pos-${p.id}`}>
+        <h3 style="margin-top:0">
+          {p.title} {p.start && <span class="badge exp">start</span>} <span class={`badge ${p.signal}`}>{p.signal}</span>
+        </h3>
+        <p><strong>{p.path}</strong></p>
+        <ol class="tight">{p.steps.map((s) => <li>{s}</li>)}</ol>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Cable</th><th>Have it?</th><th>Note</th></tr></thead>
+            <tbody>
+              {p.cables.map((c) => (
+                <tr>
+                  <td>{c.item}</td>
+                  <td><span class:list={['badge', { warn: c.have !== 'owned' }]}>{HAVE[c.have]}</span></td>
+                  <td><small>{c.note}</small></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p><strong>DIP switches:</strong> {p.dips}</p>
+        <p style="margin-bottom:4px"><strong>You get</strong></p>
+        <ul class="tight">{p.get.map((s) => <li>{s}</li>)}</ul>
+        <p style="margin-bottom:4px"><strong>You give up</strong></p>
+        <ul class="tight">{p.lose.map((s) => <li>{s}</li>)}</ul>
+      </section>
+    ))
+  }
+  <p class="flag tip">{TRIAL_TONIGHT}</p>
+
+  <h2 id="power">Power</h2>
+  <div class="card">
+    <dl class="kv">
+      <dt>Needs</dt><dd>{TRIAL_POWER.needs}</dd>
+      <dt>Output</dt><dd>{outputLabel(TRIAL_POWER.output)} <span class="badge warn">trial only</span></dd>
+    </dl>
+    <ul class="tight">{TRIAL_POWER.lines.map((s) => <li>{s}</li>)}</ul>
+    <a href="/power">Power plan →</a>
+  </div>
+
+  <h2 id="midi">MIDI port: Omniport 4, borrowed from the Hotone</h2>
+  <div class="card">
+    <ol class="tight">{TRIAL_PORT_STEPS.map((s) => <li set:html={calHtml(s)} />)}</ol>
+    <ul class="tight">{TRIAL_PORT_NOTES.map((s) => <li set:html={calHtml(s)} />)}</ul>
+    <a href="/mc8#ports">MC8 port modes →</a>
+  </div>
+
+  <h2 id="learn">Channel learn: {LF_CHANNEL}</h2>
+  <div class="card">
+    <ol class="tight">{trialLearnSteps().map((s) => <li set:html={calHtml(s)} />)}</ol>
+    <ul class="tight">{TRIAL_LEARN_NOTES.map((s) => <li set:html={calHtml(s)} />)}</ul>
+  </div>
+
+  <h2 id="checks">First checks, in this order</h2>
+  <p class="muted">About ten minutes. Answer them on <a href={`${TRIAL_LOAD}#sec-checks`}>the {LF_TRIAL.plan} page</a>, where the answers are saved.</p>
+  {
+    trialChecks().map((c, i) => (
+      <section class="card" id={`check-${c.id}`}>
+        <h3 style="margin-top:0">{i + 1}. {c.title}</h3>
+        <ol class="tight">{c.do.map((s) => <li set:html={calHtml(s)} />)}</ol>
+        <p><strong>Expected:</strong> <span set:html={calHtml(c.expect)} /></p>
+        <p class="muted" set:html={calHtml(c.ifNot)} />
+      </section>
+    ))
+  }
+
+  <h2 id="keys">Bank {LF_BANK} {bank.name}: the keys</h2>
+  <div class="card">
+    <ul class="tight">{TRIAL_KEY_NOTES.map((s) => <li set:html={calHtml(s)} />)}</ul>
+    <a href={`/mc8#bank-${LF_BANK}`}>Every message each key sends →</a>
+  </div>
+  {
+    pages.map((pg) => (
+      <>
+        <h3>{PAGE_TITLE[pg.n]}</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Switch</th><th>On the screen</th><th>What it does</th></tr></thead>
+            <tbody>
+              {pg.presets.map((p) => (
+                <tr>
+                  <td class="num">p{pg.n} {keySwitch(p.key)}</td>
+                  <td><strong>{p.name}</strong>{p.toggle && <><br /><small>toggle</small></>}</td>
+                  <td><small>{p.purpose}</small></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ))
+  }
+
+  <h2 id="scenes">The ten scenes</h2>
+  <p>
+    Press BASE first, play the scene on the clean amp, then on the driven amp, then try the page 2 keys. <a href={TRIAL_LAB}><strong>Write a note per scene →</strong></a>
+  </p>
+  {
+    TRIAL_GROUPS.map((g) => (
+      <>
+        <h3 id={`group-${g.id}`}>{g.title} ({sceneCount(g.id)})</h3>
+        <p class="muted">{g.lede}</p>
+        {trialScenes(g.id).map((s) => (
+          <section class="card" id={`s-${s.id}`}>
+            <h3 style="margin-top:0">
+              {s.title} <small>· {lfSceneBtn(s)}</small>
+            </h3>
+            {s.factory && <p class="muted" style="margin-top:0">The manual’s {s.factory} combination.</p>}
+            <p><strong>Why it is here:</strong> {s.why}</p>
+            <p style="margin-bottom:4px"><strong>What the key sends</strong> <small>(CC values 0–127, with the knob position they stand for)</small></p>
+            <ul class="tight">
+              <li><small>{lfEngineLine('left', s.left)}</small></li>
+              <li><small>{lfEngineLine('right', s.right)}</small></li>
+              <li><small>{lfMixLine(s)}</small></li>
+            </ul>
+            <p style="margin-bottom:4px"><strong>Listen for</strong></p>
+            <ul class="tight">{s.listen.map((l) => <li>{l}</li>)}</ul>
+            <p style="margin-bottom:4px"><strong>Then try</strong></p>
+            <ul class="tight">{s.vary.map((l) => <li>{l}</li>)}</ul>
+          </section>
+        ))}
+      </>
+    ))
+  }
+  <p class="muted">{TRIAL_NOT_INCLUDED}</p>
+
+  <h2 id="decide">Deciding</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>After the week</th><th>Then</th></tr></thead>
+      <tbody>{trialDecision().map((d) => <tr><td set:html={calHtml(d.when)} /><td>{d.then}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <div class="card">
+    <ul class="tight">{TRIAL_DECIDE_NOTES.map((s) => <li>{s}</li>)}</ul>
+    <dl class="kv">
+      <dt>Used value</dt><dd>{LF_VALUE.used} <small>(as of {LF_VALUE.date})</small></dd>
+      <dt>Asking</dt><dd>{LF_VALUE.asks}</dd>
+      <dt>Sold</dt><dd>{LF_VALUE.sold}</dd>
+      <dt>New</dt><dd>{LF_VALUE.launch}</dd>
+      <dt>Trend</dt><dd>{LF_VALUE.trend}</dd>
+    </dl>
+  </div>
+
+  <h2 id="after">After the trial</h2>
+  <div class="card">
+    <h3 style="margin-top:0">If it goes: put the rig back</h3>
+    <ol class="tight">{TRIAL_AFTER.sell.map((s) => <li set:html={calHtml(s)} />)}</ol>
+    <h3>If it stays</h3>
+    <ul class="tight">{TRIAL_AFTER.keep.map((s) => <li>{s}</li>)}</ul>
+  </div>
+
+  <div class="flag" id="unverified">
+    <strong>Unverified on this unit</strong>
+    <ul>{LF_UNVERIFIED.map((s) => <li>{s}</li>)}</ul>
+  </div>
+</RigLayout>

@@ -41,8 +41,8 @@ const error = (r: { ok: true; value: unknown } | { ok: false; error: string }): 
 
 // ───────────── validation (POST /api/checks) ─────────────
 
-test('lists and item ids: only the eight lists, slugs with "/" for exercise steps', () => {
-  assert.deepEqual([...CHECK_LISTS], ['setup', 'build', 'learn-rig', 'looper', 'exercises', 'rc505-cal', 'rc505-mem', 'mc8-v12']);
+test('lists and item ids: only the nine lists, slugs with "/" for exercise steps', () => {
+  assert.deepEqual([...CHECK_LISTS], ['setup', 'build', 'learn-rig', 'looper', 'exercises', 'rc505-cal', 'rc505-mem', 'mc8-v12', 'mc8-v13']);
   for (const l of CHECK_LISTS) assert.ok(isCheckList(l));
   for (const bad of ['', 'Setup', 'notes', 'rig_notes', null, 3, undefined]) assert.ok(!isCheckList(bad), String(bad));
 
@@ -112,6 +112,8 @@ test('the old localStorage keys are unchanged, so each browser finds its ticks',
     'rc505-mem': 'rig:rc505-mem-done',
     // Added Nov 15 2026 with /mc8/v12, likewise only the fallback cache.
     'mc8-v12': 'rig:mc8-v12-done',
+    // Added Nov 16 2026 with /mc8/v13, likewise only the fallback cache.
+    'mc8-v13': 'rig:mc8-v13-done',
   });
   assert.equal(LEGACY_KEYS.exercises, EX_STORE);
   assert.equal(pendingKey('setup'), 'rig:checks:pending:setup');
@@ -280,7 +282,7 @@ test('listChecks / listAllChecks / loadChecks', async () => {
     { list: 'somewhere-else', item: 'y', checked: 1 },
   ]);
   assert.deepEqual(await listChecks(db, 'setup'), { a: true });
-  assert.deepEqual(await listAllChecks(db), { setup: { a: true }, build: {}, 'learn-rig': {}, looper: { x: true }, exercises: {}, 'rc505-cal': {}, 'rc505-mem': {}, 'mc8-v12': {} });
+  assert.deepEqual(await listAllChecks(db), { setup: { a: true }, build: {}, 'learn-rig': {}, looper: { x: true }, exercises: {}, 'rc505-cal': {}, 'rc505-mem': {}, 'mc8-v12': {}, 'mc8-v13': {} });
   assert.deepEqual(await loadChecks(db, 'looper'), { x: true });
   const broken = { prepare: () => { throw new Error('no such table: rig_checks'); } } as unknown as D1Database;
   assert.equal(await loadChecks(broken, 'setup'), null, 'the page then falls back to the browser copy instead of failing');

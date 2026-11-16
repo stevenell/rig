@@ -17,6 +17,11 @@ function recalledSlots(): Map<string, PlanMsg> {
   const out = new Map<string, PlanMsg>();
   for (const b of BANKS) {
     for (const m of planMsgs(b)) {
+      // Lost + Found (trial): the plan only sends PC 0 = Live, which is not a preset slot.
+      if (m.type === 'PC' && m.device === 'lost-found') {
+        assert.equal(m.n, 0, `bank ${b.n}: the Lost + Found only ever gets PC 0 (Live)`);
+        continue;
+      }
       if (m.type === 'PC' && m.device && m.device !== 'rc505') out.set(`${m.device}-${m.device === 'pog3' ? m.n! + 1 : m.n}`, m);
       if (m.type === 'CC' && m.device === 'pog3' && (m.n === 81 || m.n === 82)) out.set(`pog3-${Number(m.v) + 1}`, m);
     }
@@ -37,9 +42,15 @@ test('every preset slot the plan recalls has a BUILD button', () => {
   assert.equal(new Set(BUILD_TARGETS.map((t) => t.id)).size, BUILD_TARGETS.length, 'one button per slot');
 });
 
-test('the only PCs without a build button go to the RC-505 (song memories, not pedal presets)', () => {
+test('the only PCs without a build button go to the RC-505 (song memories, not pedal presets) or are the Lost + Found\u2019s PC 0 (Live)', () => {
   const ids = new Set(BUILD_TARGETS.map((t) => t.id));
-  for (const b of BANKS) for (const m of planMsgs(b)) if (m.type === 'PC' && !ids.has(`${m.device}-${m.device === 'pog3' ? m.n! + 1 : m.n}`)) assert.equal(m.device, 'rc505');
+  for (const b of BANKS) {
+    for (const m of planMsgs(b)) {
+      if (m.type !== 'PC' || ids.has(`${m.device}-${m.device === 'pog3' ? m.n! + 1 : m.n}`)) continue;
+      if (m.device === 'lost-found') assert.equal(m.n, 0, `bank ${b.n}`);
+      else assert.equal(m.device, 'rc505');
+    }
+  }
 });
 
 test('BUILD banks are 37+, collide with nothing planned or reserved, and SETUP O/P/U jump to them', () => {

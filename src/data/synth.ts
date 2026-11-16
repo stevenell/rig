@@ -822,7 +822,7 @@ export const GEAR_IDEAS: GearIdea[] = [
     maker: 'Behringer',
     group: 'bass',
     price: [149, 199],
-    connects: '5-pin MIDI In and Out/Thru, USB, CV/Gate out (no CV in). Thru5 WC THRU 4 → TD-3 MIDI IN, channel 14.',
+    connects: '5-pin MIDI In and Out/Thru, USB, CV/Gate out (no CV in). Thru5 WC THRU 4 → TD-3 MIDI IN, channel 14. That channel is lent to the Lost + Found trial on the MC8 side (from 2026-11-16); the two would never share a cable, so a TD-3 could still use 14, or take a new channel (channel notes on /mc8).',
     why: 'A 303 clone with the 303-style diode filter, accent and slide: the real acid squelch. The Volca Bass gets close but has a gentler 12 dB filter and no accent.',
     watch: 'The MO versions (≈ $199) add overdrive; the plain ones are ≈ $149.',
     url: 'https://www.guitarcenter.com/Behringer/TD-3-Analog-Bass-Line-Synthesizer-Red-1500000312948.gc',

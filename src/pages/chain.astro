@@ -1,6 +1,7 @@
 ---
 import RigLayout from '../layouts/RigLayout.astro';
 import Flow from '../components/Flow.astro';
+import LfTrialNote from '../components/LfTrialNote.astro';
 import { AUDIO_LANES, BASS_LANES, CLOCK_PLAN, CONTROL_LANES, MIDI_LANES, SHOPPING, STEREO_NOTES, VOCAL_LANES } from '../data/chain';
 ---
 
@@ -14,6 +15,8 @@ import { AUDIO_LANES, BASS_LANES, CLOCK_PLAN, CONTROL_LANES, MIDI_LANES, SHOPPIN
     <span class="badge exp">│ expression</span>
     <span class="badge" style="color:var(--clock)">┊ clock</span>
   </div>
+
+  <LfTrialNote page="chain" />
 
   <h2 id="audio">Audio</h2>
   <div class="lanes">{AUDIO_LANES.map((l) => <Flow lane={l} />)}</div>

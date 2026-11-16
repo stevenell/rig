@@ -1,5 +1,6 @@
 ---
 import RigLayout from '../layouts/RigLayout.astro';
+import LfTrialNote from '../components/LfTrialNote.astro';
 import { gearById } from '../data/gear';
 import {
   BASS_RIG_POWER,
@@ -58,6 +59,7 @@ const units = [
 <RigLayout title="Power">
   <h1>Power at a glance</h1>
   <p class="lede">Every powered device, its need, and the output it goes on: the {CS11.name} plus a {XP5.name} (16 isolated 9 V outputs), with two <a href="#strip">One Beat power strips</a> for mains and USB.</p>
+  <LfTrialNote page="power" />
 
   <div class="card">
     <dl class="kv">

@@ -12,6 +12,7 @@
 import { gearById } from './gear.ts';
 import { ACS1, ELIPSE, GATE, LVX, MOHO, NIGHTSKY, PITCH_FORK, POG3, RIDGE, TENSOR, acs1Slot, pog3Load } from './pedal-presets.ts';
 import { PF_EXTRA } from './pitchfork.ts';
+import { LF_BANK, LF_BASE_SENDS, LF_CC, LF_CHANNEL, LF_GLUE_ON, LF_ID, LF_ROUTING_CC, LF_SCENES, lfSceneSends, lfSummary, type LfScene, type LfSend } from './lost-found.ts';
 import { keysShort } from '../lib/mc8-keys.ts';
 
 /**
@@ -19,7 +20,7 @@ import { keysShort } from '../lib/mc8-keys.ts';
  * the entry marked "(current)" in docs/backups/manifest.json (a test keeps the two
  * in step). Lab notes record it as the plan they were written against.
  */
-export const PLAN_VERSION = 'v12';
+export const PLAN_VERSION = 'v13';
 
 export type Action =
   | 'Press'
@@ -260,6 +261,11 @@ export const CHANNEL_PLAN: { ch: number; device: string; how: string }[] = [
   { ch: 11, device: 'keystep37', how: 'KeyStep 37 mk2: encoder → MIDI → Output Channel 11 (Input Channel 16); Volca Keys receives on 11 (hold MEMORY at power-on, key 11).' },
   { ch: 12, device: 'volca-bass', how: 'Hold MEMORY while powering on → step 12. The KeyStep plays it when its Output Channel is 12.' },
   { ch: 13, device: 'volca-drum', how: 'Hold REC while powering on → step 13 (single-channel mode: all six parts on 13, notes 60/62/64/65/67/69).' },
+  {
+    ch: LF_CHANNEL,
+    device: LF_ID,
+    how: 'Trial only (from 2026-11-16). Power the pedal up with both of its footswitches held, let go, then MC8 bank 30, page 3, switch G (LF CH14), which sends only PC 0 on ch 14. It ships on ch 2, the Moho\u2019s, so learn the channel before it shares a cable with anything.',
+  },
   { ch: 15, device: 'mc8', how: 'MC8 receive channel (Controller Settings).' },
 ];
 
@@ -270,7 +276,7 @@ export const CHANNEL_NOTES = [
   'Ch 9 is the Meris LVX. The EHX Pitch Fork+ has no MIDI (no DIN, TRS or USB MIDI), so it gets no channel and no cable; like the HM300 it is stomped by hand.',
   'Ch 10 is the RC-505 rhythm default; leave it alone. That is why the Volca Drum is on 13, not the usual drum channel 10.',
   'Ch 11–13 are the synth corner (Keys, Bass, Drum). Only the KeyStep sends on them; with its MIDI Thru Off, nothing the MC8 sends reaches the Volcas except the re-sent clock and Start/Stop.',
-  'Ch 14 is the TD-3\u2019s (the synth candidate on Thru5 THRU 4, /learn/synth); no MC8 message targets it.',
+  'Ch 14 is lent to the Chase Bliss Lost + Found for its one-week trial (from 2026-11-16, /gear/lost-found/trial). Only bank 45 and the channel-learn key on bank 30 send on it. The TD-3 is only a gear idea (/learn/synth): if it is ever bought while the pedal stays, it takes a new channel or shares 14, since the TD-3 would only hear the KeyStep through the Thru5 and the pedal only hears the MC8.',
   'Ch 16 is unused on purpose: the POG3 treats CC122/124/125 on ch 16 as system commands, and the KeyStep\u2019s MIDI Input Channel (notes there drive its sequencer) is parked on 16.',
 ];
 
@@ -301,9 +307,9 @@ export const PORTS: { port: string; mode: string; feeds: string; cable: string }
   },
   {
     port: 'Omniport 4',
-    mode: 'Expression (already set in the Nov 8 backup, same mode as Omniport 3)',
-    feeds: 'Hotone Ampero Press 25K. The NightSky is on the desk, so the MC8 sends the sweep as CC100 on ch 6 (every bank\u2019s exp slot 4; bank 3 also sweeps the Tensor blend, POG3 and LVX). Calibrate heel/toe once. Test the sweep: MIDI is 128 steps; if it steps audibly, fallback = a long TRS straight to the NightSky EXP jack.',
-    cable: '1/4" TRS–TRS',
+    mode: 'Expression (already set in the Nov 8 backup, same mode as Omniport 3). Lost + Found trial only: MIDI Out – Ring Active, set by hand',
+    feeds: 'Hotone Ampero Press 25K. The NightSky is on the desk, so the MC8 sends the sweep as CC100 on ch 6 (every bank\u2019s exp slot 4; bank 3 also sweeps the Tensor blend, POG3 and LVX). Calibrate heel/toe once. Test the sweep: MIDI is 128 steps; if it steps audibly, fallback = a long TRS straight to the NightSky EXP jack. During the Lost + Found trial (from 2026-11-16, /gear/lost-found/trial) the Hotone is unplugged and this port feeds the pedal\u2019s MIDI jack instead: exp slot 4 does nothing until the port is back on Expression.',
+    cable: '1/4" TRS–TRS (the same cable serves the trial)',
   },
   {
     port: 'Relay A / B (Pro)',
@@ -389,7 +395,10 @@ function syncToggles(bank: PlanBank): PlanBank {
         if (pos) at[pos] += t.key;
       }
       const sync = (['Pos 2', 'Pos 1'] as const).filter((pos) => at[pos]).map((pos) => setToggle(pos, at[pos], `stomp sync: next press sends ${pos}`));
-      return sync.length ? { ...p, msgs: [...p.msgs, ...sync] } : p;
+      if (!sync.length) return p;
+      // A Bank Jump leaves the bank, so the sync goes before it (bank 45 HOME<), not after.
+      const jumpAt = p.msgs.findIndex((m) => m.type === 'Bank Jump');
+      return { ...p, msgs: jumpAt < 0 ? [...p.msgs, ...sync] : [...p.msgs.slice(0, jumpAt), ...sync, ...p.msgs.slice(jumpAt)] };
     }),
   };
 }
@@ -420,6 +429,22 @@ const stereo = (key: string, name: string, slot: number, purpose: string, acs = 
   name,
   purpose,
   msgs: [...allOff(), ...amp(acs, gate), ...dly(slot, name), ...verb(ns)],
+});
+
+// Lost + Found (bank 45, trial). Everything it is sent is a CC from src/data/lost-found.ts, plus PC 0.
+const lfCc = (s: LfSend, action: Action = 'Press'): PlanMsg => cc(action, LF_ID, s.cc, s.v, s.note);
+/**
+ * PC 0 = Live: drops any stored preset, so the CCs after it are the whole sound. It is the only
+ * PC the plan ever sends on this channel: PC 1–122 would recall a slot, or save to it while both
+ * footswitches are held.
+ */
+const lfLive = (): PlanMsg => pc('Press', LF_ID, 0, 'Live: no stored preset under the recipe');
+/** A scene key: PC 0, then the full recipe. Only the Lost + Found is touched. */
+const lfScenePreset = (s: LfScene): PlanPreset => ({
+  key: s.key,
+  name: s.name,
+  purpose: `${s.title}${s.factory ? ` (the manual\u2019s ${s.factory} combination)` : ''}: ${lfSummary(s)}. ${s.why} Sends only to the Lost + Found.`,
+  msgs: [lfLive(), ...lfSceneSends(s).map((m) => lfCc(m))],
 });
 
 /**
@@ -588,6 +613,10 @@ const PLAN_BANKS: PlanBank[] = [
       },
       { ...stomp('U', 'lvx', 14, 'LVX'), purpose: 'Toggle the LVX on/off on whatever preset the last scene (or bank 29) loaded.' },
       gateOff('V'),
+      {
+        ...jump('W', 'LOST+FOUND', LF_BANK),
+        purpose: `Jump to bank ${LF_BANK}, the Lost + Found lab (one-week trial from 2026-11-16, /gear/lost-found/trial). Sends nothing else: the sound stays as it is until a key in that bank is pressed.`,
+      },
     ],
     exp: [swell, hotone],
   },
@@ -808,7 +837,7 @@ const PLAN_BANKS: PlanBank[] = [
     n: 30,
     name: 'SETUP',
     purpose:
-      'One-off utility presets for getting pedals into a known state (page 1, switch G = the NightSky channel learn, /setup). Page 2: switches A–F jump to the genre banks, G and H to BUILD 1 and 2; page 3, switch E jumps to BUILD 3 (banks 37–39: one button per pedal preset to create, checklist on /mc8/build). No TUNE STD / TUNE -1/2 buttons: the Pitch Fork+ has no MIDI, so the MC8 cannot bypass it or load a preset. Tune STD = Pitch Fork+ LED off; -1/2 = its preset 11 on (by hand).',
+      'One-off utility presets for getting pedals into a known state (page 1, switch G = the NightSky channel learn, /setup). Page 2: switches A–F jump to the genre banks, G and H to BUILD 1 and 2; page 3, switch E jumps to BUILD 3 (banks 37–39: one button per pedal preset to create, checklist on /mc8/build). Page 3, switch G = the Lost + Found channel learn (trial, /gear/lost-found/trial). No TUNE STD / TUNE -1/2 buttons: the Pitch Fork+ has no MIDI, so the MC8 cannot bypass it or load a preset. Tune STD = Pitch Fork+ LED off; -1/2 = its preset 11 on (by hand).',
     presets: [
       {
         key: 'A',
@@ -877,6 +906,12 @@ const PLAN_BANKS: PlanBank[] = [
         purpose: `Save helper: sends only PC ${n} to the ${nameOf(device)}. Put the pedal in MIDI-slot save mode (preset LED off, hold ON/OFF until slow blue blink), then press this to store "${what}".`,
         msgs: [pc('Press', device, n)],
       })),
+      {
+        key: 'W',
+        name: 'LF CH14',
+        purpose: `Lost + Found channel learn (trial): its only message is PC 0 on ch ${LF_CHANNEL}. Power the pedal up with both of its footswitches held, let go of them, then press this once. PC 0 is Live, so no stored preset is recalled. A PC saves a preset only while both footswitches are still down, and the manual gives slots 1–122, so PC 0 should have nowhere to save to (not tested): let go first all the same. Any other key first would send a PC on another channel, and the pedal would learn that one.`,
+        msgs: [pc('Press', LF_ID, 0, `learn ch ${LF_CHANNEL} (PC 0 = Live, stores nothing)`)],
+      },
     ],
   },
 
@@ -1222,6 +1257,119 @@ const PLAN_BANKS: PlanBank[] = [
     ],
     exp: [swell, hotone],
   },
+
+  // ───────────── Lab bank 45: Chase Bliss Lost + Found, one-week trial (src/data/lost-found.ts) ─────────────
+  {
+    n: LF_BANK,
+    name: 'LAB LOST+FOUND',
+    purpose:
+      `Lab bank for the Lost + Found trial (from 2026-11-16, /gear/lost-found/trial); the pedal sits before the amp sim, next to the Tensor. Start with page 1, switch A (BASE): everything else off, clean amp, gate off, NightSky off, the pedal in Live and bypassed. Ten scene keys (page 1, switches B–G and page 3, switches A–D) each send a whole recipe to the pedal on ch ${LF_CHANNEL} and touch nothing else, so the amp, the gate and the other pedals stay as you left them. Page 2 is the variation keys, the same in every scene: left and right channel on/off, left and right hold, GLUE, routing and random modes. Page 3, switches E–H: driven or clean amp and the three gate settings (0, ${GATE.display}, ${GATE.heavyDisplay}), because the pedal\u2019s tails and swells pass through the ACS1 gate. EX-P #1 is the pedal\u2019s MIX in this bank. Nothing here sends CC 56 (factory reset) or CC 111 (save), and the only PC is PC 0 (Live). Notes per scene: /mc8/lab/${LF_BANK}.`,
+    onEnter: nsEnter,
+    presets: [
+      {
+        key: 'A',
+        name: 'BASE',
+        purpose: `The known start, and the way out of a mess: Ridge, Moho, Elipse, POG3, Tensor and LVX off, clean amp (ACS1 PC ${ACS1.clean}) with boost off and the gate off, amp volume full (in this bank the EX-P is the pedal\u2019s MIX, not the volume), NightSky off so every tail you hear is the Lost + Found\u2019s. The pedal: PC 0 (Live), both holds released, both channels off, ramping off, MIDI clock ignored, dry kill off, LATCH and TRAILS off, GLUE none. MISO and SPREAD are not sent: set them on the pedal\u2019s DIP switches to suit the hookup. Step off the Pitch Fork+ and HM300 if lit.`,
+        msgs: [
+          ...allOff(),
+          ...amp(ACS1.clean, 'off'),
+          ...swell.targets.map((t) => cc('Press', t.device, t.cc, t.max, `${t.note?.replace(/ \(.*/, '')} full (EX-P is MIX here)`)),
+          ...verb(null),
+          lfLive(),
+          ...LF_BASE_SENDS.map((s) => lfCc(s)),
+        ],
+      },
+      ...LF_SCENES.filter((s) => s.key < 'H').map(lfScenePreset),
+      {
+        key: 'H',
+        name: 'HOME<',
+        purpose: 'Release both holds, switch both Lost + Found channels off, then jump back to bank 1. Bank 1 itself never sends to the pedal, so this is what bypasses it on the way out.',
+        msgs: [
+          lfCc({ cc: LF_CC.lHold, v: 0, note: 'left hold off' }),
+          lfCc({ cc: LF_CC.rHold, v: 0, note: 'right hold off' }),
+          lfCc({ cc: LF_CC.lFoot, v: 0, note: 'left channel off' }),
+          lfCc({ cc: LF_CC.rFoot, v: 0, note: 'right channel off' }),
+          { action: 'Press', type: 'Bank Jump', v: 'Bank 1' },
+        ],
+      },
+      toggle(
+        'I',
+        'LEFT ON',
+        `Left channel on/off (CC ${LF_CC.lFoot}; the MIDI manual prints the left footswitch as ${LF_CC.lFoot} and the right as ${LF_CC.rFoot}: check which LED moves). The same in every scene: it switches whatever the scene put in the left channel.`,
+        [lfCc({ cc: LF_CC.lFoot, v: 127, note: 'left channel on' })],
+        [lfCc({ cc: LF_CC.lFoot, v: 0, note: 'left channel off' })],
+      ),
+      toggle(
+        'J',
+        'RIGHT ON',
+        `Right channel on/off (CC ${LF_CC.rFoot}). The same in every scene.`,
+        [lfCc({ cc: LF_CC.rFoot, v: 127, note: 'right channel on' })],
+        [lfCc({ cc: LF_CC.rFoot, v: 0, note: 'right channel off' })],
+      ),
+      toggle(
+        'K',
+        'LEFT HOLD',
+        `The left channel\u2019s hold function (CC ${LF_CC.lHold}): freeze, pause or infinite, depending on the mode there. It latches on the MC8: press again to let go. Every scene key and BASE let go of it.`,
+        [lfCc({ cc: LF_CC.lHold, v: 127, note: 'left hold on' })],
+        [lfCc({ cc: LF_CC.lHold, v: 0, note: 'left hold off' })],
+      ),
+      toggle(
+        'L',
+        'RIGHT HOLD',
+        `The right channel\u2019s hold function (CC ${LF_CC.rHold}): infinite, pitch freeze, random or tape stop, depending on the mode there. It latches on the MC8: press again to let go.`,
+        [lfCc({ cc: LF_CC.rHold, v: 127, note: 'right hold on' })],
+        [lfCc({ cc: LF_CC.rHold, v: 0, note: 'right hold off' })],
+      ),
+      toggle(
+        'M',
+        'GLUE',
+        `GLUE (CC ${LF_CC.glue}) at ${LF_GLUE_ON}, about halfway: the end-of-chain compressor before it turns into a saturator. Press again for none. Every scene starts with none.`,
+        [lfCc({ cc: LF_CC.glue, v: LF_GLUE_ON, note: 'glue about half' })],
+        [lfCc({ cc: LF_CC.glue, v: 0, note: 'glue none' })],
+      ),
+      {
+        key: 'N',
+        name: 'SERIES',
+        purpose: `Routing (CC ${LF_CC.routing}): press for series, left into right; long press for series the other way, right into left. BLEND is then how much of the second effect you hear.`,
+        msgs: [
+          lfCc({ cc: LF_CC.routing, v: LF_ROUTING_CC.series, note: 'routing: series, left into right' }),
+          lfCc({ cc: LF_CC.routing, v: LF_ROUTING_CC.reverse, note: 'routing: series, right into left' }, 'Long Press'),
+        ],
+      },
+      {
+        key: 'O',
+        name: 'PARALLEL',
+        purpose: `Routing (CC ${LF_CC.routing}): parallel, the two channels side by side. BLEND is then the balance between them.`,
+        msgs: [lfCc({ cc: LF_CC.routing, v: LF_ROUTING_CC.parallel, note: 'routing: parallel' })],
+      },
+      {
+        key: 'P',
+        name: 'RANDOM',
+        purpose: `Random modes in both channels (CC ${LF_CC.randomBoth}). The MIDI manual lists it without saying what it changes: expect new effect types, knobs unchanged (unverified). Nothing is saved; any scene key puts the recipe back. The way to reach Pitch Repeater and Gen Lite, which have no scene.`,
+        msgs: [lfCc({ cc: LF_CC.randomBoth, v: 127, note: 'random both modes' })],
+      },
+      ...LF_SCENES.filter((s) => s.key > 'H').map(lfScenePreset),
+      {
+        key: 'U',
+        name: 'AMP DRV',
+        purpose: `Driven amp (ACS1 PC ${ACS1.driven}), boost off, gate off: what the pedal sounds like before a distorted amp, which is where it differs most from the NightSky and LVX. Long press: back to the clean amp (PC ${ACS1.clean}). Touches only the ACS1.`,
+        msgs: [...amp(ACS1.driven, 'off'), ...amp(ACS1.clean, 'off').map((m) => ({ ...m, action: 'Long Press' as Action }))],
+      },
+      { key: 'V', name: 'GATE 0', purpose: 'ACS1 gate off (threshold 0): the setting for tails, swells, pads and anything held. BASE and AMP DRV set this.', msgs: [gateMsg('off')] },
+      { key: 'W', name: `GATE ${GATE.display}`, purpose: `ACS1 gate at threshold ${GATE.display}, the rig\u2019s normal setting: hear what it does to the pedal\u2019s tails.`, msgs: [gateMsg('on')] },
+      { key: 'X', name: `GATE ${GATE.heavyDisplay}`, purpose: `ACS1 gate at threshold ${GATE.heavyDisplay}, the metal setting: the pedal\u2019s tails will be cut hard between notes.`, msgs: [gateMsg('heavy')] },
+    ],
+    exp: [
+      {
+        slot: 3,
+        port: 'Omniport 3',
+        pedal: 'EX-P',
+        name: 'LF mix',
+        targets: [{ device: LF_ID, cc: LF_CC.mix, min: 0, max: 127, note: 'Lost + Found MIX: heel = dry guitar only, toe = all effect' }],
+      },
+      hotone,
+    ],
+  },
 ];
 
 export const BANKS: PlanBank[] = PLAN_BANKS.map(syncToggles);
@@ -1238,7 +1386,9 @@ export const BANK_LAYOUT: { banks: string; use: string }[] = [
   { banks: '31–35', use: 'Genres: METAL, HARDCORE, GRUNGE, DOOM, PUNK' },
   { banks: '36', use: 'BASS: fake bass, real bass through the board, synth clock, track controls' },
   { banks: '37–39', use: 'BUILD: one button per pedal preset slot the plan recalls (checklist on /mc8/build)' },
-  { banks: '40–128', use: 'Free' },
+  { banks: '40–44', use: 'Free. Pencilled in: 40 for a 4th BUILD bank, 41–44 for lab banks (AMBIENT, GLITCH, FUZZ, SHIMMER)' },
+  { banks: '45', use: 'LAB LOST+FOUND: Chase Bliss Lost + Found scenes and variation keys for the one-week trial (/gear/lost-found/trial)' },
+  { banks: '46–128', use: 'Free' },
 ];
 
 /**

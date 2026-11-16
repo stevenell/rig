@@ -117,8 +117,8 @@ const ENGAGE: Record<string, { cc: number; min: number }> = {
   nightsky: { cc: 102, min: 1 },
   acs1: { cc: 30, min: 127 },
 };
-/** Bank 30: G is the NightSky channel learn, Q–T the Kernom slot-save helpers; both must send the PC alone. */
-const PC_ONLY = new Set(['30G', '30Q', '30R', '30S', '30T']);
+/** Bank 30: G is the NightSky channel learn, Q–T the Kernom slot-save helpers, W the Lost + Found channel learn (trial); each must send the PC alone. */
+const PC_ONLY = new Set(['30G', '30Q', '30R', '30S', '30T', '30W']);
 
 test('every preset that loads a Kernom (or Tensor/NightSky) preset by PC also sends its engage CC after it', () => {
   let checked = 0;

@@ -31,8 +31,11 @@ const DATE = new Date('2026-11-01T00:00:00.000Z');
 /** Steven's MC8 is a Pro (32 messages a preset); some HOME/STEREO scenes are longer than a plain MC8's 16. */
 const plainFits = (b: (typeof EXPORT_BANKS)[number]) =>
   b.plan.presets.every((p) => p.msgs.filter((m) => m.group !== 'stomp sync' && m.type !== '…').length <= LIMITS.msgs);
-const MC8_FITS = EXPORT_BANKS.filter((b) => b.index < 30 && plainFits(b));
+/** Page 3, switches G and H (plan keys W, X) exist only on the Pro: a plain MC8 has 22 presets, A–V. */
+const usesProKeys = (b: (typeof EXPORT_BANKS)[number]) => b.plan.presets.some((p) => p.key > 'V');
+const MC8_FITS = EXPORT_BANKS.filter((b) => b.index < 30 && plainFits(b) && !usesProKeys(b));
 const MC8_TOO_LONG = EXPORT_BANKS.filter((b) => b.index < 30 && !plainFits(b));
+const MC8_PRO_KEYS = EXPORT_BANKS.filter((b) => b.index < 30 && usesProKeys(b));
 const GENRES = EXPORT_BANKS.filter((b) => b.index >= 30 && b.index <= 35);
 
 /** The plan bank decoded through the plain MC8 layout: the reference the Pro output must match. */
@@ -78,7 +81,11 @@ function decoded(m: Msg): string {
 test('every bank that fits a 30-bank MC8 is a valid MC8 singleBank file with a matching hash', () => {
   for (const b of GENRES) assert.throws(() => bankFile(b, DATE, MC8_MODEL), /needs an MC8 Pro/);
   assert.ok(MC8_TOO_LONG.some((b) => b.name === 'HOME'), 'HOME scenes with the LVX are Pro-length');
-  for (const b of MC8_TOO_LONG) assert.throws(() => bankFile(b, DATE, MC8_MODEL), /messages \(max 16\)/);
+  // Since v13 HOME and SETUP also use page 3, switch G (key W): the Lost + Found jump and its channel learn.
+  assert.deepEqual(MC8_PRO_KEYS.map((b) => b.name), ['HOME', 'SETUP']);
+  for (const b of MC8_TOO_LONG) assert.throws(() => bankFile(b, DATE, MC8_MODEL), /messages \(max 16\)|is not A–V/);
+  for (const b of MC8_PRO_KEYS) assert.throws(() => bankFile(b, DATE, MC8_MODEL), /messages \(max 16\)|is not A–V/);
+  assert.ok(MC8_FITS.length >= 3, 'LOOPER, TEXTURE and the song template still fit a plain MC8');
   for (const b of MC8_FITS) {
     const f = bankFile(b, DATE, MC8_MODEL) as BankFile & { data: { bank: RawBank } };
     assert.equal(f.schemaVersion, 1);
@@ -151,7 +158,8 @@ test('expression presets land on their Omniport slot with range and curve', () =
 test('bank-enter MIDI Clock uses the bank type table (18), presets use 7', () => {
   const song = bankJson(EXPORT_BANKS[3]);
   assert.deepEqual([song.bankMsgArray[0].t, song.bankMsgArray[0].a, song.bankMsgArray[0].d1, song.bankMsgArray[0].d2], [18, 1, 1, 20]);
-  const setup = bankJson(EXPORT_BANKS.find((b) => b.index === 29)!);
+  // SETUP uses key W since v13, so it is read through the Pro layout (same message bytes).
+  const setup = bankJson(EXPORT_BANKS.find((b) => b.index === 29)!, PRO_LAYOUT);
   const clk = setup.presetArray[2].msgArray[0];
   assert.deepEqual([clk.t, clk.a, clk.d1, clk.d2], [7, 1, 0, 90]);
   const jump = setup.presetArray[7].msgArray[0];
@@ -180,10 +188,10 @@ function template() {
   return { schemaVersion: 1, dumpType: 'allBanks', deviceModel: 4, downloadDate: '2026-10-01T00:00:00.000Z', hash: mc8Hash(JSON.stringify(data)), data };
 }
 
-test('a 30-bank MC8 backup is refused: the genre and BUILD banks 31–39 need an MC8 Pro', () => {
+test('a 30-bank MC8 backup is refused: the genre and BUILD banks 31–39 and lab bank 45 need an MC8 Pro', () => {
   const t = template();
   const before = JSON.stringify(t);
-  assert.throws(() => mergeIntoBackup(t, DATE), /31, 32, 33, 34, 35, 36, 37, 38, 39 need an MC8 Pro/);
+  assert.throws(() => mergeIntoBackup(t, DATE), /31, 32, 33, 34, 35, 36, 37, 38, 39, 45 need an MC8 Pro/);
   assert.equal(JSON.stringify(t), before, 'template must not be mutated');
 });
 
@@ -309,7 +317,8 @@ test('genre banks follow the HOME pattern: A–D scenes, H = HOME<, an expressio
 
 test('every ACS1 preset change is followed by explicit boost and gate: 7.3 by default, 10.0 in heavy scenes, off only in hold/swell/bass scenes', () => {
   const heavy = new Set(['31A', '31B', '31C', '31M', '31N', '32A', '32B', '32C', '32M']);
-  const off = new Set(['1F', '1G', '1Q', '1S', '29L', '36A', '36M']);
+  // 45A BASE and 45U AMP DRV (both its press and its long press): the Lost + Found's tails and swells sit before the gate.
+  const off = new Set(['1F', '1G', '1Q', '1S', '29L', '36A', '36M', '45A', '45U']);
   const seen = new Set<string>();
   for (const bank of BANKS) {
     for (const p of bank.presets) {
@@ -342,10 +351,25 @@ test('GATE OFF: a toggle in every bank with amp scenes (and TEXTURE), threshold 
     '35': { key: 'I', back: GATE.on },
     '36': { key: 'O', back: GATE.on },
   };
+  const LAB_GATES: Record<string, [string, string, number][]> = {
+    '45': [['V', 'GATE 0', GATE.off], ['W', `GATE ${GATE.display}`, GATE.on], ['X', `GATE ${GATE.heavyDisplay}`, GATE.heavy]],
+  };
   for (const bank of BANKS) {
     const gates = bank.presets.filter((p) => p.name === 'GATE OFF');
     const w = where[String(bank.n)];
     const hasAmp = bank.presets.some((p) => !p.toggle && p.msgs.some((m) => m.device === 'acs1' && m.type === 'PC'));
+    const lab = LAB_GATES[String(bank.n)];
+    if (lab) {
+      // A lab bank has the three gate settings as plain keys instead of one toggle.
+      assert.ok(hasAmp && !w, `bank ${bank.n}`);
+      assert.equal(gates.length, 0, `bank ${bank.n}`);
+      for (const [key, name, v] of lab) {
+        const p = bank.presets.find((x) => x.key === key)!;
+        assert.deepEqual([p.name, !!p.toggle], [name, false], `bank ${bank.n} ${key}`);
+        assert.deepEqual(p.msgs.map((m) => [m.action, m.type, m.device, m.n, m.v]), [['Press', 'CC', 'acs1', GATE.cc, v]], `bank ${bank.n} ${key}`);
+      }
+      continue;
+    }
     if (!w) {
       assert.ok(!hasAmp, `bank ${bank.n} has amp scenes but no GATE OFF`);
       assert.equal(gates.length, 0, `bank ${bank.n}`);
@@ -427,7 +451,7 @@ test('BASS: FAKE BASS loads the POG3 sub preset with dry off and bypasses the re
 });
 
 test('SETUP page 2 jumps to the genre banks (Bank Jump past 30 is allowed on the Pro)', () => {
-  const setup = bankJson(EXPORT_BANKS.find((b) => b.index === 29)!);
+  const setup = bankJson(EXPORT_BANKS.find((b) => b.index === 29)!, PRO_LAYOUT);
   const jumps = setup.presetArray.slice(8, 14).map((p) => [p.shortName, p.msgArray[0].t, p.msgArray[0].d1]);
   assert.deepEqual(jumps, [['METAL', 13, 30], ['HARDCORE', 13, 31], ['GRUNGE', 13, 32], ['DOOM', 13, 33], ['PUNK', 13, 34], ['BASS', 13, 35]]);
   assert.throws(() => encodeMsg({ action: 'Press', type: 'Bank Jump', v: 'Bank 129' }, 'preset', 'x'), /Bank Jump target/);

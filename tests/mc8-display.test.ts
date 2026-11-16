@@ -15,6 +15,8 @@ import * as expression from '../src/data/expression.ts';
 import * as gear from '../src/data/gear.ts';
 import * as genres from '../src/data/genres.ts';
 import * as looper from '../src/data/looper.ts';
+import * as lostFound from '../src/data/lost-found.ts';
+import * as lfTrial from '../src/data/lost-found-trial.ts';
 import * as lvx from '../src/data/lvx.ts';
 import * as plan from '../src/data/mc8.ts';
 import * as build from '../src/data/mc8-build.ts';
@@ -30,6 +32,7 @@ import { BUILD_BANKS } from '../src/data/mc8-build.ts';
 import { CAL_INTRO, CAL_MC8_NAMES, CAL_NEEDS, CAL_NOTES, CAL_SECTIONS, CAL_SECTION_NOW, CAL_STATUS, CAL_STEPS, CAL_TABLES, CAL_WARNINGS, b2, calStrings } from '../src/data/rc505-calibration.ts';
 import { MEM_INTRO, MEM_MC8_ROWS, MEM_MEMORIES, MEM_SECTIONS, MEM_WARNINGS, memButton, memWhere } from '../src/data/rc505-memories.ts';
 import { v12Strings } from '../src/data/mc8-v12.ts';
+import { v13Strings } from '../src/data/mc8-v13.ts';
 import { labFacts, labNotesMarkdown, normalizeCombo, type LabNote } from '../src/lib/lab-notes.ts';
 import { EXPORT_BANKS, bankFile } from '../src/lib/mc8-export.ts';
 import {
@@ -189,6 +192,9 @@ const TEXT: Record<string, string[]> = {
   ],
   'rc505-memories': [...MEM_WARNINGS, ...MEM_INTRO, ...MEM_MEMORIES.map((m) => m.does), ...MEM_MC8_ROWS.flatMap((r) => [memWhere(r.key), r.label, r.now]), ...strings(MEM_SECTIONS)],
   'mc8-v12': v12Strings(),
+  'mc8-v13': v13Strings(),
+  'lost-found': strings(Object.values(lostFound)),
+  'lost-found-trial': [...strings(Object.values(lfTrial)), ...strings([lfTrial.trialChecks(), lfTrial.trialLearnSteps(), lfTrial.trialDecision()])],
 };
 
 const BANK_NAMES = [...new Set(ALL.map((b) => b.name))].map(esc).join('|');
@@ -295,7 +301,7 @@ test('lab notes, song lessons and build targets show page and switch; the stored
 test('no page prints a plan key as it is: key chips and columns go through the formatter', () => {
   // A stored key may sit in an attribute (data-key={key}) or a template (`${bank}${key}` refs and anchors), never as text.
   const plain = /(?<![$=])\{\s*(?:[\w.!?]+\.)?(?:key|letter)\s*\}/;
-  const pages = ['mc8/index.astro', 'mc8/build.astro', 'mc8/diff.astro', 'mc8/history.astro', 'mc8/backups/[id].astro', 'mc8/lab/index.astro', 'mc8/lab/[bank].astro', 'mc8/lab/inbox.astro', 'learn/rig.astro', 'learn/looper.astro', 'learn/exercises/[id].astro', 'learn/songs/[id].astro', 'setup.astro', 'genres.astro', 'bass.astro', 'gear/[id].astro', 'gear/rc505/calibration.astro', 'gear/rc505/memories.astro', 'mc8/v12.astro', 'gear/lvx/presets.astro', 'gear/pog3/settings.astro', 'gear/pitch-fork-plus/settings.astro'];
+  const pages = ['mc8/index.astro', 'mc8/build.astro', 'mc8/diff.astro', 'mc8/history.astro', 'mc8/backups/[id].astro', 'mc8/lab/index.astro', 'mc8/lab/[bank].astro', 'mc8/lab/inbox.astro', 'learn/rig.astro', 'learn/looper.astro', 'learn/exercises/[id].astro', 'learn/songs/[id].astro', 'setup.astro', 'genres.astro', 'bass.astro', 'gear/[id].astro', 'gear/rc505/calibration.astro', 'gear/rc505/memories.astro', 'mc8/v12.astro', 'mc8/v13.astro', 'gear/lost-found/trial.astro', 'gear/lvx/presets.astro', 'gear/pog3/settings.astro', 'gear/pitch-fork-plus/settings.astro'];
   for (const f of pages.filter((p) => existsSync(new URL(`../src/pages/${p}`, import.meta.url)))) {
     const src = readPage(f).replace(/\{lesson\.key\}/g, '');
     assert.doesNotMatch(src, plain, f);
@@ -325,7 +331,7 @@ test('how pages work is said once where buttons are first used, with B+C as the 
   assert.match(mc8, /id="pages"/);
   assert.match(mc8, /MC8_PAGES_HOW\.join\(' '\)/);
   assert.ok(mc8.indexOf('id="pages"') < mc8.indexOf('PlanPreset preset='), 'near the top, before the bank tables');
-  for (const f of ['mc8/lab/index.astro', 'mc8/lab/inbox.astro', 'mc8/build.astro', 'learn/rig.astro', 'learn/looper.astro', 'learn/exercises/[id].astro', 'gear/rc505/memories.astro', 'mc8/v12.astro', 'mc8/backups/[id].astro']) assert.match(readPage(f), /\{MC8_PAGES_LINE\}/, f);
+  for (const f of ['mc8/lab/index.astro', 'mc8/lab/inbox.astro', 'mc8/build.astro', 'learn/rig.astro', 'learn/looper.astro', 'learn/exercises/[id].astro', 'gear/rc505/memories.astro', 'mc8/v12.astro', 'mc8/v13.astro', 'gear/lost-found/trial.astro', 'mc8/backups/[id].astro']) assert.match(readPage(f), /\{MC8_PAGES_LINE\}/, f);
   assert.match(readPage('mc8/lab/[bank].astro'), /MC8_PAGE_UP/);
   assert.ok(course.MC8_OVERVIEW.find((o) => o.id === 'ov-pages')!.body.includes(MC8_PAGES_HOW[1]));
   assert.ok(strings(CAL_SECTION_NOW['sec-12']).includes(MC8_PAGES_LINE), 'calibration section 12');

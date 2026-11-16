@@ -572,7 +572,7 @@ test('calHtml escapes everything and only adds <strong> and <code>', () => {
 // ───────────── saving answers: validation (POST /api/form-values) ─────────────
 
 test('form specs: the calibration form lists exactly its fields, each with its kind', () => {
-  assert.deepEqual(Object.keys(FORMS), ['rc505-cal', 'rc505-mem', 'mc8-v12']);
+  assert.deepEqual(Object.keys(FORMS), ['rc505-cal', 'rc505-mem', 'mc8-v12', 'mc8-v13']);
   const spec = formSpec('rc505-cal')!;
   assert.deepEqual(Object.keys(spec.fields), CAL_FIELDS.map((f) => f.id));
   assert.deepEqual(spec.fields['mix-mic1-in'], { kind: 'number', min: 0, max: 999 });

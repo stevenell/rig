@@ -353,7 +353,9 @@ test('lab banks: plan banks carry their names, song banks the template, any othe
 });
 
 test('ended-on pedals are the rig\u2019s MIDI pedals, each a gear id with knob names that validate', () => {
-  assert.deepEqual(LAB_PEDALS.map((p) => p.id), ['ridge', 'moho', 'elipse', 'pog3', 'tensor', 'nightsky', 'acs1', 'rc505', 'lvx']);
+  // lost-found: on trial on ch 14 since plan v13, with its own lab bank (45).
+  assert.deepEqual(LAB_PEDALS.map((p) => p.id), ['ridge', 'moho', 'elipse', 'pog3', 'tensor', 'nightsky', 'acs1', 'rc505', 'lvx', 'lost-found']);
+  assert.ok(LAB_PEDALS.find((p) => p.id === 'lost-found')!.knobs.includes('right modify'));
   for (const p of LAB_PEDALS) {
     assert.ok(gearById(p.id)?.midi?.plannedChannel, p.id);
     assert.equal(new Set(p.knobs).size, p.knobs.length, `${p.id}: duplicate knob`);

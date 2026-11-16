@@ -15,13 +15,26 @@
       "uploaded": "2026-11-10T23:04:22.612Z"
     },
     {
+      "id": "mc8-plan-v13",
+      "device": "mc8",
+      "name": "MC8 plan v13 (current)",
+      "file": "MC8_All_Banks_Plan_v13.json",
+      "key": "backups/mc8/MC8_All_Banks_Plan_v13.json",
+      "date": "2026-11-16",
+      "what": "Rig plan v13 built from the Nov 8 backup (same controller settings): v12 unchanged, plus the Chase Bliss Lost + Found trial on ch 14. New bank 45 LAB LOST+FOUND (ten scenes sent as full CC recipes, variation keys, amp and gate keys), bank 1 p3 G LOST+FOUND jumps to it, bank 30 p3 G LF CH14 is the channel learn. After loading, set Omniport 4 = MIDI Out - Ring Active by hand for the trial (/mc8/v13).",
+      "restore": "mc8-plan",
+      "bytes": 11696016,
+      "sha256": "22b04581c3f4ae9f9121ba9717baf131102c17f406790380994a4121d2459524",
+      "uploaded": "2026-11-16T09:25:39.710Z"
+    },
+    {
       "id": "mc8-plan-v12",
       "device": "mc8",
-      "name": "MC8 plan v12 (current)",
+      "name": "MC8 plan v12",
       "file": "MC8_All_Banks_Plan_v12.json",
       "key": "backups/mc8/MC8_All_Banks_Plan_v12.json",
       "date": "2026-11-15",
-      "what": "Rig plan v12 built from the Nov 8 backup (same controller settings): bank 2 LOOPER for the Option A RC-505 memories (page 2 acts on the current track: CLEAR, PLAY/STOP, MARK, BACK, REVERSE, FX HOLD; page 3 SEL TRK1-5 and FX LATCH; p1 H is the MC8 tap), bank 36 p2 C PLAY/STOP, ACS1 gate on in the guitar scenes (7.3, 10.0 in the metal and hardcore scenes) with a GATE OFF toggle per bank. Load it with RC-505 memory 01 MC8 TEMPLATE (/mc8/v12).",
+      "what": "Rig plan v12 built from the Nov 8 backup (same controller settings): bank 2 LOOPER for the Option A RC-505 memories (page 2 acts on the current track: CLEAR, PLAY/STOP, MARK, BACK, REVERSE, FX HOLD; page 3 SEL TRK1-5 and FX LATCH; p1 H is the MC8 tap), bank 36 p2 C PLAY/STOP, ACS1 gate on in the guitar scenes (7.3, 10.0 in the metal and hardcore scenes) with a GATE OFF toggle per bank. Load it with RC-505 memory 01 MC8 TEMPLATE (/mc8/v12). Superseded by v13 (the same banks, plus the Lost + Found trial).",
       "restore": "mc8-plan",
       "bytes": 11689120,
       "sha256": "16ee677bdd79041639ba67fd985b0754664cfeb6a0b3a9218764b10dfb70dc93",

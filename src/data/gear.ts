@@ -6,6 +6,7 @@
  * `plannedChannel` is the channel this hub's MC8 plan assigns (see mc8.ts),
  * not the factory default.
  */
+import { LF_CC_CHART, LF_CHANNEL, LF_DEFAULT_CHANNEL, LF_ID, LF_SOURCES, LF_UNVERIFIED } from './lost-found.ts';
 
 export type Category =
   | 'guitars'
@@ -1356,6 +1357,66 @@ export const GEAR: Gear[] = [
     sources: [{ label: 'RockBoard MOD 2 V2', url: 'https://www.rockboard.de/en/mod-patchbays/mod-2-v2/' }],
   },
   {
+    id: LF_ID,
+    name: 'Lost + Found',
+    maker: 'Chase Bliss',
+    category: 'pedals',
+    status: 'selling',
+    role: 'On a one-week trial from 2026-11-16 before it is sold or kept. Two-channel multi-effect: each channel runs one of six effects, twelve modes in all, in series or in parallel. Four of the modes do things nothing else in the rig does (Sympathetic Resonator, Impulse Synthesizer, Pinging Phaser, Spectral Modulator). On the trial it sits before the amp sim, next to the Tensor, and MC8 bank 45 sends every sound as a full CC recipe.',
+    io: 'One 1/4" input and one 1/4" output. A TS cable in each = mono in, mono out. Stereo uses TRS on the same jacks (a TRS to dual TS cable to reach two mono jacks). MISO DIP switch = mono in, stereo out. Separate 1/4" EXP/CV and MIDI/AUX jacks.',
+    stereo: 'mono, mono in → stereo out (MISO), or true stereo, all on single TRS jacks',
+    power: '9 V DC, centre-negative, at least 200 mA (manual). Trial: CS11 output 2 (500 mA, the free output nearest its spot); not in the power table’s totals.',
+    midi: {
+      connector: '1/4" TRS jack (MIDI/AUX). A 5-pin controller needs a converter such as the Chase Bliss MIDIbox; an MC8 Omniport does not.',
+      trs: 'Ring active: data on the ring, the tip must float. MC8 Omniport mode "MIDI Out – Ring Active" with a plain TRS cable (unverified on this unit; Morningstar says it works in most cases).',
+      defaultChannel: String(LF_DEFAULT_CHANNEL),
+      plannedChannel: LF_CHANNEL,
+      setChannel: 'Hold both footswitches while powering up; the first PC it receives sets the channel. MC8 bank 30, page 3, switch G (LF CH14) sends only PC 0 on ch 14.',
+      thru: 'None.',
+      bypass: 'CC 103 = left channel, CC 102 = right channel (0 off, 1 or more on), as the MIDI manual prints them. Unverified which is which.',
+      pc: 'PC 0 = Live (the panel as it stands). PC 1–122 recall presets (1 = right panel preset, 2 = left; an empty slot does nothing). A PC sent while both footswitches are held SAVES to that slot. The MC8 only ever sends PC 0.',
+      clock: 'Follows MIDI clock unless CC 51 = 0. On an Omniport it gets none anyway: the MC8 sends clock on the 5-pin output only.',
+      ccs: LF_CC_CHART,
+    },
+    expression:
+      'EXP/CV jack: an expression pedal on a TRS cable, or CV 0–5 V on a TRS to TS cable. It moves the knobs chosen with the ramp DIP switches, or MIX when none is chosen (per the manual). Not used on the trial: in MC8 bank 45 the EX-P #1 on Omniport 3 sends MIX as CC 15 instead.',
+    presets:
+      'Four on the panel (two on the preset toggle, two more with the BANK DIP switch) and 122 over MIDI. A preset stores every knob, toggle, hidden option and DIP switch, so after one loads the knobs no longer show the sound. The trial does not use them: each MC8 scene key sends PC 0 (Live) and then the whole sound as CCs.',
+    quick: {
+      save: [
+        'On the pedal, right slot: hold the right footswitch 3 s, then add the left for 3 s. Left slot: the other order.',
+        'Over MIDI: hold both footswitches and send a PC (1–122), or send CC 111 with the slot number as the value. No MC8 key does either.',
+      ],
+      select: ['Preset toggle: left slot, Live (middle), right slot. Over MIDI: PC 1–122; PC 0 = Live.'],
+      reset: ['Over MIDI: CC 56, any value. No MC8 key sends it, and the tests refuse a plan that does. A reset from the panel was not looked up.'],
+      setup: [
+        'MIDI channel: hold both footswitches while powering up, let go, send one PC on the wanted channel.',
+        'Hidden options: hold both footswitches (both LEDs go green), turn a knob, let go.',
+        'Dry kill (global, remembered): hold the left footswitch while powering up.',
+        'Tap tempo menu: tap both footswitches twice; left taps, right exits.',
+      ],
+      exp: 'EXP/CV: TRS expression pedal, or 0–5 V CV on a TRS to TS cable.',
+    },
+    settings: [
+      'Trial channel: 14 (it ships on 2, the Moho’s). Learn it before anything else: steps on the trial page.',
+      'DIP switches for the trial: all sixteen off. The scenes set the SWAPs and UNSYNC by CC; MISO and SPREAD follow the hookup (both off for the mono start).',
+      'Starting position: mono, between the POG3 and the Tensor. The other position, in stereo after the Tensor, needs a TRS–TRS cable.',
+      'MC8: Omniport 4 set to MIDI Out – Ring Active for the trial (the Hotone is unplugged), bank 45 for the scenes, bank 30, page 3, switch G (LF CH14) for the channel learn.',
+    ],
+    gotchas: [
+      'No display. A mode is a toggle position plus which half of MODIFY you are on; with MODIFY at noon the channel does nothing.',
+      'By default TIME is synced: it steps through subdivisions of the tapped tempo instead of turning smoothly (UNSYNC DIP switch frees it).',
+      'In series the dry signal skips the second effect unless SPILL is turned up.',
+      'On channel 2 (as shipped) it would hear the Moho’s messages: CC 28 is GLUE here, and the Moho’s slot PCs would recall presets.',
+      'A PC while both footswitches are held saves a preset. Holding both is also how the hidden options open, so keep feet off the MC8 scene keys while holding them.',
+      'The synth and the resonator track loosely: they want chords, slow playing and a strong signal (owners’ reports).',
+    ],
+    unverified: LF_UNVERIFIED,
+    manual: { label: 'Lost + Found manual (PDF)', url: 'https://www.chasebliss.com/s/Lost-Found_Manual_Pedal_Chase-Bliss.pdf' },
+    midiChart: { label: 'MIDI manual (PDF)', url: 'https://www.chasebliss.com/s/Lost-Found_MIDI-Manual_Pedal_Chase-Bliss.pdf' },
+    sources: LF_SOURCES,
+  },
+  {
     id: 'frfr-go',
     name: 'FRFR-GO',
     maker: 'HeadRush',
@@ -1755,7 +1816,7 @@ export const GEAR: Gear[] = [
     name: 'MC8',
     maker: 'Morningstar',
     category: 'control',
-    role: 'MIDI brain. Steven\u2019s unit is an MC8 Pro: 128 banks, 24 presets and 32 messages per preset, 4 expression presets per bank (checked against his All Banks backup). The plan uses those limits: all three pages of eight switches (24 presets per bank), banks up to 39 and up to 20 messages in a preset, so it needs the Pro (a plain MC8 stops at 30 banks, 22 presets and 16 messages).',
+    role: 'MIDI brain. Steven\u2019s unit is an MC8 Pro: 128 banks, 24 presets and 32 messages per preset, 4 expression presets per bank (checked against his All Banks backup). The plan uses those limits: all three pages of eight switches (24 presets per bank), banks up to 45 and up to 29 messages in a preset, so it needs the Pro (a plain MC8 stops at 30 banks, 22 presets and 16 messages).',
     io: 'MC8 Pro: 5-pin DIN MIDI In + Out, 3.5 mm TRS MIDI In + Out, 4× 1/4" TRS Omniports (TRS MIDI out / expression in / aux switches), 2 relay ports (A/B), USB-C Device + USB-C Host, Bluetooth MIDI',
     power: 'MC8 Pro: 9–12 V center-negative, at least 500 mA at 9 V (600 mA with the relay ports; more at higher brightness or powering a USB Host device). Never above 12 V. (Plain MC8: 120 mA.)',
     midi: {

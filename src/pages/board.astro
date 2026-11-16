@@ -1,5 +1,6 @@
 ---
 import RigLayout from '../layouts/RigLayout.astro';
+import LfTrialNote from '../components/LfTrialNote.astro';
 import { gearById } from '../data/gear';
 import {
   BOARD,
@@ -93,6 +94,7 @@ const allSources = Object.values(BOARD_SOURCES);
 <RigLayout title="Board">
   <h1>Pedalboard build</h1>
   <p class="lede">The D'Addario XPND plan: layout, the CS11 + XP5 supply, every output and every cable to buy.</p>
+  <LfTrialNote page="board" />
 
   <div class="card">
     <dl class="kv">

@@ -2,6 +2,7 @@
 import { env } from 'cloudflare:workers';
 import RigLayout from '../../layouts/RigLayout.astro';
 import PlanPreset from '../../components/PlanPreset.astro';
+import LfTrialNote from '../../components/LfTrialNote.astro';
 import MsgList from '../../components/MsgList.astro';
 import { backupById } from '../../data/backups';
 import { BANKS, BANK_LAYOUT, CHANNEL_NOTES, CHANNEL_PLAN, PLAN_VERSION, PORTS, RC505_ASSIGNS, RC505_MEMORY_ASSIGNS, nameOf } from '../../data/mc8';
@@ -11,6 +12,7 @@ import { listLabNotes } from '../../lib/lab-notes-db';
 import { ALL_BANKS_FILE, EXPORT_BANKS, MANUAL_SETTINGS, exportFileName } from '../../lib/mc8-export';
 import { BUILD_BANKS } from '../../data/mc8-build';
 import { V12_PAGE } from '../../data/mc8-v12';
+import { V13_PAGE } from '../../data/mc8-v13';
 import { MC8_EDITOR_LETTERS, MC8_PAGES_HOW, MC8_PAGE_UP } from '../../lib/mc8-keys';
 
 const notes = await listNotesByPrefix(env.DB, 'mc8:').catch(() => []);
@@ -66,12 +68,12 @@ const setup = [
     <div class="flag">
       <strong>Restoring a ready-made plan file resets your controller settings</strong> to whatever the backup it was built from had: Omniport
       modes, receive channel, clock ports, USB pass-through and virtual ports. The ready-made files were built from an earlier backup
-      (Nov 8 for v9 to v12, Nov 1 for v7 and v8). Better: back up All Banks now, upload it below and restore the file <strong>Build</strong>
+      (Nov 8 for v9 to v13, Nov 1 for v7 and v8). Better: back up All Banks now, upload it below and restore the file <strong>Build</strong>
       gives you. Your settings stay; only banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} change.
     </div>
     <div class="flag tip">
       Current plan: <strong>{PLAN_VERSION}</strong>{planFile && <> (<code>{planFile.file}</code> on <a href="/backups#mc8">Backups</a>)</>}.
-      It supersedes every earlier file. {planFile?.what} Loading it, with the RC-505 memory 01 that goes with it: <a href={V12_PAGE}>step by step</a>.
+      It supersedes every earlier file. {planFile?.what} Loading it, with the Lost + Found trial setup: <a href={V13_PAGE}>step by step</a>. The RC-505 memory 01 that goes with bank 2 is on the <a href={V12_PAGE}>v12 page</a>.
       The bank list below and a file built from your own backup also carry any change made since {PLAN_VERSION}; the ready-made
       {PLAN_VERSION} file does not. The BUILD banks ({BUILD_BANKS.map((b) => b.n).join(', ')}) hold
       {BUILD_BANKS.reduce((n, b) => n + b.presets.length - 2, 0)} buttons, one per pedal preset slot (<a href="/mc8/build">checklist</a>).
@@ -83,9 +85,9 @@ const setup = [
     </p>
     <ol class="tight">
       <li>Controller Backup → Backup your controller → <strong>All Banks</strong>: save your own full backup (and import it under <a href="/mc8/history">History</a>). Restoring it is the undo.</li>
-      <li>Upload that backup below (the ready-made plan files on <a href="/backups#mc8">Backups</a> restore the controller settings of the backup they were built from: Nov 8 for v9 to v12, Nov 1 for v7/v8). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
+      <li>Upload that backup below (the ready-made plan files on <a href="/backups#mc8">Backups</a> restore the controller settings of the backup they were built from: Nov 8 for v9 to v13, Nov 1 for v7/v8). You get <code>{ALL_BANKS_FILE}</code>: your backup with banks {EXPORT_BANKS.map((b) => b.index + 1).join(', ')} replaced by the plan. Every other bank and your controller settings stay byte-identical. Nothing is stored.</li>
       <li>Desktop editor → <strong>Controller Backup</strong> tab → <strong>Restore your data</strong> → <strong>Choose backup file</strong> → pick the file → <strong>Ready to upload</strong>. Stay on the page until it finishes.</li>
-      <li>Check the banks on the controller (1 HOME, 29 STEREO, 30 SETUP, 31–36 genres, {BUILD_BANKS[0].n}–{BUILD_BANKS[BUILD_BANKS.length - 1].n} BUILD), then back up All Banks again and import it under History.</li>
+      <li>Check the banks on the controller (1 HOME, 29 STEREO, 30 SETUP, 31–36 genres, {BUILD_BANKS[0].n}–{BUILD_BANKS[BUILD_BANKS.length - 1].n} BUILD, 45 LAB LOST+FOUND), then back up All Banks again and import it under History.</li>
     </ol>
     {/* data-native: the answer is a file download, so the browser must send this form itself. */}
     <form class="stack" method="post" action="/api/mc8/export/full" enctype="multipart/form-data" data-native>
@@ -122,6 +124,7 @@ const setup = [
   </div>
 
   <h2 id="ports">Ports</h2>
+  <LfTrialNote page="mc8" />
   <div class="table-wrap">
     <table>
       <thead><tr><th>Port</th><th>Mode</th><th>Feeds</th><th>Cable</th></tr></thead>

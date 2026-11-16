@@ -1,0 +1,18 @@
+---
+/**
+ * One flag on each page whose plan the Lost + Found trial bends for a week
+ * (src/data/lost-found-trial.ts). Remove the five uses when the trial ends.
+ */
+import { LF_TRIAL } from '../data/lost-found';
+import { TRIAL_FLAGS, TRIAL_PAGE } from '../data/lost-found-trial';
+
+interface Props {
+  page: keyof typeof TRIAL_FLAGS;
+}
+const { page } = Astro.props;
+---
+
+<p class="flag tip" data-lf-trial={page}>
+  <strong>Trial only, {LF_TRIAL.start} to {LF_TRIAL.end}:</strong>
+  {TRIAL_FLAGS[page]} <a href={TRIAL_PAGE}>Lost + Found trial →</a>
+</p>

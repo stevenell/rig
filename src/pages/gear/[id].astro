@@ -2,6 +2,7 @@
 import { env } from 'cloudflare:workers';
 import RigLayout from '../../layouts/RigLayout.astro';
 import CCTable from '../../components/CCTable.astro';
+import LostFound from '../../components/LostFound.astro';
 import NightSkyUsed from '../../components/NightSkyUsed.astro';
 import Notes from '../../components/Notes.astro';
 import { CATEGORY_LABEL, gearById } from '../../data/gear';
@@ -69,7 +70,11 @@ const lesson = lessonForGear(g.id);
       {g.id === 'rc505' && <a class="btn" style="flex:none" href="/learn/looper">Looping guide</a>}
       {g.id === 'rc505' && <a class="btn" style="flex:none" href="/gear/rc505/calibration">Calibration pass (memory 98)</a>}
       {g.id === 'rc505' && <a class="btn" style="flex:none" href="/gear/rc505/memories">Load memories 02–06</a>}
-      {(g.id === 'rc505' || g.id === 'mc8') && <a class="btn" style="flex:none" href="/mc8/v12">Load MC8 v12 + memory 01</a>}
+      {g.id === 'rc505' && <a class="btn" style="flex:none" href="/mc8/v12">Memory 01 MC8 TEMPLATE (v12 page)</a>}
+      {g.id === 'mc8' && <a class="btn" style="flex:none" href="/mc8/v13">Load MC8 plan v13</a>}
+      {g.id === 'lost-found' && <a class="btn" style="flex:none" href="/gear/lost-found/trial">One-week trial</a>}
+      {g.id === 'lost-found' && <a class="btn" style="flex:none" href="/mc8/v13">Load MC8 plan v13 + set up</a>}
+      {g.id === 'lost-found' && <a class="btn ghost" style="flex:none" href="/mc8/lab/45">Lab notes, bank 45</a>}
     </div>
   </div>
 
@@ -83,6 +88,7 @@ const lesson = lessonForGear(g.id);
   }
 
   {g.id === 'nightsky' && <NightSkyUsed />}
+  {g.id === 'lost-found' && <LostFound />}
 
   {
     MONITOR_FEED_GEAR.includes(g.id) && (

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BANKS, PLAN_VERSION } from '../src/data/mc8.ts';
-import { V12_FIELDS, V12_FORM, V12_LIST, V12_MEM01_ID, V12_MEM01_OLD_IDS, V12_MEM01_ZIP, V12_PAGE, V12_PLAN_ID, V12_ROLLBACK, V12_STEPS, V12_TICK_IDS, v12NeedItems, v12Strings } from '../src/data/mc8-v12.ts';
+import { BANKS } from '../src/data/mc8.ts';
+import { V12, V12_FIELDS, V12_FORM, V12_LIST, V12_MEM01_ID, V12_MEM01_OLD_IDS, V12_MEM01_ZIP, V12_PAGE, V12_PLAN_ID, V12_ROLLBACK, V12_STEPS, V12_TICK_IDS, v12NeedItems, v12Strings } from '../src/data/mc8-v12.ts';
 import { blockText } from '../src/data/rc505-calibration.ts';
 import { v12Problems, v12Report, v12Unanswered } from '../src/lib/mc8-v12-report.ts';
 import { leftLine, progress } from '../src/lib/step-need.ts';
@@ -16,7 +16,10 @@ const fixture = JSON.parse(readFileSync(new URL('./fixtures/rc505-memory01-zip-2
 const ids = (l: { id: string }[]) => l.map((x) => x.id);
 
 test('/mc8/v12: stable ids for the ticks, the answers and the read script', () => {
-  assert.equal(PLAN_VERSION, 'v12');
+  // The page keeps its own version: PLAN_VERSION has moved on to v13 (tests/mc8-v13.test.ts).
+  assert.equal(V12, 'v12');
+  assert.match(v12Strings().join('\n'), /Plan \*\*v12\*\* renames/);
+  assert.ok(V12_STEPS.some((s) => s.title === 'Load plan v12'));
   assert.equal(V12_PAGE, '/mc8/v12');
   assert.equal(V12_LIST, 'mc8-v12');
   assert.equal(V12_FORM, 'mc8-v12');
@@ -42,9 +45,10 @@ test('the memory 01 package matches its verify output and the backups manifest',
   for (const id of V12_MEM01_OLD_IDS) assert.ok(entry(id), id);
 });
 
-test('the manifest serves v12 as the current plan and keeps v11', () => {
+test('the manifest keeps the v12 file, byte for byte, now superseded by v13, and keeps v11', () => {
   const v12 = entry(V12_PLAN_ID);
-  assert.equal(v12.name, 'MC8 plan v12 (current)');
+  assert.equal(v12.name, 'MC8 plan v12');
+  assert.match((v12 as { what?: string }).what ?? '', /Superseded by v13/);
   assert.equal(v12.file, 'MC8_All_Banks_Plan_v12.json');
   assert.deepEqual([v12.bytes, v12.sha256], [11689120, '16ee677bdd79041639ba67fd985b0754664cfeb6a0b3a9218764b10dfb70dc93']);
   assert.equal(entry('mc8-plan-v11').name, 'MC8 plan v11');

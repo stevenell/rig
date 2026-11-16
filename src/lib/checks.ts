@@ -1,6 +1,6 @@
 /**
  * Checklist ticks (/setup, /mc8/build, /learn/rig, /learn/looper,
- * /learn/exercises, /gear/rc505/calibration, /gear/rc505/memories, /mc8/v12), stored in rig_checks (db/checks.sql) so the phone and the
+ * /learn/exercises, /gear/rc505/calibration, /gear/rc505/memories, /mc8/v12, /mc8/v13), stored in rig_checks (db/checks.sql) so the phone and the
  * PC show the same list. Until Nov 2026 they lived only in each browser's
  * localStorage; that copy is kept as a fallback cache and uploaded once.
  *
@@ -8,7 +8,7 @@
  * and no data imports, so the page scripts and the tests can both use them.
  */
 
-export const CHECK_LISTS = ['setup', 'build', 'learn-rig', 'looper', 'exercises', 'rc505-cal', 'rc505-mem', 'mc8-v12'] as const;
+export const CHECK_LISTS = ['setup', 'build', 'learn-rig', 'looper', 'exercises', 'rc505-cal', 'rc505-mem', 'mc8-v12', 'mc8-v13'] as const;
 export type CheckList = (typeof CHECK_LISTS)[number];
 export const isCheckList = (s: unknown): s is CheckList => typeof s === 'string' && (CHECK_LISTS as readonly string[]).includes(s);
 
@@ -26,6 +26,8 @@ export const LEGACY_KEYS: Record<CheckList, string> = {
   'rc505-cal': 'rig:rc505-cal-done',
   'rc505-mem': 'rig:rc505-mem-done',
   'mc8-v12': 'rig:mc8-v12-done',
+  // Added Nov 16 2026 with /mc8/v13, likewise.
+  'mc8-v13': 'rig:mc8-v13-done',
 };
 
 /** Toggles made on this device that the server has not confirmed yet. */
@@ -53,6 +55,7 @@ export const CHECK_ALIASES: Record<CheckList, Record<string, string>> = {
   'rc505-cal': {},
   'rc505-mem': {},
   'mc8-v12': {},
+  'mc8-v13': {},
 };
 
 /** Ids whose item was removed for good (nothing to carry the tick to). */
@@ -66,6 +69,7 @@ export const CHECK_RETIRED: Record<CheckList, string[]> = {
   'rc505-cal': [],
   'rc505-mem': [],
   'mc8-v12': [],
+  'mc8-v13': [],
 };
 
 /** The id a tick is stored under: old "build:<id>" keys lose the prefix, renamed ids follow CHECK_ALIASES. */

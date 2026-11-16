@@ -324,6 +324,24 @@ export const EDITORS: Editor[] = [
     caveats: ['CME UxMIDI Tools is for CME\u2019s U-series USB interfaces; it does not see the Thru5 WC.'],
     sources: [SRC.cmeThru5],
   },
+  {
+    // On a one-week trial from 2026-11-16 (/gear/lost-found/trial); in the channel plan while it lasts.
+    device: 'lost-found',
+    app: 'None for presets (Chase Bliss\u2019s Bliss Programmer web page for firmware only)',
+    platform: 'Bliss Programmer: Chrome or Edge',
+    link: 'usb',
+    connection: 'Laptop USB → the pedal\u2019s micro-USB port with a data cable, for firmware only. Chase Bliss says to connect USB first, then power. Where the port sits on this pedal is unverified.',
+    backup: false,
+    backupHow: 'None found. Nothing on the pedal needs one during the trial: its sounds are CC recipes in MC8 bank 45, kept in the plan.',
+    firmware: true,
+    firmwareHow: 'Bliss Programmer in Chrome or Edge. 2.0 (dated 30 Jul 2026 by FW Radar) adds an overdriven voicing for the Sympathetic Resonator. Which version this unit has is unverified, and the trial does not need the update.',
+    truth: 'During the trial the recipes in MC8 bank 45 are the master (src/data/lost-found.ts). The pedal\u2019s own presets are not used.',
+    caveats: ['Update the firmware only if the pedal stays: an update is one more thing that can go wrong in a one-week trial.'],
+    sources: [
+      { label: 'Bliss Programmer (Chase Bliss firmware updates)', url: 'https://firmware.chasebliss.com/' },
+      { label: 'FW Radar: Lost + Found firmware 2.0', url: 'https://fwradar.com/p/chase-bliss-audio-lost-and-found' },
+    ],
+  },
 ];
 
 export const editorFor = (device: string) => EDITORS.find((e) => e.device === device);

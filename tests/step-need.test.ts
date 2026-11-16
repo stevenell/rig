@@ -194,7 +194,10 @@ test('both pages show "What is left" at the top and recount in the browser', () 
   assert.match(home, /progress\(memNeedItems\(\)/);
   assert.match(home, /progress\(calNeedItems\(\)/);
   assert.match(home, /Now: RC-505 MC8 test \(memory 02\)/);
-  // Once both RC-505 pages have nothing left, the home page points at loading plan v12.
+  // Once both RC-505 pages have nothing left, the home page points at loading the current plan (v13, with the Lost + Found trial setup);
+  // the v12 page (RC-505 memory 01 and its checks) stays linked beside it with what is left there.
   assert.match(home, /progress\(v12NeedItems\(\)/);
-  assert.match(home, /href=\{`\$\{V12_PAGE\}#what-left`\}><strong>Now: load MC8 plan \{PLAN_VERSION\} and RC-505 memory 01/);
+  assert.match(home, /progress\(v13NeedItems\(\)/);
+  assert.match(home, /href=\{`\$\{V13_PAGE\}#what-left`\}><strong>Now: load MC8 plan \{PLAN_VERSION\} and set up the Lost \+ Found trial/);
+  assert.match(home, /href=\{`\$\{V12_PAGE\}#what-left`\}>v12 page<\/a>/);
 });

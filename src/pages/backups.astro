@@ -18,7 +18,8 @@ const total = BACKUPS.reduce((s, b) => s + b.bytes, 0);
     <a href="/mc8/history">MC8 history →</a>
     <a href="/gear/rc505/calibration">RC-505 calibration →</a>
     <a href="/gear/rc505/memories">RC-505 memories 02–06 →</a>
-    <a href="/mc8/v12">Load MC8 v12 + memory 01 →</a>
+    <a href="/mc8/v13">Load MC8 plan v13 →</a>
+    <a href="/mc8/v12">RC-505 memory 01 (v12 page) →</a>
   </nav>
 
   {
@@ -32,13 +33,13 @@ const total = BACKUPS.reduce((s, b) => s + b.bytes, 0);
             <br />
             <a href="/gear/rc505/memories"><strong>Load memories 02–06 →</strong></a> The new memories below are copied onto the unit with that page’s steps.
             <br />
-            <a href="/mc8/v12"><strong>Load MC8 v12 + memory 01 →</strong></a> The memory 01 MC8 TEMPLATE ZIP goes on with MC8 plan v12.
+            <a href="/mc8/v12"><strong>Memory 01 MC8 TEMPLATE →</strong></a> The memory 01 ZIP goes on with the steps on the v12 page; MC8 plan v13 keeps bank 2 as v12 had it.
           </p>
         )}
         {d === 'mc8' && (
           <p class="flag tip">
-            <a href="/mc8/v12"><strong>Load MC8 plan v12 →</strong></a> Better than the ready-made file: build it from a fresh All Banks backup on /mc8, which keeps
-            your controller settings. The steps, with RC-505 memory 01, are on that page.
+            <a href="/mc8/v13"><strong>Load MC8 plan v13 →</strong></a> Better than the ready-made file: build it from a fresh All Banks backup on /mc8, which keeps
+            your controller settings. The steps, with the Lost + Found trial setup, are on that page. v12 is kept below, superseded.
           </p>
         )}
         {BACKUPS.filter((b) => b.device === d).map((b) => {

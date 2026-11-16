@@ -119,7 +119,10 @@ export const SETUP_SECTIONS: SetupSection[] = [
           '/mc8 → Download for MC8: upload that backup → Build → restore the file it gives you. Your controller settings stay as they are; only the plan banks change.',
           `Check bank ${NS_LEARN.bank} shows ${presetName(NS_LEARN.bank, NS_LEARN.key)} on ${keyWhere(NS_LEARN.key)}: the NightSky step needs it.`,
         ],
-        links: [{ href: '/mc8#download', label: 'Download for MC8' }],
+        links: [
+          { href: '/mc8#download', label: 'Download for MC8' },
+          { href: '/mc8/v13', label: `Load plan ${PLAN_VERSION} step by step` },
+        ],
       },
       {
         id: 'ridge-midi',
@@ -519,6 +522,23 @@ export const SETUP_SECTIONS: SetupSection[] = [
         ],
         links: [{ href: '/gear/hm300', label: 'HM300 settings' }],
       },
+      {
+        id: 'lost-found-midi',
+        title: `Lost + Found (one-week trial) · ch ${ch('lost-found')}`,
+        gear: ['lost-found', 'mc8'],
+        channel: chStep('lost-found'),
+        items: [
+          'Trial only, from 2026-11-16: skip it when the pedal is not on the board. Hookup, power and the first checks are on /gear/lost-found/trial.',
+          `First: MC8 on plan ${PLAN_VERSION} (/mc8/v13), Omniport 4 = MIDI Out – Ring Active (set by hand in the editor, then restart the MC8), and the Hotone\u2019s TRS cable moved from the Hotone to the pedal\u2019s MIDI jack.`,
+          `It ships on ch 2, the Moho\u2019s. Put the MC8 on bank 30, page 3 and touch no other switch. Unplug the pedal\u2019s power, hold both of its footswitches, plug the power back in, let go of them.`,
+          `Press ${button(30, 'W')} once. It sends only PC 0 on ch ${ch('lost-found')}; PC 0 is Live, so no stored preset is recalled.`,
+          `Check: ${button(45, 'A')}, then ${button(45, 'B')}: the right LED on the pedal should light. If nothing happens, see the trial page (Ring Active is unverified with this pedal).`,
+        ],
+        links: [
+          { href: '/gear/lost-found/trial', label: 'Trial page' },
+          { href: '/mc8/v13', label: `Load plan ${PLAN_VERSION}` },
+        ],
+      },
     ],
   },
   {
@@ -558,6 +578,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
           'Save each one: hold FAVORITE until it flashes blue, release, press FAVORITE again.',
           'If the pedal is here before the NightSky presets step below, do both in the same save.',
           'Test the sweep: MIDI is 128 steps, so a slow morph may step audibly. Fallback: a long TRS from the Hotone straight to the desk NightSky EXP jack (EXP mode stays Expression).',
+          'During the Lost + Found trial (from 2026-11-16) the Hotone is unplugged and Omniport 4 carries MIDI to that pedal. Putting it back is on /gear/lost-found/trial#after: Omniport 4 = Expression, restart, plug the Hotone in, calibrate again.',
         ],
         links: [{ href: '/gear/nightsky#exp-setup', label: 'Heel/toe per preset' }],
       },
@@ -743,6 +764,7 @@ export const STILL_TO_VERIFY: string[] = [
   `ACS1 gate scale (CC${GATE.cc} = ${GATE.on} for ${GATE.display} and ${GATE.heavy} for ${GATE.heavyDisplay} assume a 0.0–10.0 screen) and CC30 bypass polarity are inferred.`,
   'Tensor PC numbering (0- or 1-based), the Kernom CC28 on/off values and the Volca Drum single-channel note numbers are unconfirmed.',
   'Desk NightSky: the Hotone sweep over MIDI (128 steps) is untested; the fallback is a long TRS to the NightSky EXP jack.',
+  'Lost + Found trial: nothing about the pedal is confirmed on this unit yet (Ring Active on Omniport 4, which CC is which footswitch, whether a CC recipe overrides the panel, how the holds behave). The list and the checks are on /gear/lost-found/trial#unverified.',
   'Kali monitors on the CleanBox: the exact CleanBox model, the XLR cable lengths, the TS → RCA leads, whether both speakers share one outlet, and the shelf (distance from the wall, open or enclosed) are unconfirmed. The boundary EQ and the right speaker\u2019s extra 2–3 dB are starting points to set by ear, and no hum test has been done with the speakers on outlets across the room (/gear/kali-lp8#monitor-feed).',
 ];
 

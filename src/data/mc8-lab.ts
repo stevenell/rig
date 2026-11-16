@@ -68,6 +68,8 @@ const EXTRA_KNOBS: Record<string, string[]> = {
   nightsky: ['reverb', 'dry', 'mod speed', 'mod depth', 'length', 'size', 'low cut', 'high cut', 'interval', 'shimmer'],
   acs1: ['volume', 'gain', 'bass', 'mid', 'treble', 'room', 'gate', 'boost'],
   lvx: ['time', 'mix', 'feedback', 'mod', 'crossfeed'],
+  // Lost + Found (trial): the six panel knobs, then the hidden layer.
+  'lost-found': ['left time', 'left modify', 'mix', 'blend', 'right time', 'right modify', 'left alt', 'right alt', 'left eq', 'right eq', 'spill', 'glue', 'wet volume'],
 };
 
 export interface LabPedal {

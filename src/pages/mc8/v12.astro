@@ -7,10 +7,10 @@ import CalField from '../../components/CalField.astro';
 import ChecksData from '../../components/ChecksData.astro';
 import WhatLeft from '../../components/WhatLeft.astro';
 import { backupById, backupHref, fmtSize } from '../../data/backups';
-import { PLAN_VERSION } from '../../data/mc8';
 import { CAL_PAGE, calHtml } from '../../data/rc505-calibration';
 import { MEM_PAGE } from '../../data/rc505-memories';
 import {
+  V12,
   V12_FORM,
   V12_GENERAL,
   V12_INTRO,
@@ -46,10 +46,10 @@ const oldFiles = V12_MEM01_OLD_IDS.map((id) => backupById(id)!);
 const valuesData = JSON.stringify({ form: V12_FORM, values }).replace(/</g, '\\u003c');
 ---
 
-<RigLayout title={`Load MC8 plan ${PLAN_VERSION}`}>
+<RigLayout title={`Load MC8 plan ${V12}`}>
   <div class="cal">
     <p class="no-print" style="margin:0"><a href="/mc8">← MC8 plan</a> · <a href={MEM_PAGE}>RC-505 memories</a> · <a href={CAL_PAGE}>Calibration pass</a> · <a href="/backups">Backups</a></p>
-    <h1>Load MC8 plan {PLAN_VERSION} and RC-505 memory 01</h1>
+    <h1>Load MC8 plan {V12} and RC-505 memory 01</h1>
     <p class="lede">
       The MC8 file from the editor, two files onto the RC-505 in storage mode, then five quick checks. Tick each step as you go; ticks and answers are saved on
       the rig, so the laptop, the phone and the PC show the same page.
@@ -64,6 +64,11 @@ const valuesData = JSON.stringify({ form: V12_FORM, values }).replace(/</g, '\\u
       <p class="sync" id="sync-status" role="status"></p>
       <p class="sync" id="values-status" role="status"></p>
     </div>
+
+    <p class="flag tip" id="superseded">
+      Plan v13 has replaced the v12 file: for the MC8, load <a href="/mc8/v13"><strong>v13</strong></a> instead (it is v12 plus the Lost + Found trial, bank 2
+      unchanged). The RC-505 steps and the checks on this page still stand.
+    </p>
 
     <div class="flag danger" id="warnings">
       <strong>Before anything else</strong>
