@@ -193,7 +193,7 @@ export const SUPPLY = {
     'The XP5 has no adapter of its own: the included 20" DCLINK runs from the CS11\u2019s rear 12 V (center-positive) expansion jack into either of the XP5\u2019s two linked input jacks. One mains lead for the whole board.',
     'The Kernoms get the 300 mA Kernom recommends: Ridge and Moho on CS11 outputs 11 and 10 (500 mA, right under them), the Elipse on XP5 output 5 (500 mA). That retires the "Ridge/Moho on 250 mA" warning.',
     'Load: about 1270 mA on the CS11 (of 3450) and 1320 mA on the XP5 (of 2500), so each runs at about half of its label or less. Even counted together, 2590 mA is under the CS11\u2019s own 3450 mA, so it works whichever way Truetone counts the rear jack.',
-    'USB was the one thing the CS11 lacked; two One Beat strips cover it. Strip A (owned, board side) feeds the CS11, RC-505, NightSky adapter and left Kali plus Spark LINK charging; strip B (same model, to buy) feeds the Volca Mix, MX28 and right Kali plus the KeyStep and Thru5 on USB. Both into the same wall outlet, never one into the other. The oraimo is now spare.',
+    'USB was the one thing the CS11 lacked; two One Beat strips cover it. Strip A (owned, board side) feeds the CS11, RC-505, NightSky adapter and the ART CleanBox adapter plus Spark LINK charging; strip B (same model, to buy) feeds the Volca Mix and MX28 plus the KeyStep and Thru5 on USB. Both into the same wall outlet, never one into the other. The Kalis are off the strips: they stand around the room on balanced XLR from the CleanBox, each on an outlet near it (to confirm). The oraimo is now spare.',
   ],
   cautions: [
     'Leave CS11 DIP switches 1–4 OFF (9 V) before plugging anything in: the Ridge (and the desk NightSky) are 9 V maximum. The XP5 is 9 V only.',
@@ -448,7 +448,7 @@ export const PATCH_BAY = {
   why: 'Small (160 × 60 × 33 mm, 420 g) and it carries everything that leaves the board: audio, 5-pin MIDI, USB, DC and IEC mains. The front plate comes off so it can mount on top or underneath. As built: under the rear right corner with the front plate on and at the rear edge, so the outer jacks face out the back and the inner jacks face into the board (heavy-duty hook-and-loop, see Mounting).',
   jacks: [
     { jack: 'TRS A', use: 'Guitar in (or the JW-06 / Spark LINK receiver plugged in directly)' },
-    { jack: 'TRS B / C', use: 'LVX L / R out → NightSky L / R in on the desk → RC-505 INST 1 L/MONO / R (the RC-505 then feeds the Kali monitors)' },
+    { jack: 'TRS B / C', use: 'LVX L / R out → NightSky L / R in on the desk → RC-505 INST 1 L/MONO / R (the RC-505 then feeds the Kali monitors through the CleanBox)' },
     { jack: 'TRS D', use: 'Spare' },
     { jack: 'MIDI 1', use: 'MC8 DIN chain out (via POG3 → LVX) to the NightSky → RC-505 → KeyStep → Thru5 WC → three Volcas' },
     { jack: 'MIDI 2', use: 'Spare (the synth desk needs nothing from the board beyond MIDI 1)' },
@@ -513,8 +513,8 @@ export const TIPS = [
 export const STRIP_MOUNTING = [
   'Strip A is screwed (two keyholes, 16 mm screws max) under the FlexiSpot EN1 top at its left rear corner, nearest the board\u2019s rear-right corner and the MOD 2 patch bay, so it rides with the desk; strip B (same model, to buy) sits at the centre rear for the desk gear. Both cords drop to the same wall outlet behind the desk: check they hang loose at full height.',
   'From the board, only one mains lead: the CS11 IEC cord from strip A AC 1 straight into the CS11 inlet at the rear edge (beside the MOD 2), about 1.5–1.8 m from under the desk top down to the floor behind the board with 50 cm of slack for the height travel, and a strain-relief loop tied to the rear rail 5–10 cm from the inlet.',
-  'The RC-505 PSB-1U, the NightSky adapter, the Volca Mix and MX28 adapters and the USB leads stay on the desk with the strips; only the CS11 lead, the Kali cords and the two wall cords leave it, each with slack. None cross the board.',
-  'Grounding: both strips into the same wall outlet (or one circuit), never strip B into strip A: One Beat forbids strip-to-strip.',
+  'The RC-505 PSB-1U, the NightSky, CleanBox, Volca Mix and MX28 adapters and the USB leads stay on the desk with the strips; only the CS11 lead and the two wall cords leave it, each with slack. None cross the board. (The Kali mains cords are no longer on the strips; the two XLR runs to the Kalis leave the desk from the CleanBox.)',
+  'Grounding: both strips into the same wall outlet (or one circuit), never strip B into strip A: One Beat forbids strip-to-strip. The Kalis, on balanced XLR, are the one exception to the one-outlet rule (see /power#strip).',
   'Mains away from signal: nothing crosses the front of the board where you stand. If a mains lead has to cross audio or MIDI, cross at 90°.',
   'The oraimo is spare: do not plug it into either strip (a power strip into a power strip). Use it to charge the phone, JOYO case and the second Spark LINK set elsewhere.',
 ];

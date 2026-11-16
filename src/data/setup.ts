@@ -15,6 +15,7 @@ import { rigPresets } from './kernom.ts';
 import { LVX, LVX_GLOBALS, LVX_SLOTS } from './lvx.ts';
 import { BANKS, PLAN_VERSION, RC505_ASSIGNS, chOf, nameOf } from './mc8.ts';
 import { BUILD_BANKS, BUILD_TARGETS } from './mc8-build.ts';
+import { MONITOR_FEED } from './monitors.ts';
 import { LED_LABEL, NS_FIRMWARE, NS_GLOBALS, NS_GLOBALS_STEPS, NS_RESET, NS_VERIFY } from './nightsky.ts';
 import { ACS1_PRESETS, ELIPSE, GATE, PITCH_FORK } from './pedal-presets.ts';
 import { pfRecipeAt } from './pitchfork.ts';
@@ -397,6 +398,22 @@ export const SETUP_SECTIONS: SetupSection[] = [
         links: [{ href: '/songs', label: 'Songs' }],
       },
       {
+        id: 'kali-cleanbox',
+        title: 'Kali monitors · CleanBox + long XLR runs',
+        gear: ['rc505', 'cleanbox', 'kali-lp8'],
+        items: [
+          MONITOR_FEED.lede,
+          { title: 'Hookup:', items: MONITOR_FEED.hookup },
+          { title: 'Set the level:', items: MONITOR_FEED.level },
+          { title: 'Cable routing:', items: MONITOR_FEED.routing },
+          'If a speaker hums, follow the steps at /gear/kali-lp8#monitor-hum. Never lift a mains ground pin.',
+        ],
+        links: [
+          { href: '/gear/kali-lp8#monitor-feed', label: 'Hookup, level and hum' },
+          { href: '/gear/cleanbox', label: 'ART CleanBox' },
+        ],
+      },
+      {
         id: 'keystep-midi',
         title: `KeyStep 37 mk2 · out ch ${ch('keystep37')}`,
         gear: ['keystep37'],
@@ -711,6 +728,7 @@ export const STILL_TO_VERIFY: string[] = [
   `ACS1 gate scale (CC${GATE.cc} = ${GATE.on} for ${GATE.display} and ${GATE.heavy} for ${GATE.heavyDisplay} assume a 0.0–10.0 screen) and CC30 bypass polarity are inferred.`,
   'Tensor PC numbering (0- or 1-based), the Kernom CC28 on/off values and the Volca Drum single-channel note numbers are unconfirmed.',
   'Desk NightSky: the Hotone sweep over MIDI (128 steps) is untested; the fallback is a long TRS to the NightSky EXP jack.',
+  'Kali monitors on the CleanBox: the exact CleanBox model, the XLR cable lengths, where the speakers now stand and which outlets they use are unconfirmed, and no hum test has been done with a speaker on its own outlet (/gear/kali-lp8#monitor-feed).',
 ];
 
 export const SETUP_STEPS: SetupStep[] = SETUP_SECTIONS.flatMap((s) => s.steps);

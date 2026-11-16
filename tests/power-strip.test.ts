@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gearById } from '../src/data/gear.ts';
 import { LOADS, NIGHTSKY_POWER, ORAIMO_SPARE, STRIP, STRIPS, STRIP_NOTES, allStripPorts, loadFor, stripById, stripOf, stripAcWatts, stripUsbLoad } from '../src/data/power.ts';
-import { DESK, DESK_CABLES, DESK_KALIS, DESK_LAYOUT, DESK_RACK, DESK_STRIP, DESK_STRIP_B } from '../src/data/desk.ts';
+import * as desk from '../src/data/desk.ts';
+import { DESK, DESK_CABLES, DESK_LAYOUT, DESK_RACK, DESK_STRIP, DESK_STRIP_B } from '../src/data/desk.ts';
 import { SHOPPING } from '../src/data/chain.ts';
 
 const ports = allStripPorts();
@@ -23,13 +24,14 @@ test('two One Beat strips, each 6 AC + 2 USB-C + 2 USB-A ports listed once', () 
   assert.equal(gearById('one-beat-strip-b')!.status, 'planned');
 });
 
-test('split: board-side gear on A, desk gear on B, one Kali on each, nothing double-booked', () => {
+test('split: board-side gear and the CleanBox on A, desk gear on B, the Kalis off the strips, nothing double-booked', () => {
   const devices = ports.filter((p) => p.device).map((p) => p.device!);
-  const single = devices.filter((d) => d !== 'kali-lp8');
-  assert.equal(new Set(single).size, single.length, `double-booked: ${devices.join(', ')}`);
-  assert.deepEqual(stripOf('kali-lp8').map((p) => p.strip), ['a', 'b'], 'one Kali per strip');
+  assert.equal(new Set(devices).size, devices.length, `double-booked: ${devices.join(', ')}`);
+  assert.deepEqual(stripOf('kali-lp8'), [], 'the Kalis moved out into the room: outlets to confirm, not a strip');
+  assert.deepEqual(stripOf('cleanbox').map((p) => p.id), ['a-ac4'], 'the CleanBox adapter took the left Kali outlet');
+  assert.equal(ports.find((p) => p.id === 'b-ac3')!.device, undefined, 'the right Kali outlet is spare');
   for (const d of devices) assert.ok(gearById(d), `unknown gear ${d}`);
-  for (const d of ['truetone-cs11', 'rc505', 'nightsky', 'spark-link']) assert.deepEqual(stripsOf(d), ['a'], `${d} on strip A`);
+  for (const d of ['truetone-cs11', 'rc505', 'nightsky', 'cleanbox', 'spark-link']) assert.deepEqual(stripsOf(d), ['a'], `${d} on strip A`);
   for (const d of ['volca-mix', 'rolls-mx28', 'keystep37', 'midi-thru5']) assert.deepEqual(stripsOf(d), ['b'], `${d} on strip B`);
   assert.ok(!devices.includes(ORAIMO_SPARE.device), 'the oraimo is never plugged into a strip');
   for (const s of STRIPS) assert.ok(!devices.includes(s.device), 'no strip into a strip');
@@ -55,11 +57,17 @@ test('strip loads fit: USB under the shared 3.1 A and each port maximum, AC well
   assert.ok(stripUsbLoad(stripById('a')) + joyo > STRIP.usbSharedMA * 0.95, 'the JOYO case would leave no USB margin on A: it stays on the oraimo');
 });
 
-test('grounding: both strips on one outlet, never strip-to-strip', () => {
+test('grounding: both strips on one outlet, never strip-to-strip; the Kalis on balanced XLR are the one exception', () => {
   const g = STRIP_NOTES.grounding.join(' ');
   assert.match(g, /same wall outlet/);
   assert.match(g, /Never plug strip B into strip A/);
   assert.match(g, /myonebeat|One Beat/);
+  assert.match(g, /Kalis are the one exception/);
+  assert.match(g, /balanced XLR/);
+  assert.match(g, /Never lift a mains ground/);
+  assert.doesNotMatch(g, /Kalis spans both strips/, 'the Kalis are no longer part of the one-outlet chain');
+  const all = [...STRIP_NOTES.grounding, ...STRIP_NOTES.cautions, ...STRIP_NOTES.mounting, ...STRIPS.flatMap((s) => s.capacity)].join(' ');
+  assert.doesNotMatch(all, /(left|right) Kali/, 'no strip text still places a Kali on a strip');
   assert.ok(STRIP_NOTES.buy.some((x) => /Strip B/.test(x)));
 });
 
@@ -80,7 +88,10 @@ test('NightSky: own 9 V center-negative adapter on strip A, off the board supply
 
 test('loads point at the strips, the oraimo is spare and grounded', () => {
   assert.match(loadFor('rc505')!.supply, /strip A/);
-  assert.match(loadFor('kali-lp8')!.supply, /One Beat/);
+  assert.match(loadFor('kali-lp8')!.supply, /wall outlet near each speaker: to confirm/);
+  assert.doesNotMatch(loadFor('kali-lp8')!.supply, /strip [AB] AC/);
+  assert.match(loadFor('cleanbox')!.supply, /strip A AC 4/);
+  assert.equal(loadFor('cleanbox')!.output, undefined);
   assert.match(loadFor('keystep37')!.supply, /strip B/);
   assert.match(loadFor('oraimo-s120')!.supply, /Spare/i);
   assert.ok(gearById('one-beat-strip'));
@@ -114,10 +125,23 @@ test('synth desk layout: everything on the desk, nothing overlapping', () => {
   }
 });
 
-test('synth desk is the owned FlexiSpot EN1: rack on the top, Kalis off it, 3 m patch bay leads to the RC-505', () => {
+test('synth desk is the owned FlexiSpot EN1: rack on the top, Kalis no longer drawn at its corners, 3 m patch bay leads to the RC-505', () => {
   assert.equal(gearById(DESK.gear)?.status, 'owned');
   assert.ok(DESK_RACK.x >= 0 && DESK_RACK.x + DESK_RACK.w <= DESK.w && DESK_RACK.y + DESK_RACK.d <= DESK.d);
-  for (const k of DESK_KALIS) assert.ok(k.x + k.w <= 0 || k.x >= DESK.w, `${k.label} stands off the desk`);
+  assert.equal((desk as Record<string, unknown>).DESK_KALIS, undefined, 'the Kalis moved off the desk corners: placement to confirm, so nothing is drawn');
+  assert.ok(!DESK_LAYOUT.some((i) => i.gear === 'kali-lp8'));
+  const box = DESK_LAYOUT.find((i) => i.gear === 'cleanbox')!;
+  assert.ok(box.planned, 'the CleanBox spot is a suggestion (dashed)');
+  assert.match(box.note!, /to confirm/);
+  const main = DESK_CABLES.find((c) => /^RC-505 MAIN/.test(c.from))!;
+  assert.match(main.to, /CleanBox UNBALANCED INPUT 1 \/ 2 \(RCA\)/);
+  assert.match(main.cable, /TS → RCA/);
+  const xlr = DESK_CABLES.find((c) => /^ART CleanBox BALANCED OUTPUT/.test(c.from))!;
+  assert.match(xlr.to, /Kali LP-8 left \/ right XLR input/);
+  assert.match(xlr.length, /50 ft assumed \(to confirm\)/);
+  assert.ok(!DESK_CABLES.some((c) => /Kali/.test(c.to) && /TRS input|TS–TS/.test(`${c.to} ${c.cable}`)), 'no TS cable into a Kali TRS input');
+  assert.ok(!DESK_CABLES.some((c) => /strip [AB] AC \d/.test(c.from) && /Kali/.test(c.to)), 'no Kali mains cord from a strip');
+  assert.match(DESK_CABLES.find((c) => /^ART CleanBox power/.test(c.to))!.from, /strip A AC 4/);
   assert.equal(DESK_CABLES.find((c) => /MOD 2 TRS B/.test(c.from))?.length, '3 m (10 ft)');
   assert.equal(DESK_CABLES.find((c) => /MOD 2 MIDI 1/.test(c.from))?.length, '3 m');
   for (const re of [/MOD 2 TRS B/, /MOD 2 MIDI 1/]) assert.match(DESK_CABLES.find((c) => re.test(c.from))!.to, /^NightSky/, `${re} ends at the NightSky`);

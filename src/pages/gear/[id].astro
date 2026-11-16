@@ -6,6 +6,7 @@ import NightSkyUsed from '../../components/NightSkyUsed.astro';
 import Notes from '../../components/Notes.astro';
 import { CATEGORY_LABEL, gearById } from '../../data/gear';
 import { KIND_LABEL, fmtBytes, manualHref, manualsFor } from '../../data/manuals';
+import { MONITOR_FEED, MONITOR_FEED_GEAR } from '../../data/monitors';
 import { overridesFor } from '../../data/overrides';
 import { loadFor, outputLabel } from '../../data/power';
 import { listNotes } from '../../lib/db';
@@ -80,6 +81,35 @@ const lesson = lessonForGear(g.id);
   }
 
   {g.id === 'nightsky' && <NightSkyUsed />}
+
+  {
+    MONITOR_FEED_GEAR.includes(g.id) && (
+      <>
+        <h2 id="monitor-feed">{MONITOR_FEED.title}</h2>
+        <p class="muted">{MONITOR_FEED.lede}{g.id === 'cleanbox' ? <> Speakers: <a href="/gear/kali-lp8">Kali LP-8 pair</a>.</> : <> The box: <a href="/gear/cleanbox">ART CleanBox</a>.</>}</p>
+        <div class="card">
+          <h3 style="margin-top:0">Hookup</h3>
+          <ol class="tight">{MONITOR_FEED.hookup.map((s) => <li>{s}</li>)}</ol>
+          <h3 id="monitor-level">Set the level</h3>
+          <ol class="tight">{MONITOR_FEED.level.map((s) => <li>{s}</li>)}</ol>
+          <p><small>{MONITOR_FEED.levelNote}</small></p>
+          <h3 id="monitor-routing">Cable routing</h3>
+          <ul class="tight">{MONITOR_FEED.routing.map((s) => <li>{s}</li>)}</ul>
+        </div>
+        <div class="flag">
+          <strong id="monitor-hum">Outlets and hum</strong>
+          <ul>{MONITOR_FEED.hum.map((s) => <li>{s}</li>)}</ul>
+          <strong style="display:block;margin-top:8px">If a speaker hums</strong>
+          <ol>{MONITOR_FEED.humSteps.map((s) => <li>{s}</li>)}</ol>
+          <small style="display:block;margin-top:6px">{MONITOR_FEED.humBasis}</small>
+        </div>
+        <div class="flag">
+          <strong>To confirm</strong>
+          <ul>{MONITOR_FEED.toConfirm.map((s) => <li>{s}</li>)}</ul>
+        </div>
+      </>
+    )
+  }
 
   {
     q && (

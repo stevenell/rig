@@ -102,6 +102,34 @@
       "bytes": null
     },
     {
+      "device": "cleanbox",
+      "title": "ART CLEANBoxPro User's Manual (official PDF, 1.3 MB; read in full, not stored): jacks, level controls, max gain and levels, power 7.5-12 V AC/DC < 150 mA",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://artproaudio.com/imgs/file/Manuals/CleanBoxPro_Manual_A6_V1_5.pdf",
+      "retrieved": "2026-11-15",
+      "version": "V1.5, (c) 2026, CBP-5004-101 (text identical to V1.4, 2024)",
+      "bytes": null
+    },
+    {
+      "device": "cleanbox",
+      "title": "ART CleanBox Pro product page ('not a transformer / isolator'; its spec table says Passive and 1/4\" TRS, which contradicts the manual)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://artproaudio.com/di-boxes/product/317572/cleanboxpro",
+      "retrieved": "2026-11-15",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "cleanbox",
+      "kind": "missing",
+      "title": "Power adapter rating (output voltage, AC or DC, polarity, current, plug size)",
+      "reason": "The manual gives only what the unit accepts (7.5-12 V AC/DC, < 150 mA) and says an external power supply is included. ART's product page does not describe the adapter. Read the adapter label.",
+      "file": null,
+      "bytes": null
+    },
+    {
       "device": "echomaster",
       "title": "Death By Audio Echo Master Operation Manual (official, text converted to outlines)",
       "kind": "manual",

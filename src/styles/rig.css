@@ -137,7 +137,7 @@ code { font-size: 0.86em; background: var(--surface-2); padding: 1px 5px; border
   border-left: 3px solid var(--warn); background: rgba(251, 191, 36, 0.07);
   padding: 8px 10px; border-radius: 0 8px 8px 0; font-size: 0.9rem; margin: 8px 0;
 }
-.flag ul { margin: 4px 0 0; padding-left: 18px; }
+.flag ul, .flag ol { margin: 4px 0 0; padding-left: 18px; }
 .tip { border-left-color: var(--accent-2); background: rgba(106, 208, 255, 0.07); }
 
 ul.tight { margin: 4px 0 10px; padding-left: 18px; }

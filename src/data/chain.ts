@@ -3,6 +3,8 @@
  * the cable/connection *into* that node.
  */
 
+import { MONITOR_RUNS } from './monitors.ts';
+
 export type Signal = 'mono' | 'stereo' | 'midi' | 'exp' | 'clock' | 'usb';
 
 export interface FlowNode {
@@ -48,7 +50,16 @@ export const AUDIO_LANES: Lane[] = [
     nodes: [
       { label: 'Boss RC-505mkII', gear: 'rc505' },
       { label: 'Headphones', sub: 'PHONES — best stereo', gear: 'headphones', link: '1/4" TRS stereo', signal: 'stereo' },
-      { label: 'Kali LP-8 pair', sub: 'MAIN L/MONO → left, MAIN R → right · TRS inputs · volume at 0 dB detent', gear: 'kali-lp8', link: '2× 1/4" TS–TS (about 3 m)', signal: 'stereo' },
+      { label: 'ART CleanBox → Kali LP-8 pair', sub: 'MAIN L/MONO + R · see "Room monitors" below', gear: 'cleanbox', link: '2× 1/4" TS → RCA (short)', signal: 'stereo' },
+    ],
+  },
+  {
+    title: 'Room monitors',
+    note: `The Kalis stand around the room, so the RC-505\u2019s unbalanced MAIN outputs go into an ART CleanBox beside it, and balanced XLR makes the long runs (about ${MONITOR_RUNS.leftFt} ft to the left speaker, ${MONITOR_RUNS.rightFt} ft to the right). Hookup, level and hum steps on the Kali gear page.`,
+    nodes: [
+      { label: 'Boss RC-505mkII', sub: 'MAIN L/MONO + R · unbalanced, −10 dBu nominal', gear: 'rc505' },
+      { label: 'ART CleanBox', sub: 'UNBALANCED INPUT 1 + 2 (RCA) → BALANCED OUTPUT 1 + 2 (XLR) · one level knob · model to confirm', gear: 'cleanbox', link: '2× 1/4" TS → RCA (0.5–1 m)', signal: 'stereo' },
+      { label: 'Kali LP-8 pair', sub: 'XLR inputs · nothing in TRS · DIP 8 down (RCA off) · volume at 0 dB detent · placement to confirm', gear: 'kali-lp8', link: `2× XLR (${MONITOR_RUNS.cableFt} ft assumed)`, signal: 'stereo' },
     ],
   },
   {
@@ -213,7 +224,7 @@ export const STEREO_NOTES = [
   'Stereo starts at the Tensor output, with its Input/Output Configuration on Mono In / Stereo Out (the default; set in the web editor Config tab). Everything after it — ACS1, LVX, the desk NightSky, RC-505 — is run stereo.',
   'The ACS1 gate sits before the LVX and the NightSky, so it no longer cuts their tails; only Tensor holds are gated.',
   'Steven\u2019s Tensor is serial 075309 (above 067000), so its stereo output is there. The POG3 also has stereo outs; the plan keeps POG3 LEFT → Tensor mono in, one cable, and lets the Tensor make the stereo.',
-  'The room is stereo now: RC-505 MAIN L/R → the Kali LP-8 pair. Headphones on RC-505 PHONES are the other stereo listen. Check the RC-505 MAIN output is set to stereo (STEREO LINK MAIN on, L and R both routed) so the image is not folded to the left speaker.',
+  'The room is stereo: RC-505 MAIN L/R → ART CleanBox → balanced XLR → the Kali LP-8 pair (CleanBox channel 1 = left, 2 = right). Headphones on RC-505 PHONES are the other stereo listen. Check the RC-505 MAIN output is set to stereo (STEREO LINK MAIN on, L and R both routed) so the image is not folded to the left speaker.',
   'The EHX Pitch Fork+ (right after the tuner) and the Behringer HM300 have no MIDI: the MC8 cannot switch them, so step on them by hand. No MC8 scene turns them off. The Pitch Fork+ has buffered bypass, so it is the first buffer in the chain; only its MAIN output is wired (keep its AUX mode on ALL).',
   'Kernom Elipse, POG3 and Pitch Fork+ add digital latency (~1.2 ms Elipse; the Pitch Fork+ figure is not published). Not an issue in series; avoid parallel dry blends.',
 ];
@@ -263,7 +274,7 @@ export const SHOPPING: { item: string; qty: number; why: string; have?: boolean 
   { item: '1/4" TS patch cables', qty: 4, why: 'ACS1 L/R → LVX L/R; LVX L/R → patch bay MOD 2 B/C (lengths on /board#cables)' },
   { item: '1/4" TS short patch cables (about 50 cm)', qty: 2, why: 'NightSky L/R out → RC-505 INST 1 L/MONO + R, on the desk' },
   { item: 'Strymon 9V DC Power Supply (USA), about $19', qty: 1, why: 'NightSky on the desk: 9 V center-negative, up to 667 mA (NightSky needs 300 mA min), on One Beat strip A AC 3. Alternative: Truetone 1 SPOT NW1, about $28–30' },
-  { item: 'One Beat OB6W3C surge protector strip (strip B), about $15–25', qty: 1, why: 'Second strip for the desk gear (Volca Mix, MX28, right Kali, KeyStep, Thru5), under the desk top at the centre rear; into the same wall outlet as strip A, never into strip A' },
+  { item: 'One Beat OB6W3C surge protector strip (strip B), about $15–25', qty: 1, why: 'Second strip for the desk gear (Volca Mix, MX28, KeyStep, Thru5), under the desk top at the centre rear; into the same wall outlet as strip A, never into strip A' },
   { item: 'Optional: 1/4" TRS–TRS cable, 3 m', qty: 1, why: 'Fallback only: Hotone straight into the NightSky EXP on the desk if the MC8 CC100 sweep steps audibly' },
   { item: '1/4" TS short patch cable', qty: 1, why: 'GTP7000 → Pitch Fork+ (the old tuner → HM300 patch becomes Pitch Fork+ MAIN → HM300)' },
   { item: '2× RCA (M) → 2× 1/4" TS (M) stereo cable', qty: 1, why: 'Volca Mix main out → Rolls MX28 CH1 (was → RC-505 INST 2)', have: true },
@@ -271,7 +282,9 @@ export const SHOPPING: { item: string; qty: number; why: string; have?: boolean 
   { item: '1/4" TS instrument cables, 3 m', qty: 2, why: 'Patch bay MOD 2 B/C → NightSky L/R in on the sit/stand desk (1.5 m is too short at standing height)' },
   { item: '1/4" TS cables, about 3 m (measure kit to rack)', qty: 2, why: 'Alesis Command module MAIN L/R → Rolls MX28 CH2' },
   { item: '3.5 mm TRS (M) → 2× 1/4" TS (M) Y cable, 2–3 m', qty: 1, why: 'PC audio out → Rolls MX28 CH3 (skip it if the PC goes into the Alesis AUX IN instead)' },  { item: '3.5 mm (M) → 1/4" TS cable', qty: 1, why: 'Spare: one Volca straight into RC-505 INST 2 without the Mix (the Mix comes with its own 3.5 mm cables)', have: true },
-  { item: '1/4" TS–TS cables, about 3 m (measure RC-505 to each speaker)', qty: 2, why: 'RC-505 MAIN L/MONO → left Kali LP-8 TRS input, MAIN R → right Kali (the RC-505 outputs are unbalanced, so TS is right)' },
+  { item: 'ART CLEANBox Pro level converter (bought; exact model to confirm)', qty: 1, why: 'Beside the RC-505: unbalanced MAIN L/R in, balanced +4 dBu XLR out for the long runs to the Kalis. Its adapter is in the box', have: true },
+  { item: `XLR microphone cables (bought; ${MONITOR_RUNS.cableFt} ft assumed, lengths to confirm)`, qty: 2, why: `CleanBox BALANCED OUTPUT 1 / 2 → left / right Kali LP-8 XLR input, around the edge of the room: about ${MONITOR_RUNS.leftFt} ft to the left speaker, ${MONITOR_RUNS.rightFt} ft to the right`, have: true },
+  { item: '1/4" TS (M) → RCA (M) cables, short (0.5–1 m)', qty: 2, why: 'RC-505 MAIN L/MONO + R → CleanBox UNBALANCED INPUT 1 + 2. The CleanBox Pro\u2019s unbalanced inputs are RCA (ART manual), so plain TS–TS cables do not fit; one dual 1/4" TS → dual RCA cable does the same job. The RC-505 outputs are unbalanced, so keep these short' },
   { item: 'XLR cables (long enough to follow the mic stand)', qty: 2, why: 'Vocal: mic → Echo Master (on the stand) → RC-505 MIC 1' },
   { item: 'Second M-Audio EX-P (on the way)', qty: 1, why: 'EX-P #2 → Pitch Fork+ EXP jack for bends (preset 14); hard-wired cable, nothing else to buy', have: true },
   { item: '1/4" TS instrument cable + 2× 1/4" TS patch', qty: 1, why: 'Bass corner (separate): Stiletto → GTP7000 → Fig Fumb → Rumble 25' },
