@@ -8,10 +8,13 @@ import {
   HOOKUP_NODES,
   HOOKUP_EDGES,
   HOOKUP_CABLES,
+  HOOKUP_NODE_LINKS,
   nodeById,
+  hookupNodeForGear,
   edgeSvgPath,
   edgeZones,
 } from '../src/data/hookup.ts';
+import { checkLink } from './learn-links.ts';
 
 test('zones fit inside canvas without overlapping, and all IDs are unique', () => {
   const zIds = HOOKUP_ZONES.map((z) => z.id);
@@ -118,11 +121,28 @@ test('cable checklist covers buy, maybe, owned, and planned items and /hookup is
   }
 
   const page = readFileSync(new URL('../src/pages/hookup.astro', import.meta.url), 'utf8');
-  for (const s of ['data-layer-btn="audio"', 'data-layer-btn="midi"', 'data-layer-btn="power"', 'data-layer-btn="all"', 'id="cables"', 'id="connections"', 'id="hookup-inspector"']) {
+  const comp = readFileSync(new URL('../src/components/HookupDiagram.astro', import.meta.url), 'utf8');
+  for (const s of ['data-layer-btn="audio"', 'data-layer-btn="midi"', 'data-layer-btn="power"', 'data-layer-btn="all"', 'id="hookup-inspector"']) {
+    assert.ok(comp.includes(s), `HookupDiagram.astro contains ${s}`);
+  }
+  for (const s of ['<HookupDiagram mode="full" />', 'id="cables"', 'id="connections"']) {
     assert.ok(page.includes(s), `hookup.astro contains ${s}`);
   }
 
-  for (const rel of ['../src/layouts/RigLayout.astro', '../src/pages/index.astro', '../src/pages/chain.astro', '../src/pages/board.astro', '../src/pages/power.astro']) {
+  const home = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+  assert.ok(home.includes('<HookupDiagram mode="home" />'), 'Home embeds interactive HookupDiagram');
+
+  const gearPage = readFileSync(new URL('../src/pages/gear/[id].astro', import.meta.url), 'utf8');
+  assert.ok(gearPage.includes('hookupNodeForGear'), 'Gear pages link back to Hookup Map');
+  assert.equal(hookupNodeForGear('kali-lp8')?.id, 'kali-l');
+  assert.equal(hookupNodeForGear('mackie-mix5')?.id, 'mackie-mix5');
+
+  for (const [nodeId, links] of Object.entries(HOOKUP_NODE_LINKS)) {
+    assert.ok(nodeById(nodeId), `HOOKUP_NODE_LINKS key ${nodeId} is a real node`);
+    for (const l of links) checkLink(l.href, `HOOKUP_NODE_LINKS.${nodeId}`);
+  }
+
+  for (const rel of ['../src/layouts/RigLayout.astro', '../src/pages/index.astro', '../src/pages/chain.astro', '../src/pages/board.astro', '../src/pages/power.astro', '../src/pages/expression.astro']) {
     const txt = readFileSync(new URL(rel, import.meta.url), 'utf8');
     assert.ok(txt.includes('/hookup'), `${rel} links to /hookup`);
   }

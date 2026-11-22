@@ -6,33 +6,18 @@ import { nameOf } from '../data/mc8';
 ---
 
 <RigLayout title="Expression">
-  <h1>Expression pedals</h1>
+  <h1>Expression compatibility &amp; MC8 curves</h1>
   <p class="lede">
-    Three pedals, all on the floor in front of the board, all TRS with the wiper on the tip:
-    <a href="/gear/ex-p">EX-P #1</a> → MC8 Omniport 3 (per-bank targets),
-    <a href="/gear/ex-p-2">EX-P #2</a> → Pitch Fork+ EXP (bends, preset 14) and the
-    <a href="/gear/ampero-press-25k">Hotone Ampero Press 25kΩ</a> → MC8 Omniport 4 (CC100 to the NightSky on the desk; calibrate heel/toe in Controller Settings).
-    Both EX-Ps: polarity switch on "M-Audio", range knob fully counter-clockwise. The LVX EXP jack stays empty: the MC8 sends it CC4 in bank 29.
+    Physical TRS expression hookups are shown on the <a href="/hookup?layer=midi&zone=board"><strong>Hookup Map (MIDI &amp; Exp) →</strong></a>:
+    <a href="/gear/ex-p">EX-P #1</a> → MC8 Omniport 3, <a href="/gear/ex-p-2">EX-P #2</a> → Pitch Fork+ EXP, and
+    <a href="/gear/ampero-press-25k">Hotone 25kΩ</a> → MC8 Omniport 4 (desk NightSky CC100). Both EX-Ps: switch = <strong>M-Audio</strong>, range wheel fully CCW.
   </p>
 
   <LfTrialNote page="expression" />
 
-  <h2>Placement</h2>
-  {
-    PLACEMENTS.map((p, i) => (
-      <section class="card">
-        <h3 style="margin-top:0">
-          {i < 3 && <span class="badge exp">standard</span>} {p.title}
-        </h3>
-        <p>{p.body}</p>
-        <ul class="tight">{p.settings.map((s) => <li>{s}</li>)}</ul>
-      </section>
-    ))
-  }
-
-  <h2>Who takes what</h2>
+  <h2>Pot &amp; polarity matrix (who takes what)</h2>
   <div class="table-wrap">
-    <table>
+    <table class="tight">
       <thead><tr><th>Device</th><th>Jack</th><th>Pot / wiring</th><th>EX-P</th><th>Hotone 25K</th><th>Via MC8 MIDI</th></tr></thead>
       <tbody>
         {
@@ -54,7 +39,18 @@ import { nameOf } from '../data/mc8';
   <h2>MC8 curves &amp; ranges</h2>
   <div class="card"><ul class="tight">{CURVE_NOTES.map((n) => <li>{n}</li>)}</ul></div>
 
-  <div class="flag">
-    Wrong pot value will not damage anything — it just gives a short or jittery sweep. Kernom’s EXP wiring and pot value are not published; try an EX-P on a Kernom before buying anything for it.
-  </div>
+  <details>
+    <summary>Per-pedal setup notes</summary>
+    <div style="margin-top:8px">
+      {
+        PLACEMENTS.map((p) => (
+          <div class="card">
+            <h3 style="margin-top:0">{p.title}</h3>
+            <p class="muted">{p.body}</p>
+            <ul class="tight">{p.settings.map((s) => <li>{s}</li>)}</ul>
+          </div>
+        ))
+      }
+    </div>
+  </details>
 </RigLayout>

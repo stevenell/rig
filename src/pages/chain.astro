@@ -2,48 +2,19 @@
 import RigLayout from '../layouts/RigLayout.astro';
 import Flow from '../components/Flow.astro';
 import LfTrialNote from '../components/LfTrialNote.astro';
-import { AUDIO_LANES, BASS_LANES, CLOCK_PLAN, CONTROL_LANES, MIDI_LANES, SHOPPING, STEREO_NOTES, VOCAL_LANES } from '../data/chain';
+import { AUDIO_LANES, CLOCK_PLAN, MIDI_LANES, STEREO_NOTES } from '../data/chain';
 ---
 
-<RigLayout title="Signal chain">
-  <h1>Signal chain</h1>
-  <p class="lede">Tap any box for that device’s settings and MIDI chart. Just plugging everything in? <a href="/hookup"><strong>Open the interactive Audio / MIDI / Power Hookup Map →</strong></a></p>
-  <div class="legend">
-    <span class="badge mono">│ mono audio</span>
-    <span class="badge stereo">║ stereo audio</span>
-    <span class="badge midi">┆ MIDI</span>
-    <span class="badge exp">│ expression</span>
-    <span class="badge" style="color:var(--clock)">┊ clock</span>
-  </div>
+<RigLayout title="Clock & stereo">
+  <h1>Master clock, stereo &amp; signal order</h1>
+  <p class="lede">
+    Room-wide wiring and missing cables now live on the <a href="/hookup"><strong>interactive Hookup Map →</strong></a>.
+    This page keeps the master MIDI clock rules, stereo staging notes, and linear signal-order strips.
+  </p>
 
   <LfTrialNote page="chain" />
 
-  <h2 id="audio">Audio</h2>
-  <div class="lanes">{AUDIO_LANES.map((l) => <Flow lane={l} />)}</div>
-  <div class="card">
-    <h3 style="margin-top:0">Mono / stereo</h3>
-    <ul class="tight">{STEREO_NOTES.map((n) => <li>{n}</li>)}</ul>
-  </div>
-
-  <h2 id="vocal">Vocal setup (mic stand)</h2>
-  <div class="lanes">{VOCAL_LANES.map((l) => <Flow lane={l} />)}</div>
-  <p class="muted">
-    Keep RC-505 phantom power OFF on MIC 1: the PDMIC58 is dynamic and sits behind the Echo Master, so +48 V would only reach the Echo Master
-    output. <a href="/power#vocal">Vocal power (own supply) →</a>
-  </p>
-
-  <h2 id="bass-rig">Bass corner</h2>
-  <div class="lanes">{BASS_LANES.map((l) => <Flow lane={l} />)}</div>
-  <p><a href="/bass#main">Steven on bass: through the main rig →</a> · <a href="/bass#amp">Bass corner route →</a> · <a href="/power#bass-rig">Bass corner power (its own, not decided) →</a></p>
-
-  <h2 id="midi">MIDI</h2>
-  <div class="lanes">{MIDI_LANES.map((l) => <Flow lane={l} />)}</div>
-  <p><a href="/mc8#ports">Port modes + channel map →</a></p>
-
-  <h2 id="control">Expression &amp; clock</h2>
-  <div class="lanes">{CONTROL_LANES.map((l) => <Flow lane={l} />)}</div>
-
-  <h2 id="clock">Clock plan</h2>
+  <h2 id="clock">Master clock plan</h2>
   <div class="card">
     <h3 style="margin-top:0">{CLOCK_PLAN.master.title}</h3>
     <p>{CLOCK_PLAN.master.lede}</p>
@@ -57,22 +28,30 @@ import { AUDIO_LANES, BASS_LANES, CLOCK_PLAN, CONTROL_LANES, MIDI_LANES, SHOPPIN
     <ul>{CLOCK_PLAN.pitfalls.map((p) => <li>{p}</li>)}</ul>
   </div>
 
-  <h2 id="cables">Cables &amp; adapters</h2>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Qty</th><th>Item</th><th>For</th></tr></thead>
-      <tbody>
-        {
-          SHOPPING.map((s) => (
-            <tr>
-              <td class="num">{s.qty}</td>
-              <td>{s.item}</td>
-              <td>{s.why}</td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
+  <h2 id="audio">Mono / stereo &amp; gain-staging rules</h2>
+  <div class="card">
+    <ul class="tight">{STEREO_NOTES.map((n) => <li>{n}</li>)}</ul>
   </div>
-  <p class="muted">Check what is already in the cable box first — the old board had TRS MIDI and patch cables.</p>
+
+  <details>
+    <summary>Linear audio lanes (quick glance)</summary>
+    <div class="lanes" style="margin-top:8px">{AUDIO_LANES.map((l) => <Flow lane={l} />)}</div>
+    <p class="muted" id="vocal">
+      Vocal stand (<a href="/hookup?zone=vocal">diagram →</a>): Pyle PDMIC58 → Echo Master → RC-505 MIC 1 (phantom OFF).{' '}
+      <span id="bass-rig">Bass corner (<a href="/hookup?zone=bass">diagram →</a> · <a href="/bass">routes →</a>): Stiletto → GTP7000 → Fig Fumb → Rumble 25.</span>
+    </p>
+  </details>
+
+  <details id="midi">
+    <summary>Linear MIDI lanes (quick glance)</summary>
+    <div class="lanes" style="margin-top:8px">{MIDI_LANES.map((l) => <Flow lane={l} />)}</div>
+    <p id="control" class="muted">
+      <a href="/mc8#ports">MC8 port modes &amp; channels →</a> · <a href="/expression">Expression curves &amp; pots →</a> · <a href="/hookup?layer=midi">MIDI &amp; Expression diagram →</a>
+    </p>
+  </details>
+
+  <p class="card" id="cables" style="margin-top:14px">
+    <strong>Cables &amp; adapters consolidated:</strong> check what you own vs still need on the{' '}
+    <a href="/hookup#cables"><strong>Hookup Cable Checklist →</strong></a>
+  </p>
 </RigLayout>

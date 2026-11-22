@@ -25,7 +25,7 @@ import {
   stripUsbLoad,
   synthDcLoad,
 } from '../data/power';
-import { DESK, DESK_CABLES, DESK_LAYOUT, DESK_PLACEMENT, DESK_RACK, DESK_SIT_STAND, DESK_STRIP, DESK_STRIP_B } from '../data/desk';
+import { DESK, DESK_LAYOUT, DESK_PLACEMENT, DESK_RACK, DESK_SIT_STAND, DESK_STRIP, DESK_STRIP_B } from '../data/desk';
 
 const name = (id: string) => {
   const g = gearById(id);
@@ -37,41 +37,36 @@ const core = powerSummary({ withOptional: false });
 const warnings = powerWarnings((id) => gearById(id)?.name ?? id);
 const bassLoads = BASS_RIG_POWER.devices.map((d) => loadFor(d)!);
 const bassDraw = bassLoads.reduce((s, l) => s + (l.mA ?? 0), 0);
-const vocalLoads = VOCAL_POWER.devices.map((d) => loadFor(d)!);
-const synthLoads = SYNTH_POWER.devices.map((d) => loadFor(d)!);
 const synthDc = synthDcLoad();
-const partsLo = SYNTH_POWER.parts.reduce((s, p) => s + p.qty * p.price[0], 0);
-const partsHi = SYNTH_POWER.parts.reduce((s, p) => s + p.qty * p.price[1], 0);
-const off = LOADS.filter(
-  (l) => !l.output && ![...BASS_RIG_POWER.devices, ...VOCAL_POWER.devices, ...SYNTH_POWER.devices].includes(l.device),
-);
+const off = LOADS.filter((l) => !l.output);
 const pct = (n: number, of: number) => Math.round((n / of) * 100);
 const strips = STRIPS.map((s) => ({ ...s, usbAll: stripUsbLoad(s), usbLive: stripUsbLoad(s, { withCharging: false }), acW: stripAcWatts(s) }));
 const deskPad = 10;
-/** Room at the sides for the "← board" label (the Kalis are no longer drawn: they moved off the desk corners). */
 const sidePad = 80;
 const units = [
   { unit: 'CS11', title: `${CS11.name} (outputs 1–11)`, outputs: CS11_OUTPUTS, used: sum.cs11, limit: CS11.labelTotal },
-  { unit: 'XP5', title: `${XP5.name} (5 more, on the CS11 rear 12 V jack)`, outputs: XP5_OUTPUTS, used: sum.xp5, limit: XP5.labelTotal },
+  { unit: 'XP5', title: `${XP5.name} (5 more, on CS11 rear 12 V jack)`, outputs: XP5_OUTPUTS, used: sum.xp5, limit: XP5.labelTotal },
 ] as const;
 ---
 
-<RigLayout title="Power">
-  <h1>Power at a glance</h1>
-  <p class="lede">Every powered device, its need, and the output it goes on: the {CS11.name} plus a {XP5.name} (16 isolated 9 V outputs), with two <a href="#strip">One Beat power strips</a> for mains and USB. Visual power diagram: <a href="/hookup?layer=power">Hookup map (Power layer) →</a></p>
+<RigLayout title="Power & desk">
+  <h1>Power budget, strips &amp; synth desk</h1>
+  <p class="lede">
+    Current draw across the {CS11.name} + {XP5.name}, port assignments on the two One Beat strips, and the scale synth-desk layout.
+    Interactive power wiring: <a href="/hookup?layer=power"><strong>Hookup Map (Power layer) →</strong></a>
+  </p>
   <LfTrialNote page="power" />
 
   <div class="card">
     <dl class="kv">
-      <dt>CS11</dt>
-      <dd><strong>{sum.cs11} mA</strong> of {CS11.labelTotal} mA labelled ({pct(sum.cs11, CS11.labelTotal)}%){sum.cs11 !== core.cs11 && <> · {core.cs11} mA without the optional loads</>}</dd>
-      <dt>XP5</dt>
-      <dd><strong>{sum.xp5} mA</strong> of {XP5.labelTotal} mA ({pct(sum.xp5, XP5.labelTotal)}%)</dd>
-      <dt>Together</dt>
-      <dd>{sum.used} mA: still under the CS11’s own {CS11.labelTotal} mA even if the XP5 counts against it{sum.unknown > 0 && <> · <span class="badge warn">{sum.unknown} draw{sum.unknown === 1 ? '' : 's'} uncertain</span></>}</dd>
-      <dt>Outputs</dt><dd>{sum.outputsUsed} of {sum.outputs} used · {sum.outputsFree} free</dd>
-      <dt>Headroom</dt><dd>{sum.overloaded === 0 ? 'Every output is within its label.' : <span style="color:var(--bad)">{sum.overloaded} output{sum.overloaded === 1 ? '' : 's'} over the label</span>}</dd>
-      <dt>Off the board supply</dt><dd>{off.length} devices on their own adapter, battery, mains or a strip's USB</dd>
+      <dt>CS11 + XP5</dt>
+      <dd>
+        <strong>{sum.cs11} mA</strong> / {CS11.labelTotal} mA on CS11 ({pct(sum.cs11, CS11.labelTotal)}%{sum.cs11 !== core.cs11 && <>, {core.cs11} mA core</>}) ·
+        <strong>{sum.xp5} mA</strong> / {XP5.labelTotal} mA on XP5 ({pct(sum.xp5, XP5.labelTotal)}%) ·
+        <strong>{sum.used} mA</strong> combined
+      </dd>
+      <dt>Outputs</dt><dd>{sum.outputsUsed} of {sum.outputs} used · {sum.outputsFree} free · {sum.overloaded === 0 ? 'every output within rating' : `${sum.overloaded} over rating`}</dd>
+      <dt>Off-board</dt><dd>{off.length} devices on wall-warts, Volca Mix DC, mains IEC, USB, or 9 V battery</dd>
     </dl>
     <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, pct(sum.used, CS11.labelTotal))}%`} /></div>
   </div>
@@ -85,31 +80,28 @@ const units = [
     )
   }
 
-  <h2>Output plan</h2>
-  <p class="muted">Every output is 9 V, isolated, center-negative, 5.5 × 2.1 mm. Cables are the ones in the CS11 and XP5 boxes, pooled (they are identical); estimated run lengths are on the <a href="/board#outlets">board plan</a>.</p>
+  <h2>Board supply: CS11 + XP5</h2>
+  <p class="muted">All 16 outputs are isolated 9 V center-negative (5.5 × 2.1 mm); keep CS11 DIP switches 1–4 OFF. Physical slack under the board: <a href="/board#outlets">/board#outlets</a>.</p>
   {
     units.map((u) => (
       <>
         <h3>{u.title} <small class="muted">· {u.used} of {u.limit} mA</small></h3>
         <div class="table-wrap">
-          <table>
-            <thead><tr><th>Out</th><th>Rating</th><th>Device</th><th>Needs · cable</th><th>Draw</th></tr></thead>
+          <table class="tight">
+            <thead><tr><th>Out</th><th>Rating</th><th>Device</th><th>Needs · cable</th><th>Draw (mA)</th></tr></thead>
             <tbody>
               {u.outputs.map((o) => {
                 const use = outputUse(o.id);
                 return (
                   <tr style={use.loads.length ? '' : 'opacity:.6'}>
                     <td class="num">{o.n}</td>
-                    <td>
-                      {o.volts}<br /><small>{o.mA} mA{o.switchable ? ` · ${o.switchable}` : ''}{o.highCurrent ? ' · high current' : ''}</small>
-                    </td>
+                    <td><small>{o.volts} · {o.mA} mA{o.switchable ? ` (${o.switchable})` : ''}</small></td>
                     <td>
                       {use.loads.length === 0 ? <small class="muted">free</small> : use.loads.map((l) => <div><a href={href(l.device)}>{name(l.device)}</a>{l.optional && <> <span class="badge exp">optional</span></>}</div>)}
                     </td>
-                    <td>{use.loads.map((l) => <div><small>{l.volts} · {l.polarity}{l.adapter ? ` · ${l.adapter}` : ''}{l.cable ? ` · ${l.cable}` : ''}</small></div>)}</td>
+                    <td>{use.loads.map((l) => <div><small>{l.volts} · {l.polarity}{l.cable ? ` · ${l.cable}` : ''}</small></div>)}</td>
                     <td class="num" style={use.over ? 'color:var(--bad)' : ''}>
                       {use.loads.map((l) => <div>{l.mA != null ? l.mA : '?'}{l.uncertain ? '*' : ''}</div>)}
-                      {use.loads.length > 0 && <small>{use.headroom != null ? `${use.headroom} spare` : ''}</small>}
                     </td>
                   </tr>
                 );
@@ -120,120 +112,51 @@ const units = [
       </>
     ))
   }
-  <p><small>* uncertain draw: from a supply recommendation or a similar unit, not a measured or published draw. Check with a mA meter.</small></p>
 
-  <h2 id="strip">Mains and USB: two One Beat strips</h2>
+  <h2 id="strip">Under-desk strips: One Beat A &amp; B</h2>
   <p class="muted">
-    Two of the same surge-protector strip replace the oraimo: each has 6 grounded AC outlets, 2× USB-C + 2× USB-A
-    (plain 5 V, {STRIP.usbSharedMA / 1000} A shared), 900 J and a {STRIP.cordFt} ft cord. Both are screwed under the synth desk’s top, so they move with the desk, and both plug into the same wall outlet behind the desk’s left end.
+    Both strips screw under the synth desktop and plug into the <strong>same wall outlet</strong> behind the desk’s left end (never daisy-chained).
+    The speaker shelf across the room (<a href="/gear/mackie-mix5">Mackie Mix5</a> + <a href="/gear/kali-lp8">Kalis</a>) uses its own grounded shelf outlet because the 50 ft XLR feed is balanced.
   </p>
-  {
-    strips.map((s) => (
-      <>
-        <h3 id={`strip-${s.id}`}>{s.label} <span class={`badge${s.status === 'planned' ? ' warn' : ''}`}>{s.status === 'owned' ? 'owned' : 'to buy'}</span></h3>
-        <p class="muted"><a href={href(s.device)}>{name(s.device)}</a>. {s.where}</p>
-        <div class="card">
-          <dl class="kv">
-            <dt>AC</dt><dd>about {s.acW} W of about {STRIP.acLimitW} W ({pct(s.acW, STRIP.acLimitW)}%)</dd>
-            <dt>USB</dt><dd>{s.usbLive} mA live{s.usbAll !== s.usbLive && <> · {s.usbAll} mA with charging</>} · of {STRIP.usbSharedMA} mA shared ({pct(s.usbAll, STRIP.usbSharedMA)}%)</dd>
-          </dl>
-          <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, pct(s.usbAll, STRIP.usbSharedMA))}%`} /></div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Port</th><th>Device</th><th>Load</th></tr></thead>
-            <tbody>
-              {
-                s.ports.map((p) => (
-                  <tr style={p.device ? '' : 'opacity:.6'}>
-                    <td>{p.port}</td>
-                    <td>{p.device ? <a href={href(p.device)}>{name(p.device)}</a> : <small class="muted">spare</small>}<br /><small>{p.what}</small></td>
-                    <td><small>{p.watts ? `about ${p.watts} W` : ''}{p.mA ? `${p.mA} mA at 5 V${p.use === 'charging' ? ' (charging)' : ''}` : ''}{p.note ? `${p.watts || p.mA ? ' · ' : ''}${p.note}` : ''}</small></td>
-                  </tr>
-                ))
-              }
-            </tbody>
-          </table>
-        </div>
-        <ul class="tight">{s.capacity.map((c) => <li><small>{c}</small></li>)}</ul>
-      </>
-    ))
-  }
-  <div class="flag">
-    <strong>Grounding: one outlet for both strips, no daisy chain (the Kalis are the exception)</strong>
-    <ul>{STRIP_NOTES.grounding.map((g) => <li>{g}</li>)}</ul>
-  </div>
-  <div class="flag">
-    <strong>Cautions</strong>
-    <ul>{STRIP_NOTES.cautions.map((c) => <li>{c}</li>)}</ul>
-  </div>
-  <h3>Mounting and mains safety</h3>
-  <ul>{STRIP_NOTES.mounting.map((m) => <li>{m}</li>)}</ul>
-  <h3>To buy</h3>
-  <ul>{STRIP_NOTES.buy.map((b) => <li>{b}</li>)}</ul>
-
-  <h3 id="nightsky-power">NightSky on the desk: its own 9 V adapter</h3>
-  <p class="muted"><a href={href(NIGHTSKY_POWER.device)}>{name(NIGHTSKY_POWER.device)}</a>: {NIGHTSKY_POWER.spec} On strip A AC 3, right under it. Pick: <strong>{NIGHTSKY_POWER.pick}</strong>.</p>
-  <div class="card">
+  <div class="grid">
     {
-      NIGHTSKY_POWER.options.map((o) => (
-        <div class="note">
-          <strong><a href={o.url}>{o.name}</a></strong> <small class="muted">· about ${o.price}</small>
-          <p style="margin:4px 0">{o.detail}</p>
-        </div>
+      strips.map((s) => (
+        <section class="card" id={`strip-${s.id}`} style="margin-bottom:0">
+          <h3 style="margin-top:0">
+            {s.label} <span class={`badge${s.status === 'planned' ? ' warn' : ''}`}>{s.status === 'owned' ? 'owned' : 'to buy'}</span>
+          </h3>
+          <p class="muted"><small>~{s.acW} W AC · {s.usbAll} / {STRIP.usbSharedMA} mA USB ({pct(s.usbAll, STRIP.usbSharedMA)}%)</small></p>
+          <div class="table-wrap" style="margin-bottom:0">
+            <table class="tight">
+              <thead><tr><th>Port</th><th>Device</th><th>Load</th></tr></thead>
+              <tbody>
+                {s.ports.map((p) => (
+                  <tr style={p.device ? '' : 'opacity:.55'}>
+                    <td>{p.port}</td>
+                    <td>{p.device ? <a href={href(p.device)}>{name(p.device)}</a> : <small class="muted">spare</small>}</td>
+                    <td><small>{p.watts ? `~${p.watts} W` : ''}{p.mA ? `${p.mA} mA` : ''}</small></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       ))
     }
-    <ul class="tight">{NIGHTSKY_POWER.notes.map((n) => <li><small>{n}</small></li>)}</ul>
   </div>
 
-  <h3 id="oraimo">The oraimo S120: spare <span class="badge">grounded ✓</span></h3>
-  <p>{ORAIMO_SPARE.why}</p>
-  <ul>{ORAIMO_SPARE.uses.map((u) => <li>{u}</li>)}</ul>
-  <p><small><a href={href(ORAIMO_SPARE.device)}>oraimo gear page →</a></small></p>
+  <details style="margin-top:10px">
+    <summary>Grounding, polarity cautions &amp; strip mounting rules</summary>
+    <ul class="tight" style="margin-top:8px">{STRIP_NOTES.grounding.map((g) => <li>{g}</li>)}</ul>
+    <ul class="tight">{STRIP_NOTES.cautions.map((c) => <li>{c}</li>)}</ul>
+    <ul class="tight">{STRIP_NOTES.mounting.map((m) => <li>{m}</li>)}</ul>
+  </details>
 
-  <h2 id="vocal">Vocal setup (mic stand) <span class="badge">own supply</span></h2>
-  <p class="muted">Pyle PDMIC58 → Echo Master → RC-505 MIC 1. {VOCAL_POWER.why}</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Device</th><th>Supply</th><th>Volts · polarity · plug</th><th>Draw</th></tr></thead>
-      <tbody>
-        {
-          vocalLoads.map((l) => (
-            <tr>
-              <td><a href={`/gear/${l.device}`}>{name(l.device)}</a></td>
-              <td>{l.supply}<br /><small>{l.note}</small></td>
-              <td>{l.volts} · {l.polarity}<br /><small>{l.plug}</small></td>
-              <td class="num">{l.mA} mA<br /><small>{l.basis}</small></td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-  </div>
-
-  <h2 id="synth">Synth desk: three Volcas + Thru5 WC <span class="badge">own supply</span></h2>
-  <p class="muted">{SYNTH_POWER.why}</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Device</th><th>Supply</th><th>Volts · polarity · plug</th><th>Draw</th></tr></thead>
-      <tbody>
-        {
-          synthLoads.map((l) => (
-            <tr>
-              <td><a href={`/gear/${l.device}`}>{name(l.device)}</a>{l.optional && <> <span class="badge exp">to buy</span></>}</td>
-              <td>{l.supply}<br /><small>{l.note}</small></td>
-              <td>{l.volts} · {l.polarity}<br /><small>{l.plug}</small></td>
-              <td class="num">{l.mA} mA{l.uncertain ? '*' : ''}<br /><small>{l.basis}</small></td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-  </div>
-  <p><small>The three Volcas: about {synthDc} mA at 9 V, of the {SYNTH_POWER.dcOutLimit} mA the Volca Mix DC outputs share ({pct(synthDc, SYNTH_POWER.dcOutLimit)}%). * budgeted, not published.</small></p>
-
-  <h3 id="desk">Synth desk layout <span class="badge">owned desk</span></h3>
-  <p class="muted"><a href={`/gear/${DESK.gear}`}>{DESK.name}</a>, top view to scale, wall at the top, the board off to the left. The tinted block is the volca rack 3x3, its trays seen from above (bottom tier at the front); dashed = free space, spare slot, under the desktop (strips A and B), or a suggested spot still to confirm (the CleanBox). The <a href="/gear/kali-lp8">Kalis</a> are not on the drawing any more: they moved off the rear corners to the speaker shelf on the opposite side of the room, fed from the <a href="/gear/cleanbox">CleanBox</a> over 50 ft XLR runs into the <a href="/gear/mackie-mix5">Mackie Mix5</a>.</p>
+  <h2 id="desk">Synth desk scale layout</h2>
+  <p class="muted">
+    <a href={`/gear/${DESK.gear}`}>{DESK.name}</a> top view to scale (wall at top, board to the left; dashed = under-desk strips A/B or suggested CleanBox spot).
+    Desk cables &amp; connections: <a href="/hookup?zone=desk">Hookup Map (Synth desk) →</a>
+  </p>
   <div class="card" style="padding:8px">
     <svg viewBox={`${-deskPad - sidePad} ${-deskPad - 18} ${DESK.w + deskPad * 2 + sidePad * 2} ${DESK.d + deskPad * 2 + 18}`} role="img" aria-label="Synth desk layout" style="width:100%;height:auto;display:block;font-family:inherit">
       <text x={DESK.w / 2} y="-10" fill="var(--muted)" font-size="16" text-anchor="middle">wall (outlet behind the desk)</text>
@@ -243,7 +166,7 @@ const units = [
       <rect x={DESK_STRIP_B.x} y={DESK_STRIP_B.y} width={DESK_STRIP_B.w} height={DESK_STRIP_B.d} fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4"><title>One Beat strip B (to buy) under the desktop, centre rear</title></rect>
       <text x={DESK_STRIP.x + DESK_STRIP.w / 2} y={DESK_STRIP.y + DESK_STRIP.d / 2} fill="var(--warn)" font-size="16" text-anchor="middle" dominant-baseline="middle">A</text>
       <text x={DESK_STRIP_B.x + DESK_STRIP_B.w / 2} y={DESK_STRIP_B.y + DESK_STRIP_B.d / 2} fill="var(--warn)" font-size="16" text-anchor="middle" dominant-baseline="middle">B</text>
-      <a href={`/gear/${DESK_RACK.gear}`}><rect x={DESK_RACK.x} y={DESK_RACK.y} width={DESK_RACK.w} height={DESK_RACK.d} rx="6" fill="var(--surface-2)" fill-opacity="0.45" stroke="var(--line)" stroke-width="2"><title>{`${DESK_RACK.label}: about ${DESK_RACK.w} × ${DESK_RACK.d} mm (unverified)`}</title></rect></a>
+      <a href={`/gear/${DESK_RACK.gear}`}><rect x={DESK_RACK.x} y={DESK_RACK.y} width={DESK_RACK.w} height={DESK_RACK.d} rx="6" fill="var(--surface-2)" fill-opacity="0.45" stroke="var(--line)" stroke-width="2"><title>{`${DESK_RACK.label}: about ${DESK_RACK.w} × ${DESK_RACK.d} mm`}</title></rect></a>
       {
         DESK_LAYOUT.map((i) => {
           const free = !i.gear;
@@ -259,84 +182,23 @@ const units = [
       }
     </svg>
   </div>
-  <ul>{DESK_PLACEMENT.map((p) => <li>{p}</li>)}</ul>
-  <div class="flag">
-    <strong>Sit/stand</strong>
-    <ul>{DESK_SIT_STAND.map((s) => <li>{s}</li>)}</ul>
-  </div>
+  <details>
+    <summary>Desk placement &amp; sit/stand travel notes</summary>
+    <ul class="tight" style="margin-top:8px">{DESK_PLACEMENT.map((p) => <li>{p}</li>)}</ul>
+    <ul class="tight">{DESK_SIT_STAND.map((s) => <li>{s}</li>)}</ul>
+  </details>
+
+  <h2>Off-board power summary</h2>
   <div class="table-wrap">
     <table class="tight">
-      <thead><tr><th>From</th><th>To</th><th>Cable</th><th>Length</th></tr></thead>
-      <tbody>{DESK_CABLES.map((c) => <tr><td>{c.from}</td><td>{c.to}</td><td>{c.cable}{c.note && <><br /><small>{c.note}</small></>}</td><td>{c.length}</td></tr>)}</tbody>
-    </table>
-  </div>
-  <div class="card">
-    <h3 style="margin-top:0">Recommendation: {SYNTH_POWER.pick}</h3>
-    {
-      SYNTH_POWER.options.map((o) => (
-        <div class="note">
-          <strong>{o.name}</strong> <small class="muted">· about ${o.price[0]}–{o.price[1]}</small>
-          <p style="margin:4px 0">{o.detail}</p>
-          <p style="margin:0"><small>{o.caveat}</small></p>
-        </div>
-      ))
-    }
-    <h3>Parts to buy (recommended option)</h3>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Qty</th><th>Item</th><th>About</th></tr></thead>
-        <tbody>
-          {SYNTH_POWER.parts.map((p) => <tr><td class="num">{p.qty}</td><td>{p.item}{p.note && <><br /><small>{p.note}</small></>}</td><td class="num">${p.price[0]}–{p.price[1]}</td></tr>)}
-        </tbody>
-      </table>
-    </div>
-    <p><small>About ${partsLo}–{partsHi} in total, US street prices, November 2026. The 3 short MIDI cables are on <a href="/chain#cables">the chain page</a>.</small></p>
-    <ul class="tight">{SYNTH_POWER.notes.map((n) => <li><small>{n}</small></li>)}</ul>
-  </div>
-
-  <h2 id="bass-rig">Bass corner <span class="badge warn">power {BASS_RIG_POWER.status}</span></h2>
-  <p class="muted">Schecter Stiletto → GTP7000 → Fig Fumb → <a href="/gear/fender-rumble-25">Rumble 25</a> (mains). {BASS_RIG_POWER.why}</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Device</th><th>Volts</th><th>Polarity · plug</th><th>Draw</th></tr></thead>
-      <tbody>
-        {
-          bassLoads.map((l) => (
-            <tr>
-              <td><a href={`/gear/${l.device}`}>{name(l.device)}</a></td>
-              <td>{l.volts}</td>
-              <td>{l.polarity}<br /><small>{l.plug}</small></td>
-              <td class="num">{l.mA} mA<br /><small>{l.basis}</small></td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-  </div>
-  <p><small>Total draw {bassDraw} mA. Buy for: {BASS_RIG_POWER.supplyTarget}.</small></p>
-  <div class="card">
-    {
-      BASS_RIG_POWER.options.map((o) => (
-        <div class="note">
-          <strong>{o.name}</strong>
-          <p style="margin:4px 0">{o.detail}</p>
-          <p style="margin:0"><small>{o.caveat}</small></p>
-        </div>
-      ))
-    }
-    <ul class="tight">{BASS_RIG_POWER.notes.map((n) => <li><small>{n}</small></li>)}</ul>
-  </div>
-
-  <h2>Not on the board supply</h2>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Device</th><th>Power</th><th>Why</th></tr></thead>
+      <thead><tr><th>Device</th><th>Supply</th><th>Spec</th><th>Notes</th></tr></thead>
       <tbody>
         {
           off.map((l) => (
             <tr>
-              <td><a href={`/gear/${l.device}`}>{name(l.device)}</a></td>
-              <td>{l.supply}<br /><small>{[l.volts, l.polarity, l.mA != null ? `${l.mA} mA` : ''].filter(Boolean).join(' · ')}</small></td>
+              <td><a href={`/gear/${l.device}`}>{name(l.device)}</a>{l.optional && <> <span class="badge warn">planned</span></>}</td>
+              <td>{l.supply}</td>
+              <td><small>{[l.volts, l.polarity, l.mA != null ? `${l.mA} mA` : ''].filter(Boolean).join(' · ')}</small></td>
               <td><small>{l.note}</small></td>
             </tr>
           ))
@@ -345,9 +207,15 @@ const units = [
     </table>
   </div>
 
-  <h2>CS11 + XP5 facts</h2>
-  <div class="card">
-    <ul class="tight">{POWER_NOTES.map((s) => <li>{s}</li>)}</ul>
-    <a href="/gear/truetone-cs11">CS11 gear page and manual →</a> · <a href="/gear/truetone-xp5">XP5 →</a> · <a href="/board#supply">Board plan →</a>
-  </div>
+  <details id="synth">
+    <summary>Sub-rig power notes (Volcas, NightSky, Vocal, Bass corner &amp; spare oraimo)</summary>
+    <ul class="tight" style="margin-top:8px">
+      <li><strong>Volcas + Thru5:</strong> {SYNTH_POWER.why} (~{synthDc} mA of {SYNTH_POWER.dcOutLimit} mA Volca Mix DC budget; center-POSITIVE — never use CS11 cables!).</li>
+      <li id="nightsky-power"><strong>Desk NightSky:</strong> {NIGHTSKY_POWER.spec} Pick: <strong>{NIGHTSKY_POWER.pick}</strong> on Strip A AC 3.</li>
+      <li id="vocal"><strong>Vocal stand:</strong> {VOCAL_POWER.why}</li>
+      <li id="bass-rig"><strong>Bass corner ({bassDraw} mA total, {BASS_RIG_POWER.status}):</strong> {BASS_RIG_POWER.why} Target: {BASS_RIG_POWER.supplyTarget}.</li>
+      <li id="oraimo"><strong>oraimo S120 (spare):</strong> {ORAIMO_SPARE.why}</li>
+    </ul>
+    <ul class="tight">{POWER_NOTES.map((s) => <li><small>{s}</small></li>)}</ul>
+  </details>
 </RigLayout>

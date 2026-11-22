@@ -2145,6 +2145,60 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
 
 export const nodeById = (id: string) => HOOKUP_NODES.find((n) => n.id === id);
 
+/** First diagram node representing a given gear ID (e.g. 'kali-lp8' → 'kali-l'). */
+export const hookupNodeForGear = (gearId: string) => HOOKUP_NODES.find((n) => n.gear === gearId);
+
+/** Extra deep-dive pages surfaced in the inspector when clicking a box on the diagram. */
+export const HOOKUP_NODE_LINKS: Record<string, { label: string; href: string }[]> = {
+  'kali-l': [{ label: 'Room & EQ setup', href: '/gear/kali-lp8#monitor-room' }],
+  'kali-r': [{ label: 'Room & EQ setup', href: '/gear/kali-lp8#monitor-room' }],
+  'mackie-mix5': [{ label: 'Monitor gain staging', href: '/gear/mackie-mix5#monitor-level' }],
+  cleanbox: [{ label: 'Monitor gain staging', href: '/gear/cleanbox#monitor-level' }],
+  xp5: [
+    { label: 'Power budget', href: '/power' },
+    { label: 'Board layout', href: '/board#outlets' },
+  ],
+  cs11: [
+    { label: 'Power budget', href: '/power' },
+    { label: 'Board layout', href: '/board#outlets' },
+  ],
+  mod2: [{ label: 'Patch bay & board layout', href: '/board#patch-bay' }],
+  pog3: [{ label: 'Presets 90–98', href: '/gear/pog3/settings' }],
+  'lost-found': [
+    { label: 'One-week trial', href: '/gear/lost-found/trial' },
+    { label: 'Lab notes (bank 45)', href: '/mc8/lab/45' },
+  ],
+  lvx: [{ label: 'Preset map (82–96)', href: '/gear/lvx/presets' }],
+  mc8: [
+    { label: 'MC8 plan', href: '/mc8' },
+    { label: 'MC8 lab notes', href: '/mc8/lab' },
+    { label: 'Load plan v13', href: '/mc8/v13' },
+    { label: 'Device setup', href: '/setup' },
+  ],
+  'pitch-fork-plus': [{ label: 'Slots 11–21', href: '/gear/pitch-fork-plus/settings' }],
+  'ampero-press-25k': [{ label: 'Expression curves & pots', href: '/expression' }],
+  'ex-p': [{ label: 'Expression curves & pots', href: '/expression' }],
+  'ex-p-2': [{ label: 'Expression curves & pots', href: '/expression' }],
+  'strip-a': [{ label: 'Strip port plan', href: '/power#strip' }],
+  'strip-b': [{ label: 'Strip port plan', href: '/power#strip' }],
+  'desk-outlet': [{ label: 'Grounding & strips', href: '/power#strip' }],
+  'volca-keys': [{ label: 'Sound recipes', href: '/learn/synth/recipes' }],
+  'volca-bass': [{ label: 'Bass recipes', href: '/learn/synth/bass' }],
+  'volca-drum': [{ label: 'Drum sounds & grids', href: '/learn/synth/drum' }],
+  'volca-mix': [{ label: 'Synth desk layout', href: '/power#desk' }],
+  'midi-thru5': [{ label: 'Synth desk setup', href: '/learn/synth/rig#setup' }],
+  nightsky: [{ label: 'Reset & globals', href: '/gear/nightsky#used-pedal' }],
+  rc505: [
+    { label: 'Memories 02–06', href: '/gear/rc505/memories' },
+    { label: 'Calibration pass', href: '/gear/rc505/calibration' },
+    { label: 'Looping guide', href: '/learn/looper' },
+  ],
+  keystep37: [{ label: 'KeyStep how-to', href: '/learn/synth/keystep' }],
+  stiletto: [{ label: 'Bass routes', href: '/bass' }],
+  'fig-fumb': [{ label: 'Bass corner power', href: '/power#bass-rig' }],
+  'fender-rumble-25': [{ label: 'Bass routes', href: '/bass' }],
+};
+
 /** Exact coordinate on a node's border for a PortAnchor. */
 export function anchorPoint(a: PortAnchor): [number, number] {
   const n = nodeById(a.node);

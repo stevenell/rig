@@ -3,7 +3,7 @@ import '../styles/rig.css';
 
 interface Props {
   title?: string;
-  /** Full-width main column (the songwriting sandbox needs the room). */
+  /** Full-width main column (Hookup map, Home hub, and songwriting sandbox). */
   wide?: boolean;
 }
 
@@ -17,15 +17,30 @@ const current = (prefix: string) => (section(prefix) ? 'page' : undefined);
 
 const tabs = [
   { href: '/', label: 'Home', icon: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' },
-  { href: '/chain', label: 'Chain', icon: 'M4 6h4v4H4zM10 14h4v4h-4zM16 6h4v4h-4zM6 10v2a2 2 0 0 0 2 2h2M18 10v2a2 2 0 0 1-2 2h-2' },
+  { href: '/hookup', label: 'Hookup', icon: 'M4 6h4v4H4zM10 14h4v4h-4zM16 6h4v4h-4zM6 10v2a2 2 0 0 0 2 2h2M18 10v2a2 2 0 0 1-2 2h-2' },
   { href: '/gear', label: 'Gear', icon: 'M5 4h14v16H5zM9 8h6M9 12h6M9 16h3' },
   { href: '/mc8', label: 'MC8', icon: 'M3 7h18v10H3zM7 11h.01M12 11h.01M17 11h.01M7 14h.01M12 14h.01M17 14h.01' },
   { href: '/genres', label: 'Genres', icon: 'M4 20V10M9 20V4M14 20v-7M19 20V8M2 20h20' },
   { href: '/ideas', label: 'Ideas', icon: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3' },
-  { href: '/lab', label: 'Lab', icon: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z' },
   { href: '/learn', label: 'Learn', icon: 'M2 8l10-5 10 5-10 5zM6 10v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 8v6' },
   { href: '/tabs', label: 'Tabs', icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7' },
 ];
+
+const moreLinks = [
+  { href: '/board', label: 'Board layout' },
+  { href: '/power', label: 'Power & desk' },
+  { href: '/chain', label: 'Clock & stereo' },
+  { href: '/expression', label: 'Expression' },
+  { href: '/bass', label: 'Bass routes' },
+  { href: '/manuals', label: 'Manuals' },
+  { href: '/backups', label: 'Backups' },
+  { href: '/editors', label: 'Editors' },
+  { href: '/songs', label: 'Songs' },
+  { href: '/campfire', label: 'Campfire' },
+  { href: '/lab', label: 'Songwriting lab' },
+  { href: '/notes', label: 'Notes' },
+];
+const inMore = moreLinks.some((m) => section(m.href));
 ---
 
 <!doctype html>
@@ -50,20 +65,15 @@ const tabs = [
     <header class="top">
       <a class="brand" href="/">Rig<span>.</span></a>
       <nav>
-        <a href="/hookup" aria-current={current('/hookup')}>Hookup</a>
         {tabs.map((t) => <a href={t.href} aria-current={current(t.href)}>{t.label}</a>)}
-        <a href="/bass" aria-current={current('/bass')}>Bass</a>
-        <a href="/expression" aria-current={current('/expression')}>Expression</a>
-        <a href="/manuals" aria-current={current('/manuals')}>Manuals</a>
-        <a href="/backups" aria-current={current('/backups')}>Backups</a>
         <a href="/setup" aria-current={current('/setup')}>Setup</a>
-        <a href="/editors" aria-current={current('/editors')}>Editors</a>
-        <a href="/power" aria-current={current('/power')}>Power</a>
-        <a href="/board" aria-current={current('/board')}>Board</a>
-        <a href="/songs" aria-current={current('/songs')}>Songs</a>
-        <a href="/campfire" aria-current={current('/campfire')}>Campfire</a>
-        <a href="/notes" aria-current={current('/notes')}>Notes</a>
         <a href="/mc8/lab" aria-current={current('/mc8/lab')}>Lab notes</a>
+        <details class="nav-more">
+          <summary class:list={{ active: inMore }}>More ▾</summary>
+          <div class="nav-more-menu">
+            {moreLinks.map((m) => <a href={m.href} aria-current={current(m.href)}>{m.label}</a>)}
+          </div>
+        </details>
       </nav>
       {isDev && <span class="dev-pill" title="No Cloudflare Access in astro dev">local dev</span>}
     </header>

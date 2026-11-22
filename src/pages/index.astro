@@ -1,7 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import RigLayout from '../layouts/RigLayout.astro';
-import { AUDIO_LANES } from '../data/chain';
+import HookupDiagram from '../components/HookupDiagram.astro';
 import { SONGWRITING } from '../data/links';
 import { CAL_FORM, CAL_LIST, CAL_PAGE, calNeedItems } from '../data/rc505-calibration';
 import { MEM_FORM, MEM_LIST, MEM_PAGE, memNeedItems } from '../data/rc505-memories';
@@ -23,8 +23,7 @@ try {
 } catch (e: any) {
   dbError = String(e?.message || e);
 }
-// Current task: whatever is still needed on the RC-505 pages (memories, then the MC8 test), then loading the current plan (v13, with the Lost + Found trial).
-// null when the ticks cannot be read (the links still show).
+
 const [memChecks, memValues, calChecks, calValues, v12Checks, v12Values, v13Checks, v13Values] = await Promise.all([
   loadChecks(env.DB, MEM_LIST),
   loadFormValues(env.DB, MEM_FORM),
@@ -41,13 +40,14 @@ const v12Left = v12Checks ? progress(v12NeedItems(), (id) => !!v12Checks[id], (f
 const v13Left = v13Checks ? progress(v13NeedItems(), (id) => !!v13Checks[id], (f) => v13Values?.[f]) : null;
 const nowMem = !memLeft || memLeft.left.length > 0;
 const nowCal = !calLeft || calLeft.left.length > 0;
-const guitar = AUDIO_LANES[0].nodes;
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 ---
 
-<RigLayout>
+<RigLayout wide>
   <h1>Rig hub</h1>
-  <p class="lede">Signal chain, MC8 programming, expression and clock plans, gear, and rough ideas.</p>
+  <p class="lede">
+    Click any unit on the map to inspect its Audio, MIDI/Exp, and Power jacks — or jump straight into its gear page, preset map, or setup checklist.
+  </p>
 
   {
     dbError && (
@@ -78,52 +78,31 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'sho
     }
   </p>
 
+  <!-- Interactive Room Map right on Home as the central launchpad -->
+  <HookupDiagram mode="home" />
+
+  <h2>Rig &amp; Setup</h2>
   <div class="tiles">
-    <a class="tile" href="/hookup"><strong>Hookup map</strong><small>Audio · MIDI · Power diagram + cables</small></a>
-    <a class="tile" href="/chain"><strong>Signal chain</strong><small>Audio · MIDI · expression · clock</small></a>
+    <a class="tile" href="/hookup"><strong>Hookup &amp; cables</strong><small>Missing cables + jack-to-jack table</small></a>
+    <a class="tile" href="/gear"><strong>All gear</strong><small>Catalog, MIDI charts &amp; settings</small></a>
     <a class="tile" href="/mc8"><strong>MC8 plan</strong><small>Channels, banks, messages</small></a>
+    <a class="tile" href="/mc8/lab"><strong>MC8 lab notes</strong><small>Findings at the board · {backups.length} backup{backups.length === 1 ? '' : 's'}</small></a>
     <a class="tile" href="/setup"><strong>Device setup</strong><small>Checklist: channels, presets, test pass</small></a>
-    <a class="tile" href="/mc8/lab"><strong>MC8 lab notes</strong><small>Keep, change, drop: findings at the board</small></a>
-    <a class="tile" href="/mc8/history"><strong>MC8 history</strong><small>{backups.length} backup{backups.length === 1 ? '' : 's'}</small></a>
+    <a class="tile" href="/board"><strong>Board layout</strong><small>XPND 2 scale mm plan &amp; MOD 2</small></a>
+    <a class="tile" href="/power"><strong>Power &amp; desk</strong><small>CS11/XP5 mA budget, strips &amp; desk</small></a>
+    <a class="tile" href="/manuals"><strong>Manuals</strong><small>PDF library + MC8 overrides</small></a>
+  </div>
+
+  <h2>Play, Loop &amp; Write</h2>
+  <div class="tiles">
     <a class="tile" href="/genres"><strong>Genres</strong><small>Metal → ambient setups</small></a>
-    <a class="tile" href="/bass"><strong>Bass</strong><small>Real, fake, Volca</small></a>
-    <a class="tile" href="/expression"><strong>Expression</strong><small>2× EX-P + Hotone 25K</small></a>
-    <a class="tile" href="/gear"><strong>Gear</strong><small>Catalog + MIDI charts</small></a>
-    <a class="tile" href="/manuals"><strong>Manuals</strong><small>PDFs + MC8 overrides</small></a>
-    <a class="tile" href="/power"><strong>Power</strong><small>CS11 outputs + load</small></a>
-    <a class="tile" href="/ideas"><strong>Record idea</strong><small>{recordings.length} saved</small></a>
+    <a class="tile" href="/learn"><strong>Learn &amp; practice</strong><small>Exercises, looper, synths, theory</small></a>
     <a class="tile" href="/songs"><strong>Songs</strong><small>Banks, BPM, takes</small></a>
-    <a class="tile" href="/tabs"><strong>Tabs</strong><small>Saved tabs, preferred versions</small></a>
-    <a class="tile" href="/campfire"><strong>Campfire</strong><small>Open chords, capo, singalongs</small></a>
+    <a class="tile" href="/tabs"><strong>Tabs &amp; campfire</strong><small>Saved tabs · <span class="muted">also</span> /campfire</small></a>
+    <a class="tile" href="/ideas"><strong>Record idea</strong><small>{recordings.length} saved</small></a>
     <a class="tile" href="/notes"><strong>Notes</strong><small>{notes.length} total</small></a>
-    <a class="tile" href="/lab"><strong>Lab</strong><small>Songwriting sandbox</small></a>
-    <a class="tile" href="/learn"><strong>Learn</strong><small>Practice, theory, Pickup</small></a>
-  </div>
-
-  <h2>Guitar chain</h2>
-  <div class="card">
-    <p style="margin:0">
-      {
-        guitar.map((n, i) => (
-          <>
-            {i > 0 && <span class="muted"> → </span>}
-            {n.gear ? <a href={`/gear/${n.gear}`}>{n.label.replace(/^(Kernom|EHX|Red Panda|Strymon|Walrus|Boss) /, '')}</a> : n.label}
-          </>
-        ))
-      }
-      <span class="muted"> → </span><a href="/gear/cleanbox">CleanBox</a><span class="muted"> → </span><a href="/gear/mackie-mix5">Mackie Mix5</a><span class="muted"> → </span><a href="/gear/kali-lp8">Kali LP-8 pair</a> / <a href="/gear/headphones">headphones</a>
-    </p>
-    <small>Stereo from the Tensor output onward. <a href="/hookup">Interactive hookup map →</a> · <a href="/chain">Signal chain →</a></small>
-  </div>
-
-  <h2>Songwriting</h2>
-  <div class="card">
-    <strong>{SONGWRITING.name}</strong>
-    <p class="muted" style="margin:4px 0 8px">{SONGWRITING.blurb}</p>
-    <div class="row">
-      <a class="btn" style="flex:none" href={SONGWRITING.url}>Open songwriting sandbox</a>
-      <a class="btn ghost" style="flex:none" href="/lab/archive">Lab archive</a>
-    </div>
+    <a class="tile" href={SONGWRITING.url}><strong>{SONGWRITING.name}</strong><small>Songwriting sandbox</small></a>
+    <a class="tile" href="/bass"><strong>Bass &amp; clock</strong><small>Main-rig bass · /chain · /expression</small></a>
   </div>
 
   {

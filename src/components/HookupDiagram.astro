@@ -1,0 +1,727 @@
+---
+import '../styles/hookup.css';
+import {
+  HOOKUP_CANVAS,
+  HOOKUP_ZONES,
+  HOOKUP_NODES,
+  HOOKUP_EDGES,
+  HOOKUP_CABLES,
+  HOOKUP_NODE_LINKS,
+  edgeSvgPath,
+  type CableStatus,
+  type HookupLayer,
+} from '../data/hookup';
+
+interface Props {
+  mode?: 'full' | 'home';
+}
+
+const { mode = 'full' } = Astro.props;
+
+const nodeMap = Object.fromEntries(HOOKUP_NODES.map((n) => [n.id, n]));
+
+const statusLabel: Record<CableStatus, string> = {
+  buy: 'Need to buy',
+  maybe: 'Check box',
+  owned: 'Owned',
+  planned: 'Planned',
+};
+
+const layerTitle: Record<HookupLayer, string> = {
+  audio: 'Audio',
+  midi: 'MIDI / Exp',
+  power: 'Power',
+};
+
+const baseEdges = HOOKUP_EDGES.filter((e) => e.trial !== 'add');
+const counts = {
+  audio: baseEdges.filter((e) => e.layer === 'audio').length,
+  midi: baseEdges.filter((e) => e.layer === 'midi').length,
+  power: baseEdges.filter((e) => e.layer === 'power').length,
+  all: baseEdges.length,
+};
+
+const cableCounts = {
+  buy: HOOKUP_CABLES.filter((c) => c.status === 'buy').length,
+  maybe: HOOKUP_CABLES.filter((c) => c.status === 'maybe').length,
+  owned: HOOKUP_CABLES.filter((c) => c.status === 'owned').length,
+  planned: HOOKUP_CABLES.filter((c) => c.status === 'planned').length,
+};
+
+const clientData = {
+  nodes: HOOKUP_NODES,
+  edges: HOOKUP_EDGES,
+  zones: Object.fromEntries(HOOKUP_ZONES.map((z) => [z.id, z.shortLabel])),
+  nodeLinks: HOOKUP_NODE_LINKS,
+  mode,
+};
+---
+
+<div class="hookup-controls no-print" id="hookup-controls">
+  <div class="hookup-bar" role="group" aria-label="Signal layer">
+    <span class="hookup-bar-label">Layer</span>
+    <button type="button" class="hpill layer-audio" data-layer-btn="audio" aria-pressed="true">
+      <span class="dot" style="background: var(--stereo)"></span> Audio <small>({counts.audio})</small>
+    </button>
+    <button type="button" class="hpill layer-midi" data-layer-btn="midi" aria-pressed="false">
+      <span class="dot" style="background: var(--midi)"></span> MIDI &amp; Exp <small>({counts.midi})</small>
+    </button>
+    <button type="button" class="hpill layer-power" data-layer-btn="power" aria-pressed="false">
+      <span class="dot" style="background: var(--accent)"></span> Power <small>({counts.power})</small>
+    </button>
+    <button type="button" class="hpill" data-layer-btn="all" aria-pressed="false">
+      All layers <small>({counts.all})</small>
+    </button>
+
+    <span class="hookup-sep" aria-hidden="true"></span>
+
+    <span class="hookup-bar-label">Cables</span>
+    <button type="button" class="hpill" data-status-btn="all" aria-pressed="true">All</button>
+    <button type="button" class="hpill status-missing" data-status-btn="missing" aria-pressed="false">
+      Missing / check box <small>({cableCounts.buy + cableCounts.maybe})</small>
+    </button>
+    <button type="button" class="hpill status-missing" data-status-btn="buy" aria-pressed="false">
+      Need to buy <small>({cableCounts.buy})</small>
+    </button>
+    {
+      mode === 'full' && (
+        <>
+          <button type="button" class="hpill" data-status-btn="owned" aria-pressed="false">
+            Owned <small>({cableCounts.owned})</small>
+          </button>
+          <button type="button" class="hpill" data-status-btn="planned" aria-pressed="false">
+            Planned <small>({cableCounts.planned})</small>
+          </button>
+        </>
+      )
+    }
+  </div>
+
+  <div class="hookup-bar" role="group" aria-label="Room area">
+    <span class="hookup-bar-label">Area</span>
+    <button type="button" class="hpill" data-zone-btn="all" aria-pressed="true">Whole room</button>
+    {
+      HOOKUP_ZONES.map((z) => (
+        <button type="button" class="hpill" data-zone-btn={z.id} aria-pressed="false">
+          {z.shortLabel}
+        </button>
+      ))
+    }
+
+    <span class="hookup-sep" aria-hidden="true"></span>
+
+    <button type="button" class="hpill" id="trial-toggle" aria-pressed="false" title="Show temporary POG3 → Lost + Found → Tensor trial swap">
+      Lost + Found trial
+    </button>
+    {
+      mode === 'full' ? (
+        <>
+          <a class="hpill" href="#cables" style="text-decoration: none;">Cable checklist ↓</a>
+          <a class="hpill" href="#connections" style="text-decoration: none;">Wire-by-wire ↓</a>
+        </>
+      ) : (
+        <a class="hpill cta" id="home-hookup-link" href="/hookup">
+          Full cable checklist &amp; wire table →
+        </a>
+      )
+    }
+  </div>
+</div>
+
+<div class="diagram-card">
+  <div class="diagram-legend">
+    <div class="legend-items">
+      <span class="legend-item" style="color: var(--mono)"><span class="legend-swatch"></span> Mono audio</span>
+      <span class="legend-item" style="color: var(--stereo)"><span class="legend-swatch"></span> Stereo / balanced</span>
+      <span class="legend-item" style="color: var(--midi)"><span class="legend-swatch dashed"></span> MIDI</span>
+      <span class="legend-item" style="color: var(--exp)"><span class="legend-swatch"></span> Expression</span>
+      <span class="legend-item" style="color: var(--accent)"><span class="legend-swatch"></span> DC / adapter</span>
+      <span class="legend-item" style="color: #38bdf8"><span class="legend-swatch dashed"></span> USB</span>
+      <span class="legend-item" style="color: #fb923c"><span class="legend-swatch"></span> AC mains</span>
+    </div>
+    <span>Click any box for jacks &amp; deep links · double-click box to open gear page</span>
+  </div>
+
+  <svg
+    id="hookup-svg"
+    class="hookup-svg"
+    viewBox={`0 0 ${HOOKUP_CANVAS.w} ${HOOKUP_CANVAS.h}`}
+    role="img"
+    aria-label="Interactive room hookup diagram for audio, MIDI, expression, and power"
+  >
+    <defs>
+      <marker id="arr-mono" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M0,1.5 L9,5 L0,8.5 z" fill="#b8c4dc" />
+      </marker>
+      <marker id="arr-stereo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M0,1.5 L9,5 L0,8.5 z" fill="#6ad0ff" />
+      </marker>
+      <marker id="arr-midi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M0,1.5 L9,5 L0,8.5 z" fill="#c79bff" />
+      </marker>
+      <marker id="arr-exp" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M0,1.5 L9,5 L0,8.5 z" fill="#4ade80" />
+      </marker>
+      <marker id="arr-dc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M0,1.5 L9,5 L0,8.5 z" fill="#ffb454" />
+      </marker>
+      <marker id="arr-usb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M0,1.5 L9,5 L0,8.5 z" fill="#38bdf8" />
+      </marker>
+      <marker id="arr-ac" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M0,1.5 L9,5 L0,8.5 z" fill="#fb923c" />
+      </marker>
+    </defs>
+
+    <!-- Room zones -->
+    <g id="svg-zones">
+      {
+        HOOKUP_ZONES.map((z) => (
+          <g class="hz-group" data-zone={z.id}>
+            <rect class="hz-rect" x={z.x} y={z.y} width={z.w} height={z.h} rx="10" />
+            <text class="hz-title" x={z.x + 14} y={z.y + 21}>
+              {z.label}
+            </text>
+            <text class="hz-sub" x={z.x + 14 + z.label.length * 7.4 + 12} y={z.y + 21}>
+              {z.sub}
+            </text>
+          </g>
+        ))
+      }
+      <text class="corridor-label" x="690" y="214" text-anchor="middle" data-corridor="audio">
+        ↑ 2× 50 ft balanced XLR room run (~40 ft left / ~35 ft right) → XLR (F) → TRS (M) adapters + TRS extenders → Mackie Mix5 CH 2/3 ↑
+      </text>
+    </g>
+
+    <!-- Wires -->
+    <g id="svg-edges">
+      {
+        HOOKUP_EDGES.map((e) => {
+          const d = edgeSvgPath(e);
+          const fromNode = nodeMap[e.from.node];
+          const toNode = nodeMap[e.to.node];
+          const hiddenByDefault = e.layer !== 'audio' || e.trial === 'add';
+          return (
+            <g
+              class:list={['he-group', { 'is-hidden': hiddenByDefault }]}
+              data-edge-id={e.id}
+              data-layer={e.layer}
+              data-subkind={e.subkind}
+              data-status={e.status}
+              data-from={e.from.node}
+              data-to={e.to.node}
+              data-from-zone={fromNode.zone}
+              data-to-zone={toNode.zone}
+              data-trial={e.trial ?? ''}
+            >
+              <title>{`${fromNode.label} (${e.from.jack}) → ${toNode.label} (${e.to.jack}) · ${e.cable} [${statusLabel[e.status]}]`}</title>
+              <path class="he-hit" d={d} />
+              <path class:list={['he-line', `sk-${e.subkind}`]} d={d} marker-end={`url(#arr-${e.subkind})`} />
+            </g>
+          );
+        })
+      }
+    </g>
+
+    <!-- Device boxes -->
+    <g id="svg-nodes">
+      {
+        HOOKUP_NODES.map((n) => (
+          <g
+            class:list={[
+              'hn-group',
+              `kind-${n.kind ?? 'device'}`,
+              { 'is-planned': n.planned, 'is-hidden': n.trialOnly },
+            ]}
+            data-node-id={n.id}
+            data-gear={n.gear ?? ''}
+            data-zone={n.zone}
+            data-kind={n.kind ?? 'device'}
+            data-trial-only={n.trialOnly ? 'true' : ''}
+            tabindex="0"
+            role="button"
+            aria-label={`Inspect ${n.label}`}
+          >
+            <rect class="hn-rect" x={n.x} y={n.y} width={n.w} height={n.h} rx="8" />
+            <text class="hn-title" x={n.x + n.w / 2} y={n.y + (n.sub ? 20 : n.h / 2 + 4)} text-anchor="middle">
+              {n.label}
+            </text>
+            {n.sub && (
+              <text class="hn-sub" x={n.x + n.w / 2} y={n.y + 35} text-anchor="middle">
+                {n.sub}
+              </text>
+            )}
+            {n.planned ? (
+              <text class="hn-tag" x={n.x + n.w - 7} y={n.y + 12} text-anchor="end">
+                planned
+              </text>
+            ) : n.trialOnly ? (
+              <text class="hn-tag" x={n.x + n.w - 7} y={n.y + 12} text-anchor="end">
+                trial
+              </text>
+            ) : (
+              n.gear && (
+                <text class="hn-open" x={n.x + n.w - 7} y={n.y + 12} text-anchor="end">
+                  ↗
+                </text>
+              )
+            )}
+          </g>
+        ))
+      }
+    </g>
+  </svg>
+</div>
+
+<!-- Live inspector card when a device or cable is clicked -->
+<section class="inspector" id="hookup-inspector" hidden aria-live="polite">
+  <div class="inspector-head">
+    <div>
+      <h2 id="insp-title">Device</h2>
+      <div class="muted" id="insp-sub"></div>
+    </div>
+    <div class="inspector-links">
+      <div id="insp-extra-links" class="inspector-links"></div>
+      <a id="insp-gear-link" class="hpill cta" href="/gear" hidden>Open gear page →</a>
+      <button type="button" class="hpill" id="insp-clear">Clear (Esc)</button>
+    </div>
+  </div>
+  <div id="insp-body"></div>
+</section>
+
+<script is:inline define:vars={{ clientData, statusLabel, layerTitle }}>
+  (() => {
+    const nodesById = Object.fromEntries(clientData.nodes.map((n) => [n.id, n]));
+    const edgesById = Object.fromEntries(clientData.edges.map((e) => [e.id, e]));
+
+    const params = new URLSearchParams(window.location.search);
+    const state = {
+      layer: params.get('layer') || 'audio',
+      zone: params.get('zone') || 'all',
+      status: params.get('status') || 'all',
+      trial: params.get('trial') === '1',
+      selectedNode: params.get('node') || null,
+      selectedEdge: params.get('edge') || null,
+    };
+
+    const layerBtns = Array.from(document.querySelectorAll('[data-layer-btn]'));
+    const zoneBtns = Array.from(document.querySelectorAll('[data-zone-btn]'));
+    const statusBtns = Array.from(document.querySelectorAll('[data-status-btn]'));
+    const trialBtn = document.getElementById('trial-toggle');
+    const homeHookupLink = document.getElementById('home-hookup-link');
+    const corridorLabel = document.querySelector('[data-corridor="audio"]');
+
+    const svgEdges = Array.from(document.querySelectorAll('#svg-edges .he-group'));
+    const svgNodes = Array.from(document.querySelectorAll('#svg-nodes .hn-group'));
+    const svgZones = Array.from(document.querySelectorAll('#svg-zones .hz-group'));
+
+    const cableRows = Array.from(document.querySelectorAll('#cable-table tbody tr'));
+    const connRows = Array.from(document.querySelectorAll('#conn-table tbody tr'));
+    const connCountEl = document.getElementById('conn-visible-count');
+
+    const inspector = document.getElementById('hookup-inspector');
+    const inspTitle = document.getElementById('insp-title');
+    const inspSub = document.getElementById('insp-sub');
+    const inspBody = document.getElementById('insp-body');
+    const inspGearLink = document.getElementById('insp-gear-link');
+    const inspExtraLinks = document.getElementById('insp-extra-links');
+    const inspClear = document.getElementById('insp-clear');
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function edgeActiveInTrial(trialTag) {
+      if (state.trial) return trialTag !== 'paused';
+      return trialTag !== 'add';
+    }
+
+    function statusMatches(s) {
+      if (state.status === 'all') return true;
+      if (state.status === 'missing') return s === 'buy' || s === 'maybe';
+      return s === state.status;
+    }
+
+    function buildQuery() {
+      const next = new URLSearchParams();
+      if (state.layer !== 'audio') next.set('layer', state.layer);
+      if (state.zone !== 'all') next.set('zone', state.zone);
+      if (state.status !== 'all') next.set('status', state.status);
+      if (state.trial) next.set('trial', '1');
+      if (state.selectedNode) next.set('node', state.selectedNode);
+      if (state.selectedEdge) next.set('edge', state.selectedEdge);
+      return next.toString();
+    }
+
+    function syncUrl() {
+      const qs = buildQuery();
+      if (clientData.mode === 'full') {
+        const url = window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash;
+        window.history.replaceState(null, '', url);
+      } else if (homeHookupLink) {
+        homeHookupLink.setAttribute('href', '/hookup' + (qs ? `?${qs}` : '#cables'));
+      }
+    }
+
+    function renderInspector() {
+      if (!state.selectedNode && !state.selectedEdge) {
+        inspector.hidden = true;
+        return;
+      }
+      inspector.hidden = false;
+
+      if (state.selectedEdge && edgesById[state.selectedEdge]) {
+        const e = edgesById[state.selectedEdge];
+        const fn = nodesById[e.from.node];
+        const tn = nodesById[e.to.node];
+        inspTitle.textContent = `${fn.label} → ${tn.label}`;
+        inspSub.textContent = `${layerTitle[e.layer]} connection · ${clientData.zones[fn.zone]}${fn.zone !== tn.zone ? ' → ' + clientData.zones[tn.zone] : ''}`;
+        inspGearLink.hidden = true;
+        const peerLinks = [];
+        if (fn.gear) peerLinks.push(`<a class="hpill" href="/gear/${esc(fn.gear)}" style="text-decoration:none">${esc(fn.label)} page →</a>`);
+        if (tn.gear && tn.gear !== fn.gear) peerLinks.push(`<a class="hpill" href="/gear/${esc(tn.gear)}" style="text-decoration:none">${esc(tn.label)} page →</a>`);
+        inspExtraLinks.innerHTML = peerLinks.join('');
+        inspBody.innerHTML = `
+          <div class="inspector-cols">
+            <div>
+              <strong>From jack:</strong> <code>${esc(fn.label)} · ${esc(e.from.jack)}</code><br/>
+              <strong>To jack:</strong> <code>${esc(tn.label)} · ${esc(e.to.jack)}</code>
+            </div>
+            <div>
+              <strong>Cable:</strong> ${esc(e.cable)}${e.length ? ` (${esc(e.length)})` : ''}
+              <span class="cstatus s-${esc(e.status)}" style="margin-left: 6px;">${esc(statusLabel[e.status])}</span>
+              ${e.note ? `<div class="muted" style="margin-top: 4px;">${esc(e.note)}</div>` : ''}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const n = nodesById[state.selectedNode];
+      if (!n) {
+        inspector.hidden = true;
+        return;
+      }
+
+      inspTitle.textContent = n.label;
+      inspSub.textContent = `${clientData.zones[n.zone]}${n.sub ? ' · ' + n.sub : ''} — all Audio, MIDI/Exp & Power jacks on this unit`;
+      if (n.gear) {
+        inspGearLink.hidden = false;
+        inspGearLink.href = `/gear/${n.gear}`;
+        inspGearLink.textContent = `Open ${n.label} page →`;
+      } else {
+        inspGearLink.hidden = true;
+      }
+
+      const extras = clientData.nodeLinks[n.id] || [];
+      inspExtraLinks.innerHTML = extras
+        .map((l) => `<a class="hpill" href="${esc(l.href)}" style="text-decoration:none">${esc(l.label)} →</a>`)
+        .join('');
+
+      const activeEdges = clientData.edges.filter((e) => edgeActiveInTrial(e.trial || ''));
+      const incoming = activeEdges.filter((e) => e.to.node === n.id);
+      const outgoing = activeEdges.filter((e) => e.from.node === n.id);
+
+      const renderEdgeItem = (e, dir) => {
+        const peer = dir === 'in' ? nodesById[e.from.node] : nodesById[e.to.node];
+        const myJack = dir === 'in' ? e.to.jack : e.from.jack;
+        const peerJack = dir === 'in' ? e.from.jack : e.to.jack;
+        const arrow = dir === 'in' ? '←' : '→';
+        const peerHtml = peer.gear
+          ? `<a href="/gear/${esc(peer.gear)}"><strong>${esc(peer.label)}</strong></a>`
+          : `<strong>${esc(peer.label)}</strong>`;
+        return `
+          <li>
+            <span class="badge ${e.layer === 'audio' ? 'stereo' : e.layer === 'midi' ? 'midi' : 'ch'}">${esc(layerTitle[e.layer])}</span>
+            <code>${esc(myJack)}</code> ${arrow} ${peerHtml} (<code>${esc(peerJack)}</code>)
+            <span class="cstatus s-${esc(e.status)}" style="margin-left: 4px;">${esc(statusLabel[e.status])}</span>
+            <div class="muted" style="font-size: 0.8rem; margin-top: 2px;">
+              ${esc(e.cable)}${e.length ? ` · ${esc(e.length)}` : ''}${e.note ? ` — ${esc(e.note)}` : ''}
+            </div>
+          </li>
+        `;
+      };
+
+      const checksHtml =
+        n.checks && n.checks.length
+          ? `<div>
+              <h3 style="margin: 0 0 4px; font-size: 0.95rem;">Switch &amp; knob checks</h3>
+              <ul class="tight" style="font-size: 0.87rem;">
+                ${n.checks.map((c) => `<li>${esc(c)}</li>`).join('')}
+              </ul>
+            </div>`
+          : '';
+
+      inspBody.innerHTML = `
+        <div class="inspector-cols">
+          <div>
+            <h3 style="margin: 0 0 4px; font-size: 0.95rem;">Inputs into ${esc(n.label)} (${incoming.length})</h3>
+            ${incoming.length ? `<ul class="inspector-list">${incoming.map((e) => renderEdgeItem(e, 'in')).join('')}</ul>` : '<p class="muted">No cables enter this unit (signal/power source).</p>'}
+          </div>
+          <div>
+            <h3 style="margin: 0 0 4px; font-size: 0.95rem;">Outputs from ${esc(n.label)} (${outgoing.length})</h3>
+            ${outgoing.length ? `<ul class="inspector-list">${outgoing.map((e) => renderEdgeItem(e, 'out')).join('')}</ul>` : '<p class="muted">No cables leave this unit (destination / speaker).</p>'}
+          </div>
+          ${checksHtml}
+        </div>
+      `;
+    }
+
+    function render() {
+      layerBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layerBtn === state.layer)));
+      zoneBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zoneBtn === state.zone)));
+      statusBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.statusBtn === state.status)));
+      trialBtn.setAttribute('aria-pressed', String(state.trial));
+
+      if (corridorLabel) {
+        corridorLabel.style.display = state.layer === 'audio' || state.layer === 'all' ? '' : 'none';
+      }
+
+      const neighborNodes = new Set();
+      if (state.selectedNode) neighborNodes.add(state.selectedNode);
+      if (state.selectedEdge && edgesById[state.selectedEdge]) {
+        neighborNodes.add(edgesById[state.selectedEdge].from.node);
+        neighborNodes.add(edgesById[state.selectedEdge].to.node);
+      }
+
+      svgEdges.forEach((el) => {
+        const id = el.dataset.edgeId;
+        const layer = el.dataset.layer;
+        const status = el.dataset.status;
+        const from = el.dataset.from;
+        const to = el.dataset.to;
+        const fz = el.dataset.fromZone;
+        const tz = el.dataset.toZone;
+        const trialTag = el.dataset.trial || '';
+
+        const layerOk = state.layer === 'all' || layer === state.layer;
+        const trialOk = edgeActiveInTrial(trialTag);
+        const isSelectedEdge = state.selectedEdge === id;
+        const touchesSelectedNode = state.selectedNode && (from === state.selectedNode || to === state.selectedNode);
+
+        if (!trialOk || (!layerOk && !isSelectedEdge)) {
+          el.classList.add('is-hidden');
+          el.classList.remove('is-selected', 'is-dimmed', 'is-soft-dim');
+          return;
+        }
+        el.classList.remove('is-hidden');
+
+        if (touchesSelectedNode) {
+          neighborNodes.add(from);
+          neighborNodes.add(to);
+        }
+
+        const zoneOk = state.zone === 'all' || fz === state.zone || tz === state.zone;
+        const statusOk = statusMatches(status);
+
+        el.classList.toggle('is-selected', Boolean(isSelectedEdge || touchesSelectedNode));
+
+        if (state.selectedEdge) {
+          el.classList.toggle('is-dimmed', !isSelectedEdge);
+          el.classList.remove('is-soft-dim');
+        } else if (state.selectedNode) {
+          el.classList.toggle('is-dimmed', !touchesSelectedNode);
+          el.classList.remove('is-soft-dim');
+        } else if (!zoneOk || !statusOk) {
+          el.classList.add('is-soft-dim');
+          el.classList.remove('is-dimmed');
+        } else {
+          el.classList.remove('is-dimmed', 'is-soft-dim');
+        }
+      });
+
+      const nodesWithVisibleEdge = new Set();
+      svgEdges.forEach((el) => {
+        if (!el.classList.contains('is-hidden')) {
+          nodesWithVisibleEdge.add(el.dataset.from);
+          nodesWithVisibleEdge.add(el.dataset.to);
+        }
+      });
+
+      svgNodes.forEach((el) => {
+        const id = el.dataset.nodeId;
+        const zone = el.dataset.zone;
+        const trialOnly = el.dataset.trialOnly === 'true';
+
+        if (trialOnly && !state.trial) {
+          el.classList.add('is-hidden');
+          return;
+        }
+        el.classList.remove('is-hidden');
+
+        const isSelected = state.selectedNode === id;
+        const isNeighbor = !isSelected && neighborNodes.has(id);
+        el.classList.toggle('is-selected', isSelected);
+        el.classList.toggle('is-neighbor', isNeighbor);
+
+        const zoneOk = state.zone === 'all' || zone === state.zone;
+        const activeInLayer = nodesWithVisibleEdge.has(id);
+
+        if (state.selectedNode || state.selectedEdge) {
+          el.classList.toggle('is-dimmed', !isSelected && !isNeighbor);
+        } else {
+          el.classList.toggle('is-dimmed', !zoneOk || !activeInLayer);
+        }
+      });
+
+      svgZones.forEach((el) => {
+        const z = el.dataset.zone;
+        el.style.opacity = state.zone === 'all' || state.zone === z ? '1' : '0.35';
+      });
+
+      cableRows.forEach((row) => {
+        const layerOk = state.layer === 'all' || row.dataset.layer === state.layer;
+        const rZones = (row.dataset.zones || '').split(',');
+        const zoneOk = state.zone === 'all' || rZones.includes(state.zone);
+        const statusOk = statusMatches(row.dataset.status);
+        row.hidden = !(layerOk && zoneOk && statusOk);
+      });
+
+      let visibleConns = 0;
+      connRows.forEach((row) => {
+        const id = row.dataset.connId;
+        const layerOk = state.layer === 'all' || row.dataset.layer === state.layer;
+        const trialOk = edgeActiveInTrial(row.dataset.trial || '');
+        const zoneOk =
+          state.zone === 'all' ||
+          row.dataset.fromZone === state.zone ||
+          row.dataset.toZone === state.zone;
+        const statusOk = statusMatches(row.dataset.status);
+        const nodeOk =
+          !state.selectedNode ||
+          row.dataset.from === state.selectedNode ||
+          row.dataset.to === state.selectedNode;
+
+        const show = layerOk && trialOk && zoneOk && statusOk && nodeOk;
+        row.hidden = !show;
+        row.classList.toggle('is-active', state.selectedEdge === id);
+        if (show) visibleConns += 1;
+      });
+      if (connCountEl) connCountEl.textContent = String(visibleConns);
+
+      renderInspector();
+      syncUrl();
+    }
+
+    layerBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        state.layer = btn.dataset.layerBtn;
+        render();
+      }),
+    );
+
+    zoneBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        state.zone = btn.dataset.zoneBtn;
+        render();
+      }),
+    );
+
+    statusBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        state.status = btn.dataset.statusBtn;
+        render();
+      }),
+    );
+
+    document.querySelectorAll('[data-summary-status]').forEach((box) =>
+      box.addEventListener('click', () => {
+        const target = box.getAttribute('data-summary-status');
+        state.status = state.status === target ? 'all' : target;
+        render();
+      }),
+    );
+
+    trialBtn?.addEventListener('click', () => {
+      state.trial = !state.trial;
+      if (!state.trial && state.selectedNode === 'lost-found') state.selectedNode = null;
+      render();
+    });
+
+    svgNodes.forEach((el) => {
+      const select = (ev) => {
+        ev.stopPropagation();
+        if ((ev.metaKey || ev.ctrlKey) && el.dataset.gear) {
+          window.location.href = `/gear/${el.dataset.gear}`;
+          return;
+        }
+        const id = el.dataset.nodeId;
+        state.selectedEdge = null;
+        state.selectedNode = state.selectedNode === id ? null : id;
+        render();
+      };
+      el.addEventListener('click', select);
+      el.addEventListener('dblclick', (ev) => {
+        ev.stopPropagation();
+        if (el.dataset.gear) window.location.href = `/gear/${el.dataset.gear}`;
+      });
+      el.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          select(ev);
+        }
+      });
+    });
+
+    svgEdges.forEach((el) =>
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const id = el.dataset.edgeId;
+        state.selectedNode = null;
+        state.selectedEdge = state.selectedEdge === id ? null : id;
+        render();
+      }),
+    );
+
+    connRows.forEach((row) =>
+      row.addEventListener('click', () => {
+        const id = row.dataset.connId;
+        state.selectedNode = null;
+        state.selectedEdge = state.selectedEdge === id ? null : id;
+        render();
+        document.getElementById('hookup-svg')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }),
+    );
+
+    document.getElementById('hookup-svg')?.addEventListener('click', () => {
+      if (state.selectedNode || state.selectedEdge) {
+        state.selectedNode = null;
+        state.selectedEdge = null;
+        render();
+      }
+    });
+
+    inspClear?.addEventListener('click', () => {
+      state.selectedNode = null;
+      state.selectedEdge = null;
+      render();
+    });
+
+    window.addEventListener('keydown', (ev) => {
+      if (ev.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ev.target.tagName)) return;
+      if (ev.key === 'Escape' && (state.selectedNode || state.selectedEdge)) {
+        state.selectedNode = null;
+        state.selectedEdge = null;
+        render();
+      } else if (ev.key === '1') {
+        state.layer = 'audio';
+        render();
+      } else if (ev.key === '2') {
+        state.layer = 'midi';
+        render();
+      } else if (ev.key === '3') {
+        state.layer = 'power';
+        render();
+      } else if (ev.key === '4') {
+        state.layer = 'all';
+        render();
+      }
+    });
+
+    render();
+  })();
+</script>

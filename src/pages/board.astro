@@ -4,30 +4,22 @@ import LfTrialNote from '../components/LfTrialNote.astro';
 import { gearById } from '../data/gear';
 import {
   BOARD,
-  CABLES,
-  CABLE_NOTES,
   LAYOUT,
   LAYOUT_NOTES,
   MOUNTING,
   STRIP_MOUNTING,
   OUTLETS,
   PATCH_BAY,
-  QUESTIONS,
   SUPPLY,
   TIPS,
-  UNCERTAIN,
   XPND,
   XPND_FACTS,
   XPND_JOINT,
   XPND_VERDICT,
-  BOARD_SOURCES,
   BUILD_ORDER,
   RUN_ALLOWANCE_MM,
   boardLoad,
-  cableTotals,
   dclinkReach,
-  signalRuns,
-  type CableGroup,
   type LayoutItem,
 } from '../data/board';
 
@@ -37,14 +29,6 @@ const totalPct = Math.round((load.total / load.cs11Limit) * 100);
 
 const link = dclinkReach();
 const cm = (mm: number) => `${Math.round(mm / 10)} cm`;
-
-const runs = new Map(signalRuns().map((r) => [r.id, r]));
-
-const cab = cableTotals();
-const costLo = cab.lo - cab.maybeLo - cab.optionalLo;
-const costHi = cab.hi;
-
-const groups = [...new Set(CABLES.map((c) => c.group))] as CableGroup[];
 const units = ['CS11', 'XP5'] as const;
 
 const name = (id?: string) => {
@@ -86,58 +70,33 @@ const rows = [
   { id: 'floor', label: 'Floor' },
   { id: 'under', label: 'Under the board' },
 ] as const;
-const money = (n: number) => `$${Math.round(n)}`;
-const range = ([lo, hi]: [number, number], qty = 1) => (hi === 0 ? '—' : lo === hi ? money(lo * qty) : `${money(lo * qty)}–${money(hi * qty)}`);
-const allSources = Object.values(BOARD_SOURCES);
 ---
 
 <RigLayout title="Board">
-  <h1>Pedalboard build</h1>
-  <p class="lede">The D'Addario XPND plan: layout, the CS11 + XP5 supply, every output and every cable to buy. Whole-room wiring: <a href="/hookup">Hookup map →</a></p>
+  <h1>Pedalboard physical layout</h1>
+  <p class="lede">
+    Scale millimeter top-view for the D’Addario XPND 2, MOD 2 patch bay map, and under-board mounting.
+    For audio/MIDI/power hookups and missing cables, open the <a href="/hookup?zone=board"><strong>Hookup Map (Board) →</strong></a>
+  </p>
   <LfTrialNote page="board" />
 
-  <div class="card">
+  <div class="card" id="supply">
     <dl class="kv">
       <dt>Board</dt><dd>{BOARD.name} ({BOARD.w} × {BOARD.d} mm), model PW-XPNDPB-02</dd>
-      <dt>Supply</dt><dd><strong>{SUPPLY.name}</strong> · {SUPPLY.status} · {SUPPLY.outputs}</dd>
-      <dt>Load</dt><dd>CS11 {load.cs11} of {load.cs11Limit} mA · XP5 {load.xp5} of {load.xp5Limit} mA · {load.total} mA together ({totalPct}% of the CS11 alone){loadAll.total !== load.total && <> · {loadAll.total} mA with the optional Volca</>}</dd>
-      <dt>Mains &amp; USB</dt><dd>Two <a href="/power#strip">One Beat surge-protector strips</a> under the synth desk top, into the same wall outlet. Strip A (owned, board side): CS11, RC-505, NightSky adapter, CleanBox adapter, Spark LINK charging. Strip B (to buy): Volca Mix, MX28, KeyStep and Thru5 on USB. The Kalis are off the strips, on outlets across the room where they now stand (whether both share one: to confirm). The oraimo is spare.</dd>
-      <dt>Rough cost</dt><dd><strong>{money(costLo)}–{money(costHi)}</strong> <small class="muted">cables + mounting (the CS11, XP5, MOD 2 patch bay, Velcro and strip are owned); the low end assumes you already own the "maybe own" cables and skips the optional Dual Lock</small></dd>
+      <dt>Supply</dt><dd><strong>{SUPPLY.name}</strong> · {SUPPLY.outputs} · <a href="/power">mA budget →</a></dd>
+      <dt>Load</dt><dd>CS11 {load.cs11} of {load.cs11Limit} mA · XP5 {load.xp5} of {load.xp5Limit} mA · {load.total} mA together ({totalPct}% of CS11){loadAll.total !== load.total && <> · {loadAll.total} mA w/ optional</>}</dd>
+      <dt id="strip">Mains</dt><dd>CS11 IEC cord (1.5–1.8 m, leave 50 cm slack) → <a href="/power#strip">One Beat Strip A AC 1</a> under the synth desk.</dd>
     </dl>
     <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, totalPct)}%`} /></div>
   </div>
 
-  <h2 id="xpnd">The board: XPND 2</h2>
-  <ul>{XPND_VERDICT.why.map((w) => <li>{w}</li>)}</ul>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Model</th><th>Rows</th><th>Length</th><th>Depth × height</th><th>Under the board</th><th>For this rig</th></tr></thead>
-      <tbody>
-        {
-          XPND.map((v) => (
-            <tr>
-              <td><strong>{v.name}</strong>{v.id === XPND_VERDICT.have && <> <span class="badge">Steven's board</span></>}</td>
-              <td>{v.rows}</td>
-              <td>{v.lengthIn}</td>
-              <td>{v.depthIn}" × {v.heightIn}"</td>
-              <td><small>{v.underneath}</small></td>
-              <td><small>{v.fits}</small></td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-  </div>
-  <details>
-    <summary>Mounting a supply on the XPND</summary>
-    <ul>{XPND_FACTS.map((f) => <li>{f}</li>)}</ul>
-  </details>
-
-  <h2 id="layout">Layout</h2>
-  <p class="muted">Top view, to scale in mm, front edge at the bottom. Numbers are signal order. Dashed orange = under the board, as built (positions estimated from a photo). The shaded band is the fixed section's end bracket, where the telescoping joint is: the CS11 and MOD 2 are right of it on the fixed section, the XP5 left of it on the telescoping section. The MOD 2 is drawn above the board so it does not hide the Ridge.</p>
+  <h2 id="layout">Scale layout (mm)</h2>
+  <p class="muted">
+    Top view to scale, front edge at bottom. Numbers = signal order; dashed orange = under the board (`CS11`, `XP5`, `MOD 2`); shaded band = telescoping joint. Tap any pedal to open its gear page.
+  </p>
   <div class="card" style="padding:8px">
     <svg viewBox={viewBox} role="img" aria-label={`Pedalboard layout on an ${BOARD.name}`} style="width:100%;height:auto;display:block;font-family:inherit">
-      <text x={BOARD.w / 2} y={TOP + 2} fill="var(--muted)" font-size="13" text-anchor="middle" dominant-baseline="hanging">rear (cables to the RC-505)</text>
+      <text x={BOARD.w / 2} y={TOP + 2} fill="var(--muted)" font-size="13" text-anchor="middle" dominant-baseline="hanging">rear (umbilical to desk NightSky &amp; RC-505)</text>
       <rect x="0" y="0" width={BOARD.w} height={BOARD.d} rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="3" />
       {[0.2, 0.4, 0.6, 0.8].map((f) => <line x1="0" x2={BOARD.w} y1={BOARD.d * f} y2={BOARD.d * f} stroke="var(--line)" stroke-width="1" stroke-dasharray="2 6" />)}
       <rect x={XPND_JOINT.fromX} y="0" width={XPND_JOINT.toX - XPND_JOINT.fromX} height={BOARD.d} fill="var(--warn)" fill-opacity="0.08" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 5">
@@ -186,9 +145,10 @@ const allSources = Object.values(BOARD_SOURCES);
       }
     </svg>
   </div>
-  <ul>{LAYOUT_NOTES.map((n) => <li>{n}</li>)}</ul>
+
   <details>
-    <summary>Every item, row by row</summary>
+    <summary>Dimensions &amp; placement notes, row by row</summary>
+    <ul class="tight" style="margin-top:8px">{LAYOUT_NOTES.map((n) => <li>{n}</li>)}</ul>
     {
       rows.map((r) => (
         <>
@@ -215,141 +175,90 @@ const allSources = Object.values(BOARD_SOURCES);
     }
   </details>
 
-  <h2 id="supply">Power supply</h2>
-  <div class="card">
-    <span class="badge">owned</span>
-    <h3 style="margin-top:6px">{SUPPLY.name}</h3>
-    <p>{SUPPLY.outputs} · {SUPPLY.size} · USB from the <a href="/power#strip">One Beat strips</a></p>
-    <p>{SUPPLY.whyXp5}</p>
-    <ul>{SUPPLY.why.map((w) => <li>{w}</li>)}</ul>
-    <p>{SUPPLY.sources.map((src) => <small><a href={src.url} rel="noopener noreferrer" target="_blank">{src.label}</a>{' '}</small>)}</p>
-  </div>
-  <div class="flag tip">
-    <strong>Before you plug in</strong>
-    <ul>{SUPPLY.cautions.map((c) => <li>{c}</li>)}</ul>
-  </div>
-  <h3 id="strip">Mains: the One Beat strips</h3>
-  <p>Two One Beat strips (six grounded outlets and 900 J surge protection each) are the mains points for the board and the synth desk: strip A (owned) at the board side feeds the CS11, strip B (to buy) the desk gear. Both into the same wall outlet, never one into the other. Port plan on the <a href="/power#strip">power page</a>; desk layout at <a href="/power#desk">/power#desk</a>.</p>
-  <ul>{STRIP_MOUNTING.map((m) => <li>{m}</li>)}</ul>
-
-  <h2 id="outlets">Output plan: CS11 + XP5</h2>
-  <p class="muted">16 isolated, center-negative 9 V outputs, 5.5 × 2.1 mm. Leave CS11 DIP switches 1–4 OFF. Cables are the Truetone ones from each box. Same plan as the <a href="/power">power page</a>.</p>
-  <div class="card">
-    <dl class="kv">
-      <dt>CS11</dt><dd>{load.cs11} mA of {load.cs11Limit} mA ({Math.round((load.cs11 / load.cs11Limit) * 100)}%){loadAll.cs11 !== load.cs11 && <> · {loadAll.cs11} mA with the optional Volca</>}</dd>
-      <dt>XP5</dt><dd>{load.xp5} mA of {load.xp5Limit} mA ({Math.round((load.xp5 / load.xp5Limit) * 100)}%), fed from the CS11 rear 12 V jack by the DCLINK</dd>
-      <dt>DCLINK</dt><dd>{cm(link.cable)} cable; the run along the rear edge and under the end bracket is about {cm(link.best)}–{cm(link.worst)} depending on where the 12 V jack sits on the CS11's back, so at least {cm(link.slack)} spare</dd>
-      <dt>Together</dt><dd>{load.total} mA: under the CS11's {load.cs11Limit} mA even if the XP5 counts against it · {load.free} outputs free</dd>
-    </dl>
-    <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, totalPct)}%`} /></div>
-    <p><small class="muted">Draws are published figures or supply recommendations (which overstate the real draw). Runs are estimates: the distance along and across under the board from the output to the middle of the pedal's rear edge, plus {RUN_ALLOWANCE_MM} mm for plugs and rail gaps. Cables come from either box (they are identical).</small></p>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Out</th><th>Rating</th><th>Device</th><th>mA</th><th>Cable</th><th>Run (est.)</th><th>Basis</th></tr></thead>
-      <tbody>
-        {
-          units.map((u) => (
-            <>
-              <tr><th colspan="7">{u === 'CS11' ? 'Truetone CS11 (outputs 1–11, under the fixed section)' : 'Truetone XP5 (outputs 1–5, under the telescoping section)'}</th></tr>
-              {OUTLETS.filter((o) => o.unit === u).map((o) => (
-                <tr style={o.device ? '' : 'opacity:.6'}>
-                  <td class="num">{o.n}</td>
-                  <td><small>{o.rating} mA · {o.volts}</small></td>
-                  <td>
-                    {o.gear ? <a href={`/gear/${o.gear}`}>{name(o.gear) ?? o.device}</a> : <small class="muted">spare</small>}
-                    {o.optional && <> <span class="badge exp">optional</span></>}
-                    {o.uncertain && <> <span class="badge warn">uncertain</span></>}
-                  </td>
-                  <td class="num">{o.mA || '—'}</td>
-                  <td><small>{o.cable}</small></td>
-                  <td class="num"><small>{o.run ? <>{cm(o.run.runMm)} · {cm(o.run.slackMm)} spare{o.run.slackMm < 60 && <> <span class="badge warn">check</span></>}</> : '—'}</small></td>
-                  <td><small>{o.basis}</small></td>
-                </tr>
-              ))}
-            </>
-          ))
-        }
-      </tbody>
-    </table>
-  </div>
   <h2 id="patch-bay">Patch bay: {PATCH_BAY.pick}</h2>
-  <p><span class="badge">{PATCH_BAY.status.toLowerCase()}</span> {PATCH_BAY.why}</p>
+  <p class="muted">{PATCH_BAY.why}</p>
   <div class="table-wrap">
     <table class="tight">
       <thead><tr><th>Jack</th><th>Use</th></tr></thead>
       <tbody>{PATCH_BAY.jacks.map((j) => <tr><td>{j.jack}</td><td>{j.use}</td></tr>)}</tbody>
     </table>
   </div>
-  <p><span class="badge warn">uncertain</span> <small>{PATCH_BAY.uncertain}</small></p>
+  <p><span class="badge warn">note</span> <small>{PATCH_BAY.uncertain}</small></p>
 
-  <h2 id="build-order">Build order</h2>
-  <ol>{BUILD_ORDER.map((s) => <li>{s.done ? <><span class="badge">done</span> <span class="muted">{s.step}</span></> : s.step}</li>)}</ol>
+  <h2 id="build-order">Build order &amp; mounting</h2>
+  <ol class="tight">{BUILD_ORDER.map((s) => <li>{s.done ? <><span class="badge">done</span> <span class="muted">{s.step}</span></> : s.step}</li>)}</ol>
 
-  <h2 id="mounting">Mounting: Velcro on top, heavy-duty underneath</h2>
-  <div class="flag tip">
-    <strong>As built underneath</strong>
+  <div class="flag tip" id="mounting">
+    <strong>Under-board mounting (CS11, XP5 &amp; MOD 2)</strong>
     <ul>{MOUNTING.asBuilt.map((s) => <li>{s}</li>)}</ul>
+    <details style="margin-top:6px">
+      <summary>Adhesive prep, XPND rail notes &amp; cable routing tips</summary>
+      <p style="margin-top:6px">{MOUNTING.under}</p>
+      <ul class="tight">{MOUNTING.steps.map((s) => <li>{s}</li>)}</ul>
+      <ul class="tight">{STRIP_MOUNTING.map((m) => <li>{m}</li>)}</ul>
+      <ol class="tight">{TIPS.map((t) => <li>{t}</li>)}</ol>
+    </details>
   </div>
-  <p>{MOUNTING.top}</p>
-  <div class="flag tip">
-    <strong>Under the board</strong>
-    <p>{MOUNTING.under}</p>
-    <ul>{MOUNTING.steps.map((s) => <li>{s}</li>)}</ul>
-  </div>
-  <ul>{MOUNTING.hardware.map((h) => <li>{h}</li>)}</ul>
-  <p>{MOUNTING.sources.map((src) => <small><a href={src.url} rel="noopener noreferrer" target="_blank">{src.label}</a>{' '}</small>)}</p>
 
-  <h2 id="cables">Cable shopping list</h2>
-  <div class="card">
-    <dl class="kv">
-      <dt>Buy everything</dt><dd><strong>{money(cab.lo)}–{money(cab.hi)}</strong> (cables and mounting, with the optional Dual Lock)</dd>
-      <dt>"Maybe own"</dt><dd>{money(cab.maybeLo)}–{money(cab.maybeHi)} of that, if your old board's cables still fit</dd>
-      <dt>Optional</dt><dd>{money(cab.optionalLo)}–{money(cab.optionalHi)} of that: 3M Dual Lock, only if your Velcro is the thin craft-store kind</dd>
-      <dt>Owned</dt><dd>Nothing to buy for the supply or patch bay: the CS11 and XP5 (with their DC cables and DCLINK) and the MOD 2 V2 are owned, and so is the Velcro</dd>
-    </dl>
-  </div>
-  {
-    groups.map((g) => (
-      <>
-        <h3>{g}</h3>
-        <div class="table-wrap">
-          <table class="tight">
-            <thead><tr><th>Qty</th><th>Item</th><th>Length</th><th>Route</th><th>Each</th></tr></thead>
-            <tbody>
-              {CABLES.filter((c) => c.group === g).map((c) => (
-                <tr style={c.future || c.owned === 'included' || c.owned === 'owned' ? 'opacity:.65' : ''}>
-                  <td class="num">{c.qty || '—'}</td>
-                  <td>
-                    {c.item}
-                    {c.owned === 'maybe' && <> <span class="badge midi">maybe own</span></>}
-                    {c.owned === 'included' && <> <span class="badge">included</span></>}
-                    {c.owned === 'owned' && <> <span class="badge">owned</span></>}
-                    {c.optional && <> <span class="badge exp">optional</span></>}
-                    {c.future && <> <span class="badge exp">later</span></>}
-                  </td>
-                  <td>{c.length}{c.run && runs.get(c.run) && <><br /><small>≈ {cm(runs.get(c.run)!.runMm)} run · {cm(runs.get(c.run)!.slackMm)} spare</small></>}</td>
-                  <td><small>{c.route}</small></td>
-                  <td class="num">{range(c.each)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </>
-    ))
-  }
-  <ul>{CABLE_NOTES.map((n) => <li><small>{n}</small></li>)}</ul>
+  <details id="outlets">
+    <summary>DC cable reach &amp; slack under the board (CS11 + XP5)</summary>
+    <p class="muted" style="margin-top:8px">
+      DCLINK is {cm(link.cable)} (~{cm(link.best)}–{cm(link.worst)} run, ≥{cm(link.slack)} spare). Leave CS11 DIPs 1–4 OFF. Runs include {RUN_ALLOWANCE_MM} mm plug/rail allowance.
+    </p>
+    <div class="flag tip">
+      <strong>Before plugging in</strong>
+      <ul class="tight">{SUPPLY.cautions.map((c) => <li>{c}</li>)}</ul>
+    </div>
+    <div class="table-wrap">
+      <table class="tight">
+        <thead><tr><th>Out</th><th>Rating</th><th>Device</th><th>mA</th><th>Included cable</th><th>Est. run &amp; slack</th></tr></thead>
+        <tbody>
+          {
+            units.map((u) => (
+              <>
+                <tr><th colspan="6">{u === 'CS11' ? 'Truetone CS11 (under fixed right section)' : 'Truetone XP5 (under telescoping left section)'}</th></tr>
+                {OUTLETS.filter((o) => o.unit === u).map((o) => (
+                  <tr style={o.device ? '' : 'opacity:.6'}>
+                    <td class="num">{o.n}</td>
+                    <td><small>{o.rating} mA · {o.volts}</small></td>
+                    <td>{o.gear ? <a href={`/gear/${o.gear}`}>{name(o.gear) ?? o.device}</a> : <small class="muted">spare</small>}</td>
+                    <td class="num">{o.mA || '—'}</td>
+                    <td><small>{o.cable}</small></td>
+                    <td class="num"><small>{o.run ? <>{cm(o.run.runMm)} · {cm(o.run.slackMm)} spare</> : '—'}</small></td>
+                  </tr>
+                ))}
+              </>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
 
-  <h2 id="tips">XPND cable management</h2>
-  <ol>{TIPS.map((t) => <li>{t}</li>)}</ol>
+  <details id="xpnd">
+    <summary>XPND 2 frame specs</summary>
+    <ul class="tight" style="margin-top:8px">{XPND_VERDICT.why.map((w) => <li>{w}</li>)}</ul>
+    <ul class="tight">{XPND_FACTS.map((f) => <li>{f}</li>)}</ul>
+    <div class="table-wrap">
+      <table class="tight">
+        <thead><tr><th>Model</th><th>Rows</th><th>Length</th><th>Depth × height</th><th>For this rig</th></tr></thead>
+        <tbody>
+          {XPND.map((v) => (
+            <tr>
+              <td><strong>{v.name}</strong>{v.id === XPND_VERDICT.have && <> <span class="badge">owned</span></>}</td>
+              <td>{v.rows}</td>
+              <td>{v.lengthIn}</td>
+              <td>{v.depthIn}" × {v.heightIn}"</td>
+              <td><small>{v.fits}</small></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
 
-  <h2 id="questions">Open questions</h2>
-  <ul>{QUESTIONS.map((q) => <li>{q}</li>)}</ul>
-
-  <h2 id="uncertain">Uncertain</h2>
-  <ul>{UNCERTAIN.map((u) => <li><small>{u}</small></li>)}</ul>
-
-  <h2 id="sources">Sources</h2>
-  <ul>{allSources.map((s) => <li><small><a href={s.url} rel="noopener noreferrer" target="_blank">{s.label}</a></small></li>)}</ul>
+  <p class="card" id="cables" style="margin-top:14px">
+    <strong>Board &amp; umbilical cables:</strong> consolidated on the{' '}
+    <a href="/hookup?zone=board#cables"><strong>Hookup Cable Checklist (Board filter) →</strong></a>
+  </p>
 </RigLayout>

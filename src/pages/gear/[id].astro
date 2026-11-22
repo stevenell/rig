@@ -7,6 +7,7 @@ import NightSkyUsed from '../../components/NightSkyUsed.astro';
 import Notes from '../../components/Notes.astro';
 import { CATEGORY_LABEL, gearById } from '../../data/gear';
 import { KIND_LABEL, fmtBytes, manualHref, manualsFor } from '../../data/manuals';
+import { hookupNodeForGear } from '../../data/hookup';
 import { MONITOR_FEED, MONITOR_FEED_GEAR, MONITOR_ROOM } from '../../data/monitors';
 import { overridesFor } from '../../data/overrides';
 import { loadFor, outputLabel } from '../../data/power';
@@ -37,6 +38,7 @@ const load = loadFor(g.id);
 const over = overridesFor(g.id);
 const ed = editorFor(g.id);
 const lesson = lessonForGear(g.id);
+const hookupNode = hookupNodeForGear(g.id);
 ---
 
 <RigLayout title={g.name}>
@@ -72,7 +74,7 @@ const lesson = lessonForGear(g.id);
       {g.id === 'rc505' && <a class="btn" style="flex:none" href="/gear/rc505/memories">Load memories 02–06</a>}
       {g.id === 'rc505' && <a class="btn" style="flex:none" href="/mc8/v12">Memory 01 MC8 TEMPLATE (v12 page)</a>}
       {g.id === 'mc8' && <a class="btn" style="flex:none" href="/mc8/v13">Load MC8 plan v13</a>}
-      {['mackie-mix5', 'cleanbox', 'kali-lp8', 'sonos-port'].includes(g.id) && <a class="btn" style="flex:none" href={`/hookup?zone=shelf&node=${g.id}`}>Shelf hookup map</a>}
+      {hookupNode && <a class="btn" style="flex:none" href={`/hookup?zone=${hookupNode.zone}&node=${hookupNode.id}`}>View on Hookup Map →</a>}
       {g.id === 'lost-found' && <a class="btn" style="flex:none" href="/gear/lost-found/trial">One-week trial</a>}
       {g.id === 'lost-found' && <a class="btn" style="flex:none" href="/mc8/v13">Load MC8 plan v13 + set up</a>}
       {g.id === 'lost-found' && <a class="btn ghost" style="flex:none" href="/mc8/lab/45">Lab notes, bank 45</a>}
