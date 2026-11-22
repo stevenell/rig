@@ -688,7 +688,7 @@ export const ROUTES: { id: string; title: string; path: string[]; good: string; 
   {
     id: 'rc505',
     title: 'Volca Mix → Rolls MX28 → RC-505',
-    path: ['Volca Keys, Bass, Drum', 'Korg Volca Mix (mono 1, mono 2, stereo 3)', 'RCA L/R → Rolls MX28 CH1 (Alesis drums CH2, PC CH3)', 'MX28 OUT L/R → RC-505 INST 2 L/MONO + R', 'MAIN L/R → ART CleanBox → Kali LP-8 pair / PHONES'],
+    path: ['Volca Keys, Bass, Drum', 'Korg Volca Mix (mono 1, mono 2, stereo 3)', 'RCA L/R → Rolls MX28 CH1 (Alesis drums CH2, PC CH3)', 'MX28 OUT L/R → RC-505 INST 2 L/MONO + R', 'MAIN L/R → ART CleanBox → Mackie Mix5 → Kali LP-8 pair / PHONES'],
     good: 'All three synths on one stereo input, mixed with real faders and mutes, and separate from the guitar: its own input EQ and loop tracks, nothing to repatch. The Mix also powers the Volcas. The MX28 adds the Alesis kit and the PC on the same input, each on its own level knob.',
     watch: [
       'Two level stages: Volca Mix VOLUME, then MX28 CH1 and MASTER. Set the Mix for a healthy level first, MX28 channels around noon and MASTER around 2–3 o\u2019clock, then trim on the MX28 so the INST 2 meter peaks short of red.',

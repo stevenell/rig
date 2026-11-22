@@ -527,6 +527,36 @@
       "bytes": null
     },
     {
+      "device": "mackie-mix5",
+      "title": "Mackie Mix5 / Mix8 / Mix12FX Owner's Manual (official PDF): jacks, +15 V always-on CH 1 XLR phantom, TAPE IN / TO MAIN / TO CR-PHONES, US 18 VAC ~ 600 mA external adapter",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://mackie.com/img/file_resources/Mix5_8_12FX_OM.pdf",
+      "retrieved": "2026-11-22",
+      "version": "SW1073 Rev. D (03/15)",
+      "bytes": null
+    },
+    {
+      "device": "mackie-mix5",
+      "title": "Mackie Mix Series Specification Sheet (official PDF)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://mackie.com/img/file_resources/Mix5_8_12FX_SS.pdf",
+      "retrieved": "2026-11-22",
+      "version": null,
+      "bytes": null
+    },
+    {
+      "device": "sonos-port",
+      "title": "Sonos Port User Guide (official web): RCA Line-In, Fixed/Variable RCA Line-Out, Autoplay",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://www.sonos.com/en-us/guides/port",
+      "retrieved": "2026-11-22",
+      "version": null,
+      "bytes": null
+    },
+    {
       "device": "mc8",
       "title": "Morningstar MC8 User Manual (plain MC8; help-centre HTML)",
       "kind": "html",

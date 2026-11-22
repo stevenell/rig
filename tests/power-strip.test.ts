@@ -137,9 +137,9 @@ test('synth desk is the owned FlexiSpot EN1: rack on the top, Kalis no longer dr
   assert.match(main.to, /CleanBox UNBALANCED INPUT 1 \/ 2 \(RCA\)/);
   assert.match(main.cable, /TS → RCA/);
   const xlr = DESK_CABLES.find((c) => /^ART CleanBox BALANCED OUTPUT/.test(c.from))!;
-  assert.match(xlr.to, /Kali LP-8 left \/ right XLR input/);
+  assert.match(xlr.to, /Mackie Mix5 LINE IN 2\/3 L \/ R .* Kali LP-8 TRS inputs/);
   assert.match(xlr.length, /50 ft assumed \(to confirm\)/);
-  assert.ok(!DESK_CABLES.some((c) => /Kali/.test(c.to) && /TRS input|TS–TS/.test(`${c.to} ${c.cable}`)), 'no TS cable into a Kali TRS input');
+  assert.ok(!DESK_CABLES.some((c) => /Kali/.test(c.to) && /TS–TS/.test(`${c.to} ${c.cable}`)), 'no TS–TS cable into a Kali input');
   assert.ok(!DESK_CABLES.some((c) => /strip [AB] AC \d/.test(c.from) && /Kali/.test(c.to)), 'no Kali mains cord from a strip');
   assert.match(DESK_CABLES.find((c) => /^ART CleanBox power/.test(c.to))!.from, /strip A AC 4/);
   assert.equal(DESK_CABLES.find((c) => /MOD 2 TRS B/.test(c.from))?.length, '3 m (10 ft)');

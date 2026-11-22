@@ -411,8 +411,8 @@ export const SETUP_SECTIONS: SetupSection[] = [
       },
       {
         id: 'kali-cleanbox',
-        title: 'Kali monitors · CleanBox + long XLR runs',
-        gear: ['rc505', 'cleanbox', 'kali-lp8'],
+        title: 'Room monitors · CleanBox → Mackie Mix5 → Kalis',
+        gear: ['rc505', 'cleanbox', 'mackie-mix5', 'kali-lp8'],
         items: [
           MONITOR_FEED.lede,
           { title: 'Speakers on the shelf:', items: MONITOR_ROOM.shelf },
@@ -424,6 +424,8 @@ export const SETUP_SECTIONS: SetupSection[] = [
           'With other players in the room, or a vocal mic near the right speaker: read "Other players" and the feedback note on the Kali page first.',
         ],
         links: [
+          { href: '/hookup', label: 'Full room hookup map' },
+          { href: '/gear/mackie-mix5', label: 'Mackie Mix5' },
           { href: '/gear/kali-lp8#monitor-room', label: 'Shelf, EQ and balance' },
           { href: '/gear/kali-lp8#monitor-players', label: 'Other players and the vocal mic' },
           { href: '/gear/kali-lp8#monitor-feed', label: 'Hookup, level and hum' },

@@ -301,6 +301,27 @@ export const LOADS: Load[] = [
     note: 'Beside the RC-505. Use only the included adapter: its voltage, AC or DC, polarity and plug are not in the manual, so read the label before anything else goes near that jack. Never on the CS11 or XP5.',
   },
   {
+    device: 'mackie-mix5',
+    volts: '18 V AC',
+    polarity: 'AC (no polarity)',
+    plug: 'included Mackie external AC adapter (proprietary plug)',
+    mA: 600,
+    basis: 'Mackie Mix Series Owner\u2019s Manual: US external supply output AC 18V~ 600 mA (adapter rating)',
+    supply: 'Own included 18 V AC adapter on a grounded wall outlet at the speaker shelf across the room (off the strips)',
+    note: 'No power switch on the unit: plug the cord into the Mix5 first, then into the shelf outlet. Never swap this AC-output brick with any DC pedal or synth adapter.',
+  },
+  {
+    device: 'sonos-port',
+    volts: '12 V DC',
+    polarity: 'own adapter',
+    plug: 'included Sonos power supply',
+    mA: 1000,
+    basis: 'Sonos Port external power supply rating (12 V DC, 1 A)',
+    optional: true,
+    supply: 'Own included adapter on a grounded wall outlet at the speaker shelf across the room (off the strips)',
+    note: 'Planned. Share the same grounded shelf outlet / surge strip as the Mackie Mix5, turntable and Kalis.',
+  },
+  {
     device: 'kali-lp8',
     volts: 'mains 100–240 V',
     polarity: '—',
@@ -308,7 +329,7 @@ export const LOADS: Load[] = [
     mA: null,
     basis: 'Internal switch-mode supply; Kali does not publish the mains draw (100 W of amplifier per speaker). Budgeted at 60 W each',
     supply: 'Grounded wall outlets on the far side of the room, different from the rig\u2019s (whether both speakers share one outlet: to confirm). Off the strips since the speakers moved to a shelf across the room',
-    note: 'Fed over balanced XLR from the CleanBox, so a speaker may be on a different outlet from the rig (see the Kali gear page for hum). Each outlet must be grounded: check with the outlet tester.',
+    note: 'Fed over balanced TRS from the shelf Mackie Mix5 (which receives the balanced XLR runs from the CleanBox), so a speaker may be on a different outlet from the rig (see the Kali gear page for hum). Each outlet must be grounded: check with the outlet tester.',
   },
   // ── Bass rig: supply UNKNOWN (see BASS_RIG_POWER) ──
   {

@@ -7,10 +7,10 @@ import { gearById } from '../src/data/gear.ts';
 
 const planMsgs = () => BANKS.flatMap((b) => [...(b.onEnter ?? []), ...b.presets.flatMap((p) => p.msgs)]);
 
-test('LVX: on ch 9, incoming, between the ACS1 and the NightSky in the chain', () => {
+test('LVX: on ch 9, owned, between the ACS1 and the NightSky in the chain', () => {
   const g = gearById('lvx')!;
   assert.equal(g.midi?.plannedChannel, 9);
-  assert.equal(g.status, 'incoming');
+  assert.equal(g.status, 'owned');
   assert.deepEqual(['acs1', 'lvx', 'nightsky'].map((id) => gearById(id)!.chainOrder), [9, 10, 11]);
 });
 

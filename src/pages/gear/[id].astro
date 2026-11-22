@@ -72,6 +72,7 @@ const lesson = lessonForGear(g.id);
       {g.id === 'rc505' && <a class="btn" style="flex:none" href="/gear/rc505/memories">Load memories 02–06</a>}
       {g.id === 'rc505' && <a class="btn" style="flex:none" href="/mc8/v12">Memory 01 MC8 TEMPLATE (v12 page)</a>}
       {g.id === 'mc8' && <a class="btn" style="flex:none" href="/mc8/v13">Load MC8 plan v13</a>}
+      {['mackie-mix5', 'cleanbox', 'kali-lp8', 'sonos-port'].includes(g.id) && <a class="btn" style="flex:none" href={`/hookup?zone=shelf&node=${g.id}`}>Shelf hookup map</a>}
       {g.id === 'lost-found' && <a class="btn" style="flex:none" href="/gear/lost-found/trial">One-week trial</a>}
       {g.id === 'lost-found' && <a class="btn" style="flex:none" href="/mc8/v13">Load MC8 plan v13 + set up</a>}
       {g.id === 'lost-found' && <a class="btn ghost" style="flex:none" href="/mc8/lab/45">Lab notes, bank 45</a>}
@@ -94,7 +95,13 @@ const lesson = lessonForGear(g.id);
     MONITOR_FEED_GEAR.includes(g.id) && (
       <>
         <h2 id="monitor-feed">{MONITOR_FEED.title}</h2>
-        <p class="muted">{MONITOR_FEED.lede}{g.id === 'cleanbox' ? <> Speakers: <a href="/gear/kali-lp8">Kali LP-8 pair</a>.</> : <> The box: <a href="/gear/cleanbox">ART CleanBox</a>.</>}</p>
+        <p class="muted">
+          {MONITOR_FEED.lede}{' '}
+          {g.id !== 'cleanbox' && <><a href="/gear/cleanbox">ART CleanBox</a> · </>}
+          {g.id !== 'mackie-mix5' && <><a href="/gear/mackie-mix5">Mackie Mix5</a> · </>}
+          {g.id !== 'kali-lp8' && <><a href="/gear/kali-lp8">Kali LP-8 pair</a> · </>}
+          <a href="/hookup?zone=shelf">Shelf hookup diagram →</a>
+        </p>
         <div class="card">
           <h3 style="margin-top:0">Hookup</h3>
           <ol class="tight">{MONITOR_FEED.hookup.map((s) => <li>{s}</li>)}</ol>

@@ -50,6 +50,7 @@ const tabs = [
     <header class="top">
       <a class="brand" href="/">Rig<span>.</span></a>
       <nav>
+        <a href="/hookup" aria-current={current('/hookup')}>Hookup</a>
         {tabs.map((t) => <a href={t.href} aria-current={current(t.href)}>{t.label}</a>)}
         <a href="/bass" aria-current={current('/bass')}>Bass</a>
         <a href="/expression" aria-current={current('/expression')}>Expression</a>
