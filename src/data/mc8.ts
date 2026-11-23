@@ -257,7 +257,7 @@ export const CHANNEL_PLAN: { ch: number; device: string; how: string }[] = [
   { ch: 6, device: 'nightsky', how: 'Globals: SPEED knob → blue (learn), then MC8 bank 30, page 1, switch G (NS CH6), which sends only PC 0 on ch 6.' },
   { ch: 7, device: 'acs1', how: 'Global Preferences (press Middle + Right encoders) → MIDI → Chnl 7.' },
   { ch: 8, device: 'rc505', how: 'MENU → MIDI → RX CH CTL 8 (rhythm stays on 10).' },
-  { ch: 9, device: 'lvx', how: 'GLOBALS (EDIT PAGE, turn C3 left) → MIDI CHANNEL 9; same page MIDI OUT = THRU, MIDI CLOCK = LISTEN.' },
+  { ch: 9, device: 'lvx', how: 'On pedal: short-press C3 from Preset Page → turn C3 left 2–3 clicks to GLOBALS → C1 selects MIDI CHANNEL, C2 sets 9; same menu MIDI OUT = THRU (re-set after prEDITOR!), MIDI CLOCK = LISTEN.' },
   { ch: 11, device: 'keystep37', how: 'KeyStep 37 mk2: encoder → MIDI → Output Channel 11 (Input Channel 16); Volca Keys receives on 11 (hold MEMORY at power-on, key 11).' },
   { ch: 12, device: 'volca-bass', how: 'Hold MEMORY while powering on → step 12. The KeyStep plays it when its Output Channel is 12.' },
   { ch: 13, device: 'volca-drum', how: 'Hold REC while powering on → step 13 (single-channel mode: all six parts on 13, notes 60/62/64/65/67/69).' },

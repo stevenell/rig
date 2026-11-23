@@ -1159,7 +1159,7 @@ export const GEAR: Gear[] = [
       connector: '5-pin DIN In + Out (Out = MIDI Out or Thru, a global), and USB-C MIDI (firmware 1.5+)',
       defaultChannel: 'see GLOBALS (1–16 or OMNI; the factory value is not stated in the manual)',
       plannedChannel: 9,
-      setChannel: 'GLOBALS (from the EDIT PAGE turn C3 left) → MIDI CHANNEL 9. Same page: MIDI OUT = THRU, MIDI CLOCK = LISTEN.',
+      setChannel: 'On pedal: short-press C3 (right of screen) from Preset Page to enter Edit → turn C3 left 2–3 clicks (or clockwise past all categories) to GLOBALS (gold bubble) → C1 selects MIDI CHANNEL, C2 sets 9. Same menu: MIDI OUT = THRU (re-check after closing prEDITOR!), MIDI CLOCK = LISTEN.',
       thru: 'Global MIDI OUT = THRU: everything arriving at MIDI In is passed to MIDI Out. Must be THRU here: the NightSky, RC-505 and KeyStep are after it on the 5-pin chain.',
       bypass: 'CC14: 0–63 bypass, 64–127 engage (manual MIDI CC table). PC 0 = BYPASS too (not a preset!).',
       pc: 'PC 0 = bypass · PC 1–99 = presets 1–99 · PC 100–102 = favourites 1–3. The plan uses presets 82–96 (past the 81 factory presets).',

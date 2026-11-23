@@ -315,10 +315,10 @@ export const lvxSlot = (role: LvxRole) => LVX_SLOTS.find((s) => s.role === role)
 export const lvxBySlot = (n: number) => LVX_SLOTS.find((s) => s.slot === n);
 export const lvxSummary = (s: LvxSlot) => s.recipe.map((r) => `${r.page}: ${r.set}`).join(' / ');
 
-/** Globals (GLOBALS page, end of the EDIT pages: from the EDIT PAGE turn C3 left). Not per preset. */
+/** Globals (on the pedal: click C3 from Preset Page → turn C3 left 2–3 clicks to GLOBALS). Not per preset. */
 export const LVX_GLOBALS: { setting: string; target: string; why: string }[] = [
-  { setting: 'MIDI CHANNEL', target: '9', why: 'The plan\u2019s LVX channel (ch 9 was free: the Pitch Fork+ has no MIDI).' },
-  { setting: 'MIDI OUT', target: 'THRU', why: 'The LVX is in the middle of the 5-pin chain: MIDI Out → patch bay MIDI 1 → NightSky → RC-505 → KeyStep. On "MIDI Out" nothing downstream hears the MC8.' },
+  { setting: 'MIDI CHANNEL', target: '9', why: 'The plan\u2019s LVX channel (ch 9 was free: the Pitch Fork+ has no MIDI). Match ch 9 in prEDITOR.' },
+  { setting: 'MIDI OUT', target: 'THRU (set on pedal AFTER closing prEDITOR!)', why: 'The LVX sits mid-chain (MIDI Out → MOD 2 → NightSky → RC-505 → KeyStep). prEDITOR requires/forces "MIDI Out" while syncing over USB, so always flip this back to THRU on the pedal when you unplug prEDITOR!' },
   { setting: 'MIDI CLOCK', target: 'LISTEN', why: 'The MC8 is the clock master; presets that need a fixed time use FORCE IGNORE on their DELAY page (95 SLAPBACK).' },
   { setting: 'TEMPO SELECT', target: 'Preset', why: 'Each preset keeps its own time when no clock runs.' },
   { setting: 'INPUT LEVEL', target: 'Instrument (Line/Synth if it clips)', why: 'It follows the ACS1, whose output is hotter than a guitar. The manual: if clipping occurs in Instrument mode, choose Line/Synth (the rear LINE/SYNTH LED lights).' },
@@ -333,12 +333,12 @@ export const LVX_GLOBALS: { setting: string; target: string; why: string }[] = [
 /** prEDITOR, step by step. Never SEND ALL: it overwrites every slot. */
 export const LVX_PREDITOR: { title: string; steps: string[] }[] = [
   {
-    title: 'Install and connect',
+    title: 'Install and connect (on laptop)',
     steps: [
-      'Download prEDITOR (free, Mac/PC) from meris.us (no account needed for the editor itself).',
-      'USB-C cable from the PC to the LVX USB-C jack (firmware 1.5+ does MIDI over USB). The LVX DIN Out can stay on THRU for the MC8 chain.',
-      'If the USB lead adds hum, use DIN instead: the manual prefers DIN for the lowest noise. With an MC8 Pro the MC8 can be the interface (Morningstar help: "Using the MC as an interface for the Meris LVX/Mercury and prEDITOR").',
-      'Open prEDITOR, choose LVX, check it shows the pedal as connected (Live Device).',
+      'Download prEDITOR v4 (free, Mac/PC) from meris.us (no account needed for the editor itself).',
+      'On the LVX pedal first: check GLOBALS → MIDI CHANNEL = 9, and temporarily set MIDI OUT = MIDI Out while using prEDITOR (prEDITOR requires MIDI Out to sync, and will try to force it off Thru).',
+      'Plug a USB-C cable from your PC to the LVX rear USB-C jack (firmware 1.5+ does MIDI over USB, with 9 V power connected first).',
+      'Open prEDITOR, choose LVX, set MIDI channel 9 if prompted, and check it shows the pedal connected (Live Device).',
     ],
   },
   {
@@ -358,8 +358,11 @@ export const LVX_PREDITOR: { title: string; steps: string[] }[] = [
     ],
   },
   {
-    title: 'After a session',
-    steps: ['RECEIVE ALL again → SAVE TO LIBRARY "LVX rig <date>" → export .json. That file is the record of what is on the pedal.'],
+    title: 'After a session — flip MIDI OUT back to THRU on the pedal!',
+    steps: [
+      'RECEIVE ALL again → SAVE TO LIBRARY "LVX rig <date>" → export .json.',
+      'Unplug USB-C, then ON THE LVX PEDAL go to GLOBALS (short-press C3 → turn C3 left to GLOBALS) and set MIDI OUT = THRU so the NightSky, RC-505, and KeyStep downstream receive MC8 MIDI again!',
+    ],
   },
 ];
 

@@ -49,8 +49,17 @@ const build = (slot: number) => BUILD_TARGETS.find((t) => t.device === 'lvx' && 
     ))
   }
 
-  <h2 id="globals">Globals</h2>
-  <p class="muted">GLOBALS page: from the EDIT PAGE turn C3 left. Set once, not per preset.</p>
+  <h2 id="globals">Globals (on the LVX pedal itself)</h2>
+  <div class="card" style="margin-bottom: 12px;">
+    <h3 style="margin-top: 0;">How to navigate to GLOBALS on the physical pedal</h3>
+    <ul class="tight">
+      <li><strong>Which knobs are C1, C2, C3:</strong> <strong>C1</strong> = small knob under the <em>left</em> of the screen · <strong>C2</strong> = small knob under the <em>right</em> of the screen · <strong>C3</strong> = push-knob to the <em>right</em> of the screen.</li>
+      <li><strong>1. Enter Edit level:</strong> From the home <strong>Preset Page</strong> (showing preset 1–99), <strong>short-press (click) C3 once</strong>. <em>(Turning C3 without clicking it first only scrolls presets 1–99; holding C3 opens SAVE AS.)</em></li>
+      <li><strong>2. Reach GLOBALS:</strong> Now turn <strong>C3 counter-clockwise (left) 2–3 clicks</strong> past <code>TACTILE</code> and <code>SYSTEM INFO</code> (shortcut), <em>or</em> turn <strong>C3 clockwise (right)</strong> past all effect categories until the screen says <strong>GLOBALS</strong> (solid gold bubble in Graphic View).</li>
+      <li><strong>3. Edit values:</strong> In factory <strong>Graphic View</strong>, turn <strong>C1</strong> to pick a setting and <strong>C2</strong> to change its value. Once you set <code>EDIT PAGE = TEXT VIEW</code>, <strong>C3</strong> steps through the <code>GLOBALS</code> pages (6 items per screen) and the 6 knobs around the screen adjust the 6 boxes directly.</li>
+      <li><strong>4. Exit &amp; prEDITOR catch:</strong> <strong>Short-press C3 once</strong> to return to the Preset Page (Globals apply immediately). <strong>Important:</strong> <code>prEDITOR</code> requires <code>MIDI OUT = MIDI Out</code> while connected, so always set <code>MIDI OUT = THRU</code> on the pedal <em>after</em> closing <code>prEDITOR</code>!</li>
+    </ul>
+  </div>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Setting</th><th>Set to</th><th>Why</th></tr></thead>
