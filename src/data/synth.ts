@@ -689,7 +689,7 @@ export const ROUTES: { id: string; title: string; path: string[]; good: string; 
     id: 'rc505',
     title: 'Volca Mix → RC-505 INST 2',
     path: ['Volca Keys, Bass, Drum', 'Korg Volca Mix (mono 1, mono 2, stereo 3)', 'RCA L/R → RC-505 INST 2 L/MONO + R (owned 2× RCA → 2× 1/4" TS)', 'MAIN L/R → ART CleanBox → Mackie Mix5 → Kali LP-8 pair / PHONES'],
-    good: 'All three synths on one stereo input, mixed with real faders and mutes, and separate from the guitar: its own input EQ and loop tracks, nothing to repatch. The Mix also powers the Volcas (Rolls MX28 skipped).',
+    good: 'All three synths on one stereo input, mixed with real faders and mutes, and separate from the guitar: its own input EQ and loop tracks, nothing to repatch. The Mix also powers the Volcas.',
     watch: [
       'Gain staging: Volca VOLUMEs around noon, Mix faders set for balance, then Volca Mix master VOLUME so the RC-505 INST 2 meter peaks short of red.',
       'MENU → INPUT → SETUP: INST2 GAIN = LINE, STEREO LINK INST2 on (factory). MENU → INPUT → DYNAMICS: INST 2 NS = 0 (the noise suppressor chops pad tails and drum decays).',

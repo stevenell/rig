@@ -1294,7 +1294,7 @@ export const GEAR: Gear[] = [
     settings: [
       'Guitar: ACS1 L/R → INST 1 L/MONO + R. MENU → INPUT → SETUP → INST1 GAIN: start at INST (factory, +7 dBu max); LINE (+20 dBu max) if the INST 1 meter on the mixer screen peaks.',
       'Vocal (mic stand, off the board): Pyle PDMIC58 → Echo Master → XLR → MIC 1 with phantom power OFF. The Echo Master output is close to mic level, so a MIC input is the right place; +48 V would go into the Echo Master output, which needs none.',
-      'INST 2 = Korg Volca Mix (Volca Keys, Bass, Drum) directly via the owned 2× RCA → 2× 1/4" TS cable (Rolls MX28 skipped). MENU → INPUT → SETUP: INST2 GAIN = LINE, STEREO LINK INST2 ON (factory). MENU → INPUT → DYNAMICS: INST 2 NS = 0. Laptop/PC audio reaches the RC-505 digitally over USB-B (or Volca Mix AUX IN). Steven\u2019s own bass goes through the board into INST 1 like the guitar (see /bass#main); INST 2 (GAIN = INST) is the board-free alternative.',
+      'INST 2 = Korg Volca Mix (Volca Keys, Bass, Drum) directly via the owned 2× RCA → 2× 1/4" TS cable. MENU → INPUT → SETUP: INST2 GAIN = LINE, STEREO LINK INST2 ON (factory). MENU → INPUT → DYNAMICS: INST 2 NS = 0. Laptop/PC audio reaches the RC-505 digitally over USB-B (or Volca Mix AUX IN). Steven\u2019s own bass goes through the board into INST 1 like the guitar (see /bass#main); INST 2 (GAIN = INST) is the board-free alternative.',
       'Outputs: MAIN L/MONO and MAIN R → two short 1/4" TS → RCA cables → the ART CleanBox beside it (UNBALANCED INPUT 1 and 2), which sends balanced XLR across the room into the Mackie Mix5 on the speaker shelf, and from there into the two Kali LP-8s (see /gear/cleanbox, /gear/mackie-mix5 and /gear/kali-lp8). PHONES → headphones. SUB 1 and SUB 2 are unused. MAIN, SUB and PHONES are unbalanced 1/4" (Boss: −10 dBu nominal, +7 dBu max, 1 kΩ): fine for a short lead to the CleanBox, not for a 35–40 ft run to a speaker.',
       'MENU → INPUT → DYNAMICS → INST 1 NS / INST 2 NS (noise suppressor while loop recording) default to 40. Set INST 1 NS to 0 so recorded loops keep the NightSky/LVX/Tensor tails; the ACS1 gate already cleans up the hiss in the gated scenes.',
       'Per track (press the TRACK button): INPUT turns MIC 1/2, INST1 L/R, INST2 L/R and RHYTHM on/off for that track\u2019s recording, so a bass track can record only INST 2.',
@@ -1774,7 +1774,7 @@ export const GEAR: Gear[] = [
     power: 'Mains in 125 V (13 A cord). USB plain 5 V, 3.1 A shared.',
     midi: null,
     settings: [
-      'AC: 1 → Volca Mix adapter · 2–6 spare (Rolls MX28 is skipped; spare outlets can also take the CleanBox or laptop brick if Strip A is crowded).',
+      'AC: 1 → Volca Mix adapter · 2–6 spare (spare outlets can also take the CleanBox or laptop brick if Strip A is crowded).',
       'USB: C1 → KeyStep 37 mk2 (2 m USB-C ↔ USB-C) · A1 → Thru5 WC · C2, A2 spare.',
       'Mounting: two keyhole screws (16 mm max) under the desk top, centre rear, under the rack\u2019s left edge. Its cord runs about 40 cm left to the wall outlet behind the desk\u2019s left end: check it hangs loose at full height.',
       'Plug it into the wall outlet\u2019s other receptacle (same circuit as strip A), never into strip A.',
@@ -1798,7 +1798,7 @@ export const GEAR: Gear[] = [
     midi: null,
     settings: [
       '2.4 GHz, 24-bit / 48 kHz, 20 Hz–20 kHz, latency < 3 ms, 70 ft (21 m) line of sight. Up to 4 systems in one room.',
-      'Idea, untested: the two sets could carry the Alesis module\u2019s stereo outs (one set per side) across the room into the Rolls MX28. Start with the module volume low. The catch: the TX turns off after 15 min of silence.',
+      'Idea, untested: the two sets could carry the Alesis module\u2019s stereo outs (one set per side) wirelessly into Mackie Mix5 CH 4/5 or RC-505 INST 2. Start with the module volume low. The catch: the TX turns off after 15 min of silence.',
     ],
     quick: {
       setup: [
@@ -2373,7 +2373,7 @@ export const GEAR: Gear[] = [
     midi: null,
     settings: [
       'Volca Drum → stereo channel · Volca Keys → mono 1 · Volca Bass → mono 2.',
-      'Main out (RCA) → RC-505mkII INST 2 L/MONO + R directly via the owned 2× RCA → 2× 1/4" TS cable (Rolls MX28 skipped).',
+      'Main out (RCA) → RC-505mkII INST 2 L/MONO + R directly via the owned 2× RCA → 2× 1/4" TS cable.',
       'Channel filter toward low cut on the Keys and Drum when the bass needs room; leave the Bass channel\u2019s filter flat.',
       'Effects loop: each channel\u2019s SEND knob feeds SEND OUT (3.5 mm, 0 dBu, summed to mono); AUX IN (3.5 mm stereo, 0 dBu) is the return. AUX IN is mixed after the master chain (no compression or width) and has no level knob, so set the return level on the pedal. A pedal in a spare rack slot can be a synth send effect this way.',
     ],
@@ -2381,33 +2381,6 @@ export const GEAR: Gear[] = [
       { label: 'Korg UK: volca mix', url: 'https://www.korg.co.uk/products/volca-mix' },
       { label: 'Sweetwater: Korg Volca Mix', url: 'https://www.sweetwater.com/store/detail/VolcaMix--korg-volca-mix' },
       { label: 'Korg US: volca mix specifications', url: 'https://www.korg.com/us/products/dj/volca_mix/specifications.php' },
-    ],
-  },
-  {
-    id: 'rolls-mx28',
-    name: 'MX28 Mini-Mix VI',
-    maker: 'Rolls',
-    category: 'synth',
-    status: 'owned',
-    role: 'Spare 3-channel stereo line submixer (owned, skipped in the active rig): Volca Mix now plugs straight into RC-505 INST 2, the Alesis drums go into Mackie Mix5 CH 4/5 on the speaker shelf (or Tribit), and the laptop uses RC-505 USB-B.',
-    io: '3 stereo channels, each with separate L and R 1/4" unbalanced inputs (R = mono input), a level and a pan knob. 1/4" L and R main outs, MASTER level, 2 headphone outs (1/4" and 3.5 mm) with their own level.',
-    stereo: 'stereo',
-    power: 'Included 12 V DC adapter, center-NEGATIVE, 150 mA (the DC jack takes 12–16 V). Spare — not plugged in.',
-    midi: null,
-    settings: [
-      'Size 108 W × 114 D × 44 H mm (4.25 × 4.5 × 1.75"), 0.49 kg: fits a volca rack slot (193 × 115) if ever brought back.',
-      'Why skipped: without loop-recording the Alesis drums onto the RC-505, the Volca Mix owns INST 2 directly, the Alesis kit plugs into Mackie Mix5 CH 4/5 right beside the left Kali, and laptop audio goes over RC-505 USB-B (or Volca Mix AUX IN) — removing an extra gain stage, wall-wart and 4 cables.',
-      'If ever pressed back into service in front of INST 2: CH1 Volca Mix RCA → 1/4" TS, CH2 second stereo line source, OUT L/R → RC-505 INST 2 L/MONO + R (MASTER around 2–3 o\u2019clock, channels around noon, pans centred).',
-    ],
-    gotchas: [
-      'Center-NEGATIVE 12 V: never swap its adapter with the Volca Mix or Alesis adapters (both center-positive, 9 V).',
-      'Max gain is +27 dB: a channel turned far up on a hot source (the Alesis main outs) can clip the output. Keep the Alesis MASTER VOLUME moderate.',
-    ],
-    unverified: ['Noise in use: Rolls rates THD + noise under 0.005% but publishes no noise floor; listen for hiss with the MASTER high and nothing playing.', 'Which panel the input jacks are on (front or rear) for routing in the rack.'],
-    manual: { label: 'Rolls MX28 owner\u2019s manual (PDF)', url: 'https://www.rolls.com/doc/manuals/manual_MX28.pdf' },
-    sources: [
-      { label: 'Rolls: MX28 Stereo Mini-Mix VI', url: 'https://www.rolls.com/product/MX28' },
-      { label: 'Sweetwater: Rolls MX28', url: 'https://www.sweetwater.com/store/detail/MX28--rolls-mx28-stereo-mini-mix-vi-3-channel-stereo-line-mixer' },
     ],
   },
   {

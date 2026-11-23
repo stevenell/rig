@@ -85,7 +85,7 @@ export const AUDIO_LANES: Lane[] = [
   },
   {
     title: 'Volca Mix → RC-505 INST 2',
-    note: 'Direct into INST 2 (Rolls MX28 skipped). Laptop/PC audio reaches the RC-505 digitally over USB-B (or Volca Mix AUX IN).',
+    note: 'Direct into INST 2. Laptop/PC audio reaches the RC-505 digitally over USB-B (or Volca Mix AUX IN).',
     nodes: [
       { label: 'Korg Volca Mix', sub: 'LINE OUT L/R (RCA)', gear: 'volca-mix' },
       { label: 'RC-505 INST 2 L/MONO + R', sub: 'GAIN = LINE · STEREO LINK INST2 on · NS 0', gear: 'rc505', link: '2× RCA → 2× 1/4" TS (owned)', signal: 'stereo' },
@@ -285,7 +285,7 @@ export const SHOPPING: { item: string; qty: number; why: string; have?: boolean 
   { item: 'One Beat OB6W3C surge protector strip (strip B), about $15–25', qty: 1, why: 'Second strip for the synth desk gear (Volca Mix, KeyStep, Thru5) so wall-wart bricks + laptop charger do not crowd Strip A; into the same wall outlet as Strip A, never into Strip A' },
   { item: 'Optional: 1/4" TRS–TRS cable, 3 m', qty: 1, why: 'Fallback only: Hotone straight into the NightSky EXP on the desk if the MC8 CC100 sweep steps audibly' },
   { item: '1/4" TS short patch cable', qty: 1, why: 'GTP7000 → Pitch Fork+ (the old tuner → HM300 patch becomes Pitch Fork+ MAIN → HM300)' },
-  { item: '2× RCA (M) → 2× 1/4" TS (M) stereo cable', qty: 1, why: 'Volca Mix main out → RC-505 INST 2 L/MONO + R directly (Rolls MX28 skipped)', have: true },
+  { item: '2× RCA (M) → 2× 1/4" TS (M) stereo cable', qty: 1, why: 'Volca Mix main out → RC-505 INST 2 L/MONO + R directly', have: true },
   { item: '1/4" TS instrument cables, 3 m', qty: 2, why: 'Patch bay MOD 2 B/C → NightSky L/R in on the sit/stand desk (1.5 m is too short at standing height)' },
   { item: '1/4" TS cables (measure kit to shelf)', qty: 2, why: 'Alesis Command module MAIN L/R → Mackie Mix5 LINE IN 4/5 L/R on the speaker shelf (or skip if keeping drums standalone on Tribit)' },
   { item: '3.5 mm (M) → 1/4" TS cable', qty: 1, why: 'Spare: one Volca straight into RC-505 INST 2 without the Mix (the Mix comes with its own 3.5 mm cables)', have: true },

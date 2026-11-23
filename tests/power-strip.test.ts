@@ -33,7 +33,7 @@ test('split: board-side gear and the CleanBox on A, desk gear on B, the Kalis of
   for (const d of devices) assert.ok(gearById(d), `unknown gear ${d}`);
   for (const d of ['truetone-cs11', 'rc505', 'nightsky', 'cleanbox', 'spark-link']) assert.deepEqual(stripsOf(d), ['a'], `${d} on strip A`);
   for (const d of ['volca-mix', 'keystep37', 'midi-thru5']) assert.deepEqual(stripsOf(d), ['b'], `${d} on strip B`);
-  assert.ok(!devices.includes('rolls-mx28'), 'the Rolls MX28 is now spare and skipped');
+  assert.ok(!devices.includes('rolls-mx28'), 'the Rolls MX28 was returned');
   assert.ok(!devices.includes(ORAIMO_SPARE.device), 'the oraimo is never plugged into a strip');
   for (const s of STRIPS) assert.ok(!devices.includes(s.device), 'no strip into a strip');
   assert.ok(!devices.includes('frfr-go'), 'the FRFR-GO is being sold');

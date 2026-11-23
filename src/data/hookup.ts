@@ -693,7 +693,7 @@ export const HOOKUP_NODES: HookupNode[] = [
     gear: 'volca-mix',
     checks: [
       'CH 1 ← Keys · CH 2 ← Bass · CH 3 (stereo) ← Drum · DC OUT 1–3 power all three Volcas.',
-      'LINE OUT (L/R RCA) → RC-505 INST 2 L/MONO & R directly (owned 2× RCA → 2× 1/4" TS cable; Rolls MX28 skipped).',
+      'LINE OUT (L/R RCA) → RC-505 INST 2 L/MONO & R directly (owned 2× RCA → 2× 1/4" TS cable).',
       'AUX IN (3.5 mm stereo): optional analog input if you ever want phone/laptop audio without USB.',
       'Power: included Korg 9 V adapter on Strip B AC 1 (currently on Strip A until Strip B arrives).',
     ],
@@ -1086,7 +1086,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     cable: '2× RCA (M) → 2× 1/4" TS (M) stereo cable',
     length: 'existing',
     status: 'owned',
-    note: 'Direct into INST 2 (Rolls MX28 skipped). RC-505 INST2 GAIN = LINE, STEREO LINK INST2 = ON, INST 2 NS = 0.',
+    note: 'Direct into INST 2. RC-505 INST2 GAIN = LINE, STEREO LINK INST2 = ON, INST 2 NS = 0.',
     waypoints: [[896, 509], [896, 568], [877, 568]],
   },
   {

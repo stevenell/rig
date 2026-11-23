@@ -71,9 +71,9 @@ export interface MemMemory {
 
 /** What is in the ZIP, one row per memory (the manifest's table). */
 export const MEM_MEMORIES: MemMemory[] = [
-  { slot: 2, name: 'TEMPLATE', does: 'Option A ASSIGNs: seven MC8 bank 2 buttons, from page 1, switch H to page 2, switch F, act on the current track. MIC2 and rhythm off on every track input: tracks 1–2 record the board (INST1), track 3 the MX28 (INST2), track 4 both, track 5 the vocal mic (MIC1). Track FX bank A: BEAT REPEAT, LPF, ISOLATOR, TRANSPOSE (all off).' },
+  { slot: 2, name: 'TEMPLATE', does: 'Option A ASSIGNs: seven MC8 bank 2 buttons, from page 1, switch H to page 2, switch F, act on the current track. MIC2 and rhythm off on every track input: tracks 1–2 record the board (INST1), track 3 the Volca Mix (INST2), track 4 both, track 5 the vocal mic (MIC1). Track FX bank A: BEAT REPEAT, LPF, ISOLATOR, TRANSPOSE (all off).' },
   { slot: 3, name: 'GUITAR LOOP', does: 'Every track records the board only. Tracks 2–5 fit to track 1’s length (MEASURE AUTO). Tracks 4–5 fade in and out. REC goes to overdub on the second press instead of playback.' },
-  { slot: 4, name: 'BAND LAYER', does: 'Tracks 1–3 record the MX28, track 4 the board, track 5 the vocal mic. Tracks 3–4 take turns (PLAY MODE SINGLE) and switch at the end of the loop. LPF only on track 1, ISOLATOR only on track 2.' },
+  { slot: 4, name: 'BAND LAYER', does: 'Tracks 1–3 record the Volca Mix (INST2), track 4 the board, track 5 the vocal mic. Tracks 3–4 take turns (PLAY MODE SINGLE) and switch at the end of the loop. LPF only on track 1, ISOLATOR only on track 2.' },
   { slot: 5, name: 'KARAOKE', does: 'Reverb on the karaoke mic (MIC2), ON as soon as the memory loads; harmonist ready on MIC1 (off). MIC2 compressor and 100 Hz low cut. MC8 bank 2, page 3, switch F (FX LATCH) sends on, then off: the reverb is already on at load, so the first press changes nothing and the second switches it off. Page 2, switch F (FX HOLD) switches it off on release.' },
   { slot: 6, name: 'PRACTICE', does: 'Track 1 for an imported WAV backing track (keeps its pitch when the tempo changes). Track 2 records the board and loops free of track 1. GUIDE click, heard in the headphones only, not on the Kali monitors.' },
 ];
@@ -367,7 +367,7 @@ export const MEM_SECTIONS: MemSection[] = [
         id: 'mem-16',
         n: 16,
         title: 'Sound check 04 BAND LAYER',
-        body: ['In memory 04 play the MX28 and press track 1’s REC/PLAY twice: track 1 loops the MX28, and the guitar is not on it. Turn knob [1] to 05 without WRITE.'],
+        body: ['In memory 04 play the Volca Mix (synths) and press track 1’s REC/PLAY twice: track 1 loops INST 2, and the guitar is not on it. Turn knob [1] to 05 without WRITE.'],
         fields: [sound('m16-sound')],
       },
       {
@@ -503,7 +503,7 @@ export function memStrings(): string[] {
 // ───────────────────────────── what is still needed (2026-11-15) ─────────────────────────────
 
 const DECIDED = '2026-11-15';
-const WHY_FIRST_USE = 'Do it the first time you use that memory: it needs the MX28, the karaoke mic or the headphones set up.';
+const WHY_FIRST_USE = 'Do it the first time you use that memory: it needs the Volca Mix, the karaoke mic or the headphones set up.';
 
 /** Every step not listed here is needed as written. An answered check counts as done (doneWhen). */
 export const MEM_STATUS: Record<string, StepStatus> = {

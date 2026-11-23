@@ -236,7 +236,7 @@ test('to confirm: what Steven has now said is off the list, the open points stay
 
 test('wireless ideas are marked untested', () => {
   const link = gearById('spark-link')!.settings!.join('\n');
-  assert.match(link, /Idea, untested: the two sets could carry the Alesis module\u2019s stereo outs .* into the Rolls MX28\. Start with the module volume low\. The catch: the TX turns off after 15 min of silence/);
+  assert.match(link, /Idea, untested: the two sets could carry the Alesis module\u2019s stereo outs .* into Mackie Mix5 CH 4\/5 or RC-505 INST 2\. Start with the module volume low\. The catch: the TX turns off after 15 min of silence/);
   assert.match(gearById('joyo-jw06')!.settings!.join('\n'), /Idea, untested: it could carry a bass across the room/);
 });
 

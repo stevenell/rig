@@ -504,16 +504,6 @@ export const LOADS: Load[] = [
     supply: 'Its own included adapter on One Beat strip B AC 1',
     note: 'One adapter for the mixer and all three Volcas.',
   },
-  {
-    device: 'rolls-mx28',
-    volts: '12 V',
-    polarity: CN,
-    plug: 'included Rolls 12 V adapter',
-    mA: 150,
-    basis: 'Rolls spec: 12 VDC 150 mA adapter (center negative); the jack takes 12–16 V',
-    supply: 'Spare (skipped — Volca Mix goes straight to RC-505 INST 2, Alesis drums to Mackie Mix5 CH 4/5)',
-    note: 'Spare since Mackie Mix5 arrived on the shelf. Center-NEGATIVE 12 V: never swap its adapter with 9 V center-positive Volca/Alesis bricks.',
-  },
 ];
 
 /** Synth desk: three Volcas, the Thru5 WC and the Volca Mix. Off the board supply, on strip B. */
@@ -691,7 +681,7 @@ export const STRIPS: StripPlan[] = [
     where: 'Under the desktop, centre rear (behind the RC-505\u2019s right end, under the rack\u2019s left edge), outlets facing down and right. Its 5 ft cord runs about 40 cm left to the same wall outlet as strip A.',
     ports: [
       { id: 'b-ac1', port: 'AC 1', kind: 'AC', device: 'volca-mix', what: 'Volca Mix adapter: the Mix and, through its DC OUT, all three Volcas (moves off Strip A once Strip B arrives)', watts: 10, note: '300 mA + up to 800 mA at 9 V.' },
-      spare('b-ac2', 'AC 2', 'AC', 'Spare (Rolls MX28 skipped)'),
+      spare('b-ac2', 'AC 2', 'AC'),
       spare('b-ac3', 'AC 3', 'AC', 'Spare: fallback for CleanBox or laptop charger if Strip A bricks crowd'),
       spare('b-ac4', 'AC 4', 'AC', 'Spare: a 4th Volca\u2019s adapter or a pedal on the rack spare slots'),
       spare('b-ac5', 'AC 5', 'AC'),
