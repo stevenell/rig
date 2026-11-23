@@ -52,7 +52,7 @@ const hookupNode = hookupNodeForGear(g.id);
       {g.stereo && (<><dt>Stereo</dt><dd>{g.stereo}</dd></>)}
       {g.power && (<><dt>Power</dt><dd>{g.power}{load?.output && <> · <a href="/power">{outputLabel(load.output)}</a></>}</dd></>)}
       {g.status === 'incoming' && (<><dt>Status</dt><dd><span class="badge warn">on the way</span></dd></>)}
-      {g.status === 'planned' && (<><dt>Status</dt><dd><span class="badge warn">to buy</span></dd></>)}
+      {g.status === 'planned' && (<><dt>Status</dt><dd><span class="badge warn">optional</span></dd></>)}
       {g.status === 'selling' && (<><dt>Status</dt><dd><span class="badge warn">selling</span></dd></>)}
     </dl>
     <div class="row" style="margin-top:10px">

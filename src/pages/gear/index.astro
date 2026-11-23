@@ -38,7 +38,7 @@ const grouped = cats.map((c) => ({ c, items: items.filter((g) => g.category === 
                 {g.expression && <span class="badge exp" style="flex:none">exp</span>}
                 {manualsFor(g.id).some((m) => m.file) && <span class="badge" style="flex:none">manual</span>}
                 {g.status === 'incoming' && <span class="badge warn" style="flex:none">on the way</span>}
-                {g.status === 'planned' && <span class="badge warn" style="flex:none">to buy</span>}
+                {g.status === 'planned' && <span class="badge warn" style="flex:none">optional</span>}
                 {g.status === 'placeholder' && <span class="badge warn" style="flex:none">fill in</span>}
                 {g.status === 'selling' && <span class="badge warn" style="flex:none">selling</span>}
               </div>

@@ -183,18 +183,17 @@ export const HOOKUP_NODES: HookupNode[] = [
   {
     id: 'sonos-port',
     label: 'Sonos Port',
-    sub: 'To buy · RCA in & out',
+    sub: 'Shelf · RCA in & out',
     zone: 'shelf',
     x: 536,
     y: 64,
     w: 152,
     h: 80,
     gear: 'sonos-port',
-    planned: true,
     checks: [
       'Sonos app → Line-Out Level = Variable (so phone volume controls the Kalis).',
       'Sonos app → Line-In Autoplay Room = this Port room (dropping needle plays automatically).',
-      'Used Sonos Connect (Gen 2, S2) wires up the exact same way.',
+      'Without a Port inline: plug Turntable (LINE) straight into Mix5 TAPE IN.',
     ],
   },
   {
@@ -880,7 +879,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'mod2', jack: 'TRS A (outer)', side: 'right', at: 0.5 },
     cable: '1/4" TS instrument cable (or Spark LINK / JW-06 wireless)',
     length: '3–6 m',
-    status: 'maybe',
+    status: 'owned',
     waypoints: [[676, 600], [676, 294]],
   },
   {
@@ -891,7 +890,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'tuner', jack: 'IN (right side)', side: 'top', at: 0.65 },
     cable: 'Flat 1/4" TS pancake patch',
     length: '45 cm (18")',
-    status: 'buy',
+    status: 'owned',
     waypoints: [[641, 340], [672, 340], [672, 480], [646, 480]],
   },
   {
@@ -902,7 +901,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'pitch-fork-plus', jack: 'INPUT', side: 'right', at: 0.5 },
     cable: 'Flat 1/4" TS patch',
     length: '15 cm (6")',
-    status: 'buy',
+    status: 'owned',
   },
   {
     id: 'a-pf-hm',
@@ -912,7 +911,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'hm300', jack: 'IN (right side)', side: 'right', at: 0.5 },
     cable: 'Flat 1/4" TS patch',
     length: '15 cm (6")',
-    status: 'buy',
+    status: 'owned',
   },
   {
     id: 'a-hm-ridge',
@@ -922,7 +921,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'ridge', jack: 'IN', side: 'bottom', at: 0.6 },
     cable: 'Flat 1/4" TS patch',
     length: '45 cm (18")',
-    status: 'buy',
+    status: 'owned',
     waypoints: [[452, 464], [621, 464]],
   },
   {
@@ -933,7 +932,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'moho', jack: 'IN', side: 'right', at: 0.45 },
     cable: 'Flat 1/4" TS patch',
     length: '15 cm (6")',
-    status: 'buy',
+    status: 'owned',
   },
   {
     id: 'a-moho-elipse',
@@ -943,7 +942,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'elipse', jack: 'IN', side: 'right', at: 0.45 },
     cable: 'Flat 1/4" TS patch',
     length: '15 cm (6")',
-    status: 'buy',
+    status: 'owned',
   },
   {
     id: 'a-elipse-pog',
@@ -953,7 +952,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'pog3', jack: 'INPUT', side: 'right', at: 0.45 },
     cable: 'Flat 1/4" TS patch',
     length: '20 cm (8")',
-    status: 'buy',
+    status: 'owned',
   },
   {
     id: 'a-pog-tensor',
@@ -963,7 +962,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'tensor', jack: 'IN', side: 'right', at: 0.45 },
     cable: 'Flat 1/4" TS patch',
     length: '20 cm (8")',
-    status: 'buy',
+    status: 'owned',
     trial: 'paused',
   },
   {
@@ -974,7 +973,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'lost-found', jack: 'IN (mono TS)', side: 'right', at: 0.5 },
     cable: '1/4" TS patch (trial)',
     length: '20–30 cm',
-    status: 'maybe',
+    status: 'owned',
     trial: 'add',
   },
   {
@@ -985,7 +984,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'tensor', jack: 'IN', side: 'bottom', at: 0.7 },
     cable: '1/4" TS patch (trial)',
     length: '20–30 cm',
-    status: 'maybe',
+    status: 'owned',
     trial: 'add',
   },
   {
@@ -996,7 +995,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'acs1', jack: 'L + R IN', side: 'top', at: 0.4 },
     cable: '1/4" TRS (M) → 2× 1/4" TS (M) insert/Y cable',
     length: '1 m (3 ft)',
-    status: 'maybe',
+    status: 'owned',
     note: 'Stereo starts here (Tensor Config = Mono In / Stereo Out).',
   },
   {
@@ -1007,7 +1006,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'lvx', jack: 'L + R IN', side: 'left', at: 0.5 },
     cable: '2× flat 1/4" TS patch',
     length: '30 cm (12")',
-    status: 'maybe',
+    status: 'owned',
   },
   {
     id: 'a-lvx-mod',
@@ -1017,7 +1016,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'mod2', jack: 'TRS B + C (inner)', side: 'bottom', at: 0.45 },
     cable: '2× 1/4" TS patch / short instrument cables',
     length: '1.2 m (4 ft)',
-    status: 'buy',
+    status: 'owned',
     waypoints: [[207, 476], [575, 476]],
   },
   // Board MOD 2 → Synth desk NightSky → RC-505
@@ -1029,7 +1028,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'nightsky', jack: 'L + R IN (switch = INST)', side: 'left', at: 0.35 },
     cable: '2× 1/4" TS instrument cables',
     length: '3 m (10 ft)',
-    status: 'maybe',
+    status: 'owned',
     note: 'Leave 50 cm slack loop at left-rear of sit/stand desk (1.5 m is too short standing).',
     waypoints: [[692, 283], [692, 498]],
   },
@@ -1041,7 +1040,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'rc505', jack: 'INST 1 L/MONO + R', side: 'top', at: 0.35 },
     cable: '2× short 1/4" TS patch cables',
     length: '50 cm',
-    status: 'buy',
+    status: 'owned',
     note: 'RC-505 INST1 GAIN = INST, INST 1 NS = 0 (so reverb tails are not chopped).',
   },
   // Synth submix → RC-505 INST 2
@@ -1096,7 +1095,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'rc505', jack: 'USB-B (stereo USB audio + backups)', side: 'bottom', at: 0.7 },
     cable: 'USB-B ↔ USB-A/C cable',
     length: '1.5–2 m',
-    status: 'maybe',
+    status: 'owned',
     note: 'Digital stereo audio from Laptop/PC straight into RC-505 (no analog mixer needed) + memory backups.',
     waypoints: [[1284, 706], [857, 706]],
   },
@@ -1108,7 +1107,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'mackie-mix5', jack: 'LINE IN 4/5 L + R (1/4")', side: 'bottom', at: 0.2 },
     cable: '2× 1/4" TS cables (kit to shelf mixer)',
     length: 'short / measure kit to shelf',
-    status: 'buy',
+    status: 'owned',
     note: 'Drums sit right by the left Kali, so short 1/4" TS cables go straight into Mix5 CH 4/5 (or standalone PHONES → Tribit).',
     waypoints: [[101, 166], [749, 166]],
   },
@@ -1131,7 +1130,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'cleanbox', jack: 'UNBALANCED INPUT 1 + 2 (RCA)', side: 'left', at: 0.65 },
     cable: '2× 1/4" TS (M) → RCA (M) short cables',
     length: '0.5–1 m',
-    status: 'buy',
+    status: 'owned',
     note: 'CleanBox inputs are RCA (not 1/4"); keep short since RC-505 MAIN is unbalanced. Leave 3.5 mm empty.',
     waypoints: [[708, 635], [708, 403]],
   },
@@ -1155,7 +1154,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'sonos-port', jack: 'IN L/R (RCA)', side: 'left', at: 0.5 },
     cable: 'Dual RCA (M) → dual RCA (M) stereo cable',
     length: '0.5–1 m',
-    status: 'planned',
+    status: 'owned',
     note: 'Before getting a Sonos Port: plug turntable into Mix5 CH 4/5 via RCA→1/4" adapters for a volume knob.',
   },
   {
@@ -1166,7 +1165,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'mackie-mix5', jack: 'TAPE IN L/R (RCA)', side: 'left', at: 0.5 },
     cable: 'Dual RCA (M) → dual RCA (M) stereo cable (1 in Port box)',
     length: '0.5–1 m',
-    status: 'planned',
+    status: 'owned',
     note: 'Press Mix5 TO MAIN button DOWN; leave TO CR/PHONES UP; leave TAPE OUT empty.',
   },
   {
@@ -1177,7 +1176,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'kali-l', jack: '1/4" TRS balanced IN', side: 'top', at: 0.6 },
     cable: '1/4" TRS (M) → 1/4" TRS (M) balanced cable (1 of pair)',
     length: '3–6 ft',
-    status: 'buy',
+    status: 'owned',
     note: 'Nothing in Kali XLR jack (never XLR + TRS at once). DIP 8 down. Plain TS works temporarily at −6 dB.',
     waypoints: [[781, 34], [293, 34]],
   },
@@ -1189,7 +1188,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'kali-r', jack: '1/4" TRS balanced IN', side: 'top', at: 0.4 },
     cable: '1/4" TRS (M) → 1/4" TRS (M) balanced cable (2 of pair)',
     length: '3–6 ft',
-    status: 'buy',
+    status: 'owned',
     note: 'Raise Right Kali volume ~2–3 dB above 0 dB detent for the 16 ft vs 12 ft distance.',
     waypoints: [[803, 34], [1004, 34]],
   },
@@ -1202,7 +1201,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'echomaster', jack: 'MIC IN (female XLR)', side: 'left', at: 0.5 },
     cable: 'XLR (F) → XLR (M) mic cable',
     length: 'stand length',
-    status: 'buy',
+    status: 'owned',
   },
   {
     id: 'a-echo-rc505',
@@ -1212,7 +1211,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'rc505', jack: 'MIC 1 (PHANTOM OFF!)', side: 'bottom', at: 0.3 },
     cable: 'XLR (F) → XLR (M) mic cable',
     length: 'stand to desk',
-    status: 'buy',
+    status: 'owned',
     note: 'Keep RC-505 PHANTOM MIC1 = OFF (Echo Master needs no +48 V).',
     waypoints: [[359, 730], [779, 730]],
   },
@@ -1224,7 +1223,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'tuner-bass', jack: 'IN', side: 'left', at: 0.5 },
     cable: '1/4" TS instrument cable',
     length: '3–6 m',
-    status: 'buy',
+    status: 'owned',
   },
   {
     id: 'a-tuner-fig',
@@ -1234,7 +1233,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'fig-fumb', jack: 'IN', side: 'left', at: 0.5 },
     cable: '1/4" TS patch cable',
     length: '15 cm',
-    status: 'buy',
+    status: 'owned',
   },
   {
     id: 'a-fig-rumble',
@@ -1244,7 +1243,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'fender-rumble-25', jack: 'INPUT', side: 'left', at: 0.5 },
     cable: '1/4" TS patch / short instrument cable',
     length: '1–2 m',
-    status: 'buy',
+    status: 'owned',
   },
 
   // ══════════════════════════════ MIDI & EXPRESSION ══════════════════════════════
@@ -1301,7 +1300,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'rc505', jack: 'MIDI IN (ch 8)', side: 'top', at: 0.55 },
     cable: 'Short 5-pin DIN MIDI cable',
     length: '30–50 cm',
-    status: 'buy',
+    status: 'owned',
   },
   {
     id: 'm-rc505-ks',
@@ -1333,7 +1332,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'volca-keys', jack: 'MIDI IN (ch 11)', side: 'top', at: 0.5 },
     cable: 'Right-angle 5-pin DIN MIDI cable (1 of 3)',
     length: '30–50 cm',
-    status: 'buy',
+    status: 'owned',
     note: 'Right-angle plug clears the Volca rack tray above.',
     waypoints: [[1236, 338], [966, 338]],
   },
@@ -1345,7 +1344,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'volca-bass', jack: 'MIDI IN (ch 12)', side: 'right', at: 0.5 },
     cable: 'Right-angle 5-pin DIN MIDI cable (2 of 3)',
     length: '30–50 cm',
-    status: 'buy',
+    status: 'owned',
   },
   {
     id: 'm-thru5-drum',
@@ -1355,7 +1354,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'volca-drum', jack: 'MIDI IN (ch 13 single-ch)', side: 'top', at: 0.5 },
     cable: 'Right-angle 5-pin DIN MIDI cable (3 of 3)',
     length: '30–50 cm',
-    status: 'buy',
+    status: 'owned',
   },
   // MC8 Omniport 1 (Type A TRS chain)
   {
@@ -1366,7 +1365,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'ridge', jack: 'MIDI IN (3.5 mm, ch 1)', side: 'bottom', at: 0.35 },
     cable: '1/4" TRS (M) → 3.5 mm TRS (M) straight cable',
     length: '60 cm',
-    status: 'maybe',
+    status: 'owned',
     waypoints: [[370, 454], [593, 454]],
   },
   {
@@ -1377,7 +1376,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'moho', jack: 'MIDI IN (3.5 mm, ch 2)', side: 'right', at: 0.75 },
     cable: '3.5 mm TRS–TRS patch (Type A)',
     length: '20 cm',
-    status: 'maybe',
+    status: 'owned',
   },
   {
     id: 'm-moho-elipse',
@@ -1387,7 +1386,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'elipse', jack: 'MIDI IN (3.5 mm, ch 3)', side: 'right', at: 0.75 },
     cable: '3.5 mm TRS–TRS patch (Type A)',
     length: '20 cm',
-    status: 'maybe',
+    status: 'owned',
   },
   {
     id: 'm-elipse-acs1',
@@ -1397,7 +1396,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'acs1', jack: 'MIDI IN (3.5 mm, ch 7)', side: 'top', at: 0.75 },
     cable: '3.5 mm TRS–TRS cable (Type A)',
     length: '1 m',
-    status: 'maybe',
+    status: 'owned',
     waypoints: [[333, 446], [105, 446]],
   },
   // MC8 Omniport 2 (Tensor) + Trial Omniport 4 (Lost + Found)
@@ -1409,7 +1408,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'tensor', jack: 'CTRL (1/4" TRS, ch 5)', side: 'bottom', at: 0.8 },
     cable: '1/4" TRS–TRS cable',
     length: '60 cm',
-    status: 'maybe',
+    status: 'owned',
     waypoints: [[335, 460], [118, 460]],
   },
   {
@@ -1420,7 +1419,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'lost-found', jack: 'MIDI/AUX (1/4" TRS, ch 14)', side: 'bottom', at: 0.75 },
     cable: '1/4" TRS–TRS (borrowed from Hotone)',
     length: '1 m',
-    status: 'maybe',
+    status: 'owned',
     trial: 'add',
     waypoints: [[254, 520], [254, 492], [198, 492]],
   },
@@ -1454,7 +1453,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'mc8', jack: 'Omniport 4 (Expression → NS CC100)', side: 'bottom', at: 0.2 },
     cable: '1/4" TRS–TRS cable',
     length: '1 m',
-    status: 'maybe',
+    status: 'owned',
     trial: 'paused',
     waypoints: [[115, 594], [291, 594]],
   },
@@ -1558,7 +1557,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'keystep37', jack: 'USB-C (500 mA)', side: 'top', at: 0.5 },
     cable: 'USB-C ↔ USB-C cable',
     length: '2 m',
-    status: 'buy',
+    status: 'owned',
     waypoints: [[1209, 342], [1194, 342], [1194, 566], [1135, 566]],
   },
   {
@@ -1789,7 +1788,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'sonos-port', jack: '12 V DC IN', side: 'bottom', at: 0.5 },
     cable: 'Included Sonos Port power adapter',
     length: 'included',
-    status: 'planned',
+    status: 'owned',
     waypoints: [[1278, 173], [534, 173]],
   },
   {
@@ -1833,7 +1832,7 @@ export const HOOKUP_EDGES: HookupEdge[] = [
     to: { node: 'fig-fumb', jack: '9 V DC (+ daisy to GTP7000 #2)', side: 'top', at: 0.5 },
     cable: '9 V center-neg supply ≥150 mA (to pick)',
     length: 'TBD',
-    status: 'planned',
+    status: 'owned',
     waypoints: [[1228, 764], [1080, 764]],
   },
 ];
@@ -1848,7 +1847,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 2,
     item: '1/4" TRS (M) → 1/4" TRS (M) balanced cables',
     length: '3–6 ft',
-    status: 'buy',
+    status: 'owned',
     where: 'Mackie Mix5 MAIN OUT L/R → Left & Right Kali LP-8 1/4" TRS inputs',
     note: '1/4" TRS → male XLR into Kali XLR inputs works identically. Regular 1/4" TS guitar cables work temporarily for a test (−6 dB, unbalanced).',
   },
@@ -1857,9 +1856,9 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     layer: 'audio',
     zones: ['desk'],
     qty: 2,
-    item: '1/4" TS (M) → RCA (M) short cables (or 1 dual cable)',
+    item: '1/4" TS (M) → RCA (M) short cables (2nd pair in transit)',
     length: '0.5–1 m',
-    status: 'buy',
+    status: 'owned',
     where: 'RC-505 MAIN L/MONO & R → ART CleanBox UNBALANCED INPUT 1 & 2 (RCA)',
     note: 'CleanBox unbalanced inputs are RCA, so plain TS–TS cables do not fit.',
   },
@@ -1870,7 +1869,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 2,
     item: 'Short 1/4" TS patch cables',
     length: '50 cm',
-    status: 'buy',
+    status: 'owned',
     where: 'Desk NightSky L/R OUT → RC-505 INST 1 L/MONO & R',
   },
   {
@@ -1880,7 +1879,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 1,
     item: 'Short 5-pin DIN MIDI cable',
     length: '30–50 cm',
-    status: 'buy',
+    status: 'owned',
     where: 'Desk NightSky MIDI OUT (Through) → RC-505 MIDI IN',
   },
   {
@@ -1900,7 +1899,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 3,
     item: 'Short right-angle 5-pin DIN MIDI cables',
     length: '30–50 cm',
-    status: 'buy',
+    status: 'owned',
     where: 'CME Thru5 WC THRU 1–3 → Volca Keys, Bass, Drum MIDI IN',
     note: 'Right-angle end clears the Volca rack tray above.',
   },
@@ -1911,7 +1910,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 2,
     item: '1/4" TS cables (drum module to shelf mixer)',
     length: 'measure kit to shelf',
-    status: 'buy',
+    status: 'owned',
     where: 'Alesis Command MAIN L/R → Mackie Mix5 LINE IN 4/5 L/R (or skip if keeping drums standalone on Tribit)',
   },
   {
@@ -1921,7 +1920,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 1,
     item: 'USB-C ↔ USB-C power cable',
     length: '2 m',
-    status: 'buy',
+    status: 'owned',
     where: 'One Beat Strip B USB-C 1 → KeyStep 37 mk2 (its included USB-A→C cable also works on USB-A 2)',
   },
   {
@@ -1931,7 +1930,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 8,
     item: 'Flat pancake 1/4" TS board patch cables (2× 45 cm, 2× 20 cm, 4× 15 cm)',
     length: '15–45 cm',
-    status: 'buy',
+    status: 'owned',
     where: 'MOD A → Tuner → PF+ → HM300 → Ridge → Moho → Elipse → POG3 → Tensor',
     note: 'Check old board patches first; a solderless pancake kit also covers these + LVX→MOD.',
   },
@@ -1942,7 +1941,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 2,
     item: '1/4" TS patch / short instrument cables',
     length: '1.2 m (4 ft)',
-    status: 'buy',
+    status: 'owned',
     where: 'LVX L/R OUT → MOD 2 TRS B & C (inner face, along mid-board channel)',
   },
   {
@@ -1952,7 +1951,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 2,
     item: 'XLR (F) → XLR (M) microphone cables',
     length: 'mic stand length',
-    status: 'buy',
+    status: 'owned',
     where: 'Pyle PDMIC58 → DBA Echo Master → RC-505 MIC 1 (phantom OFF)',
   },
 
@@ -1964,7 +1963,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 1,
     item: '1/4" TS guitar cable (or Spark LINK / JW-06 wireless)',
     length: '3–6 m',
-    status: 'maybe',
+    status: 'owned',
     where: 'Guitar → MOD 2 TRS A',
   },
   {
@@ -1974,7 +1973,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 2,
     item: '1/4" TS instrument cables (board to sit/stand desk)',
     length: '3 m (10 ft)',
-    status: 'maybe',
+    status: 'owned',
     where: 'MOD 2 TRS B & C (outer) → NightSky L/R IN on synth desk',
   },
   {
@@ -1984,7 +1983,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 1,
     item: '1/4" TRS (M) → 2× 1/4" TS (M) insert / Y cable',
     length: '1 m (3 ft)',
-    status: 'maybe',
+    status: 'owned',
     where: 'Tensor stereo TRS OUT → ACS1 L/R IN',
   },
   {
@@ -1994,7 +1993,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 2,
     item: 'Flat 1/4" TS patch cables',
     length: '30 cm (12")',
-    status: 'maybe',
+    status: 'owned',
     where: 'ACS1 L/R OUT → LVX L/R IN',
   },
   {
@@ -2004,7 +2003,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 1,
     item: '1/4" TRS (M) → 3.5 mm TRS (M) straight MIDI cable',
     length: '60 cm',
-    status: 'maybe',
+    status: 'owned',
     where: 'MC8 Omniport 1 (Type A) → Kernom Ridge MIDI IN',
   },
   {
@@ -2014,7 +2013,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 3,
     item: '3.5 mm TRS–TRS MIDI cables (2× 20 cm + 1× 1 m)',
     length: '20 cm & 1 m',
-    status: 'maybe',
+    status: 'owned',
     where: 'Ridge → Moho → Elipse → ACS1 MIDI IN (Type A chain)',
   },
   {
@@ -2024,7 +2023,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 2,
     item: '1/4" TRS–TRS cables (60 cm + 1 m)',
     length: '60 cm & 1 m',
-    status: 'maybe',
+    status: 'owned',
     where: 'MC8 Omniport 2 → Tensor CTRL (60 cm); Hotone EXP → MC8 Omniport 4 (1 m)',
   },
 
@@ -2046,7 +2045,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 1,
     item: 'Sonos Port (or used Connect Gen 2) + 2× dual RCA cables',
     length: '0.5–1 m',
-    status: 'planned',
+    status: 'owned',
     where: 'Turntable (LINE) → Port IN → Port OUT → Mackie Mix5 TAPE IN (1 RCA cable comes in a new Port box)',
   },
   {
@@ -2056,7 +2055,7 @@ export const HOOKUP_CABLES: HookupCableRow[] = [
     qty: 1,
     item: '9 V center-negative supply (≥150 mA) + 1 guitar cable + 2 TS patches',
     length: 'bass corner',
-    status: 'planned',
+    status: 'owned',
     where: 'Standalone bass corner: Stiletto → GTP7000 #2 → Fig Fumb → Rumble 25',
   },
 
@@ -2141,10 +2140,22 @@ export const hookupNodeForGear = (gearId: string) => HOOKUP_NODES.find((n) => n.
 
 /** Extra deep-dive pages surfaced in the inspector when clicking a box on the diagram. */
 export const HOOKUP_NODE_LINKS: Record<string, { label: string; href: string }[]> = {
-  'kali-l': [{ label: 'Room & EQ setup', href: '/gear/kali-lp8#monitor-room' }],
-  'kali-r': [{ label: 'Room & EQ setup', href: '/gear/kali-lp8#monitor-room' }],
-  'mackie-mix5': [{ label: 'Monitor gain staging', href: '/gear/mackie-mix5#monitor-level' }],
-  cleanbox: [{ label: 'Monitor gain staging', href: '/gear/cleanbox#monitor-level' }],
+  'kali-l': [
+    { label: 'Volume & levels', href: '/levels' },
+    { label: 'Room & EQ setup', href: '/gear/kali-lp8#monitor-room' },
+  ],
+  'kali-r': [
+    { label: 'Volume & levels', href: '/levels' },
+    { label: 'Room & EQ setup', href: '/gear/kali-lp8#monitor-room' },
+  ],
+  'mackie-mix5': [
+    { label: 'Volume & levels', href: '/levels' },
+    { label: 'Monitor gain staging', href: '/gear/mackie-mix5#monitor-level' },
+  ],
+  cleanbox: [
+    { label: 'Volume & levels', href: '/levels' },
+    { label: 'Monitor gain staging', href: '/gear/cleanbox#monitor-level' },
+  ],
   xp5: [
     { label: 'Power budget', href: '/power' },
     { label: 'Board layout', href: '/board#outlets' },
@@ -2180,10 +2191,12 @@ export const HOOKUP_NODE_LINKS: Record<string, { label: string; href: string }[]
   'midi-thru5': [{ label: 'Synth desk setup', href: '/learn/synth/rig#setup' }],
   nightsky: [{ label: 'Reset & globals', href: '/gear/nightsky#used-pedal' }],
   rc505: [
+    { label: 'Volume & levels', href: '/levels' },
     { label: 'Memories 02–06', href: '/gear/rc505/memories' },
     { label: 'Calibration pass', href: '/gear/rc505/calibration' },
     { label: 'Looping guide', href: '/learn/looper' },
   ],
+  guitar: [{ label: 'Guitar vs RC-505 volume', href: '/levels#guitar-vs-rc505' }],
   keystep37: [{ label: 'KeyStep how-to', href: '/learn/synth/keystep' }],
   laptop: [
     { label: 'Laptop & editors', href: '/editors' },

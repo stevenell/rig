@@ -6,19 +6,11 @@ import {
   HOOKUP_NODES,
   HOOKUP_EDGES,
   HOOKUP_CABLES,
-  type CableStatus,
   type HookupLayer,
 } from '../data/hookup';
 
 const nodeMap = Object.fromEntries(HOOKUP_NODES.map((n) => [n.id, n]));
 const zoneMap = Object.fromEntries(HOOKUP_ZONES.map((z) => [z.id, z]));
-
-const statusLabel: Record<CableStatus, string> = {
-  buy: 'Need to buy',
-  maybe: 'Check box',
-  owned: 'Owned',
-  planned: 'Planned',
-};
 
 const layerBadgeClass: Record<HookupLayer, string> = {
   audio: 'stereo',
@@ -34,25 +26,19 @@ const layerTitle: Record<HookupLayer, string> = {
 
 const baseEdges = HOOKUP_EDGES.filter((e) => e.trial !== 'add');
 const audioCount = baseEdges.filter((e) => e.layer === 'audio').length;
-
-const cableCounts = {
-  buy: HOOKUP_CABLES.filter((c) => c.status === 'buy').length,
-  maybe: HOOKUP_CABLES.filter((c) => c.status === 'maybe').length,
-  owned: HOOKUP_CABLES.filter((c) => c.status === 'owned').length,
-  planned: HOOKUP_CABLES.filter((c) => c.status === 'planned').length,
-};
 ---
 
 <RigLayout title="Hookup" wide>
   <h1>Whole-Rig Hookup &amp; Cables</h1>
   <p class="lede">
     Switch between <strong>Audio</strong>, <strong>MIDI &amp; Expression</strong>, and <strong>Power</strong> (keys <code>1</code>–<code>4</code>),
-    filter to <strong>Missing / check box</strong> to check your cable bin, or click any box on the diagram to inspect its jacks and jump straight to its gear sheet.
+    scope to a room area, or click any box on the diagram to inspect its jacks and jump straight to its gear sheet.
+    Need to balance levels across the room? See the <a href="/levels"><strong>Volume &amp; gain guide →</strong></a>
   </p>
 
   <HookupDiagram mode="full" />
 
-  <!-- Quick Shelf Hookup Callout for the new Mackie Mix5 -->
+  <!-- Quick Shelf Hookup Callout for the Mackie Mix5 -->
   <section class="card" id="shelf-quickstart">
     <h2 style="margin-top: 0;">Speaker Shelf Quick-Plug (Mackie Mix5)</h2>
     <div class="grid">
@@ -61,67 +47,46 @@ const cableCounts = {
         <ul class="tight">
           <li><strong>RC-505 MAIN OUTPUT L/MONO &amp; R</strong> → 2× short <code>1/4&quot; TS → RCA</code> → <strong>ART CleanBox Pro UNBALANCED IN 1 &amp; 2</strong>.</li>
           <li><strong>CleanBox BALANCED OUT 1 &amp; 2</strong> (male XLR) → 2× 50 ft XLR cables around the room (~40 ft left, ~35 ft right).</li>
-          <li>At the shelf: each XLR plugs into your <strong>XLR (F) → 1/4&quot; TRS (M) barrel adapter</strong> (+ 1–2 owned <code>1/4&quot; TRS</code> extenders if short) → <strong>Mackie Mix5 LINE IN 2/3 L/MONO &amp; R</strong>.</li>
+          <li>At the shelf: each XLR plugs into your <strong>XLR (F) → 1/4&quot; TRS (M) barrel adapter</strong> + <code>1/4&quot; TRS</code> extender → <strong>Mackie Mix5 LINE IN 2/3 L/MONO &amp; R</strong>.</li>
           <li class="muted">Never plug the CleanBox XLRs into <strong>CH 1 MIC</strong> — Mix5’s +15 V phantom power is permanently on.</li>
         </ul>
       </div>
       <div>
         <h3>2. Turntable + Sonos (→ Mix5 TAPE IN)</h3>
         <ul class="tight">
-          <li><strong>Turntable</strong> (built-in preamp switch = <strong>LINE</strong>) → dual RCA → <strong>Sonos Port IN L/R</strong> (planned) → dual RCA from <strong>Port OUT</strong> → <strong>Mackie Mix5 TAPE IN L/R</strong>.</li>
+          <li><strong>Turntable</strong> (built-in preamp switch = <strong>LINE</strong>) → dual RCA → <strong>Sonos Port IN L/R</strong> → dual RCA from <strong>Port OUT</strong> → <strong>Mackie Mix5 TAPE IN L/R</strong> (or Turntable straight into <strong>TAPE IN</strong>).</li>
           <li>On Mix5: press <strong>TO MAIN down</strong> so TAPE IN reaches the Kalis; leave <strong>TO CR/PHONES up</strong> (pressing it down mutes CH 1–5 in phones &amp; meters!); leave <strong>TAPE OUT empty</strong>.</li>
-          <li class="muted">Before the Sonos Port arrives: plug the turntable directly into <strong>TAPE IN</strong> (fixed line level) or into <strong>LINE IN 4/5 L/R</strong> via RCA→1/4&quot; adapters if you want its own Mix5 level knob.</li>
         </ul>
       </div>
       <div>
         <h3>3. Alesis Drums + Mix5 → Kali LP-8 Pair</h3>
         <ul class="tight">
-          <li><strong>Alesis Command drum module MAIN L/R</strong> → 2× <code>1/4&quot; TS</code> cables → <strong>Mackie Mix5 LINE IN 4/5 L &amp; R</strong> right beside the left Kali (or keep drums standalone on Tribit).</li>
+          <li><strong>Alesis Command drum module MAIN L/R</strong> → 2× <code>1/4&quot; TS</code> cables → <strong>Mackie Mix5 LINE IN 4/5 L &amp; R</strong> right beside the left Kali.</li>
           <li><strong>Mackie Mix5 MAIN OUT L &amp; R</strong> → 2× balanced <strong>1/4&quot; TRS → 1/4&quot; TRS</strong> cables (3–6 ft) → Left &amp; Right <strong>Kali LP-8 1/4&quot; TRS inputs</strong>.</li>
           <li>Leave both Kali <strong>XLR</strong> and <strong>RCA</strong> jacks <strong>empty</strong> (Kali forbids XLR + TRS simultaneously; keep <strong>DIP 8 down</strong>).</li>
-          <li>Start gain staging with Kali volume at <code>-∞</code>, Mix5 <strong>CH 2/3</strong> &amp; <strong>MAIN MIX</strong> at <strong>unity (noon)</strong>, then bring both Kalis up to the <strong>0 dB center detent</strong>.</li>
+          <li>Park Mix5 <strong>CH 2/3</strong>, <strong>CH 4/5</strong> &amp; <strong>MAIN MIX</strong> at <strong>unity (noon)</strong> and Kalis at the <strong>0 dB detent</strong> (+2–3 dB on Right Kali) — see <a href="/levels"><strong>Volume &amp; gain guide</strong></a>.</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- Section 1: Missing vs Owned Cable & Adapter Checklist -->
+  <!-- Section 1: Cable & Adapter Inventory -->
   <section id="cables" style="margin-top: 18px;">
-    <h2>Cable &amp; Adapter Checklist</h2>
+    <h2>Cable &amp; Adapter Reference</h2>
     <p class="muted" style="margin-top: -4px; margin-bottom: 10px;">
-      Filtered live by the <strong>Layer</strong>, <strong>Area</strong>, and <strong>Cables</strong> buttons above. Click a summary box to filter right to what you need to buy or check in your cable box.
+      Filtered live by the <strong>Layer</strong> and <strong>Area</strong> buttons above.
     </p>
-
-    <div class="summary-strip no-print">
-      <button type="button" class="summary-box" data-summary-status="buy">
-        <strong style="color: #fde68a;">{cableCounts.buy} cable groups</strong>
-        <small class="muted">Need to buy — missing runs &amp; shelf TRS</small>
-      </button>
-      <button type="button" class="summary-box" data-summary-status="maybe">
-        <strong style="color: #bae6fd;">{cableCounts.maybe} cable groups</strong>
-        <small class="muted">Check cable box first (IEC, USB-B, patch, DIN)</small>
-      </button>
-      <button type="button" class="summary-box" data-summary-status="owned">
-        <strong style="color: #bbf7d0;">{cableCounts.owned} cable groups</strong>
-        <small class="muted">Owned / included in pedal &amp; power boxes</small>
-      </button>
-      <button type="button" class="summary-box" data-summary-status="planned">
-        <strong style="color: #e9d5ff;">{cableCounts.planned} cable groups</strong>
-        <small class="muted">Planned later (Sonos Port &amp; bass corner)</small>
-      </button>
-    </div>
 
     <div class="table-wrap">
       <table id="cable-table">
         <thead>
           <tr>
-            <th>Status</th>
             <th>Qty</th>
             <th>Cable / Adapter</th>
             <th>Length</th>
             <th>Layer</th>
             <th>Area</th>
-            <th>Where it goes &amp; what to check</th>
+            <th>Where it goes &amp; notes</th>
           </tr>
         </thead>
         <tbody>
@@ -131,9 +96,7 @@ const cableCounts = {
                 data-cable-row={c.id}
                 data-layer={c.layer}
                 data-zones={c.zones.join(',')}
-                data-status={c.status}
               >
-                <td><span class:list={['cstatus', `s-${c.status}`]}>{statusLabel[c.status]}</span></td>
                 <td><strong>{c.qty || '—'}</strong></td>
                 <td><strong>{c.item}</strong></td>
                 <td class="muted">{c.length}</td>
@@ -167,7 +130,6 @@ const cableCounts = {
             <th>From (unit · jack)</th>
             <th>To (unit · jack)</th>
             <th>Cable &amp; length</th>
-            <th>Status</th>
             <th>Notes / settings</th>
           </tr>
         </thead>
@@ -187,7 +149,6 @@ const cableCounts = {
                   hidden={hiddenInit}
                   data-conn-id={e.id}
                   data-layer={e.layer}
-                  data-status={e.status}
                   data-from={e.from.node}
                   data-to={e.to.node}
                   data-from-zone={fn.zone}
@@ -206,7 +167,6 @@ const cableCounts = {
                     {e.cable}
                     {e.length && <span class="muted"> ({e.length})</span>}
                   </td>
-                  <td><span class:list={['cstatus', `s-${e.status}`]}>{statusLabel[e.status]}</span></td>
                   <td class="muted">{e.note ?? '—'}</td>
                 </tr>
               );
@@ -219,6 +179,7 @@ const cableCounts = {
 
   <p class="muted" style="margin-top: 16px;">
     Physical layouts &amp; deep references:
+    <a href="/levels">Volume &amp; Gain Guide</a> ·
     <a href="/board">Board mm Layout</a> ·
     <a href="/power">Power Budget &amp; Desk SVG</a> ·
     <a href="/chain">Master Clock &amp; Stereo Rules</a> ·

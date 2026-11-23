@@ -52,7 +52,7 @@ test('Mackie Mix5 & Sonos Port gear entries carry manual-verified specs, phantom
   assert.equal(mLoad.output, undefined);
 
   assert.equal(port.maker, 'Sonos');
-  assert.equal(port.status, 'planned');
+  assert.equal(port.status, 'owned');
   assert.equal(loadFor('sonos-port')!.optional, true);
 });
 
@@ -240,7 +240,7 @@ test('wireless ideas are marked untested', () => {
   assert.match(gearById('joyo-jw06')!.settings!.join('\n'), /Idea, untested: it could carry a bass across the room/);
 });
 
-test('purchases: CleanBox, Mix5, XLRs and TRS adapters marked bought/owned, shelf TRS & short TS → RCA leads to get', () => {
+test('cable & gear inventory: all rig hardware and cables marked owned', () => {
   const find = (re: RegExp) => SHOPPING.filter((s) => re.test(s.item));
   const [cb] = find(/CLEANBox Pro/);
   assert.ok(cb.have && /bought/.test(cb.item) && /model to confirm/.test(cb.item));
@@ -252,11 +252,12 @@ test('purchases: CleanBox, Mix5, XLRs and TRS adapters marked bought/owned, shel
   assert.match(xlr.item, /50 ft assumed, lengths to confirm/);
   const [shelfTrs] = find(/1\/4" TRS \(M\) → 1\/4" TRS \(M\) balanced cables, 3–6 ft/);
   assert.equal(shelfTrs.qty, 2);
-  assert.ok(!shelfTrs.have);
+  assert.ok(shelfTrs.have);
   const [rca] = find(/1\/4" TS \(M\) → RCA \(M\) cables, short/);
   assert.equal(rca.qty, 2);
-  assert.ok(!rca.have);
+  assert.ok(rca.have);
   assert.match(rca.why, /RC-505 MAIN L\/MONO \+ R → CleanBox UNBALANCED INPUT 1 \+ 2/);
+  assert.ok(SHOPPING.every((s) => s.have === true), 'every shopping list item is marked owned');
   assert.ok(!SHOPPING.some((s) => /measure RC-505 to each speaker/.test(s.item)));
   assert.ok(SHOPPING.some((s) => /XLR cables \(long enough to follow the mic stand\)/.test(s.item)));
   assert.ok(SHOPPING.some((s) => /1\/4" TS cables \(measure kit to shelf\)/.test(s.item)));

@@ -5,10 +5,8 @@ import {
   HOOKUP_ZONES,
   HOOKUP_NODES,
   HOOKUP_EDGES,
-  HOOKUP_CABLES,
   HOOKUP_NODE_LINKS,
   edgeSvgPath,
-  type CableStatus,
   type HookupLayer,
 } from '../data/hookup';
 
@@ -19,13 +17,6 @@ interface Props {
 const { mode = 'full' } = Astro.props;
 
 const nodeMap = Object.fromEntries(HOOKUP_NODES.map((n) => [n.id, n]));
-
-const statusLabel: Record<CableStatus, string> = {
-  buy: 'Need to buy',
-  maybe: 'Check box',
-  owned: 'Owned',
-  planned: 'Planned',
-};
 
 const layerTitle: Record<HookupLayer, string> = {
   audio: 'Audio',
@@ -39,13 +30,6 @@ const counts = {
   midi: baseEdges.filter((e) => e.layer === 'midi').length,
   power: baseEdges.filter((e) => e.layer === 'power').length,
   all: baseEdges.length,
-};
-
-const cableCounts = {
-  buy: HOOKUP_CABLES.filter((c) => c.status === 'buy').length,
-  maybe: HOOKUP_CABLES.filter((c) => c.status === 'maybe').length,
-  owned: HOOKUP_CABLES.filter((c) => c.status === 'owned').length,
-  planned: HOOKUP_CABLES.filter((c) => c.status === 'planned').length,
 };
 
 const clientData = {
@@ -75,26 +59,10 @@ const clientData = {
 
     <span class="hookup-sep" aria-hidden="true"></span>
 
-    <span class="hookup-bar-label">Cables</span>
-    <button type="button" class="hpill" data-status-btn="all" aria-pressed="true">All</button>
-    <button type="button" class="hpill status-missing" data-status-btn="missing" aria-pressed="false">
-      Missing / check box <small>({cableCounts.buy + cableCounts.maybe})</small>
+    <button type="button" class="hpill" id="trial-toggle" aria-pressed="false" title="Show temporary POG3 → Lost + Found → Tensor trial swap">
+      Lost + Found trial
     </button>
-    <button type="button" class="hpill status-missing" data-status-btn="buy" aria-pressed="false">
-      Need to buy <small>({cableCounts.buy})</small>
-    </button>
-    {
-      mode === 'full' && (
-        <>
-          <button type="button" class="hpill" data-status-btn="owned" aria-pressed="false">
-            Owned <small>({cableCounts.owned})</small>
-          </button>
-          <button type="button" class="hpill" data-status-btn="planned" aria-pressed="false">
-            Planned <small>({cableCounts.planned})</small>
-          </button>
-        </>
-      )
-    }
+    <a class="hpill" href="/levels" style="text-decoration: none;">Volume guide →</a>
   </div>
 
   <div class="hookup-bar" role="group" aria-label="Room area">
@@ -110,18 +78,15 @@ const clientData = {
 
     <span class="hookup-sep" aria-hidden="true"></span>
 
-    <button type="button" class="hpill" id="trial-toggle" aria-pressed="false" title="Show temporary POG3 → Lost + Found → Tensor trial swap">
-      Lost + Found trial
-    </button>
     {
       mode === 'full' ? (
         <>
-          <a class="hpill" href="#cables" style="text-decoration: none;">Cable checklist ↓</a>
+          <a class="hpill" href="#cables" style="text-decoration: none;">Cable list ↓</a>
           <a class="hpill" href="#connections" style="text-decoration: none;">Wire-by-wire ↓</a>
         </>
       ) : (
         <a class="hpill cta" id="home-hookup-link" href="/hookup">
-          Full cable checklist &amp; wire table →
+          Full cable reference &amp; wire table →
         </a>
       )
     }
@@ -207,14 +172,13 @@ const clientData = {
               data-edge-id={e.id}
               data-layer={e.layer}
               data-subkind={e.subkind}
-              data-status={e.status}
               data-from={e.from.node}
               data-to={e.to.node}
               data-from-zone={fromNode.zone}
               data-to-zone={toNode.zone}
               data-trial={e.trial ?? ''}
             >
-              <title>{`${fromNode.label} (${e.from.jack}) → ${toNode.label} (${e.to.jack}) · ${e.cable} [${statusLabel[e.status]}]`}</title>
+              <title>{`${fromNode.label} (${e.from.jack}) → ${toNode.label} (${e.to.jack}) · ${e.cable}`}</title>
               <path class="he-hit" d={d} />
               <path class:list={['he-line', `sk-${e.subkind}`]} d={d} marker-end={`url(#arr-${e.subkind})`} />
             </g>
@@ -251,11 +215,7 @@ const clientData = {
                 {n.sub}
               </text>
             )}
-            {n.planned ? (
-              <text class="hn-tag" x={n.x + n.w - 7} y={n.y + 12} text-anchor="end">
-                planned
-              </text>
-            ) : n.trialOnly ? (
+            {n.trialOnly ? (
               <text class="hn-tag" x={n.x + n.w - 7} y={n.y + 12} text-anchor="end">
                 trial
               </text>
@@ -289,7 +249,7 @@ const clientData = {
   <div id="insp-body"></div>
 </section>
 
-<script is:inline define:vars={{ clientData, statusLabel, layerTitle }}>
+<script is:inline define:vars={{ clientData, layerTitle }}>
   (() => {
     const nodesById = Object.fromEntries(clientData.nodes.map((n) => [n.id, n]));
     const edgesById = Object.fromEntries(clientData.edges.map((e) => [e.id, e]));
@@ -298,7 +258,6 @@ const clientData = {
     const state = {
       layer: params.get('layer') || 'audio',
       zone: params.get('zone') || 'all',
-      status: params.get('status') || 'all',
       trial: params.get('trial') === '1',
       selectedNode: params.get('node') || null,
       selectedEdge: params.get('edge') || null,
@@ -306,7 +265,6 @@ const clientData = {
 
     const layerBtns = Array.from(document.querySelectorAll('[data-layer-btn]'));
     const zoneBtns = Array.from(document.querySelectorAll('[data-zone-btn]'));
-    const statusBtns = Array.from(document.querySelectorAll('[data-status-btn]'));
     const trialBtn = document.getElementById('trial-toggle');
     const homeHookupLink = document.getElementById('home-hookup-link');
     const corridorLabel = document.querySelector('[data-corridor="audio"]');
@@ -340,17 +298,10 @@ const clientData = {
       return trialTag !== 'add';
     }
 
-    function statusMatches(s) {
-      if (state.status === 'all') return true;
-      if (state.status === 'missing') return s === 'buy' || s === 'maybe';
-      return s === state.status;
-    }
-
     function buildQuery() {
       const next = new URLSearchParams();
       if (state.layer !== 'audio') next.set('layer', state.layer);
       if (state.zone !== 'all') next.set('zone', state.zone);
-      if (state.status !== 'all') next.set('status', state.status);
       if (state.trial) next.set('trial', '1');
       if (state.selectedNode) next.set('node', state.selectedNode);
       if (state.selectedEdge) next.set('edge', state.selectedEdge);
@@ -393,7 +344,6 @@ const clientData = {
             </div>
             <div>
               <strong>Cable:</strong> ${esc(e.cable)}${e.length ? ` (${esc(e.length)})` : ''}
-              <span class="cstatus s-${esc(e.status)}" style="margin-left: 6px;">${esc(statusLabel[e.status])}</span>
               ${e.note ? `<div class="muted" style="margin-top: 4px;">${esc(e.note)}</div>` : ''}
             </div>
           </div>
@@ -438,7 +388,6 @@ const clientData = {
           <li>
             <span class="badge ${e.layer === 'audio' ? 'stereo' : e.layer === 'midi' ? 'midi' : 'ch'}">${esc(layerTitle[e.layer])}</span>
             <code>${esc(myJack)}</code> ${arrow} ${peerHtml} (<code>${esc(peerJack)}</code>)
-            <span class="cstatus s-${esc(e.status)}" style="margin-left: 4px;">${esc(statusLabel[e.status])}</span>
             <div class="muted" style="font-size: 0.8rem; margin-top: 2px;">
               ${esc(e.cable)}${e.length ? ` · ${esc(e.length)}` : ''}${e.note ? ` — ${esc(e.note)}` : ''}
             </div>
@@ -474,7 +423,6 @@ const clientData = {
     function render() {
       layerBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layerBtn === state.layer)));
       zoneBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zoneBtn === state.zone)));
-      statusBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.statusBtn === state.status)));
       trialBtn.setAttribute('aria-pressed', String(state.trial));
 
       if (corridorLabel) {
@@ -491,7 +439,6 @@ const clientData = {
       svgEdges.forEach((el) => {
         const id = el.dataset.edgeId;
         const layer = el.dataset.layer;
-        const status = el.dataset.status;
         const from = el.dataset.from;
         const to = el.dataset.to;
         const fz = el.dataset.fromZone;
@@ -516,7 +463,6 @@ const clientData = {
         }
 
         const zoneOk = state.zone === 'all' || fz === state.zone || tz === state.zone;
-        const statusOk = statusMatches(status);
 
         el.classList.toggle('is-selected', Boolean(isSelectedEdge || touchesSelectedNode));
 
@@ -526,7 +472,7 @@ const clientData = {
         } else if (state.selectedNode) {
           el.classList.toggle('is-dimmed', !touchesSelectedNode);
           el.classList.remove('is-soft-dim');
-        } else if (!zoneOk || !statusOk) {
+        } else if (!zoneOk) {
           el.classList.add('is-soft-dim');
           el.classList.remove('is-dimmed');
         } else {
@@ -577,8 +523,7 @@ const clientData = {
         const layerOk = state.layer === 'all' || row.dataset.layer === state.layer;
         const rZones = (row.dataset.zones || '').split(',');
         const zoneOk = state.zone === 'all' || rZones.includes(state.zone);
-        const statusOk = statusMatches(row.dataset.status);
-        row.hidden = !(layerOk && zoneOk && statusOk);
+        row.hidden = !(layerOk && zoneOk);
       });
 
       let visibleConns = 0;
@@ -590,13 +535,12 @@ const clientData = {
           state.zone === 'all' ||
           row.dataset.fromZone === state.zone ||
           row.dataset.toZone === state.zone;
-        const statusOk = statusMatches(row.dataset.status);
         const nodeOk =
           !state.selectedNode ||
           row.dataset.from === state.selectedNode ||
           row.dataset.to === state.selectedNode;
 
-        const show = layerOk && trialOk && zoneOk && statusOk && nodeOk;
+        const show = layerOk && trialOk && zoneOk && nodeOk;
         row.hidden = !show;
         row.classList.toggle('is-active', state.selectedEdge === id);
         if (show) visibleConns += 1;
@@ -617,21 +561,6 @@ const clientData = {
     zoneBtns.forEach((btn) =>
       btn.addEventListener('click', () => {
         state.zone = btn.dataset.zoneBtn;
-        render();
-      }),
-    );
-
-    statusBtns.forEach((btn) =>
-      btn.addEventListener('click', () => {
-        state.status = btn.dataset.statusBtn;
-        render();
-      }),
-    );
-
-    document.querySelectorAll('[data-summary-status]').forEach((box) =>
-      box.addEventListener('click', () => {
-        const target = box.getAttribute('data-summary-status');
-        state.status = state.status === target ? 'all' : target;
         render();
       }),
     );

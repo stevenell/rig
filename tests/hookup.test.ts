@@ -105,12 +105,12 @@ test('speaker shelf diagram encodes the Mackie Mix5 balanced path and safety che
   const rightOut = HOOKUP_EDGES.find((e) => e.from.node === 'mackie-mix5' && e.to.node === 'kali-r')!;
   assert.match(leftOut.to.jack, /1\/4" TRS/);
   assert.match(rightOut.to.jack, /1\/4" TRS/);
-  assert.equal(leftOut.status, 'buy');
-  assert.equal(rightOut.status, 'buy');
+  assert.equal(leftOut.status, 'owned');
+  assert.equal(rightOut.status, 'owned');
 
   const tape = HOOKUP_EDGES.find((e) => e.from.node === 'sonos-port' && e.to.node === 'mackie-mix5')!;
   assert.match(tape.to.jack, /TAPE IN/);
-  assert.equal(tape.status, 'planned');
+  assert.equal(tape.status, 'owned');
 
   assert.equal(gearById('rolls-mx28'), undefined, 'Rolls MX28 was returned and removed from catalog');
   const volcaDirect = HOOKUP_EDGES.find((e) => e.from.node === 'volca-mix' && e.to.node === 'rc505')!;
@@ -119,18 +119,19 @@ test('speaker shelf diagram encodes the Mackie Mix5 balanced path and safety che
   assert.match(drumsShelf.to.jack, /LINE IN 4\/5/);
 });
 
-test('cable checklist covers buy, maybe, owned, and planned items and /hookup is wired into navigation', () => {
+test('cable reference has no "need to buy" clutter and /hookup is wired into navigation', () => {
   const cIds = HOOKUP_CABLES.map((c) => c.id);
   assert.equal(new Set(cIds).size, cIds.length, 'unique cable row IDs');
-  for (const st of ['buy', 'maybe', 'owned', 'planned'] as const) {
-    assert.ok(HOOKUP_CABLES.some((c) => c.status === st), `status ${st} covered`);
-  }
+  assert.ok(HOOKUP_CABLES.every((c) => c.status === 'owned'), 'all hookup cables marked owned');
+  assert.ok(HOOKUP_EDGES.every((e) => e.status === 'owned'), 'all hookup edges marked owned');
 
   const page = readFileSync(new URL('../src/pages/hookup.astro', import.meta.url), 'utf8');
   const comp = readFileSync(new URL('../src/components/HookupDiagram.astro', import.meta.url), 'utf8');
   for (const s of ['data-layer-btn="audio"', 'data-layer-btn="midi"', 'data-layer-btn="power"', 'data-layer-btn="all"', 'id="hookup-inspector"']) {
     assert.ok(comp.includes(s), `HookupDiagram.astro contains ${s}`);
   }
+  assert.ok(!comp.includes('Need to buy'), 'HookupDiagram.astro has no Need to buy button');
+  assert.ok(!page.includes('Need to buy'), 'hookup.astro has no Need to buy badge');
   for (const s of ['<HookupDiagram mode="full" />', 'id="cables"', 'id="connections"']) {
     assert.ok(page.includes(s), `hookup.astro contains ${s}`);
   }

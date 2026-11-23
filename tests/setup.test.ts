@@ -95,13 +95,11 @@ test('the MIDI section follows the 5-pin Thru chain: POG3, then NightSky, then R
   assert.ok(SETUP_SECTIONS[0].steps.findIndex((s) => s.id === 'volca-drum-fw') < at('volca-drum'), 'firmware before single-channel mode');
 });
 
-test('gear ids are real; steps for incoming gear say "when it arrives", the rest do not', () => {
+test('gear ids are real and all active gear has arrived (no remaining incoming steps)', () => {
   for (const s of SETUP_STEPS) for (const id of s.gear ?? []) assert.ok(gearById(id), `${s.id}: unknown gear ${id}`);
   const incoming = GEAR.filter((g) => g.status === 'incoming').map((g) => g.id);
-  assert.ok(incoming.length > 0);
-  for (const id of incoming) assert.ok(SETUP_STEPS.some((s) => s.gear?.includes(id) && waitingFor(s).length), `${id} has no "when it arrives" step`);
-  for (const s of SETUP_STEPS) assert.equal(waitingFor(s).length > 0, (s.gear ?? []).some((id) => incoming.includes(id)), s.id);
-  for (const id of ['hm300', 'exp-2', 'exp-ampero']) assert.ok(waitingFor(SETUP_STEPS.find((s) => s.id === id)!).length, id);
+  assert.deepEqual(incoming, []);
+  for (const s of SETUP_STEPS) assert.deepEqual(waitingFor(s), [], s.id);
 });
 
 test('NightSky learn uses bank 30 G, whose only message is a PC on the NightSky channel', () => {

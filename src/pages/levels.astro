@@ -1,0 +1,118 @@
+---
+import RigLayout from '../layouts/RigLayout.astro';
+import {
+  DAILY_CONTROLS,
+  GUITAR_VS_RC505,
+  ROOM_CALIBRATION_STEPS,
+  SET_ONCE_KNOBS,
+} from '../data/levels';
+---
+
+<RigLayout title="Volume & gain">
+  <h1>Volume &amp; gain-staging guide</h1>
+  <p class="lede">
+    How to park the speaker shelf across the room <strong>once</strong> so you never have to walk over to the Mackie Mix5 — plus what actually changes when you touch your <strong>guitar knob</strong> vs the <strong>RC-505 volume</strong>.
+  </p>
+
+  <section class="card" id="tl-dr">
+    <h2 style="margin-top: 0;">The 3-rule summary</h2>
+    <ul class="tight">
+      <li><strong>Guitar volume knob = keep at 10 (100%) by default.</strong> Turning your guitar down reduces <em>distortion/gain</em> and can make the <strong>ACS1 noise gate</strong> cut notes off early — only roll it back when you intentionally want to clean up an overdriven amp or fuzz.</li>
+      <li><strong>RC-505 <code>OUTPUT LEVEL</code> = your daily master room volume.</strong> Right next to your hand on the desk; turns guitar, recorded loops, synths, and vocals up or down together with <strong>zero change to tone, gain, or gate behavior</strong>.</li>
+      <li><strong>Mackie Mix5 + Kalis + CleanBox = set once and forget.</strong> Park them with the 60-second balance below so you never need to adjust anything across the room.</li>
+    </ul>
+  </section>
+
+  <h2 id="calibrate">60-second setup so you never touch the Mackie again</h2>
+  <div class="card">
+    <ol class="steps" style="margin: 0;">
+      {ROOM_CALIBRATION_STEPS.map((s) => <li>{s.replace(/^\d+\.\s*/, '')}</li>)}
+    </ol>
+  </div>
+
+  <h2 id="guitar-vs-rc505">Guitar volume knob vs. RC-505 <code>OUTPUT LEVEL</code></h2>
+  <p class="muted" style="margin-top: -4px;">
+    Why turning down on the guitar feels and sounds completely different from turning down on the looper:
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 22%;">What happens</th>
+          <th style="width: 39%;">Guitar Volume Knob (front of chain)</th>
+          <th style="width: 39%;">RC-505 <code>OUTPUT LEVEL</code> (end of desk)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          GUITAR_VS_RC505.map((r) => (
+            <tr>
+              <td><strong>{r.aspect}</strong></td>
+              <td>{r.guitarKnob}</td>
+              <td>{r.rc505Knob}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="daily">Everyday cheat sheet — which knob to grab</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>What you want to adjust</th>
+          <th>Knob to grab</th>
+          <th>Effect on tone</th>
+          <th>Practical tip</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          DAILY_CONTROLS.map((c) => (
+            <tr>
+              <td><strong>{c.job}</strong></td>
+              <td>
+                {c.gear ? <a href={`/gear/${c.gear}`}><strong>{c.reachFor}</strong></a> : <strong>{c.reachFor}</strong>}
+                <div class="muted" style="font-size: 0.8rem;">{c.where}</div>
+              </td>
+              <td><small>{c.toneImpact}</small></td>
+              <td><small class="muted">{c.tip}</small></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="parked">Set-once &amp; leave-alone reference</h2>
+  <div class="table-wrap">
+    <table class="tight">
+      <thead>
+        <tr>
+          <th>Unit</th>
+          <th>Location</th>
+          <th>Parked setting</th>
+          <th>Why it stays there</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          SET_ONCE_KNOBS.map((k) => (
+            <tr>
+              <td>{k.gear ? <a href={`/gear/${k.gear}`}><strong>{k.unit}</strong></a> : <strong>{k.unit}</strong>}</td>
+              <td class="muted"><small>{k.where}</small></td>
+              <td><strong>{k.setting}</strong></td>
+              <td><small class="muted">{k.why}</small></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <p class="muted" style="margin-top: 14px;">
+    Related: <a href="/hookup">Whole-Rig Hookup Map</a> · <a href="/learn/synth/rig#walkthrough">Synth MIDI &amp; clock walkthrough</a> · <a href="/mc8/lab">MC8 Lab Notes (level-matching presets)</a>
+  </p>
+</RigLayout>

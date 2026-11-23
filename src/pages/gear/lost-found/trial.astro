@@ -39,7 +39,7 @@ import { MC8_PAGES_LINE, keySwitch } from '../../../lib/mc8-keys';
 const bank = BANKS.find((b) => b.n === LF_BANK)!;
 const pages = [1, 2, 3].map((n) => ({ n, presets: bank.presets.slice((n - 1) * 8, n * 8) }));
 const PAGE_TITLE = ['', 'Page 1: BASE, six scenes, the way out', 'Page 2: variation keys, the same in every scene', 'Page 3: four more scenes, the amp and the gate'];
-const HAVE: Record<TrialCable['have'], string> = { owned: 'owned', spare: 'owned if you have a spare', buy: 'to buy' };
+const HAVE: Record<TrialCable['have'], string> = { owned: 'owned', spare: 'owned if you have a spare', buy: 'extra patch' };
 const sceneCount = (g: LfScene['group']) => trialScenes(g).length;
 ---
 

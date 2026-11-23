@@ -124,7 +124,7 @@ const units = [
       strips.map((s) => (
         <section class="card" id={`strip-${s.id}`} style="margin-bottom:0">
           <h3 style="margin-top:0">
-            {s.label} <span class={`badge${s.status === 'planned' ? ' warn' : ''}`}>{s.status === 'owned' ? 'owned' : 'to buy'}</span>
+            {s.label} <span class={`badge${s.status === 'planned' ? ' warn' : ''}`}>{s.status === 'owned' ? 'owned' : 'optional'}</span>
           </h3>
           <p class="muted"><small>~{s.acW} W AC · {s.usbAll} / {STRIP.usbSharedMA} mA USB ({pct(s.usbAll, STRIP.usbSharedMA)}%)</small></p>
           <div class="table-wrap" style="margin-bottom:0">
