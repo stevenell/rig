@@ -258,7 +258,7 @@ export const LOADS: Load[] = [
     mA: null,
     basis: 'Same model as strip A',
     supply: 'The same wall outlet as strip A (its other receptacle), never into strip A',
-    note: 'Strip B (synth desk, to buy): Volca Mix and MX28 on AC; KeyStep and Thru5 WC on USB.',
+    note: 'Strip B (synth desk, to buy): Volca Mix on AC; KeyStep and Thru5 WC on USB (frees Strip A for CS11, RC-505, NightSky, CleanBox & laptop).',
   },
   {
     device: 'oraimo-s120',
@@ -511,18 +511,18 @@ export const LOADS: Load[] = [
     plug: 'included Rolls 12 V adapter',
     mA: 150,
     basis: 'Rolls spec: 12 VDC 150 mA adapter (center negative); the jack takes 12–16 V',
-    supply: 'Its own included adapter on One Beat strip B AC 2',
-    note: 'Center-NEGATIVE 12 V: the only one on the desk. Never swap it with the Volca Mix or Alesis adapters (9 V center-positive).',
+    supply: 'Spare (skipped — Volca Mix goes straight to RC-505 INST 2, Alesis drums to Mackie Mix5 CH 4/5)',
+    note: 'Spare since Mackie Mix5 arrived on the shelf. Center-NEGATIVE 12 V: never swap its adapter with 9 V center-positive Volca/Alesis bricks.',
   },
 ];
 
-/** Synth desk: three Volcas, the Thru5 WC, the Volca Mix and the Rolls MX28. Off the board supply, on strip B. */
+/** Synth desk: three Volcas, the Thru5 WC and the Volca Mix. Off the board supply, on strip B. */
 export const SYNTH_POWER = {
-  devices: ['volca-keys', 'volca-bass', 'volca-drum', 'midi-thru5', 'volca-mix', 'rolls-mx28'],
+  devices: ['volca-keys', 'volca-bass', 'volca-drum', 'midi-thru5', 'volca-mix'],
   volcas: ['volca-keys', 'volca-bass', 'volca-drum'],
   /** Korg: the Volca Mix DC OUT jacks share 800 mA at 9 V. */
   dcOutLimit: 800,
-  why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. The desk (Steven\u2019s FlexiSpot EN1 sit/stand) gets its own One Beat strip (B, the same model as the board-side strip A), under the desk top at the centre rear: Volca Mix adapter on AC 1, Rolls MX28 adapter on AC 2, Thru5 WC on USB-A 1, KeyStep on USB-C 1.',
+  why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. Strip A on the desk is already full (NightSky, RC-505, CleanBox, CS11 and laptop charger), so the synth rack gets Strip B (same One Beat model, under the desk centre-rear): Volca Mix adapter on AC 1, Thru5 WC on USB-A 1, KeyStep on USB-C 1.',
   pick: 'Korg Volca Mix (owned)',
   options: [
     {
@@ -546,9 +546,7 @@ export const SYNTH_POWER = {
       caveat: 'Silent and hum-free, good for the couch. Not for long sessions, and the Drum empties first.',
     },
   ],
-  parts: [
-    { item: '2× 1/4" TS cables, 0.5–1 m', qty: 1, price: [8, 14] as [number, number], note: 'Rolls MX28 OUT L/R → RC-505 INST 2 L/R: the MX28 sits in the rack slot right behind the RC-505. The Volca Mix reaches MX28 CH1 on the existing 2× RCA → 2× 1/4" TS cable (see "Synth desk layout")' },
-  ],
+  parts: [] as { item: string; qty: number; price: [number, number]; note?: string }[],
   notes: [
     'Never a CS11 or XP5 output: those are center-negative. Every Volca, the Volca Mix and the KA-350 are center-positive.',
     'The Thru5 WC needs only 20 mW: any USB port works. Avoid USB power banks with auto-off.',
@@ -673,7 +671,7 @@ export const STRIPS: StripPlan[] = [
       { id: 'a-ac2', port: 'AC 2', kind: 'AC', device: 'rc505', what: 'Boss PSB-1U adapter (RC-505, front left of the desk)', watts: 10, note: '1.0 A at 9 V. A brick: put it on a face of its own.' },
       { id: 'a-ac3', port: 'AC 3', kind: 'AC', device: 'nightsky', what: 'Strymon 9 V DC adapter → NightSky (behind the RC-505)', watts: 4, note: '9 V center-negative, 300 mA minimum (Strymon); the Strymon adapter gives up to 667 mA. About 3 W.' },
       { id: 'a-ac4', port: 'AC 4', kind: 'AC', device: 'cleanbox', what: 'ART CleanBox adapter (the CleanBox sits beside the RC-505)', watts: 3, note: 'Under 150 mA at 7.5–12 V (ART): under 2 W at the box, 3 W budgeted. A brick: a face of its own. Was the left Kali, which moved out into the room.' },
-      spare('a-ac5', 'AC 5', 'AC', 'Spare: laptop charger for the editors, or a lamp'),
+      spare('a-ac5', 'AC 5', 'AC', 'Laptop charger (on desk; currently shares Strip A with RC-505, NightSky & Volca Mix)'),
       spare('a-ac6', 'AC 6', 'AC'),
       { id: 'a-usbc1', port: 'USB-C 1', kind: 'USB-C', device: 'spark-link', what: 'Spark LINK charging, one set at a time', mA: 1000, use: 'charging', note: '5 V / 1 A. The second set charges on the oraimo.' },
       spare('a-usbc2', 'USB-C 2', 'USB-C', 'Spare: phone top-ups'),
@@ -681,7 +679,7 @@ export const STRIPS: StripPlan[] = [
       spare('a-usba2', 'USB-A 2', 'USB-A'),
     ],
     capacity: [
-      'AC: about 47 W (CS11 30, RC-505 10, NightSky 4, CleanBox 3) of about 1560 W (13 A cord). Two outlets spare.',
+      'AC: about 47 W rig load (CS11 30, RC-505 10, NightSky 4, CleanBox 3, plus laptop charger on AC 5) of about 1560 W (13 A cord).',
       'USB: 1 A while a Spark LINK set charges, of the shared 3.1 A.',
     ],
   },
@@ -692,9 +690,9 @@ export const STRIPS: StripPlan[] = [
     status: 'planned',
     where: 'Under the desktop, centre rear (behind the RC-505\u2019s right end, under the rack\u2019s left edge), outlets facing down and right. Its 5 ft cord runs about 40 cm left to the same wall outlet as strip A.',
     ports: [
-      { id: 'b-ac1', port: 'AC 1', kind: 'AC', device: 'volca-mix', what: 'Volca Mix adapter: the Mix and, through its DC OUT, all three Volcas', watts: 10, note: '300 mA + up to 800 mA at 9 V.' },
-      { id: 'b-ac2', port: 'AC 2', kind: 'AC', device: 'rolls-mx28', what: 'Rolls MX28 12 V adapter (rack bottom left, behind the RC-505)', watts: 3, note: '150 mA at 12 V. Put it on a different face from the Volca Mix adapter.' },
-      spare('b-ac3', 'AC 3', 'AC', 'Spare: was the right Kali, which moved out into the room. Fallback for the CleanBox adapter if strip A is too crowded'),
+      { id: 'b-ac1', port: 'AC 1', kind: 'AC', device: 'volca-mix', what: 'Volca Mix adapter: the Mix and, through its DC OUT, all three Volcas (moves off Strip A once Strip B arrives)', watts: 10, note: '300 mA + up to 800 mA at 9 V.' },
+      spare('b-ac2', 'AC 2', 'AC', 'Spare (Rolls MX28 skipped)'),
+      spare('b-ac3', 'AC 3', 'AC', 'Spare: fallback for CleanBox or laptop charger if Strip A bricks crowd'),
       spare('b-ac4', 'AC 4', 'AC', 'Spare: a 4th Volca\u2019s adapter or a pedal on the rack spare slots'),
       spare('b-ac5', 'AC 5', 'AC'),
       spare('b-ac6', 'AC 6', 'AC'),
@@ -704,7 +702,7 @@ export const STRIPS: StripPlan[] = [
       spare('b-usba2', 'USB-A 2', 'USB-A', 'Spare: short phone top-ups while the KeyStep runs'),
     ],
     capacity: [
-      'AC: about 13 W (Volca Mix 10, MX28 3) of about 1560 W. Four outlets spare.',
+      'AC: about 10 W (Volca Mix 10) of about 1560 W. Five outlets spare so bricks have plenty of room.',
       'USB: about 0.5 A live (KeyStep 0.5, Thru5 0.004) of the shared 3.1 A.',
     ],
   },
@@ -713,7 +711,7 @@ export const STRIPS: StripPlan[] = [
 export const STRIP_NOTES: { buy: string[]; grounding: string[]; cautions: string[]; mounting: string[] } = {
   buy: ['Strip B: a second One Beat OB6W3C (same model as strip A), about $15–25 on Amazon (price varies; check it is the 6-outlet, 2× USB-C + 2× USB-A version).'],
   grounding: [
-    'Plug both strips into the same wall outlet behind the desk (its two receptacles), or at least outlets on the same circuit: never one on a circuit from another room. Two ground points a long way apart are the classic hum loop through the audio cables: everything from the board to the RC-505 and the CleanBox is joined by unbalanced leads, and the MX28 on strip B feeds the RC-505 on strip A.',
+    'Plug both strips into the same wall outlet behind the desk (its two receptacles), or at least outlets on the same circuit: never one on a circuit from another room. Two ground points a long way apart are the classic hum loop through the audio cables: everything from the board to the RC-505 and the CleanBox is joined by unbalanced leads, and the Volca Mix on strip B feeds the RC-505 on strip A.',
     'The Kalis are the one exception. Since Nov 2026 they stand on a shelf on the opposite side of the room, fed from the ART CleanBox over balanced XLR, so they plug into grounded wall outlets over there, different from the rig\u2019s, even on another circuit. Preferably both speakers on one outlet (to confirm). A balanced input cancels most of the hum that an unbalanced one would pick up between two grounds. The CleanBox is not an isolator, though: if a speaker hums, follow the steps on the Kali gear page. Never lift a mains ground pin to cure it.',
     'Never plug strip B into strip A (or either into an extension cord or the oraimo). One Beat\u2019s FAQ: "Never connect strip-to-strip"; daisy-chaining defeats the surge protection and the breaker, and UL listings forbid it.',
     'The two strips carry about 60 W (about 180 W for the whole rig with the Kalis, budgeted at 60 W each on their own outlets), far under one 15 A circuit, so sharing the outlet is not a load problem. Some safety guides ask for one strip per duplex outlet: if the room has another grounded outlet on the same circuit within reach, that is just as good.',
@@ -727,7 +725,7 @@ export const STRIP_NOTES: { buy: string[]; grounding: string[]; cautions: string
   ],
   mounting: [
     'Strip A: two screws in the keyholes under the FlexiSpot EN1 top at the left rear corner (board side), outlets facing the board; screws no longer than about 16 mm (5/8") in the 25 mm top. Strip B the same way, centre rear under the rack\u2019s left edge. Both ride with the desk; their cords drop to the wall outlet behind the left end.',
-    'Bricks on different faces: on A the PSB-1U, the Strymon adapter and the CleanBox adapter each on a face of its own (three bricks, three faces), the CS11 IEC cord beside one of them; on B the Volca Mix and MX28 adapters apart. The outlets are 1.6" apart; test-fit before screwing them up. If the three bricks crowd strip A, the CleanBox adapter goes on strip B AC 3.',
+    'Bricks on different faces: on A the PSB-1U, the Strymon adapter, the CleanBox adapter and the laptop charger spread across its three faces, with the CS11 IEC cord beside one of them; on B the Volca Mix adapter has plenty of space (and can take the CleanBox or laptop brick if Strip A is crowded). The outlets are 1.6" apart; test-fit before screwing them up.',
     'CS11 lead: from strip A AC 1 under the desk top down to the floor behind the board and straight into the CS11\u2019s IEC inlet, which faces out the rear edge next to the MOD 2: about 1.5–1.8 m with 50 cm of slack for the desk travel (a 6 ft grounded IEC cord if the CS11\u2019s is shorter). Tie it to the rear rail with a strain-relief loop 5–10 cm from the inlet. The MOD IEC thru is spare.',
     'Mains away from feet and signal: every mains lead runs behind the board and the desk, never across the front where you stand. Leads that leave the moving desk (the CS11 lead, both wall cords, and the two XLR runs from the CleanBox to the Kalis) get about 50 cm of slack in one loose loop at the rear. Cross audio/MIDI at 90° if you must. The long XLR runs follow the edge of the room: away from mains cords and adapters, and spare length coiled loosely, not on a strip or an adapter.',
     'Unplug both strip cords from the wall when packing up, and never coil mains in with the guitar cables.',

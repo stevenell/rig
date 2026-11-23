@@ -330,7 +330,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
             items: [
               'PHANTOM MIC1: OFF. Leave as is (factory). The Echo Master on MIC 1 needs no power, and +48 V would go into its output. The play screen shows a phantom icon when it is on.',
               'INST1 GAIN: INST. Leave as is (factory) for the desk NightSky (fed by the board). Switch to LINE only if the INST 1 meter peaks on the mixer screen ([ENTER] on the play screen) with the loudest preset.',
-              'INST2 GAIN: INST → LINE. The Rolls MX28 (Volca Mix, Alesis, PC) is line level and would distort at INST. Back to INST for a bass plugged straight in (/bass).',
+              'INST2 GAIN: INST → LINE. The Korg Volca Mix is line level and would distort at INST. Back to INST for a bass plugged straight in (/bass).',
               'STEREO LINK INST1 and INST2: ON, MIC: OFF. Leave as is (factory). ON = L and R share one setting, so each pair shows as one input (INST1, INST2) on the screens below.',
               'PREFERENCE MIC / INST1 / INST2: SYSTEM. Leave as is (factory). The input settings stay the same in every memory.',
             ],

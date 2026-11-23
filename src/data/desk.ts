@@ -1,8 +1,8 @@
 /**
  * Synth desk plan: Steven's FlexiSpot EN1 (40 × 24" electric sit/stand desk)
  * against the wall to the right of the pedalboard, holding the RC-505,
- * NightSky, KeyStep 37 mk2 and the volca rack 3x3 (three Volcas, the Volca Mix, the
- * Rolls MX28 and the Thru5 WC). Sizes are W × D in mm from each maker's spec
+ * NightSky, KeyStep 37 mk2 and the volca rack 3x3 (three Volcas, the Volca Mix
+ * and the Thru5 WC; the Rolls MX28 is now spare). Sizes are W × D in mm from each maker's spec
  * page (Thru5 WC estimated). Top view: y = 0 is the wall (rear), the front
  * edge is y = DESK.d. Rack slots are drawn as the top view of each angled
  * tray, so they are shallower than the 115 mm units.
@@ -63,9 +63,9 @@ export const DESK_LAYOUT: DeskItem[] = [
   { id: 'keys', label: 'Volca Keys', gear: 'volca-keys', x: col(0), y: tier.middle, ...SLOT, note: 'Middle tier. Mono into Volca Mix channel 1. Right-angle MIDI plug: the top tray is above its rear jacks.' },
   { id: 'bass', label: 'Volca Bass', gear: 'volca-bass', x: col(1), y: tier.middle, ...SLOT, note: 'Middle tier, right above the Volca Mix. Mono into channel 2. Right-angle MIDI plug.' },
   { id: 'thru5', label: 'Thru5 WC', gear: 'midi-thru5', x: col(2) + 40, y: tier.middle + 15, w: 110, d: 60, uncertain: 'Size estimated (palm-sized box); CME does not list it on the product page.', note: 'Middle tier, or Velcro it to the back of the rack and free the slot. THRU 1/2/3 → Keys, Bass, Drum on 30–50 cm cables.' },
-  // Bottom tier (front, nearest you): the two mixers and the Drum.
-  { id: 'mx28', label: 'Rolls MX28', gear: 'rolls-mx28', x: col(0), y: tier.bottom, ...SLOT, note: 'Bottom tier, left slot, right behind the RC-505: OUT L/R → INST 2 on 0.5–1 m 1/4" TS cables. CH1 Volca Mix, CH2 Alesis, CH3 PC.' },
-  { id: 'mix', label: 'Volca Mix', gear: 'volca-mix', x: col(1), y: tier.bottom, ...SLOT, note: 'Bottom tier, middle: its included cables reach the Drum beside it and the Keys and Bass above. RCA out → MX28 CH1.' },
+  // Bottom tier (front, nearest you): spare slot, Volca Mix and Drum.
+  { id: 'spare4', label: 'Spare slot', x: col(0), y: tier.bottom, ...SLOT, note: 'Bottom tier, left slot (was Rolls MX28, now skipped since Volca Mix goes straight to RC-505 INST 2).' },
+  { id: 'mix', label: 'Volca Mix', gear: 'volca-mix', x: col(1), y: tier.bottom, ...SLOT, note: 'Bottom tier, middle: its included cables reach the Drum beside it and the Keys and Bass above. RCA out → RC-505 INST 2 L/R.' },
   { id: 'drum', label: 'Volca Drum', gear: 'volca-drum', x: col(2), y: tier.bottom, ...SLOT, note: 'Bottom tier. Stereo into Volca Mix channel 3. Right-angle MIDI plug.' },
   { id: 'free', label: 'Free (phone, notes)', x: 70, y: 20, w: 320, d: 200 },
   // Front row: the RC-505 on the left (nearest the board), the KeyStep on the right, in front of the rack.
@@ -77,14 +77,14 @@ export const DESK_LAYOUT: DeskItem[] = [
 
 export const DESK_PLACEMENT = [
   'The FlexiSpot EN1 stands against the wall to the right of the board, its left end 20–30 cm from the board\u2019s rear-right corner, where the MOD 2 patch bay is. Turn right from the board and the RC-505 is in front of you.',
-  'Volca rack back right, 3–5 cm off the wall so the Volcas\u2019 top-rear jacks and plugs clear it. Its bottom-left slot (the Rolls MX28) sits right behind the RC-505; the KeyStep goes in front of the rack with about 13 cm between them.',
-  'Two One Beat strips are screwed under the desktop, so they travel with everything on the desk. Strip A (owned) at the left rear, board side: CS11, RC-505, NightSky adapter, CleanBox adapter. Strip B (to buy) at the centre rear under the rack\u2019s left edge: Volca Mix, MX28, KeyStep, Thru5. Both 5 ft cords drop to the same wall outlet behind the desk\u2019s left end (B\u2019s runs about 40 cm left first): at full height (121 cm) check they still hang loose. The CS11 lead to the board needs about 1.5–1.8 m (see /board#strip).',
+  'Volca rack back right, 3–5 cm off the wall so the Volcas\u2019 top-rear jacks and plugs clear it. Its bottom-left slot is spare; the Volca Mix sits in the bottom-middle slot and feeds RC-505 INST 2 directly; the KeyStep goes in front of the rack with about 13 cm between them.',
+  'Two One Beat strips ride with the desktop. Strip A (owned) at the left rear, board side: CS11, RC-505, NightSky adapter, CleanBox adapter and laptop charger (currently holding NightSky, RC-505, Volca Mix and laptop until Strip B arrives). Strip B (to buy) at the centre rear under the rack\u2019s left edge: Volca Mix adapter plus KeyStep and Thru5 on USB, with spare AC outlets so wall-wart bricks do not crowd Strip A. Both 5 ft cords drop to the same wall outlet behind the desk\u2019s left end (B\u2019s runs about 40 cm left first): at full height (121 cm) check they still hang loose. The CS11 lead to the board needs about 1.5–1.8 m (see /board#strip).',
   'Kali LP-8 monitors: no longer at the desk\u2019s rear corners. Since Nov 2026 they stand on a shelf about 3 ft (0.9 m) high on the opposite side of the room from the playing position, fed from the ART CleanBox on the desk over two long XLR runs (about 40 ft to the left speaker, 35 ft to the right, along the edge of the room). They use outlets over there, not the rig\u2019s (see the Kali gear page).',
   'ART CleanBox (117 × 109 mm, 47 mm tall): on the desk beside the RC-505. Suggested spot, to confirm: right behind the RC-505 next to the NightSky, so the two TS → RCA leads from MAIN L/MONO and MAIN R stay short. Its adapter goes on strip A AC 4.',
   'Kali height: on the 3 ft shelf the tweeters sit at about 4 ft (1.2 m), close to seated ear height (an estimate). They do not move with the desk. Turn each toward the playing position (see the Kali gear page for the shelf, boundary EQ and left/right balance).',
   'Heights: a memory preset for seated synth work (about 71–76 cm) and one for standing with the guitar (start at 95–105 cm, so the RC-505 faders are reachable over the guitar). The rack\u2019s top tier is about 28 cm above the desk top.',
   'Size check: the RC-505 (420 × 234) and the KeyStep (547 × 148) make a 99 cm front row. The rack (about 604 × 285 mm, unverified) fits beside or behind them only on a top at least about 100 × 55 cm; the EN1\u2019s 102 × 61 cm leaves a free corner behind the RC-505, which now holds the NightSky (178 × 114) at its front.',
-  'Rack slots (bottom tier = front): bottom Rolls MX28 · Volca Mix · Volca Drum; middle Volca Keys · Volca Bass · Thru5 WC; top three spare. The two mixers sit lowest and nearest your hands, the MX28 on the RC-505 side.',
+  'Rack slots (bottom tier = front): bottom spare · Volca Mix · Volca Drum; middle Volca Keys · Volca Bass · Thru5 WC; top three spare. Volca Mix sits lowest and nearest your hands.',
   'Volca jacks are on the top rear edge, under the tray above on the lower tiers: right-angle 5-pin MIDI plugs on the bottom and middle tiers, and route cables through the gaps between the trays.',
   'Spare slots: the three on the top tier (four if the Thru5 is Velcroed to the back of the rack). A mono or stereo pedal there can sit on the Volca Mix effects loop: SEND OUT (3.5 mm, mono sum of the channel SEND knobs) → pedal → AUX IN (3.5 mm stereo, after the master chain, no level knob). Sunflower Deluxe: not needed: LVX covers stereo trem/pan.',
 ];
@@ -115,16 +115,12 @@ export const DESK_CABLES: DeskCable[] = [
   { from: 'KeyStep MIDI OUT', to: 'Thru5 WC IN', cable: '5-pin DIN', length: '1 m', note: 'Owned; 50 cm would do.' },
   { from: 'Thru5 WC THRU 1 / 2 / 3', to: 'Volca Keys / Bass / Drum MIDI IN', cable: '3× 5-pin DIN', length: '30–50 cm' },
   { from: 'Volca Keys, Bass, Drum', to: 'Volca Mix channels 1, 2, 3', cable: '3.5 mm audio + DC-DC cables (included with the Mix)', length: 'included', note: 'The Mix in the middle of the bottom tier keeps every run short; check the included cables reach the middle tier.' },
-  { from: 'Volca Mix LINE OUT (RCA)', to: 'Rolls MX28 CH1 L/R', cable: '2× RCA → 2× 1/4" TS', length: 'existing', note: 'Owned (the old Volca Mix → INST 2 cable); the MX28 is the next slot over.' },
-  { from: 'Alesis Command module MAIN L/R', to: 'Rolls MX28 CH2 L/R', cable: '2× 1/4" TS', length: 'kit to desk, about 3 m', note: 'Measure the run from the drum module to the rack at standing height, plus 50 cm of slack.' },
-  { from: 'PC 3.5 mm out', to: 'Rolls MX28 CH3 L/R', cable: '3.5 mm TRS → 2× 1/4" TS', length: '2–3 m', note: 'Measure at standing height plus 50 cm. Or the PC into the Alesis AUX IN (3.5 mm) and leave CH3 free.' },
-  { from: 'Rolls MX28 OUT L/R', to: 'RC-505 INST 2 L/MONO + R', cable: '2× 1/4" TS', length: '0.5–1 m', note: 'The MX28 is in the rack slot right behind the RC-505. INST2 GAIN = LINE, STEREO LINK INST2 ON.' },
+  { from: 'Volca Mix LINE OUT (RCA)', to: 'RC-505 INST 2 L/MONO + R', cable: '2× RCA → 2× 1/4" TS', length: 'existing', note: 'Owned cable, direct into INST 2 (Rolls MX28 skipped). INST2 GAIN = LINE, STEREO LINK INST2 ON.' },
   { from: 'RC-505 MAIN L/MONO / R', to: 'ART CleanBox UNBALANCED INPUT 1 / 2 (RCA)', cable: '2× 1/4" TS → RCA', length: '0.5–1 m', note: 'New. Unbalanced, so keep it short: the CleanBox sits beside the RC-505. Its inputs are RCA jacks (or one 3.5 mm stereo jack), not 1/4".' },
   { from: 'ART CleanBox BALANCED OUTPUT 1 / 2 (XLR)', to: 'Mackie Mix5 LINE IN 2/3 L / R (on the shelf, → Kali LP-8 TRS inputs)', cable: '2× XLR microphone cable + 2× XLR (F) → TRS (M) adapters + 1–2 TRS extenders (owned)', length: `${MONITOR_RUNS.cableFt} ft assumed (to confirm)`, note: `Balanced end to end. Around the edge of the room: about ${MONITOR_RUNS.leftFt} ft left, ${MONITOR_RUNS.rightFt} ft right. 50 cm of slack at the desk for the travel; away from mains cords, crossing them at right angles; spare length coiled loosely away from adapters. On the shelf, 2× balanced 1/4" TRS–TRS cables (3–6 ft) run Mix5 MAIN OUT L/R → Kali 1/4" TRS inputs (nothing in the Kali XLR inputs).` },
   { from: 'One Beat strip A AC 4 (under the desktop)', to: 'ART CleanBox power jack', cable: 'Included adapter', length: 'included', note: '7.5–12 V AC or DC, under 150 mA (ART). Read the adapter label; cord length to confirm.' },
   { from: 'Wall outlet(s) on the far side of the room', to: 'Kali LP-8 left / right', cable: 'Included IEC mains cords', length: 'included', note: 'Off the desk and off the strips since the speakers moved to the shelf. Different outlet(s) from the rig; preferably one outlet for both speakers (to confirm). Grounded outlets only.' },
-  { from: 'One Beat strip B AC 1 (under the desktop)', to: 'Volca Mix DC IN', cable: 'Included 9 V adapter', length: 'included', note: 'Strip B is right under the rack.' },
-  { from: 'One Beat strip B AC 2 (under the desktop)', to: 'Rolls MX28 DC IN', cable: 'Included 12 V adapter', length: 'included', note: 'Center-negative: not interchangeable with the Volca Mix adapter.' },
+  { from: 'One Beat strip B AC 1 (under the desktop)', to: 'Volca Mix DC IN', cable: 'Included 9 V adapter', length: 'included', note: 'Strip B is right under the rack (currently on Strip A until Strip B arrives).' },
   { from: 'One Beat strip B USB-C 1 (under the desktop)', to: 'KeyStep 37 mk2', cable: 'USB-C ↔ USB-C', length: '2 m' },
   { from: 'One Beat strip B USB-A 1 (under the desktop)', to: 'Thru5 WC', cable: 'Included USB cable', length: 'included', note: 'Strip B is under the rack, so the included cable should reach.' },
 ];

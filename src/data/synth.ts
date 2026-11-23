@@ -687,12 +687,11 @@ export const KEYSTEP_RECIPES: Howto[] = [
 export const ROUTES: { id: string; title: string; path: string[]; good: string; watch: string[] }[] = [
   {
     id: 'rc505',
-    title: 'Volca Mix → Rolls MX28 → RC-505',
-    path: ['Volca Keys, Bass, Drum', 'Korg Volca Mix (mono 1, mono 2, stereo 3)', 'RCA L/R → Rolls MX28 CH1 (Alesis drums CH2, PC CH3)', 'MX28 OUT L/R → RC-505 INST 2 L/MONO + R', 'MAIN L/R → ART CleanBox → Mackie Mix5 → Kali LP-8 pair / PHONES'],
-    good: 'All three synths on one stereo input, mixed with real faders and mutes, and separate from the guitar: its own input EQ and loop tracks, nothing to repatch. The Mix also powers the Volcas. The MX28 adds the Alesis kit and the PC on the same input, each on its own level knob.',
+    title: 'Volca Mix → RC-505 INST 2',
+    path: ['Volca Keys, Bass, Drum', 'Korg Volca Mix (mono 1, mono 2, stereo 3)', 'RCA L/R → RC-505 INST 2 L/MONO + R (owned 2× RCA → 2× 1/4" TS)', 'MAIN L/R → ART CleanBox → Mackie Mix5 → Kali LP-8 pair / PHONES'],
+    good: 'All three synths on one stereo input, mixed with real faders and mutes, and separate from the guitar: its own input EQ and loop tracks, nothing to repatch. The Mix also powers the Volcas (Rolls MX28 skipped).',
     watch: [
-      'Two level stages: Volca Mix VOLUME, then MX28 CH1 and MASTER. Set the Mix for a healthy level first, MX28 channels around noon and MASTER around 2–3 o\u2019clock, then trim on the MX28 so the INST 2 meter peaks short of red.',
-      'To record the Volcas alone, turn MX28 CH2 (Alesis) and CH3 (PC) down; for drums alone, the reverse.',
+      'Gain staging: Volca VOLUMEs around noon, Mix faders set for balance, then Volca Mix master VOLUME so the RC-505 INST 2 meter peaks short of red.',
       'MENU → INPUT → SETUP: INST2 GAIN = LINE, STEREO LINK INST2 on (factory). MENU → INPUT → DYNAMICS: INST 2 NS = 0 (the noise suppressor chops pad tails and drum decays).',
       'Synth tracks INPUT = INST2 only; guitar tracks INST1 only.',
       'Mute two Volcas on the Mix to record the third on its own track.',
@@ -724,7 +723,7 @@ export const ROUTES: { id: string; title: string; path: string[]; good: string; 
   {
     id: 'rc505-fx',
     title: 'Dry in, then loop and process on the RC-505',
-    path: ['Volca Mix', 'Rolls MX28', 'RC-505 INST 2', 'track FX / reverse on the synth track'],
+    path: ['Volca Mix', 'RC-505 INST 2', 'track FX / reverse on the synth track'],
     good: 'Keeps the board for the guitar; the RC-505\u2019s own input and track effects (filters, reverse, delay-type effects) can treat the synth loop.',
     watch: ['Check which RC-505 effects are on the INPUT FX vs TRACK FX banks in its manual before relying on them live.'],
   },
@@ -1049,8 +1048,7 @@ export const SYNTH_OWNED: { id: string; note: string }[] = [
   { id: 'volca-bass', note: 'Sub, acid, plucks, drones. Channel 12. Recipes on /learn/synth/bass.' },
   { id: 'volca-drum', note: 'Synth drums and metallic percussion. Channel 13 (single-channel mode). Kits and beats on /learn/synth/drum.' },
   { id: 'midi-thru5', note: 'KeyStep MIDI Out → three Volcas; two outputs spare.' },
-  { id: 'volca-mix', note: 'Mixes the three Volcas and powers them from its DC OUT jacks; its RCA out feeds the Rolls MX28.' },
-  { id: 'rolls-mx28', note: 'Submixer: Volca Mix, Alesis drums and PC into RC-505 INST 2.' },
+  { id: 'volca-mix', note: 'Mixes the three Volcas and powers them from its DC OUT jacks; its RCA out feeds RC-505 INST 2 directly.' },
   { id: 'volca-rack', note: 'Three-tier stand behind the KeyStep: Volcas, both mixers and the Thru5; top tier spare.' },
 ];
 

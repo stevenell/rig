@@ -105,7 +105,7 @@ export const ROUTES: Route[] = [
     lede: 'The board-free alternative to the main-rig route: straight into the RC-505, which is the mixer, so the bass sits next to the guitar loops on its own input. Handy for bass and guitar loops in one take without re-plugging.',
     path: ['Bass', 'RC-505 INST 2 L/MONO', 'track (INPUT = INST2 only)', 'MAIN / PHONES'],
     steps: [
-      { title: 'Cable', items: ['Bass → INST 2 L/MONO with a normal 1/4" TS cable. Leave INST 2 R empty: unplug the two Rolls MX28 output cables for this.'] },
+      { title: 'Cable', items: ['Bass → INST 2 L/MONO with a normal 1/4" TS cable. Leave INST 2 R empty: unplug the Volca Mix cables from INST 2 for this.'] },
       {
         title: 'Input',
         items: [
@@ -167,7 +167,7 @@ export const ROUTES: Route[] = [
     id: 'volca',
     name: 'Volca Bass synth bass',
     lede: 'The Volca Bass on its own sequencer or played from the KeyStep, clocked by the MC8 like everything else, through the Volca Mix into INST 2.',
-    path: ['MC8 clock (DIN)', 'POG3 → LVX → NightSky → RC-505 thru', 'KeyStep 37 mk2', 'Thru5 WC THRU 2', 'Volca Bass (ch 12)', 'Volca Mix', 'Rolls MX28', 'RC-505 INST 2 L/R'],
+    path: ['MC8 clock (DIN)', 'POG3 → LVX → NightSky → RC-505 thru', 'KeyStep 37 mk2', 'Thru5 WC THRU 2', 'Volca Bass (ch 12)', 'Volca Mix', 'RC-505 INST 2 L/R'],
     mc8: `Bank 36 BASS, ${sw('C')} for MIDI Start, ${sw('D')} to stop. Tempo: ${sw('G')}, a song bank, or ${bsw(30, 'C')}.`,
     steps: [
       {
@@ -185,7 +185,7 @@ export const ROUTES: Route[] = [
       {
         title: 'RC-505',
         items: [
-          'Volca Bass → Volca Mix mono 2 → RCA → Rolls MX28 CH1 → INST 2 L/MONO + R (2× 1/4" TS).',
+          'Volca Bass → Volca Mix mono 2 → RCA → RC-505 INST 2 L/MONO + R (owned 2× RCA → 2× 1/4" TS).',
           'INST2 GAIN = LINE, STEREO LINK INST2 on, INST 2 NS = 0, EQ LO CUT 30 Hz.',
           'Bass track INPUT = INST2 only, as for the real bass. Mute the Keys and Drum on the Mix while recording it.',
         ],
@@ -193,7 +193,7 @@ export const ROUTES: Route[] = [
     ],
     unverified: [
       'Recipe settings are a starting point.',
-      'Real bass and Volca Bass at once: both want INST 2. Record them one after the other, or unplug the MX28 and use STEREO LINK INST2 = OFF with the bass in L and the MX28\u2019s left output in R (check track PAN).',
+      'Real bass and Volca Bass at once: both want INST 2 unless the real bass goes through the board into INST 1 (/bass#main). Otherwise record them one after the other, or use STEREO LINK INST2 = OFF with the bass in L and the Volca Mix left plug in R (check track PAN).',
     ],
   },
 ];

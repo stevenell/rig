@@ -111,6 +111,12 @@ test('speaker shelf diagram encodes the Mackie Mix5 balanced path and safety che
   const tape = HOOKUP_EDGES.find((e) => e.from.node === 'sonos-port' && e.to.node === 'mackie-mix5')!;
   assert.match(tape.to.jack, /TAPE IN/);
   assert.equal(tape.status, 'planned');
+
+  assert.equal(hookupNodeForGear('rolls-mx28'), undefined, 'Rolls MX28 is skipped and off the Hookup diagram');
+  const volcaDirect = HOOKUP_EDGES.find((e) => e.from.node === 'volca-mix' && e.to.node === 'rc505')!;
+  assert.match(volcaDirect.to.jack, /INST 2/);
+  const drumsShelf = HOOKUP_EDGES.find((e) => e.from.node === 'alesis-kit' && e.to.node === 'mackie-mix5')!;
+  assert.match(drumsShelf.to.jack, /LINE IN 4\/5/);
 });
 
 test('cable checklist covers buy, maybe, owned, and planned items and /hookup is wired into navigation', () => {

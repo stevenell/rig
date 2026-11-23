@@ -202,7 +202,7 @@ test('off-centre balance: right Kali about 2–3 dB up, the one exception to the
 test('other players and the vocal mic: centred parts, level for whoever is nearest, feedback rules, outlets', () => {
   const p = MONITOR_ROOM.players.join('\n');
   assert.match(p, /drummer sits much nearer the left speaker.*and a third player \(bass or vocals\) sits very near the right/);
-  assert.match(p, /RC-505 track pans centred, Rolls MX28 pans centred, Mix5 BAL centred/);
+  assert.match(p, /RC-505 track pans centred, Mix5 BAL centred/);
   assert.match(p, /roughly 12 dB louder at 3 ft from a speaker than at 12 ft/);
   assert.equal(Math.round(20 * Math.log10(MONITOR_ROOM_FACTS.listenLeftFt / 3)), 12);
   assert.match(p, /about 1 ms per foot, so about 11–14 ms at 12–16 ft/);
@@ -259,7 +259,8 @@ test('purchases: CleanBox, Mix5, XLRs and TRS adapters marked bought/owned, shel
   assert.match(rca.why, /RC-505 MAIN L\/MONO \+ R → CleanBox UNBALANCED INPUT 1 \+ 2/);
   assert.ok(!SHOPPING.some((s) => /measure RC-505 to each speaker/.test(s.item)));
   assert.ok(SHOPPING.some((s) => /XLR cables \(long enough to follow the mic stand\)/.test(s.item)));
-  assert.ok(SHOPPING.some((s) => /1\/4" TS cables, about 3 m \(measure kit to rack\)/.test(s.item)));
+  assert.ok(SHOPPING.some((s) => /1\/4" TS cables \(measure kit to shelf\)/.test(s.item)));
+  assert.ok(!SHOPPING.some((s) => /Rolls MX28 OUT/.test(s.why)), 'Rolls MX28 cables removed from shopping list');
 });
 
 test('the section renders on all three monitor gear pages and /setup has the step', () => {

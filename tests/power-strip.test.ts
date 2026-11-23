@@ -32,7 +32,8 @@ test('split: board-side gear and the CleanBox on A, desk gear on B, the Kalis of
   assert.equal(ports.find((p) => p.id === 'b-ac3')!.device, undefined, 'the right Kali outlet is spare');
   for (const d of devices) assert.ok(gearById(d), `unknown gear ${d}`);
   for (const d of ['truetone-cs11', 'rc505', 'nightsky', 'cleanbox', 'spark-link']) assert.deepEqual(stripsOf(d), ['a'], `${d} on strip A`);
-  for (const d of ['volca-mix', 'rolls-mx28', 'keystep37', 'midi-thru5']) assert.deepEqual(stripsOf(d), ['b'], `${d} on strip B`);
+  for (const d of ['volca-mix', 'keystep37', 'midi-thru5']) assert.deepEqual(stripsOf(d), ['b'], `${d} on strip B`);
+  assert.ok(!devices.includes('rolls-mx28'), 'the Rolls MX28 is now spare and skipped');
   assert.ok(!devices.includes(ORAIMO_SPARE.device), 'the oraimo is never plugged into a strip');
   for (const s of STRIPS) assert.ok(!devices.includes(s.device), 'no strip into a strip');
   assert.ok(!devices.includes('frfr-go'), 'the FRFR-GO is being sold');
@@ -146,7 +147,8 @@ test('synth desk is the owned FlexiSpot EN1: rack on the top, Kalis no longer dr
   assert.equal(DESK_CABLES.find((c) => /MOD 2 MIDI 1/.test(c.from))?.length, '3 m');
   for (const re of [/MOD 2 TRS B/, /MOD 2 MIDI 1/]) assert.match(DESK_CABLES.find((c) => re.test(c.from))!.to, /^NightSky/, `${re} ends at the NightSky`);
   for (const re of [/^RC-505 INST 1/, /^RC-505 MIDI IN/]) assert.match(DESK_CABLES.find((c) => re.test(c.to))!.from, /^NightSky/, `${re} comes from the NightSky`);
-  assert.equal(DESK_CABLES.find((c) => /MX28 OUT/.test(c.from))?.length, '0.5–1 m');
+  assert.match(DESK_CABLES.find((c) => /Volca Mix LINE OUT/.test(c.from))!.to, /^RC-505 INST 2/);
+  assert.ok(!DESK_CABLES.some((c) => /MX28/.test(`${c.from} ${c.to}`)), 'Rolls MX28 is skipped');
   assert.ok(!DESK_CABLES.some((c) => /DC thru|DC extension/.test(`${c.from} ${c.cable}`)));
   assert.match(DESK_CABLES.find((c) => /^NightSky 9 V/.test(c.to))!.from, /strip A AC 3/);
   for (const s of [DESK_STRIP, DESK_STRIP_B]) assert.ok(s.x >= 0 && s.y >= 0 && s.x + s.w <= DESK.w && s.y + s.d <= DESK.d, 'strips are under the top');

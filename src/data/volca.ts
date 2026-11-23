@@ -625,8 +625,7 @@ export const SETUP_LANES: Lane[] = [
     nodes: [
       { label: 'Volca Keys + Bass (mono) + Drum (stereo)', gear: 'volca-drum' },
       { label: 'Korg Volca Mix', sub: 'mono 1 Keys · mono 2 Bass · stereo 3 Drum · DC OUT ×3', gear: 'volca-mix', link: '3.5 mm (included)', signal: 'stereo' },
-      { label: 'Rolls MX28 CH1', sub: 'with the Alesis on CH2 and the PC on CH3', gear: 'rolls-mx28', link: '2× RCA → 2× 1/4" TS', signal: 'stereo' },
-      { label: 'RC-505 INST 2 L/MONO + R', sub: 'GAIN LINE · STEREO LINK on · NS 0', gear: 'rc505', link: '2× 1/4" TS', signal: 'stereo' },
+      { label: 'RC-505 INST 2 L/MONO + R', sub: 'GAIN LINE · STEREO LINK on · NS 0', gear: 'rc505', link: '2× RCA → 2× 1/4" TS (owned)', signal: 'stereo' },
     ],
   },
 ];
@@ -645,7 +644,7 @@ export const SETUP_STEPS: { title: string; steps: string[] }[] = [
   {
     title: 'Each session',
     steps: [
-      'Power on: Volca Mix (which powers the Volcas), then the Volcas, the Rolls MX28, then the RC-505 with its volume down.',
+      'Power on: Volca Mix (which powers the Volcas), then the Volcas, then the RC-505 with its volume down.',
       'Volca VOLUMEs around noon, Mix faders down. Bring each fader up while it plays; the Drum lowest.',
       'Load what each Volca should play: a Drum program, a Bass memory, or an empty one on whichever the KeyStep will play.',
       'MC8 tempo (TAP or the song bank), then SYNTH GO. Everything starts together.',

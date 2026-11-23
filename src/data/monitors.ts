@@ -131,8 +131,8 @@ export const MONITOR_ROOM = {
     'Headphones (RC-505 PHONES) remain the place to judge stereo detail.',
   ],
   players: [
-    'The drummer sits much nearer the left speaker (the Alesis kit can stay on Rolls MX28 CH2 at the desk for loop recording, or move to Mix5 CH 4/5 on the shelf for short cables + Mix5 PHONES), and a third player (bass or vocals) sits very near the right. Each mostly hears one side.',
-    'For jams keep the important parts centred: RC-505 track pans centred, Rolls MX28 pans centred, Mix5 BAL centred.',
+    'The drummer sits much nearer the left speaker (the Alesis kit plugs straight into Mackie Mix5 CH 4/5 on the shelf with short 1/4" TS cables, or into a Tribit standalone), and a third player (bass or vocals) sits very near the right. Each mostly hears one side.',
+    'For jams keep the important parts centred: RC-505 track pans centred, Mix5 BAL centred.',
     `Level: it is roughly 12 dB louder at 3 ft from a speaker than at ${F.listenLeftFt} ft. Set the room level by what is comfortable for whoever is nearest a speaker.`,
     `Delay: sound takes about 1 ms per foot, so about 11–14 ms at ${F.listenLeftFt}–${F.listenRightFt} ft. That is like standing back from an amp.`,
   ],
