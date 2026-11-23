@@ -23,7 +23,7 @@ test('CleanBox gear entry carries the ART manual facts: RCA + 3.5 mm in, male XL
   assert.match(box.io!, /BALANCED IN 1 and 2 on female XLR/);
   assert.match(box.io!, /No 1\/4" jacks/);
   assert.match(box.power!, /7\.5–12 V, AC or DC, under 150 mA/);
-  assert.match(box.power!, /strip A AC 4/);
+  assert.match(box.power!, /strip B AC 4/);
   const s = box.settings!.join('\n');
   for (const f of ['maximum gain +21 dB unbalanced → balanced', '−6 dB balanced → unbalanced', 'Maximum input +21 dBu', '+21 dBu balanced, +15 dBu unbalanced', '100 kΩ unbalanced, 20 kΩ balanced', '117 W × 109 D × 47 H mm']) assert.ok(s.includes(f), f);
   assert.match(box.manual!.url, /^https:\/\/artproaudio\.com\/.*CleanBoxPro_Manual.*\.pdf$/);

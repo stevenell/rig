@@ -125,7 +125,7 @@ export const LOADS: Load[] = [
     mA: 300,
     basis: 'Strymon minimum supply rating; no published draw',
     uncertain: true,
-    supply: 'Own Strymon 9 V DC adapter (up to 667 mA) on One Beat strip A AC 3',
+    supply: 'Own Strymon 9 V DC adapter (660 mA, owned) on One Beat strip B AC 2 (on the desk)',
     note: 'On the synth desk behind the RC-505, off the board supply. Strymon: 9 V center-negative, 300 mA minimum, never above 9 V. Adapter picks under "Synth desk" (NightSky power).',
   },
   // ── XP5 (all 500 mA): on the telescoping section, under the left half ──
@@ -248,7 +248,7 @@ export const LOADS: Load[] = [
     mA: null,
     basis: '6 grounded AC outlets, 1875 W (13 A cord); USB 5 V / 3.1 A shared across 4 ports',
     supply: 'Wall outlet behind the synth desk\u2019s left end',
-    note: 'Strip A (board side): CS11, RC-505, NightSky adapter and the ART CleanBox adapter on AC; Spark LINK charging on USB. See "Mains and USB" below.',
+    note: 'Strip A (on the floor near the pedals, owned): CS11 IEC mains cord on AC 1; Spark LINK charging on USB-C 1; five spare AC outlets right by the board. See "Mains and USB" below.',
   },
   {
     device: 'one-beat-strip-b',
@@ -258,7 +258,7 @@ export const LOADS: Load[] = [
     mA: null,
     basis: 'Same model as strip A',
     supply: 'The same wall outlet as strip A (its other receptacle), never into strip A',
-    note: 'Strip B (synth desk, to buy): Volca Mix on AC; KeyStep and Thru5 WC on USB (frees Strip A for CS11, RC-505, NightSky, CleanBox & laptop).',
+    note: 'Strip B (up on the synth desk, owned): RC-505, NightSky, Volca Mix, ART CleanBox and laptop charger on AC; KeyStep and Thru5 WC on USB.',
   },
   {
     device: 'oraimo-s120',
@@ -277,7 +277,7 @@ export const LOADS: Load[] = [
     plug: 'Boss PSB-1U',
     mA: 1000,
     basis: 'Boss published draw (1.0 A with phantom, 0.9 A without)',
-    supply: 'Own Boss PSB-1U adapter (9 V, 2 A), plugged into One Beat strip A AC 2',
+    supply: 'Own Boss PSB-1U adapter (9 V, 2 A), plugged into One Beat strip B AC 1 on the desk',
     note: 'Draws 2× the biggest board output; Boss says use only the PSB-1U. Never on the CS11 or XP5.',
   },
   {
@@ -287,7 +287,7 @@ export const LOADS: Load[] = [
     plug: 'C7 (figure-8) mains cable',
     mA: null,
     basis: '45 W from the wall; internal Li-ion (13 h, recharge ≤ 3 h)',
-    supply: 'Selling: off the strips (its old outlet, strip A AC 4, now feeds the CleanBox adapter)',
+    supply: 'Selling: off the strips',
     note: 'No DC input at all. Replaced by the Kali LP-8 pair.',
   },
   {
@@ -297,7 +297,7 @@ export const LOADS: Load[] = [
     plug: 'Included external adapter (plug size not stated)',
     mA: 150,
     basis: 'ART manual V1.5: "7.5-12 V AC/DC, < 150 mA" (a ceiling, not a measured draw). The adapter\u2019s own rating is not published',
-    supply: 'Own included adapter, plugged into One Beat strip A AC 4',
+    supply: 'Own included adapter, plugged into One Beat strip B AC 4 on the desk (or strip A AC 2 near the pedals if bricks crowd)',
     note: 'Beside the RC-505. Use only the included adapter: its voltage, AC or DC, polarity and plug are not in the manual, so read the label before anything else goes near that jack. Never on the CS11 or XP5.',
   },
   {
@@ -501,7 +501,7 @@ export const LOADS: Load[] = [
     plug: 'included Korg adapter',
     mA: 300,
     basis: 'Korg: 300 mA for the mixer itself; its three DC OUT jacks share 800 mA for the Volcas',
-    supply: 'Its own included adapter on One Beat strip B AC 1',
+    supply: 'Its own included adapter on One Beat strip B AC 3 (on the desk)',
     note: 'One adapter for the mixer and all three Volcas.',
   },
 ];
@@ -512,7 +512,7 @@ export const SYNTH_POWER = {
   volcas: ['volca-keys', 'volca-bass', 'volca-drum'],
   /** Korg: the Volca Mix DC OUT jacks share 800 mA at 9 V. */
   dcOutLimit: 800,
-  why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. Strip A on the desk is already full (NightSky, RC-505, CleanBox, CS11 and laptop charger), so the synth rack gets Strip B (same One Beat model, under the desk centre-rear): Volca Mix adapter on AC 1, Thru5 WC on USB-A 1, KeyStep on USB-C 1.',
+  why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. Strip B (owned, up on the synth desk) powers everything on the desk: RC-505 on AC 1, NightSky on AC 2, Volca Mix on AC 3, CleanBox on AC 4 and laptop on AC 5, plus KeyStep on USB-C 1 and Thru5 WC on USB-A 1 (while Strip A sits on the floor near the pedals for the CS11).',
   pick: 'Korg Volca Mix (owned)',
   options: [
     {
@@ -540,7 +540,7 @@ export const SYNTH_POWER = {
   notes: [
     'Never a CS11 or XP5 output: those are center-negative. Every Volca, the Volca Mix and the KA-350 are center-positive.',
     'The Thru5 WC needs only 20 mW: any USB port works. Avoid USB power banks with auto-off.',
-    'Strip B (a second One Beat OB6W3C) is the one mains buy for the desk: see "Mains and USB".',
+    'Both One Beat OB6W3C strips are owned: Strip A near the pedals, Strip B up on the synth desk (see "Mains and USB").',
     'USB → 9 V boost cables exist, but each Volca would need its own (the Drum wants 344 mA), and USB chargers are a common source of whine. Not recommended here.',
     'Draws for the Keys and Bass are budgeted, not measured. A USB-style inline meter on the DC side, or a multimeter, settles it.',
   ],
@@ -643,25 +643,24 @@ export interface StripPlan {
 const spare = (id: string, port: string, kind: StripPortKind, what = 'Spare'): StripPort => ({ id, port, kind, what });
 
 /**
- * Two strips under the desktop, both into the wall outlet behind the desk's left end.
- * A (board side) takes everything at the left end: the board's CS11 lead, the RC-505,
- * the NightSky and the ART CleanBox. B (centre rear, under the rack) takes the rack and
- * the KeyStep, so no desk cord crosses the desk. The Kalis left the strips in Nov 2026
- * when they moved to a shelf across the room (different outlets from the rig; whether they share one: to confirm).
+ * Two owned One Beat OB6W3C strips, both plugged into the same wall outlet behind the desk's left end.
+ * Strip A sits on the floor near the pedals (CS11 IEC + Spark LINK charging, with 5 spare AC outlets).
+ * Strip B sits up on the synth desk (RC-505, NightSky, Volca Mix, CleanBox, laptop charger, KeyStep & Thru5).
+ * The Kalis left the strips in Nov 2026 when they moved to a shelf across the room.
  */
 export const STRIPS: StripPlan[] = [
   {
     id: 'a',
-    label: 'Strip A: board side',
+    label: 'Strip A: near the pedals',
     device: 'one-beat-strip',
     status: 'owned',
-    where: 'Under the desktop, left rear corner (board side), outlets facing the board: right above the wall outlet.',
+    where: 'On the floor behind/beside the pedalboard, right near the CS11 IEC inlet and the wall outlet.',
     ports: [
-      { id: 'a-ac1', port: 'AC 1', kind: 'AC', device: 'truetone-cs11', what: 'CS11 IEC mains cord → CS11 inlet (back panel, at the board\u2019s rear edge beside the MOD 2)', watts: 30, note: 'Estimate: 2.6 A × 9 V at about 85% efficiency, rounded up. The only 3-pin (grounded) load: the strip\u2019s outlets are 3-pin, Steven to confirm the wall outlet is grounded.' },
-      { id: 'a-ac2', port: 'AC 2', kind: 'AC', device: 'rc505', what: 'Boss PSB-1U adapter (RC-505, front left of the desk)', watts: 10, note: '1.0 A at 9 V. A brick: put it on a face of its own.' },
-      { id: 'a-ac3', port: 'AC 3', kind: 'AC', device: 'nightsky', what: 'Strymon 9 V DC adapter → NightSky (behind the RC-505)', watts: 4, note: '9 V center-negative, 300 mA minimum (Strymon); the Strymon adapter gives up to 667 mA. About 3 W.' },
-      { id: 'a-ac4', port: 'AC 4', kind: 'AC', device: 'cleanbox', what: 'ART CleanBox adapter (the CleanBox sits beside the RC-505)', watts: 3, note: 'Under 150 mA at 7.5–12 V (ART): under 2 W at the box, 3 W budgeted. A brick: a face of its own. Was the left Kali, which moved out into the room.' },
-      spare('a-ac5', 'AC 5', 'AC', 'Laptop charger (on desk; currently shares Strip A with RC-505, NightSky & Volca Mix)'),
+      { id: 'a-ac1', port: 'AC 1', kind: 'AC', device: 'truetone-cs11', what: 'CS11 IEC mains cord → CS11 inlet (back panel, at the board\u2019s rear edge beside the MOD 2)', watts: 30, note: 'Estimate: 2.6 A × 9 V at about 85% efficiency, rounded up. Short floor run — does not move with the sit/stand desk.' },
+      spare('a-ac2', 'AC 2', 'AC', 'Spare: overflow for CleanBox adapter or DBA Echo Master 9 V brick'),
+      spare('a-ac3', 'AC 3', 'AC'),
+      spare('a-ac4', 'AC 4', 'AC'),
+      spare('a-ac5', 'AC 5', 'AC'),
       spare('a-ac6', 'AC 6', 'AC'),
       { id: 'a-usbc1', port: 'USB-C 1', kind: 'USB-C', device: 'spark-link', what: 'Spark LINK charging, one set at a time', mA: 1000, use: 'charging', note: '5 V / 1 A. The second set charges on the oraimo.' },
       spare('a-usbc2', 'USB-C 2', 'USB-C', 'Spare: phone top-ups'),
@@ -669,55 +668,55 @@ export const STRIPS: StripPlan[] = [
       spare('a-usba2', 'USB-A 2', 'USB-A'),
     ],
     capacity: [
-      'AC: about 47 W rig load (CS11 30, RC-505 10, NightSky 4, CleanBox 3, plus laptop charger on AC 5) of about 1560 W (13 A cord).',
+      'AC: about 30 W (CS11 30) of about 1560 W (13 A cord). Five outlets spare right by the board.',
       'USB: 1 A while a Spark LINK set charges, of the shared 3.1 A.',
     ],
   },
   {
     id: 'b',
-    label: 'Strip B: synth desk',
+    label: 'Strip B: on the synth desk',
     device: 'one-beat-strip-b',
-    status: 'planned',
-    where: 'Under the desktop, centre rear (behind the RC-505\u2019s right end, under the rack\u2019s left edge), outlets facing down and right. Its 5 ft cord runs about 40 cm left to the same wall outlet as strip A.',
+    status: 'owned',
+    where: 'Up on the FlexiSpot EN1 synth desk. Its 5 ft cord drops to the same wall outlet as Strip A (leave 50 cm slack for sit/stand travel).',
     ports: [
-      { id: 'b-ac1', port: 'AC 1', kind: 'AC', device: 'volca-mix', what: 'Volca Mix adapter: the Mix and, through its DC OUT, all three Volcas (moves off Strip A once Strip B arrives)', watts: 10, note: '300 mA + up to 800 mA at 9 V.' },
-      spare('b-ac2', 'AC 2', 'AC'),
-      spare('b-ac3', 'AC 3', 'AC', 'Spare: fallback for CleanBox or laptop charger if Strip A bricks crowd'),
-      spare('b-ac4', 'AC 4', 'AC', 'Spare: a 4th Volca\u2019s adapter or a pedal on the rack spare slots'),
-      spare('b-ac5', 'AC 5', 'AC'),
-      spare('b-ac6', 'AC 6', 'AC'),
+      { id: 'b-ac1', port: 'AC 1', kind: 'AC', device: 'rc505', what: 'Boss PSB-1U adapter → RC-505mkII (two-piece cord with slim AC plug)', watts: 10, note: '1.0 A at 9 V.' },
+      { id: 'b-ac2', port: 'AC 2', kind: 'AC', device: 'nightsky', what: 'Strymon 9 V DC adapter (660 mA, owned) → NightSky', watts: 4, note: '9 V center-negative, 300 mA minimum.' },
+      { id: 'b-ac3', port: 'AC 3', kind: 'AC', device: 'volca-mix', what: 'Volca Mix 9 V adapter: powers the Mix and, through its DC OUT, all three Volcas', watts: 10, note: '300 mA + up to 800 mA at 9 V (center-POSITIVE).' },
+      { id: 'b-ac4', port: 'AC 4', kind: 'AC', device: 'cleanbox', what: 'ART CleanBox adapter (or move to Strip A AC 2 on the floor if bricks crowd Strip B)', watts: 3, note: 'Under 150 mA at 7.5–12 V (ART).' },
+      spare('b-ac5', 'AC 5', 'AC', 'Laptop charger (on the desk)'),
+      spare('b-ac6', 'AC 6', 'AC', 'Spare: FlexiSpot EN1 motor cord or pedal on Volca Mix loop'),
       { id: 'b-usbc1', port: 'USB-C 1', kind: 'USB-C', device: 'keystep37', what: 'KeyStep 37 mk2, 2 m USB-C ↔ USB-C cable', mA: 500, use: 'live', note: 'Arturia rates it 5 V 500 mA. If it stays dark on C-to-C, use its included USB-C → USB-A cable on USB-A 2.' },
-      { id: 'b-usba1', port: 'USB-A 1', kind: 'USB-A', device: 'midi-thru5', what: 'CME Thru5 WC (its included cable, up into the rack)', mA: 4, use: 'live', note: '20 mW.' },
+      { id: 'b-usba1', port: 'USB-A 1', kind: 'USB-A', device: 'midi-thru5', what: 'CME Thru5 WC (its included cable)', mA: 4, use: 'live', note: '20 mW.' },
       spare('b-usbc2', 'USB-C 2', 'USB-C'),
       spare('b-usba2', 'USB-A 2', 'USB-A', 'Spare: short phone top-ups while the KeyStep runs'),
     ],
     capacity: [
-      'AC: about 10 W (Volca Mix 10) of about 1560 W. Five outlets spare so bricks have plenty of room.',
+      'AC: about 27 W rig load (RC-505 10, NightSky 4, Volca Mix 10, CleanBox 3, plus laptop charger on AC 5) of about 1560 W.',
       'USB: about 0.5 A live (KeyStep 0.5, Thru5 0.004) of the shared 3.1 A.',
     ],
   },
 ];
 
 export const STRIP_NOTES: { buy: string[]; grounding: string[]; cautions: string[]; mounting: string[] } = {
-  buy: ['Strip B: a second One Beat OB6W3C (same model as strip A), about $15–25 on Amazon (price varies; check it is the 6-outlet, 2× USB-C + 2× USB-A version).'],
+  buy: [],
   grounding: [
-    'Plug both strips into the same wall outlet behind the desk (its two receptacles), or at least outlets on the same circuit: never one on a circuit from another room. Two ground points a long way apart are the classic hum loop through the audio cables: everything from the board to the RC-505 and the CleanBox is joined by unbalanced leads, and the Volca Mix on strip B feeds the RC-505 on strip A.',
+    'Plug both strips into the same wall outlet behind the desk (its two receptacles), or at least outlets on the same circuit: never one on a circuit from another room. Two ground points a long way apart are the classic hum loop through the audio cables: everything from the board (Strip A) to the NightSky, Volca Mix, RC-505 and CleanBox (Strip B) is joined by unbalanced leads.',
     'The Kalis are the one exception. Since Nov 2026 they stand on a shelf on the opposite side of the room, fed from the ART CleanBox over balanced XLR, so they plug into grounded wall outlets over there, different from the rig\u2019s, even on another circuit. Preferably both speakers on one outlet (to confirm). A balanced input cancels most of the hum that an unbalanced one would pick up between two grounds. The CleanBox is not an isolator, though: if a speaker hums, follow the steps on the Kali gear page. Never lift a mains ground pin to cure it.',
     'Never plug strip B into strip A (or either into an extension cord or the oraimo). One Beat\u2019s FAQ: "Never connect strip-to-strip"; daisy-chaining defeats the surge protection and the breaker, and UL listings forbid it.',
-    'The two strips carry about 60 W (about 180 W for the whole rig with the Kalis, budgeted at 60 W each on their own outlets), far under one 15 A circuit, so sharing the outlet is not a load problem. Some safety guides ask for one strip per duplex outlet: if the room has another grounded outlet on the same circuit within reach, that is just as good.',
+    'The two strips carry about 60 W rig load (about 180 W for the whole room with the Kalis, budgeted at 60 W each on their own outlets), far under one 15 A circuit, so sharing the outlet is not a load problem.',
   ],
   cautions: [
     'Port resets: the One Beat\u2019s ports are plain 5 V with no negotiation; what they do on overload is not documented. Test once: start a KeyStep sequence, then plug a phone into strip B USB-A 2.',
-    'Noise and ground: the KeyStep and Thru5 reach the Volcas only over 5-pin MIDI, which is opto-isolated at every receiver, so USB power cannot form a ground loop through them. With both strips on one outlet the board, the desk and the RC-505 still have one ground point; the Kalis, on balanced XLR, are the exception (see Grounding).',
-    'Cord reach: 5 ft (1.5 m) each. The wall outlet is behind the desk\u2019s left (board) end; the desk travels up to 121 cm, so check both cords still hang loose at full height (strip B\u2019s runs about 40 cm further). No extension cord in front of either.',
-    'Two switches: power up strip B (Volca Mix, Volcas), then strip A (board, NightSky, RC-505 with its volume down, CleanBox), then the Kalis at their own switches, last. Off in reverse: Kalis first, so nothing thumps through them when a strip goes off. Or leave both strips on and use each device\u2019s own switch.',
+    'Noise and ground: the KeyStep and Thru5 reach the Volcas only over 5-pin MIDI, which is opto-isolated at every receiver, so USB power cannot form a ground loop through them. With both strips on one outlet the board and the desk share one ground point; the Kalis, on balanced XLR, are the exception (see Grounding).',
+    'Cord reach: 5 ft (1.5 m) each. Strip A sits on the floor near the pedals so it never moves; Strip B sits up on the sit/stand desk (up to 121 cm), so check Strip B\u2019s 5 ft cord hangs loose at full standing height into the wall outlet.',
+    'Two switches: power up strip A (board) and strip B (Volcas, NightSky, RC-505 with its volume down, CleanBox), then the Kalis at their own switches, last. Off in reverse: turn Mix5 MAIN MIX down or Kalis off first, so nothing thumps through them when Strip B goes off.',
     'Spare-port caution: some buyers report the USB ports dying after months. If the KeyStep goes dark, try strip B USB-A 2 with its USB-A cable, then strip A, then any 5 V phone charger.',
   ],
   mounting: [
-    'Strip A: two screws in the keyholes under the FlexiSpot EN1 top at the left rear corner (board side), outlets facing the board; screws no longer than about 16 mm (5/8") in the 25 mm top. Strip B the same way, centre rear under the rack\u2019s left edge. Both ride with the desk; their cords drop to the wall outlet behind the left end.',
-    'Bricks on different faces: on A the PSB-1U, the Strymon adapter, the CleanBox adapter and the laptop charger spread across its three faces, with the CS11 IEC cord beside one of them; on B the Volca Mix adapter has plenty of space (and can take the CleanBox or laptop brick if Strip A is crowded). The outlets are 1.6" apart; test-fit before screwing them up.',
-    'CS11 lead: from strip A AC 1 under the desk top down to the floor behind the board and straight into the CS11\u2019s IEC inlet, which faces out the rear edge next to the MOD 2: about 1.5–1.8 m with 50 cm of slack for the desk travel (a 6 ft grounded IEC cord if the CS11\u2019s is shorter). Tie it to the rear rail with a strain-relief loop 5–10 cm from the inlet. The MOD IEC thru is spare.',
-    'Mains away from feet and signal: every mains lead runs behind the board and the desk, never across the front where you stand. Leads that leave the moving desk (the CS11 lead, both wall cords, and the two XLR runs from the CleanBox to the Kalis) get about 50 cm of slack in one loose loop at the rear. Cross audio/MIDI at 90° if you must. The long XLR runs follow the edge of the room: away from mains cords and adapters, and spare length coiled loosely, not on a strip or an adapter.',
+    'Strip A sits on the floor near the pedals (behind the board\u2019s rear edge), so the CS11 IEC mains cord plugs straight in with no moving-desk slack needed. Strip B sits up on the FlexiSpot EN1 synth desk (or screwed under the desktop with 16 mm max keyhole screws if you ever want it hidden).',
+    'Bricks on Strip B: the RC-505 PSB-1U and laptop charger use slim AC plugs (inline bricks), while the Strymon 9 V, Volca Mix 9 V and CleanBox wall-warts take one of the three faces each. If a wall-wart crowds Strip B, move the CleanBox adapter down to Strip A AC 2.',
+    'CS11 lead: short direct run on the floor from Strip A AC 1 straight into the CS11\u2019s IEC inlet at the board\u2019s rear edge next to the MOD 2, with a strain-relief loop tied to the rear rail. The MOD IEC thru is spare.',
+    'Mains away from feet and signal: every mains lead runs behind the board and the desk, never across the front where you stand. Leads that leave the moving desk (MOD 2 audio/MIDI leads, Strip B\u2019s wall cord, and the two XLR runs from the CleanBox to the Kalis) get about 50 cm of slack in one loose loop at the rear. Cross audio/MIDI at 90° if you must.',
     'Unplug both strip cords from the wall when packing up, and never coil mains in with the guitar cables.',
   ],
 };
@@ -830,9 +829,9 @@ export function powerWarnings(nameOf: (device: string) => string = (d) => d): st
   if (s.used > CS11.labelTotal) w.push(`CS11 + XP5 together draw ${s.used} mA, over the CS11\u2019s ${CS11.labelTotal} mA: Truetone does not say whether the XP5 load counts against it.`);
   w.push(
     'MC8 Pro needs at least 500 mA (600 mA with the relay ports, which are unused): CS11 output 1. Never a 250 mA output.',
-    'LVX, ACS1 and POG3 publish only "300 mA minimum" supply ratings (POG3: a 300 mA draw), so they take XP5 outputs 2–4 at 500 mA, nearest them on the left. The NightSky (300 mA minimum) is on the synth desk on its own Strymon 9 V adapter (strip A AC 3), so CS11 output 2 is free (lent to the Lost + Found for its trial from 2026-11-16; it is not in the table or the totals). The Ridge and Moho (250 mA minimum, 300 recommended) are on CS11 outputs 11 and 10 at 500 mA, and the Elipse on XP5 5: every Kernom has a 500 mA output.',
+    'LVX, ACS1 and POG3 publish only "300 mA minimum" supply ratings (POG3: a 300 mA draw), so they take XP5 outputs 2–4 at 500 mA, nearest them on the left. The NightSky (300 mA minimum) is on the synth desk on its own Strymon 9 V adapter (strip B AC 2), so CS11 output 2 is free (lent to the Lost + Found for its trial from 2026-11-16; it is not in the table or the totals). The Ridge and Moho (250 mA minimum, 300 recommended) are on CS11 outputs 11 and 10 at 500 mA, and the Elipse on XP5 5: every Kernom has a 500 mA output.',
     'DIP switches for CS11 outputs 3–6 must all be OFF (9 V). The HM300 and tuner sit on outputs 3–4 (5–6 are spare), and the NightSky/Ridge are 9 V maximum.',
-    'RC-505mkII draws about 1 A: its own PSB-1U only (on One Beat strip A AC 2). The Kali monitors are mains (IEC), on wall outlets across the room from the rig. The ART CleanBox runs on its own included adapter (strip A AC 4). VT-12 is a 3 V device. The KeyStep 37 mk2 is USB-C only and the Alesis module is center-positive: none of these go on the board supply. The Volcas are center-positive too: they live on the synth desk (see "Synth desk" below).',
+    'RC-505mkII draws about 1 A: its own PSB-1U only (on One Beat strip B AC 1 on the desk). The Kali monitors are mains (IEC), on wall outlets across the room from the rig. The ART CleanBox runs on its own included adapter (strip B AC 4). VT-12 is a 3 V device. The KeyStep 37 mk2 is USB-C only and the Alesis module is center-positive: none of these go on the board supply. The Volcas are center-positive too: they live on the synth desk (see "Synth desk" below).',
     `${s.outputsFree} outputs are free for new pedals (${ALL_OUTPUTS.filter((o) => !outputUse(o.id).loads.length).map((o) => `${o.unit} ${o.n} (${o.mA} mA)`).join(', ')}).`,
     'Bass corner power is UNKNOWN but separate: the second GTP7000 and the Fig Fumb are not on the board supply. See "Bass corner" below.',
   );

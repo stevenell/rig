@@ -85,7 +85,7 @@ const rows = [
       <dt>Board</dt><dd>{BOARD.name} ({BOARD.w} × {BOARD.d} mm), model PW-XPNDPB-02</dd>
       <dt>Supply</dt><dd><strong>{SUPPLY.name}</strong> · {SUPPLY.outputs} · <a href="/power">mA budget →</a></dd>
       <dt>Load</dt><dd>CS11 {load.cs11} of {load.cs11Limit} mA · XP5 {load.xp5} of {load.xp5Limit} mA · {load.total} mA together ({totalPct}% of CS11){loadAll.total !== load.total && <> · {loadAll.total} mA w/ optional</>}</dd>
-      <dt id="strip">Mains</dt><dd>CS11 IEC cord (1.5–1.8 m, leave 50 cm slack) → <a href="/power#strip">One Beat Strip A AC 1</a> under the synth desk.</dd>
+      <dt id="strip">Mains</dt><dd>CS11 IEC cord → <a href="/power#strip">One Beat Strip A AC 1</a> on the floor right behind the board.</dd>
     </dl>
     <div class="meter" style="margin-top:10px"><i style={`width:${Math.min(100, totalPct)}%`} /></div>
   </div>

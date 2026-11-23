@@ -25,7 +25,7 @@ import {
   stripUsbLoad,
   synthDcLoad,
 } from '../data/power';
-import { DESK, DESK_LAYOUT, DESK_PLACEMENT, DESK_RACK, DESK_SIT_STAND, DESK_STRIP, DESK_STRIP_B } from '../data/desk';
+import { DESK, DESK_LAYOUT, DESK_PLACEMENT, DESK_RACK, DESK_SIT_STAND, DESK_STRIP_B } from '../data/desk';
 
 const name = (id: string) => {
   const g = gearById(id);
@@ -113,9 +113,10 @@ const units = [
     ))
   }
 
-  <h2 id="strip">Under-desk strips: One Beat A &amp; B</h2>
+  <h2 id="strip">Mains &amp; USB strips: One Beat A (near pedals) &amp; B (on desk)</h2>
   <p class="muted">
-    Both strips screw under the synth desktop and plug into the <strong>same wall outlet</strong> behind the desk’s left end (never daisy-chained).
+    Both One Beat OB6W3C strips are owned and plug into the <strong>same wall outlet</strong> behind the desk’s left end (never daisy-chained):
+    <strong>Strip A</strong> sits on the floor near the pedals (CS11 + Spark LINK), and <strong>Strip B</strong> sits up on the synth desk.
     The speaker shelf across the room (<a href="/gear/mackie-mix5">Mackie Mix5</a> + <a href="/gear/kali-lp8">Kalis</a>) uses its own grounded shelf outlet because the 50 ft XLR feed is balanced.
   </p>
   <div class="grid">
@@ -154,18 +155,16 @@ const units = [
 
   <h2 id="desk">Synth desk scale layout</h2>
   <p class="muted">
-    <a href={`/gear/${DESK.gear}`}>{DESK.name}</a> top view to scale (wall at top, board to the left; dashed = under-desk strips A/B or suggested CleanBox spot).
+    <a href={`/gear/${DESK.gear}`}>{DESK.name}</a> top view to scale (wall at top, board + Strip A on the floor to the left; Strip B sits at the rear of the desk).
     Desk cables &amp; connections: <a href="/hookup?zone=desk">Hookup Map (Synth desk) →</a>
   </p>
   <div class="card" style="padding:8px">
     <svg viewBox={`${-deskPad - sidePad} ${-deskPad - 18} ${DESK.w + deskPad * 2 + sidePad * 2} ${DESK.d + deskPad * 2 + 18}`} role="img" aria-label="Synth desk layout" style="width:100%;height:auto;display:block;font-family:inherit">
       <text x={DESK.w / 2} y="-10" fill="var(--muted)" font-size="16" text-anchor="middle">wall (outlet behind the desk)</text>
       <rect x="0" y="0" width={DESK.w} height={DESK.d} rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="3" />
-      <text x="-8" y={DESK.d - 20} fill="var(--muted)" font-size="15" text-anchor="end">← board</text>
-      <rect x={DESK_STRIP.x} y={DESK_STRIP.y} width={DESK_STRIP.w} height={DESK_STRIP.d} fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4"><title>One Beat strip A under the desktop, left rear (board side)</title></rect>
-      <rect x={DESK_STRIP_B.x} y={DESK_STRIP_B.y} width={DESK_STRIP_B.w} height={DESK_STRIP_B.d} fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="5 4"><title>One Beat strip B (to buy) under the desktop, centre rear</title></rect>
-      <text x={DESK_STRIP.x + DESK_STRIP.w / 2} y={DESK_STRIP.y + DESK_STRIP.d / 2} fill="var(--warn)" font-size="16" text-anchor="middle" dominant-baseline="middle">A</text>
-      <text x={DESK_STRIP_B.x + DESK_STRIP_B.w / 2} y={DESK_STRIP_B.y + DESK_STRIP_B.d / 2} fill="var(--warn)" font-size="16" text-anchor="middle" dominant-baseline="middle">B</text>
+      <text x="-8" y={DESK.d - 20} fill="var(--muted)" font-size="15" text-anchor="end">← board &amp; Strip A</text>
+      <rect x={DESK_STRIP_B.x} y={DESK_STRIP_B.y} width={DESK_STRIP_B.w} height={DESK_STRIP_B.d} fill="var(--surface-2)" stroke="var(--warn)" stroke-width="2"><title>One Beat Strip B (owned) on the synth desk</title></rect>
+      <text x={DESK_STRIP_B.x + DESK_STRIP_B.w / 2} y={DESK_STRIP_B.y + DESK_STRIP_B.d / 2} fill="var(--warn)" font-size="15" font-weight="600" text-anchor="middle" dominant-baseline="middle">Strip B</text>
       <a href={`/gear/${DESK_RACK.gear}`}><rect x={DESK_RACK.x} y={DESK_RACK.y} width={DESK_RACK.w} height={DESK_RACK.d} rx="6" fill="var(--surface-2)" fill-opacity="0.45" stroke="var(--line)" stroke-width="2"><title>{`${DESK_RACK.label}: about ${DESK_RACK.w} × ${DESK_RACK.d} mm`}</title></rect></a>
       {
         DESK_LAYOUT.map((i) => {
@@ -211,7 +210,7 @@ const units = [
     <summary>Sub-rig power notes (Volcas, NightSky, Vocal, Bass corner &amp; spare oraimo)</summary>
     <ul class="tight" style="margin-top:8px">
       <li><strong>Volcas + Thru5:</strong> {SYNTH_POWER.why} (~{synthDc} mA of {SYNTH_POWER.dcOutLimit} mA Volca Mix DC budget; center-POSITIVE — never use CS11 cables!).</li>
-      <li id="nightsky-power"><strong>Desk NightSky:</strong> {NIGHTSKY_POWER.spec} Pick: <strong>{NIGHTSKY_POWER.pick}</strong> on Strip A AC 3.</li>
+      <li id="nightsky-power"><strong>Desk NightSky:</strong> {NIGHTSKY_POWER.spec} Powered by its owned <strong>{NIGHTSKY_POWER.pick}</strong> (660 mA) on Strip B AC 2.</li>
       <li id="vocal"><strong>Vocal stand:</strong> {VOCAL_POWER.why}</li>
       <li id="bass-rig"><strong>Bass corner ({bassDraw} mA total, {BASS_RIG_POWER.status}):</strong> {BASS_RIG_POWER.why} Target: {BASS_RIG_POWER.supplyTarget}.</li>
       <li id="oraimo"><strong>oraimo S120 (spare):</strong> {ORAIMO_SPARE.why}</li>

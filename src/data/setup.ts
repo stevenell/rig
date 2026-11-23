@@ -252,7 +252,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
           'The LVX takes its board spot; the NightSky goes on the desk next to the RC-505.',
           'Audio: patch bay MOD 2 B/C (LVX L/R) → 3 m leads → NightSky LEFT IN + RIGHT IN. LEFT OUT + RIGHT OUT → 2 short TS → RC-505 INST 1 L/R.',
           'INPUT switch (rear): INST. LINE if it clips: the ACS1 and LVX feed it hotter than a guitar.',
-          'Power: its own Strymon 9 V adapter (9 V center-negative, 300 mA min) on One Beat strip A AC 3. Never a higher-voltage supply.',
+          'Power: its own Strymon 9 V adapter (9 V center-negative, 660 mA, owned) on One Beat strip B AC 2 on the desk. Never a higher-voltage supply.',
           'MIDI: patch bay MIDI 1 → 3 m DIN → NightSky MIDI IN; NightSky MIDI OUT → short DIN → RC-505 MIDI IN. PRESET 6 red (Through, next steps), or the RC-505 and KeyStep get nothing.',
           'EXP jack: empty. The Hotone is on MC8 Omniport 4 (Expression pedals below).',
         ],
