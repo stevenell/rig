@@ -101,6 +101,57 @@ export class AudioEngine {
     osc.start(t);
     osc.stop(t + 0.06);
   }
+
+  /** Haunting music-box / celesta bell chime for melodies so they cut cleanly over guitar. */
+  playBell(midi: number, when = 0, gain = 0.44, holdSec = 1.9): void {
+    const ctx = this.ensure();
+    const t = when || ctx.currentTime;
+    const f = midiToFreq(midi);
+
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.linearRampToValueAtTime(gain, t + 0.004);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + holdSec);
+    out.connect(this.master!);
+
+    // Warm fundamental + eerie slight detune shimmer
+    const o1 = ctx.createOscillator();
+    o1.type = "triangle";
+    o1.frequency.setValueAtTime(f, t);
+
+    const o2 = ctx.createOscillator();
+    o2.type = "sine";
+    o2.frequency.setValueAtTime(f * 1.0035, t);
+    const g2 = ctx.createGain();
+    g2.gain.value = 0.45;
+
+    // Metallic music-box tine ping on the attack
+    const tine = ctx.createOscillator();
+    tine.type = "sine";
+    tine.frequency.setValueAtTime(f * 3.0, t);
+    const gTine = ctx.createGain();
+    gTine.gain.setValueAtTime(0.28, t);
+    gTine.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+
+    o1.connect(out);
+    o2.connect(g2);
+    g2.connect(out);
+    tine.connect(gTine);
+    gTine.connect(out);
+
+    o1.start(t);
+    o2.start(t);
+    tine.start(t);
+    const end = t + holdSec + 0.05;
+    o1.stop(end);
+    o2.stop(end);
+    tine.stop(t + 0.25);
+  }
+
+  playVoice(voice: "pluck" | "box", midi: number, when = 0, gain = 0.54): void {
+    if (voice === "box") this.playBell(midi, when, gain * 0.82);
+    else this.playNote(midi, when, gain);
+  }
 }
 
 export type StepFn = (time: number) => void;
@@ -133,11 +184,11 @@ export class Sequencer {
     this.secondsPerStep = secondsPerStep;
   }
 
-  start(): void {
+  start(startTime?: number): void {
     if (this.timer !== null || this.stepsPerLoop === 0) return;
     const ctx = this.engine.ensure();
     this.current = 0;
-    this.nextTime = ctx.currentTime + 0.08;
+    this.nextTime = startTime ?? ctx.currentTime + 0.08;
     const tick = () => {
       const ctx2 = this.engine.ensure();
       while (this.nextTime < ctx2.currentTime + this.lookahead) {
@@ -163,5 +214,127 @@ export class Sequencer {
       this.timer = null;
     }
     if (this.onStep) this.onStep(-1);
+  }
+}
+
+export interface ScheduledMelodyNote {
+  midi: number;
+  offsetBeats: number;
+  durationBeats: number;
+}
+
+/**
+ * Continuous beat-horizon lookahead looper for tapped or preset melodies.
+ * Preserves exact unquantized tap feel AND scales cleanly with live BPM changes.
+ */
+export class MelodyLooper {
+  private engine: AudioEngine;
+  private notes: ScheduledMelodyNote[] = [];
+  private loopBeats = 4;
+  bpm = 96;
+  voice: "pluck" | "box" = "box";
+  clickOnBeat = false;
+  onNote: ((index: number, midi: number | null) => void) | null = null;
+  onBeat: ((beatInLoop: number, loopBeats: number) => void) | null = null;
+
+  private timer: number | null = null;
+  private uiTimers: number[] = [];
+  private scannedTime = 0;
+  private scannedBeat = 0;
+  private lookahead = 0.12;
+
+  constructor(engine: AudioEngine) {
+    this.engine = engine;
+  }
+
+  get playing(): boolean {
+    return this.timer !== null;
+  }
+
+  setClip(notes: ScheduledMelodyNote[], loopBeats: number): void {
+    this.notes = notes;
+    this.loopBeats = Math.max(1, loopBeats);
+  }
+
+  start(startTime?: number): void {
+    if (this.timer !== null || this.notes.length === 0) return;
+    const ctx = this.engine.ensure();
+    this.scannedTime = startTime ?? ctx.currentTime + 0.08;
+    this.scannedBeat = 0;
+
+    const tick = () => {
+      const ctx2 = this.engine.ensure();
+      const horizonTime = ctx2.currentTime + this.lookahead;
+      if (horizonTime <= this.scannedTime) return;
+
+      const secPerBeat = 60 / Math.max(30, this.bpm);
+      const a = this.scannedBeat;
+      const b = a + (horizonTime - this.scannedTime) / secPerBeat;
+      const L = this.loopBeats;
+
+      const firstCycle = Math.floor(a / L);
+      const lastCycle = Math.floor(b / L);
+
+      for (let c = firstCycle; c <= lastCycle; c++) {
+        for (let i = 0; i < this.notes.length; i++) {
+          const n = this.notes[i];
+          const octOffset = n.offsetBeats % L;
+          const absBeat = c * L + octOffset;
+          if (absBeat >= a && absBeat < b) {
+            const when = this.scannedTime + (absBeat - a) * secPerBeat;
+            const holdSec = Math.max(0.35, Math.min(3.2, n.durationBeats * secPerBeat * 1.15));
+            if (this.voice === "box") {
+              this.engine.playBell(n.midi, when, 0.44, holdSec);
+            } else {
+              this.engine.playNote(n.midi, when, 0.56);
+            }
+            if (this.onNote) {
+              const idx = i;
+              const midi = n.midi;
+              const delay = Math.max(0, (when - ctx2.currentTime) * 1000);
+              const tid = window.setTimeout(() => {
+                if (this.playing && this.onNote) this.onNote(idx, midi);
+              }, delay);
+              this.uiTimers.push(tid);
+            }
+          }
+        }
+      }
+
+      // Quarter-note pulse (metronome click + progress readout)
+      for (let q = Math.ceil(a - 1e-9); q < b; q++) {
+        if (q < a) continue;
+        const when = this.scannedTime + (q - a) * secPerBeat;
+        const beatInLoop = ((q % L) + L) % L;
+        if (this.clickOnBeat) {
+          this.engine.click(when, Math.round(beatInLoop) % 4 === 0);
+        }
+        if (this.onBeat) {
+          const delay = Math.max(0, (when - ctx2.currentTime) * 1000);
+          const tid = window.setTimeout(() => {
+            if (this.playing && this.onBeat) this.onBeat(beatInLoop, L);
+          }, delay);
+          this.uiTimers.push(tid);
+        }
+      }
+
+      if (this.uiTimers.length > 64) this.uiTimers.splice(0, this.uiTimers.length - 32);
+      this.scannedBeat = b;
+      this.scannedTime = horizonTime;
+    };
+
+    tick();
+    this.timer = window.setInterval(tick, 25);
+  }
+
+  stop(): void {
+    if (this.timer !== null) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+    for (const id of this.uiTimers) clearTimeout(id);
+    this.uiTimers = [];
+    if (this.onNote) this.onNote(-1, null);
+    if (this.onBeat) this.onBeat(-1, this.loopBeats);
   }
 }

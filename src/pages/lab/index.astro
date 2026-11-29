@@ -96,6 +96,76 @@ import '../../styles/lab.css';
         <div id="shapesArea" class="shapes"></div>
       </section>
 
+      <section class="card span-3" id="melody-card">
+        <div class="card-head row">
+          <div>
+            <h2>Melody recorder &amp; looper <span id="melStatus" class="mel-status"></span></h2>
+            <p class="hint">
+              Hit <b>● Record</b> and tap the scale pads (keys <b>1–0</b>) or any fretboard dot, then hit <b>↻ Loop now</b> on the beat to loop it and play guitar over it — or paste a note list and tap out its rhythm with <b>Spacebar</b>.
+            </p>
+          </div>
+          <div class="mel-actions">
+            <button id="melRecBtn" class="btn rec-btn" type="button">● Record</button>
+            <button id="melRhythmBtn" class="btn" type="button" title="Tap the rhythm of the current note list with one button or Spacebar">🥁 Tap rhythm</button>
+            <button id="melPlayBtn" class="btn primary" type="button">▶ Loop melody</button>
+            <button id="melStopBtn" class="btn" type="button">■ Stop</button>
+          </div>
+        </div>
+
+        <div class="mel-toolbar">
+          <div class="mel-presets" id="melPresets"></div>
+          <div class="mel-opts">
+            <label class="metro" title="Sound used for the looping melody">
+              Tone
+              <select id="melVoice" class="select small-select">
+                <option value="box" selected>Music box (cuts through)</option>
+                <option value="pluck">Plucked guitar</option>
+              </select>
+            </label>
+            <label class="metro" title="Also play Your Progression chords underneath when looping the melody">
+              <input type="checkbox" id="melWithChords" checked /> + Chords
+            </label>
+            <label class="metro" title="Snap recorded taps to eighth-note grid when finishing">
+              <input type="checkbox" id="melSnap" /> Snap 1/8
+            </label>
+            <button id="melSaveBtn" class="btn small" type="button" title="Save this melody in your browser">Save loop</button>
+            <button id="melUndoBtn" class="btn small" type="button" title="Remove last note">Undo</button>
+            <button id="melClearBtn" class="btn small" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div id="melTapBanner" class="mel-tap-banner" hidden>
+          <button id="melTapHit" class="mel-tap-hit" type="button">
+            <span class="mel-tap-big">TAP NEXT NOTE <kbd>Space</kbd></span>
+            <span id="melTapPrompt" class="mel-tap-sub">Ready — tap in rhythm!</span>
+          </button>
+        </div>
+
+        <div class="mel-pads-wrap">
+          <span class="mini-label">Tap pads (<span id="melScaleLabel">C Major</span> · keyboard 1–0):</span>
+          <div id="melPads" class="mel-pads"></div>
+        </div>
+
+        <div id="melPhrases" class="mel-phrases" hidden></div>
+        <div id="melStrip" class="mel-strip"></div>
+
+        <details id="melPasteDetails" class="mel-paste">
+          <summary>Paste or edit note sheet (supports lyrics + <code>D – E – D – C♯…</code>)</summary>
+          <div class="mel-paste-body">
+            <textarea
+              id="melText"
+              class="mel-textarea"
+              rows="6"
+              placeholder="Paste notes like: D – E – D – C♯ – D – E – F♯ – F♯ (lyric lines above each note line are kept automatically)"
+            ></textarea>
+            <div class="mel-paste-btns">
+              <button id="melLoadEvenBtn" class="btn small" type="button">Load notes (even pulse)</button>
+              <button id="melLoadTapBtn" class="btn small primary" type="button">Load pitches &amp; tap rhythm</button>
+            </div>
+          </div>
+        </details>
+      </section>
+
       <section class="card span-3" id="fretboard-card">
         <div class="card-head row">
           <div>

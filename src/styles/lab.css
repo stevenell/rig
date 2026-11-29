@@ -305,7 +305,188 @@
 .lab .fb-dot { fill: var(--accent-2); stroke: #0e1220; stroke-width: 1.5; transition: transform 0.08s ease; }
 .lab .fb-dot.root { fill: var(--accent); }
 .lab .fb-note:hover .fb-dot { filter: brightness(1.2); }
+.lab .fb-note.playing .fb-dot {
+  fill: #fde047;
+  stroke: #ffffff;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.9));
+}
 .lab .fb-lbl { fill: #04121b; font-size: 10px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+
+/* ---- melody recorder & looper ---- */
+.lab .mel-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lab .mel-status {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-2);
+  margin-left: 8px;
+}
+.lab .mel-status.rec { color: #fb7185; }
+.lab .btn.rec-btn { border-color: rgba(251, 113, 133, 0.45); color: #fda4af; }
+.lab .btn.rec-btn:hover { border-color: #fb7185; }
+.lab .btn.rec-btn.armed,
+.lab .btn.rec-btn.recording {
+  background: linear-gradient(180deg, #fb7185, #e11d48);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.28);
+}
+.lab .btn.rhythm-on {
+  background: linear-gradient(180deg, #60a5fa, #2563eb);
+  color: #fff;
+  border-color: transparent;
+}
+.lab .mel-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+.lab .mel-presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lab .mel-opts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.lab .small-select { width: auto; padding: 5px 8px; font-size: 13px; }
+.lab .mel-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lab .mel-chip:hover { border-color: var(--accent); }
+.lab .mel-chip.active { border-color: var(--accent); background: rgba(255, 180, 84, 0.14); color: var(--accent); }
+.lab .mel-chip .del {
+  color: var(--muted);
+  font-weight: 700;
+  padding: 0 2px;
+}
+.lab .mel-chip .del:hover { color: #fb7185; }
+
+.lab .mel-tap-banner { margin: 10px 0 14px; }
+.lab .mel-tap-hit {
+  width: 100%;
+  padding: 18px 16px;
+  border-radius: 12px;
+  border: 2px dashed #60a5fa;
+  background: rgba(37, 99, 235, 0.14);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.05s ease, background 0.12s ease;
+}
+.lab .mel-tap-hit:active { transform: scale(0.992); background: rgba(37, 99, 235, 0.28); }
+.lab .mel-tap-big { font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; color: #93c5fd; }
+.lab .mel-tap-big kbd {
+  font-size: 13px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid #60a5fa;
+  margin-left: 6px;
+}
+.lab .mel-tap-sub { font-size: 14px; color: var(--text); }
+
+.lab .mel-pads-wrap { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.lab .mel-pads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  gap: 8px;
+}
+.lab .mel-pad {
+  border: 1px solid var(--line);
+  border-bottom: 3px solid var(--accent-2);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 6px 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  user-select: none;
+  transition: transform 0.05s ease, background 0.1s ease, border-color 0.1s ease;
+}
+.lab .mel-pad.root { border-bottom-color: var(--accent); background: rgba(255, 180, 84, 0.08); }
+.lab .mel-pad:hover { border-color: var(--accent-2); background: #232a3b; }
+.lab .mel-pad:active,
+.lab .mel-pad.hit { transform: translateY(2px); background: rgba(96, 165, 250, 0.24); }
+.lab .mel-pad-note { font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; }
+.lab .mel-pad-meta { font-size: 11px; color: var(--muted); }
+.lab .mel-pad-key {
+  font-size: 10px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 5px;
+  margin-top: 2px;
+}
+
+.lab .mel-phrases { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
+.lab .mel-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  min-height: 58px;
+}
+.lab .mel-line { display: flex; flex-direction: column; gap: 5px; }
+.lab .mel-lyric { font-size: 12px; color: var(--muted); font-style: italic; }
+.lab .mel-notes-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lab .mel-note {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.06s ease, background 0.08s ease, border-color 0.08s ease;
+}
+.lab .mel-note:hover { border-color: var(--accent); }
+.lab .mel-note.active {
+  background: var(--accent);
+  color: #241703;
+  border-color: #fde047;
+  box-shadow: 0 0 12px rgba(255, 180, 84, 0.55);
+  transform: translateY(-1px);
+}
+.lab .mel-note.next-tap {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.45);
+}
+
+.lab .mel-paste { margin-top: 12px; font-size: 13px; color: var(--muted); }
+.lab .mel-paste summary { cursor: pointer; user-select: none; font-weight: 600; }
+.lab .mel-paste-body { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.lab .mel-textarea {
+  width: 100%;
+  background: #0e1220;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.lab .mel-paste-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---- scale suggestions ---- */
 .lab .scale-suggest { margin-top: 16px; }
