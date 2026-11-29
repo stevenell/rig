@@ -7,6 +7,7 @@
  * not the factory default.
  */
 import { LF_CC_CHART, LF_CHANNEL, LF_DEFAULT_CHANNEL, LF_ID, LF_SOURCES, LF_UNVERIFIED } from './lost-found.ts';
+import { GHOSTS_CC_CHART, GHOSTS_ID, GHOSTS_SOURCES, GHOSTS_SYNTH_CHANNEL } from './ghosts.ts';
 
 export type Category =
   | 'guitars'
@@ -2344,7 +2345,7 @@ export const GEAR: Gear[] = [
       clock: 'Passes clock and Start/Stop untouched.',
     },
     settings: [
-      'IN ← KeyStep 37 mk2 MIDI OUT. THRU 1 → Volca Keys · THRU 2 → Volca Bass · THRU 3 → Volca Drum · THRU 4 and 5 spare.',
+      `IN ← KeyStep 37 mk2 MIDI OUT. THRU 1 → Volca Keys · THRU 2 → Volca Bass · THRU 3 → Volca Drum · THRU 4 → Kinotone Ghosts (ch ${GHOSTS_SYNTH_CHANNEL}, DIN → 1/4" TRS Type A) · THRU 5 spare.`,
       'Power: its USB cable on a 5 V USB port (see /power#synth). The LED shows it is powered.',
     ],
     quick: {
@@ -2373,7 +2374,7 @@ export const GEAR: Gear[] = [
       'Volca Drum → stereo channel · Volca Keys → mono 1 · Volca Bass → mono 2.',
       'Main out (RCA) → RC-505mkII INST 2 L/MONO + R directly via the owned 2× RCA → 2× 1/4" TS cable.',
       'Channel filter toward low cut on the Keys and Drum when the bass needs room; leave the Bass channel\u2019s filter flat.',
-      'Effects loop: each channel\u2019s SEND knob feeds SEND OUT (3.5 mm, 0 dBu, summed to mono); AUX IN (3.5 mm stereo, 0 dBu) is the return. AUX IN is mixed after the master chain (no compression or width) and has no level knob, so set the return level on the pedal. A pedal in a spare rack slot can be a synth send effect this way.',
+      'Effects loop: each channel\u2019s SEND knob feeds SEND OUT (3.5 mm, 0 dBu, summed to mono); AUX IN (3.5 mm stereo, 0 dBu) is the return. AUX IN is mixed after the master chain (no compression or width) and has no level knob, so set the return level on the pedal. Kinotone Ghosts sits here in Mono In / Stereo Out mode: SEND OUT → Ghosts IN, Ghosts TRS stereo OUT → AUX IN (set level with Ghosts\u2019 white-layer VOLUME knob).',
     ],
     sources: [
       { label: 'Korg UK: volca mix', url: 'https://www.korg.co.uk/products/volca-mix' },
@@ -2382,20 +2383,70 @@ export const GEAR: Gear[] = [
     ],
   },
   {
+    id: GHOSTS_ID,
+    name: 'Ghosts',
+    maker: 'Kinotone',
+    category: 'synth',
+    status: 'owned',
+    role: 'Chordal resonator and 6-voice physical modeling instrument/effect (Strings, Tubes, Bars) with built-in contact mic, 4 Touch engines (Endless Loop, Rhythm Generator, Shepard Shifter, Terrazzo), pre/post reverb, and output limiter. Home base on the synth table; moves around depending on who is visiting (/gear/ghosts/play).',
+    io: '1/4" TRS Input (1 MΩ, +12 dBu max), 1/4" TRS Output (1 kΩ, stereo or mono), 1/4" TRS MIDI In (auto Type A / B), 1/4" CV/EXP (0–5 V), USB-C (MIDI + firmware)',
+    stereo: 'mono in → stereo out (or true stereo TRS in/out)',
+    expression: '1/4" CV / EXP input (0–5 V; hold BYPASS + TOUCH at power-up with cable inserted to map any knob)',
+    power: '+9 V DC center-negative, 5.5 × 2.1 mm, isolated supply required, 220 mA minimum (supply not included; protected +14 V / −20 V). Rig: dedicated 9 V center-negative adapter on Strip B AC 6 so it lifts off easily for visitors.',
+    midi: {
+      connector: '1/4" TRS MIDI In (auto-detects Type A or Type B) + USB-C MIDI device',
+      trs: 'Type A or Type B auto-sensing (does not support Ring-Active)',
+      defaultChannel: '1',
+      setChannel: `Synth desk channel ${GHOSTS_SYNTH_CHANNEL} (on the isolated KeyStep → CME Thru5 THRU 4 bus): unplug anything from CV / EXP, hold BYPASS + TOUCH while powering on → tap LAYER to white LED group, middle MIC LED (ch 14) → tap TOUCH to save.`,
+      thru: 'No MIDI Out or Thru jack: fed by CME Thru5 WC THRU 4 via 5-pin DIN → 1/4" TRS Type A.',
+      bypass: 'CC 81 (0–64 bypassed, 65–127 engaged). Power-up with BYPASS held sets Analog (1), Buffered (2), or Buffered + Trails (3, rig pick).',
+      pc: 'PC 1–32 recall presets 1–32 (PC 0 and > 32 ignored). Slots 1–6 also load on front panel (hold LAYER 3 s); slot 1 INIT is read-only.',
+      clock: 'Syncs Endless Loop / Rhythm Generator to MIDI clock + Start/Stop by default (CC 51 clock listen, CC 52 transport listen).',
+      ccs: GHOSTS_CC_CHART,
+    },
+    settings: [
+      'Home base (synth table): sits in the bottom-left Volca rack tray beside Volca Mix. Volca Mix SEND OUT (3.5 mm) → 1/4" TS into Ghosts IN; Ghosts OUT (1/4" TRS stereo) → 3.5 mm TRS stereo into Volca Mix AUX IN.',
+      'Boot setup 1 (Mixing / Level): hold TOUCH at power-on → Option 2 (middle MIC green = Mono In / Stereo Out, Instrument Level). Gives full 6-voice stereo output from a mono TS input (or no input at all!) while keeping the −10 dB safety ceiling for visitors and kids.',
+      'Boot setup 2 (Bypass): hold BYPASS at power-on → Option 3 (right LAYER = Buffered Bypass with Trails).',
+      `Boot setup 3 (MIDI channel): unplug CV/EXP, hold BYPASS + TOUCH at power-on → white group, middle MIC LED = channel ${GHOSTS_SYNTH_CHANNEL} → tap TOUCH. KeyStep Shift + Stop → ${GHOSTS_SYNTH_CHANNEL} plays it as a 4th polyphonic acoustic synth.`,
+      'Balance into Volca Mix AUX IN with Ghosts\u2019 white-layer VOLUME knob (tap LAYER, top-left knob ~11:00–12:00), since AUX IN has no trim knob.',
+      'Visitor setups (kid contact-mic harp, scale-locked KeyStep jam, Alesis drum handpan/marimba, guitar sympathetic drone): see /gear/ghosts/play.',
+    ],
+    quick: {
+      save: [
+        'Onboard slots 2–6 (slot 1 INIT is read-only): hold LAYER 3 s until LEDs blink → tap LAYER to pick 2–3 (red) or 4–6 (blue) → double-tap BYPASS to save (tap TOUCH to load).',
+        'MIDI slots 7–32: hold LAYER 3 s until LEDs blink, then send PC 7–32 to save current state to that slot.',
+        'Custom 6-note User Chord: turn CHORD full CW (user), hold up to 6 MIDI notes on KeyStep ch 14, then hold LAYER + press MODEL until LEDs blink green.',
+      ],
+      setup: [
+        'Three knob layers: Green = primary (MIX, ROOT, CHORD, TONE, DECAY, TOUCH 1/2) · tap LAYER for White (VOLUME, POSITION, VOICING, REVERB, TIME, TOUCH PRE/POST, TOUCH 3) · hold LAYER + tap MIC for Pink hidden (INPUT FILTER, LIMITER, MIC LEVEL, MIDI EXCITER).',
+        'Touch Modes: hold LAYER + tap TOUCH footswitch (green Endless Loop · blue Rhythm Generator · pink Shepard Shifter · white Terrazzo).',
+      ],
+    },
+    gotchas: [
+      '9 V center-NEGATIVE (2.1 mm, ≥ 220 mA) — opposite polarity from the center-positive Volcas and Alesis kit! Ghosts has −20 V reverse-polarity protection so a wrong brick won\u2019t damage it, but keep its own labeled 9 V pedal adapter with it.',
+      'MIDI Takeover Mode: as soon as Ghosts receives a MIDI note, ROOT, CHORD, and VOICING knobs go inactive so MIDI pitches control the 6 voices. Twist the ROOT knob whenever you want manual chord control back.',
+      'DECAY turned fully counter-clockwise (0) intentionally bypasses the resonator bank altogether so you can use Touch + Reverb standalone — keep DECAY above 8:00 whenever you want strings/tubes/bars!',
+      'When used on the Volca Mix SEND → AUX IN loop with Volca faders up, keep Ghosts MIX at 100% wet (full CW) so you don\u2019t double the dry Volca signal.',
+    ],
+    manual: { label: 'Kinotone Ghosts User Guide (online)', url: 'https://kinotoneaudio.com/ghosts-manual/' },
+    sources: GHOSTS_SOURCES,
+  },
+  {
     id: 'volca-rack',
     name: 'volca rack 3x3',
     maker: 'Korg / Sequenz',
     category: 'synth',
     status: 'owned',
-    role: 'Three-tier aluminium stand with wooden side panels for nine Volca-size units (three per tray), on the synth desk behind the KeyStep. Holds the three Volcas, the Volca Mix and the Thru5 WC (with four spare slots).',
+    role: 'Three-tier aluminium stand with wooden side panels for nine Volca-size units (three per tray), on the synth desk behind the KeyStep. Holds the three Volcas, the Volca Mix, Kinotone Ghosts and the Thru5 WC (with three top-tier spare slots).',
     io: 'None. Three trays, three Volca-size slots each (193 × 115 mm per unit). Gaps between the trays for power cables behind the units; a neoprene bar grips the desk.',
     midi: null,
     settings: [
-      'Slot map (bottom tier = front, nearest you): bottom: spare (left) · Volca Mix · Volca Drum. Middle: Volca Keys · Volca Bass · Thru5 WC. Top: three spare slots.',
-      'Why: the Volca Mix sits in the middle of the bottom tier so its short included audio and DC cables reach the Drum beside it and the Keys and Bass above, and its RCA out runs straight into RC-505 INST 2. The Thru5 is above the Drum and beside the Bass and Keys.',
+      'Slot map (bottom tier = front, nearest you): bottom: Kinotone Ghosts (left, lifts off easily for visitors) · Volca Mix · Volca Drum. Middle: Volca Keys · Volca Bass · Thru5 WC. Top: three spare slots.',
+      'Why: the Volca Mix sits in the middle of the bottom tier so its short included audio and DC cables reach the Drum beside it and the Keys and Bass above, Ghosts sits right to its left on the SEND → AUX IN loop within easy hand reach for contact-mic strumming, and Mix RCA out runs straight into RC-505 INST 2.',
       'Volca jacks are on the top rear edge: on the lower tiers the tray above can crowd them, so use right-angle 5-pin MIDI plugs (and right-angle 3.5 mm where they help) on the bottom and middle tiers.',
-      'The Thru5 WC can sit in its slot or be Velcroed to the back of the rack frame, freeing a fifth slot.',
-      'Spare slots (bottom-left + top tier ×3, plus the Thru5 slot if it goes on the back): room for a stereo or mono effects pedal on the Volca Mix SEND OUT → pedal → AUX IN loop, or a fourth Volca. (The Sunflower Deluxe stereo tremolo is no longer planned: not needed, the LVX covers stereo trem and auto-pan.)',
+      'The Thru5 WC can sit in its slot or be Velcroed to the back of the rack frame, freeing a fourth spare slot.',
+      'Spare slots (top tier ×3, plus the Thru5 slot if it goes on the back): room for another small synth or desktop box.',
     ],
     unverified: [
       'Size: 604 W × 285 D × 281 H mm, 2.2 kg (Italian retailer listing). Several shops quote 411 × 242 × 157 mm / 1.1 kg, which looks like the 2×2 rack. Measure it.',

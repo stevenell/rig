@@ -69,23 +69,24 @@ const NODES = {
 
   // Synth Desk — Row 1 (y = 376..446)
   deskWall:   { label: 'Desk Wall Outlet', sub: 'Same 2-socket outlet!',    x: 948,  y: 376, w: 224, h: 70, kind: 'power' },
-  stripB:     { label: 'One Beat Strip B', sub: 'Desk · 5× AC + 2× USB',    x: 1228, y: 376, w: 520, h: 70, kind: 'power' },
+  stripB:     { label: 'One Beat Strip B', sub: 'Desk · 6× AC + 2× USB',    x: 1228, y: 376, w: 520, h: 70, kind: 'power' },
 
   // Synth Desk — Row 2 (y = 504..588)
   cleanbox:   { label: 'ART CleanBox Pro', sub: 'RCA in → 2× 50ft XLR',    x: 948,  y: 504, w: 206, h: 84 },
   vKeys:      { label: 'Volca Keys',       sub: 'ch 11 · Poly/Lead',        x: 1204, y: 504, w: 164, h: 84 },
   vBass:      { label: 'Volca Bass',       sub: 'ch 12 · 3-Osc Bass',       x: 1388, y: 504, w: 164, h: 84 },
-  thru5:      { label: 'CME Thru5 WC',     sub: '1→3 MIDI Splitter',        x: 1576, y: 504, w: 172, h: 84, kind: 'midi' },
+  thru5:      { label: 'CME Thru5 WC',     sub: '1→4 MIDI Splitter',        x: 1576, y: 504, w: 172, h: 84, kind: 'midi' },
 
   // Synth Desk — Row 3 (y = 662..748)
   nightsky:   { label: 'Strymon NightSky', sub: 'ch 6 · Stereo Reverb',     x: 948,  y: 662, w: 206, h: 86 },
-  vMix:       { label: 'Korg Volca Mix',   sub: 'Audio + 3× Volca DC',      x: 1296, y: 662, w: 220, h: 86 },
-  vDrum:      { label: 'Volca Drum',       sub: 'ch 13 · Percussion',       x: 1564, y: 662, w: 184, h: 86 },
+  ghosts:     { label: 'Kinotone Ghosts',  sub: 'ch 14 · SEND/AUX · Roams', x: 1194, y: 662, w: 150, h: 86 },
+  vMix:       { label: 'Korg Volca Mix',   sub: 'Audio + 3× Volca DC',      x: 1368, y: 662, w: 176, h: 86 },
+  vDrum:      { label: 'Volca Drum',       sub: 'ch 13 · Percussion',       x: 1568, y: 662, w: 180, h: 86 },
 
   // Synth Desk — Row 4 (y = 828..920)
   rc505:      { label: 'Boss RC-505mkII',  sub: 'ch 8 · Master Looper & Vol', x: 948, y: 828, w: 264, h: 92 },
   phones:     { label: 'Headphones',       sub: 'PHONES out',               x: 1236, y: 832, w: 142, h: 84 },
-  keystep:    { label: 'KeyStep 37 mk2',   sub: 'ch 11–13 · Seq & Keys',    x: 1402, y: 828, w: 188, h: 92 },
+  keystep:    { label: 'KeyStep 37 mk2',   sub: 'ch 11–14 · Seq & Keys',    x: 1402, y: 828, w: 188, h: 92 },
   laptop:     { label: 'Laptop / PC',      sub: 'USB Audio & Editors',      x: 1614, y: 828, w: 134, h: 92 },
 
   // Vocal Stand (y = 1018..1104)
@@ -122,7 +123,7 @@ function wire(from, to, wps = [], color = '#38bdf8', opts = {}) {
 const AUDIO_ACTIVE = new Set([
   'guitar', 'mod2', 'tuner', 'pf', 'hm300', 'ridge', 'moho', 'elipse', 'pog3', 'tensor',
   'acs1', 'lvx', 'nightsky', 'rc505', 'phones', 'cleanbox', 'mix5', 'kaliL', 'kaliR',
-  'turntable', 'sonos', 'alesis', 'vKeys', 'vBass', 'vDrum', 'vMix', 'laptop',
+  'turntable', 'sonos', 'alesis', 'vKeys', 'vBass', 'vDrum', 'vMix', 'ghosts', 'laptop',
   'mic', 'echo', 'bassGtr', 'bassTuner', 'figFumb', 'rumble',
 ]);
 
@@ -145,11 +146,13 @@ const AUDIO_WIRES = [
   wire(['mod2', 'right', 0.32], ['nightsky', 'left', 0.45], [[908, 398], [908, 701]], '#38bdf8', { width: 3.8 }),
   wire(['nightsky', 'bottom', 0.45], ['rc505', 'top', 0.35], [], '#38bdf8', { width: 3.8 }),
 
-  // Synths (#34d399)
-  wire(['vKeys', 'bottom', 0.5], ['vMix', 'top', 0.22], [[1286, 622], [1344, 622]], '#34d399', { width: 3.0 }),
-  wire(['vBass', 'bottom', 0.5], ['vMix', 'top', 0.68], [[1470, 622], [1446, 622]], '#34d399', { width: 3.0 }),
+  // Synths + Ghosts (#34d399)
+  wire(['vKeys', 'bottom', 0.5], ['vMix', 'top', 0.25], [[1286, 622], [1412, 622]], '#34d399', { width: 3.0 }),
+  wire(['vBass', 'bottom', 0.5], ['vMix', 'top', 0.68], [[1470, 622], [1488, 622]], '#34d399', { width: 3.0 }),
   wire(['vDrum', 'left', 0.5], ['vMix', 'right', 0.5], [], '#34d399', { width: 3.2 }),
-  wire(['vMix', 'left', 0.5], ['rc505', 'top', 0.78], [[1180, 705], [1180, 788], [1154, 788]], '#34d399', { width: 3.4 }),
+  wire(['vMix', 'left', 0.35], ['ghosts', 'right', 0.35], [], '#34d399', { width: 2.8 }),
+  wire(['ghosts', 'right', 0.68], ['vMix', 'left', 0.68], [], '#38bdf8', { width: 3.0 }),
+  wire(['vMix', 'bottom', 0.22], ['rc505', 'top', 0.78], [[1407, 788], [1154, 788]], '#34d399', { width: 3.4 }),
 
   // Laptop USB audio + Headphones
   wire(['laptop', 'bottom', 0.5], ['rc505', 'bottom', 0.78], [[1681, 934], [1154, 934]], '#60a5fa', { dashed: true }),
@@ -182,7 +185,7 @@ const AUDIO_LABELS = [
 // ───────────────────── 2. MIDI & EXPRESSION DIAGRAM ─────────────────────
 const MIDI_ACTIVE = new Set([
   'mc8', 'pog3', 'lvx', 'mod2', 'nightsky', 'rc505', 'keystep', 'thru5',
-  'vKeys', 'vBass', 'vDrum',
+  'vKeys', 'vBass', 'vDrum', 'ghosts',
   'ridge', 'moho', 'elipse', 'acs1', 'tensor',
   'hotone', 'exp1', 'exp2', 'pf',
 ]);
@@ -197,10 +200,11 @@ const MIDI_WIRES = [
   wire(['rc505', 'bottom', 0.72], ['keystep', 'bottom', 0.35], [[1138, 934], [1468, 934]], '#c084fc', { width: 3.8 }),
   wire(['keystep', 'top', 0.78], ['thru5', 'right', 0.65], [[1549, 788], [1760, 788], [1760, 559]], '#c084fc', { width: 3.8 }),
 
-  // Thru5 fanout to Volca Keys (11), Bass (12), Drum (13)
+  // Thru5 fanout to Volca Keys (11), Bass (12), Drum (13), Ghosts (14)
   wire(['thru5', 'top', 0.4], ['vKeys', 'top', 0.5], [[1645, 472], [1286, 472]], '#c084fc', { width: 3.2 }),
   wire(['thru5', 'left', 0.5], ['vBass', 'right', 0.5], [], '#c084fc', { width: 3.2 }),
-  wire(['thru5', 'bottom', 0.5], ['vDrum', 'top', 0.52], [[1662, 622], [1660, 622]], '#c084fc', { width: 3.2 }),
+  wire(['thru5', 'bottom', 0.55], ['vDrum', 'top', 0.5], [[1671, 622], [1658, 622]], '#c084fc', { width: 3.2 }),
+  wire(['thru5', 'bottom', 0.25], ['ghosts', 'top', 0.5], [[1619, 638], [1269, 638]], '#c084fc', { width: 3.2 }),
 
   // Omniport 1 Type-A TRS MIDI chain (#f472b6 magenta) — routed ABOVE row 2 (y=476) so zero crossings!
   wire(['mc8', 'top', 0.82], ['ridge', 'bottom', 0.45], [[511, 636], [795, 636]], '#f472b6', { width: 3.2, dashed: true }),
@@ -218,8 +222,8 @@ const MIDI_WIRES = [
 ];
 
 const MIDI_LABELS = [
-  { x: 540,  y: 298, text: 'Purple = 5-pin Master Clock + PCs (MC8 → POG3 → LVX → NightSky → RC-505 → KeyStep → Volcas)', color: '#d8b4fe' },
-  { x: 1465, y: 472, text: 'Clock + Notes ch 11 / 12 / 13', color: '#d8b4fe' },
+  { x: 540,  y: 298, text: 'Purple = 5-pin Master Clock + PCs (MC8 → POG3 → LVX → NightSky → RC-505 → KeyStep → Volcas + Ghosts)', color: '#d8b4fe' },
+  { x: 1465, y: 472, text: 'Clock + Notes ch 11 / 12 / 13 / 14', color: '#d8b4fe' },
 ];
 
 // ───────────────────── 3. POWER DIAGRAM (Clean T-Bus Schematic!) ─────────────────────
@@ -227,7 +231,7 @@ const POWER_ACTIVE = new Set([
   'shelfWall', 'kaliL', 'kaliR', 'mix5', 'sonos', 'turntable', 'alesis',
   'deskWall', 'stripA', 'stripB', 'cs11', 'xp5',
   'tensor', 'pog3', 'elipse', 'moho', 'ridge', 'acs1', 'lvx', 'mc8', 'hm300', 'pf', 'tuner',
-  'cleanbox', 'nightsky', 'rc505', 'vMix', 'vKeys', 'vBass', 'vDrum', 'thru5', 'keystep', 'laptop',
+  'cleanbox', 'nightsky', 'rc505', 'vMix', 'vKeys', 'vBass', 'vDrum', 'ghosts', 'thru5', 'keystep', 'laptop',
   'vocalWall', 'echo', 'rumble', 'figFumb', 'bassTuner',
 ]);
 
@@ -256,20 +260,21 @@ const POWER_WIRES = [
   wire([834, 628], ['tuner', 'top', 0.5], [], '#fbbf24', { width: 2.8 }),
 
   // 4. Strip B (Desk) Clean AC/DC & USB Runs
-  // Left trunk down x=1178 into RC-505 top, tapping CleanBox & NightSky along the way
+  // Left trunk down x=1178 into RC-505 top, tapping CleanBox, NightSky & Ghosts along the way
   wire(['stripB', 'bottom', 0.14], ['rc505', 'top', 0.87], [[1301, 468], [1178, 468]], '#fbbf24', { width: 3.2 }),
   wire([1178, 546], ['cleanbox', 'right', 0.5], [], '#fbbf24', { width: 2.8, dotStart: true }),
   wire([1178, 705], ['nightsky', 'right', 0.5], [], '#fbbf24', { width: 2.8, dotStart: true }),
+  wire([1178, 705], ['ghosts', 'left', 0.5], [], '#fbbf24', { width: 2.8, dotStart: true }),
 
   // Volca Mix 9V brick + 3× Volca DC fan-out
   wire([1378, 446], [1378, 662], [], '#fbbf24', { width: 3.0, fromNode: 'stripB', toNode: 'vMix' }),
-  wire(['vMix', 'top', 0.18], ['vKeys', 'bottom', 0.5], [[1336, 622], [1286, 622]], '#fbbf24', { width: 2.8 }),
-  wire(['vMix', 'top', 0.68], ['vBass', 'bottom', 0.5], [[1446, 622], [1470, 622]], '#fbbf24', { width: 2.8 }),
+  wire(['vMix', 'top', 0.25], ['vKeys', 'bottom', 0.5], [[1412, 622], [1286, 622]], '#fbbf24', { width: 2.8 }),
+  wire(['vMix', 'top', 0.68], ['vBass', 'bottom', 0.5], [[1488, 622], [1470, 622]], '#fbbf24', { width: 2.8 }),
   wire(['vMix', 'right', 0.5], ['vDrum', 'left', 0.5], [], '#fbbf24', { width: 2.8 }),
 
   // Laptop AC + KeyStep & Thru5 USB 5V
   wire(['stripB', 'bottom', 0.72], ['laptop', 'top', 0.7], [[1602, 464], [1760, 464], [1760, 804], [1708, 804]], '#fb923c', { width: 3.0 }),
-  wire(['stripB', 'bottom', 0.64], ['keystep', 'top', 0.5], [[1561, 484], [1561, 606], [1540, 606], [1540, 796], [1496, 796]], '#38bdf8', { width: 3.0, dashed: true }),
+  wire(['stripB', 'bottom', 0.64], ['keystep', 'top', 0.5], [[1561, 484], [1561, 606], [1556, 606], [1556, 796], [1496, 796]], '#38bdf8', { width: 3.0, dashed: true }),
   wire(['stripB', 'bottom', 0.90], ['thru5', 'top', 0.7], [[1696, 474]], '#38bdf8', { width: 3.0, dashed: true }),
 
   // 5. Shelf Wall Outlet Clean Bottom T-Bus along y=254

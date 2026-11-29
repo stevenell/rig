@@ -446,7 +446,7 @@ export const SETUP_SECTIONS: SetupSection[] = [
           {
             title: 'Encoder → MIDI:',
             items: [
-              `Output Channel ${ch('keystep37')} (Volca Keys; Shift + Stop to switch to ${ch('volca-bass')} or ${ch('volca-drum')})`,
+              `Output Channel ${ch('keystep37')} (Volca Keys; Shift + Stop to switch to ${ch('volca-bass')}, ${ch('volca-drum')}, or 14 for Kinotone Ghosts)`,
               'Input Channel 16 · Keyboard Play Channel Auto · MIDI Thru Off',
             ],
           },
@@ -510,8 +510,21 @@ export const SETUP_SECTIONS: SetupSection[] = [
         gear: ['midi-thru5'],
         items: [
           'Nothing to set. It needs USB power: its LED shows it is on.',
-          'IN ← KeyStep MIDI OUT. THRU 1 → Volca Keys, THRU 2 → Volca Bass, THRU 3 → Volca Drum.',
+          'IN ← KeyStep MIDI OUT. THRU 1 → Volca Keys, THRU 2 → Volca Bass, THRU 3 → Volca Drum, THRU 4 → Kinotone Ghosts (5-pin DIN → 1/4" TRS Type A).',
         ],
+      },
+      {
+        id: 'ghosts-desk',
+        title: 'Kinotone Ghosts · synth desk + visitor playbook',
+        gear: ['ghosts'],
+        items: [
+          'Power: dedicated 9 V center-negative adapter (≥ 220 mA) on Strip B AC 6 — never the center-positive Volca or Alesis bricks.',
+          'Boot 1 (Mixing / Level): hold TOUCH while powering on → tap LAYER to Option 2 (middle MIC green = Mono In / Stereo Out, Instrument Level) → tap TOUCH.',
+          'Boot 2 (Bypass): hold BYPASS while powering on → tap LAYER to Option 3 (right LAYER = Buffered Bypass with Trails) → tap TOUCH.',
+          'Boot 3 (MIDI ch 14): unplug CV/EXP, hold BYPASS + TOUCH while powering on → tap LAYER to white LED group, middle MIC LED (ch 14) → tap TOUCH.',
+          'Home wiring: Volca Mix SEND OUT → 1/4" TS into Ghosts IN; Ghosts OUT (1/4" TRS stereo) → 3.5 mm TRS stereo into Volca Mix AUX IN; Thru5 THRU 4 → Ghosts MIDI.',
+        ],
+        links: [{ href: '/gear/ghosts/play', label: 'Table & visitor playbook' }],
       },
       {
         id: 'pitch-fork-aux',

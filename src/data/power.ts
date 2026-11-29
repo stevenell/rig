@@ -504,15 +504,25 @@ export const LOADS: Load[] = [
     supply: 'Its own included adapter on One Beat strip B AC 3 (on the desk)',
     note: 'One adapter for the mixer and all three Volcas.',
   },
+  {
+    device: 'ghosts',
+    volts: '9 V',
+    polarity: 'center-negative',
+    plug: '5.5 × 2.1 mm',
+    mA: 220,
+    basis: 'Kinotone spec: +9 V DC center-negative, isolated supply required, 220 mA minimum (supply not included)',
+    supply: 'Dedicated 9 V center-negative pedal adapter on One Beat strip B AC 6 (lifts off easily when Ghosts moves for visitors)',
+    note: 'Opposite polarity from the center-positive Volcas and Alesis kit! Protected down to −20 V against reverse polarity, but keep its own labeled 9 V pedal adapter with it.',
+  },
 ];
 
-/** Synth desk: three Volcas, the Thru5 WC and the Volca Mix. Off the board supply, on strip B. */
+/** Synth desk: three Volcas, Kinotone Ghosts, the Thru5 WC and the Volca Mix. Off the board supply, on strip B. */
 export const SYNTH_POWER = {
-  devices: ['volca-keys', 'volca-bass', 'volca-drum', 'midi-thru5', 'volca-mix'],
+  devices: ['volca-keys', 'volca-bass', 'volca-drum', 'midi-thru5', 'volca-mix', 'ghosts'],
   volcas: ['volca-keys', 'volca-bass', 'volca-drum'],
   /** Korg: the Volca Mix DC OUT jacks share 800 mA at 9 V. */
   dcOutLimit: 800,
-  why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. Strip B (owned, up on the synth desk) powers everything on the desk: RC-505 on AC 1, NightSky on AC 2, Volca Mix on AC 3, CleanBox on AC 4 and laptop on AC 5, plus KeyStep on USB-C 1 and Thru5 WC on USB-A 1 (while Strip A sits on the floor near the pedals for the CS11).',
+  why: 'The Volcas are center-positive with a 1.7 mm pin, so the pedal supplies (center-negative, 2.1 mm) are the wrong fit without adapter stacks, and the synth desk is not on the board anyway. Strip B (owned, up on the synth desk) powers everything on the desk: RC-505 on AC 1, NightSky on AC 2, Volca Mix on AC 3, CleanBox on AC 4, laptop on AC 5 and Kinotone Ghosts on AC 6 (its own portable 9 V center-negative adapter so it can roam for visitors), plus KeyStep on USB-C 1 and Thru5 WC on USB-A 1 (while Strip A sits on the floor near the pedals for the CS11).',
   pick: 'Korg Volca Mix (owned)',
   options: [
     {
@@ -538,7 +548,8 @@ export const SYNTH_POWER = {
   ],
   parts: [] as { item: string; qty: number; price: [number, number]; note?: string }[],
   notes: [
-    'Never a CS11 or XP5 output: those are center-negative. Every Volca, the Volca Mix and the KA-350 are center-positive.',
+    'Never a CS11 or XP5 output for the Volcas: those are center-negative. Every Volca, the Volca Mix and the KA-350 are center-positive.',
+    'Kinotone Ghosts IS a standard 9 V center-negative pedal (2.1 mm, ≥ 220 mA) — keep its dedicated 9 V pedal adapter labeled so it is never swapped with the center-positive Volca or Alesis adapters!',
     'The Thru5 WC needs only 20 mW: any USB port works. Avoid USB power banks with auto-off.',
     'Both One Beat OB6W3C strips are owned: Strip A near the pedals, Strip B up on the synth desk (see "Mains and USB").',
     'USB → 9 V boost cables exist, but each Volca would need its own (the Drum wants 344 mA), and USB chargers are a common source of whine. Not recommended here.',
@@ -684,14 +695,14 @@ export const STRIPS: StripPlan[] = [
       { id: 'b-ac3', port: 'AC 3', kind: 'AC', device: 'volca-mix', what: 'Volca Mix 9 V adapter: powers the Mix and, through its DC OUT, all three Volcas', watts: 10, note: '300 mA + up to 800 mA at 9 V (center-POSITIVE).' },
       { id: 'b-ac4', port: 'AC 4', kind: 'AC', device: 'cleanbox', what: 'ART CleanBox adapter (or move to Strip A AC 2 on the floor if bricks crowd Strip B)', watts: 3, note: 'Under 150 mA at 7.5–12 V (ART).' },
       spare('b-ac5', 'AC 5', 'AC', 'Laptop charger (on the desk)'),
-      spare('b-ac6', 'AC 6', 'AC', 'Spare: FlexiSpot EN1 motor cord or pedal on Volca Mix loop'),
+      { id: 'b-ac6', port: 'AC 6', kind: 'AC', device: 'ghosts', what: '9 V DC center-negative pedal adapter (≥ 220 mA) → Kinotone Ghosts (moves with pedal for visitors)', watts: 3, note: '9 V center-negative, 220 mA minimum (supply not included with Ghosts).' },
       { id: 'b-usbc1', port: 'USB-C 1', kind: 'USB-C', device: 'keystep37', what: 'KeyStep 37 mk2, 2 m USB-C ↔ USB-C cable', mA: 500, use: 'live', note: 'Arturia rates it 5 V 500 mA. If it stays dark on C-to-C, use its included USB-C → USB-A cable on USB-A 2.' },
       { id: 'b-usba1', port: 'USB-A 1', kind: 'USB-A', device: 'midi-thru5', what: 'CME Thru5 WC (its included cable)', mA: 4, use: 'live', note: '20 mW.' },
       spare('b-usbc2', 'USB-C 2', 'USB-C'),
       spare('b-usba2', 'USB-A 2', 'USB-A', 'Spare: short phone top-ups while the KeyStep runs'),
     ],
     capacity: [
-      'AC: about 27 W rig load (RC-505 10, NightSky 4, Volca Mix 10, CleanBox 3, plus laptop charger on AC 5) of about 1560 W.',
+      'AC: about 30 W rig load (RC-505 10, NightSky 4, Volca Mix 10, CleanBox 3, Ghosts 3, plus laptop charger on AC 5) of about 1560 W.',
       'USB: about 0.5 A live (KeyStep 0.5, Thru5 0.004) of the shared 3.1 A.',
     ],
   },

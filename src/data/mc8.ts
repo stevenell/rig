@@ -275,8 +275,8 @@ export const SYNTH_CHANNELS = [11, 12, 13] as const;
 export const CHANNEL_NOTES = [
   'Ch 9 is the Meris LVX. The EHX Pitch Fork+ has no MIDI (no DIN, TRS or USB MIDI), so it gets no channel and no cable; like the HM300 it is stomped by hand.',
   'Ch 10 is the RC-505 rhythm default; leave it alone. That is why the Volca Drum is on 13, not the usual drum channel 10.',
-  'Ch 11–13 are the synth corner (Keys, Bass, Drum). Only the KeyStep sends on them; with its MIDI Thru Off, nothing the MC8 sends reaches the Volcas except the re-sent clock and Start/Stop.',
-  'Ch 14 is lent to the Chase Bliss Lost + Found for its one-week trial (from 2026-11-16, /gear/lost-found/trial). Only bank 45 and the channel-learn key on bank 30 send on it. The TD-3 is only a gear idea (/learn/synth): if it is ever bought while the pedal stays, it takes a new channel or shares 14, since the TD-3 would only hear the KeyStep through the Thru5 and the pedal only hears the MC8.',
+  'Ch 11–13 are the synth corner Volcas (Keys, Bass, Drum), and Kinotone Ghosts listens on ch 14 over CME Thru5 THRU 4. Only the KeyStep sends on that Thru5 bus; with its MIDI Thru Off, nothing the MC8 sends reaches the Volcas or Ghosts except the re-sent clock and Start/Stop.',
+  'Ch 14 is lent to the Chase Bliss Lost + Found for its one-week trial (from 2026-11-16, /gear/lost-found/trial). Only bank 45 and the channel-learn key on bank 30 send on it. Because KeyStep MIDI Thru is Off, Kinotone Ghosts on Thru5 THRU 4 also uses ch 14 with zero overlap (Ghosts only hears the KeyStep; the trial pedal only hears the MC8). The TD-3 is only a gear idea (/learn/synth): if it is ever bought while the pedal stays, it takes a new channel or shares 14, since the TD-3 would only hear the KeyStep through the Thru5 and the pedal only hears the MC8.',
   'Ch 16 is unused on purpose: the POG3 treats CC122/124/125 on ch 16 as system commands, and the KeyStep\u2019s MIDI Input Channel (notes there drive its sequencer) is parked on 16.',
 ];
 

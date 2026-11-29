@@ -73,14 +73,15 @@ export const AUDIO_LANES: Lane[] = [
     ],
   },
   {
-    title: 'Synths into the Volca Mix',
-    note: 'Three Volcas into one small mixer, which also powers them.',
+    title: 'Synths into the Volca Mix (+ Kinotone Ghosts)',
+    note: 'Three Volcas into one small mixer (which powers them), plus Kinotone Ghosts on the Volca Mix SEND → AUX IN loop (also playable standalone via contact mic or KeyStep ch 14; lifts off the table for visitors, /gear/ghosts/play).',
     fanout: true,
     nodes: [
-      { label: 'Korg Volca Mix', sub: 'powers all three', gear: 'volca-mix' },
+      { label: 'Korg Volca Mix', sub: 'powers all three Volcas · SEND/AUX loop', gear: 'volca-mix' },
       { label: 'Volca Keys → mono 1', gear: 'volca-keys', link: '3.5 mm (included cable)', signal: 'mono' },
       { label: 'Volca Bass → mono 2', gear: 'volca-bass', link: '3.5 mm (included cable)', signal: 'mono' },
       { label: 'Volca Drum → stereo 3', gear: 'volca-drum', link: '3.5 mm stereo (included cable)', signal: 'stereo' },
+      { label: 'Kinotone Ghosts ↔ SEND / AUX IN', sub: 'Mono In → Stereo Out · 4th voice or resonator FX', gear: 'ghosts', link: '3.5 mm → 1/4" TS send · 1/4" TRS → 3.5 mm TRS return', signal: 'stereo' },
     ],
   },
   {
@@ -152,13 +153,14 @@ export const MIDI_LANES: Lane[] = [
   },
   {
     title: 'Thru5 WC outputs',
-    note: 'The KeyStep\u2019s Out carries only what it makes: its notes plus the MC8 clock and Start/Stop it re-sends. Each Volca picks its own channel out of it. THRU 4 and 5 are spare.',
+    note: 'The KeyStep\u2019s Out carries only what it makes: its notes plus the MC8 clock and Start/Stop it re-sends. Each Volca and Kinotone Ghosts pick their own channel out of it. THRU 5 is spare.',
     fanout: true,
     nodes: [
       { label: 'CME MIDI Thru5 WC', gear: 'midi-thru5' },
       { label: 'Korg Volca Keys', sub: 'ch 11 · clock src Auto', gear: 'volca-keys', link: 'THRU 1 · 5-pin DIN', signal: 'midi' },
       { label: 'Korg Volca Bass', sub: 'ch 12 · clock src Auto', gear: 'volca-bass', link: 'THRU 2 · 5-pin DIN', signal: 'midi' },
       { label: 'Korg Volca Drum', sub: 'ch 13 single-channel · clock src Auto', gear: 'volca-drum', link: 'THRU 3 · 5-pin DIN', signal: 'midi' },
+      { label: 'Kinotone Ghosts', sub: 'ch 14 · 6-voice Strings / Tubes / Bars + clock', gear: 'ghosts', link: 'THRU 4 · 5-pin DIN → 1/4" TRS (Type A)', signal: 'midi' },
     ],
   },
   {

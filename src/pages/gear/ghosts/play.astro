@@ -1,0 +1,123 @@
+---
+import RigLayout from '../../../layouts/RigLayout.astro';
+import { gearById } from '../../../data/gear';
+import {
+  GHOSTS_BOOT_MENUS,
+  GHOSTS_ID,
+  GHOSTS_KNOBS,
+  GHOSTS_ROLES,
+  GHOSTS_SHORTCUTS,
+  GHOSTS_SOURCES,
+  GHOSTS_SYNTH_CHANNEL,
+} from '../../../data/ghosts';
+
+const g = gearById(GHOSTS_ID)!;
+---
+
+<RigLayout title="Ghosts — Table & Visitor Playbook">
+  <p style="margin:0"><a href={`/gear/${g.id}`}>← Kinotone Ghosts</a> · <a href="/learn/synth/rig">Synth with the rig</a> · <a href="/hookup?zone=desk&node=ghosts">Hookup map</a></p>
+  <h1>Kinotone Ghosts — Table &amp; Visitor Playbook</h1>
+  <p class="lede">
+    Home base is the front-left slot of the Volca rack on the synth desk (Volca Mix send/return + KeyStep channel {GHOSTS_SYNTH_CHANNEL} on CME Thru5 THRU 4), powered from its own portable 9 V center-negative adapter on Strip B AC 6 so you can lift it off the table whenever someone visits.
+  </p>
+
+  <p class="muted" style="font-size:0.85rem">
+    Jump to: <a href="#boot">One-time power-up setup</a> · <a href="#roles">5 table &amp; visitor setups</a> · <a href="#knobs">3-layer knob map</a> · <a href="#shortcuts">Button combos</a>
+  </p>
+
+  <h2 id="boot">One-time power-up setup (do once when unboxing)</h2>
+  <p class="muted">
+    Ghosts saves all three boot settings to internal flash memory across power cycles. Always use a <strong>9 V DC center-negative</strong> isolated pedal adapter (220 mA minimum) — never the center-positive Volca or Alesis bricks.
+  </p>
+
+  {
+    GHOSTS_BOOT_MENUS.map((m) => (
+      <section class="card" id={m.id}>
+        <h3 style="margin-top:0">{m.title}</h3>
+        <p style="margin:4px 0"><strong>How:</strong> {m.holdAtPower}</p>
+        <p style="margin:4px 0"><strong>Set to:</strong> <span class="badge ok">{m.recommended}</span></p>
+        <p class="muted" style="font-size:0.86rem">{m.why}</p>
+        <ul>
+          {m.options.map((o) => (
+            <li>
+              <strong>{o.leds}:</strong> {o.label} {o.pick && <span class="badge">rig pick</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  <h2 id="roles">Where it goes depending on who is visiting</h2>
+  {
+    GHOSTS_ROLES.map((r) => (
+      <section class="card" id={r.id}>
+        <p style="margin:0 0 2px"><span class="badge">{r.who}</span></p>
+        <h3 style="margin-top:2px">{r.title}</h3>
+        <p style="margin:4px 0"><strong>Placement:</strong> {r.where}</p>
+        <h4 style="margin:10px 0 4px;font-size:0.9rem">Wiring</h4>
+        <ul>
+          {r.wiring.map((w) => <li>{w}</li>)}
+        </ul>
+        <h4 style="margin:10px 0 4px;font-size:0.9rem">Settings to dial in</h4>
+        <ul>
+          {r.knobs.map((k) => <li>{k}</li>)}
+        </ul>
+        <p class="muted" style="font-size:0.85rem;margin-bottom:0"><strong>Tip:</strong> {r.tip}</p>
+      </section>
+    ))
+  }
+
+  <h2 id="knobs">Three-layer knob map</h2>
+  <section class="card">
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Knob</th>
+            <th>Green LEDs (Primary)</th>
+            <th>White LEDs (Tap LAYER)</th>
+            <th>Pink LEDs (Hold LAYER + tap MIC)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            GHOSTS_KNOBS.map((k) => (
+              <tr>
+                <td><strong>{k.pos}</strong></td>
+                <td>{k.green}</td>
+                <td>{k.white}</td>
+                <td>{k.pink}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <h2 id="shortcuts">Front-panel button combos</h2>
+  <section class="card">
+    <dl class="kv">
+      {
+        GHOSTS_SHORTCUTS.map((s) => (
+          <>
+            <dt>{s.action}</dt>
+            <dd>{s.how}</dd>
+          </>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="card">
+    <h3 style="margin-top:0">Official documentation</h3>
+    <ul>
+      {
+        GHOSTS_SOURCES.map((s) => (
+          <li><a href={s.url} target="_blank" rel="noopener">{s.label} ↗</a></li>
+        ))
+      }
+    </ul>
+  </section>
+</RigLayout>

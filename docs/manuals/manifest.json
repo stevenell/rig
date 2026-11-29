@@ -1645,6 +1645,26 @@
       "retrieved": "2026-11-01",
       "version": null,
       "bytes": null
+    },
+    {
+      "device": "ghosts",
+      "title": "Kinotone Ghosts User Guide (Firmware v1.0)",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://kinotoneaudio.com/ghosts-manual/",
+      "retrieved": "2026-11-28",
+      "version": "1.0",
+      "bytes": null
+    },
+    {
+      "device": "ghosts",
+      "title": "Kinotone Ghosts Product & Tech Specs",
+      "kind": "url",
+      "file": null,
+      "sourceUrl": "https://kinotoneaudio.com/products/ghosts/",
+      "retrieved": "2026-11-28",
+      "version": "1.0",
+      "bytes": null
     }
   ]
 }
